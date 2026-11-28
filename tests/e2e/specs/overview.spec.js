@@ -140,7 +140,10 @@ test.describe('ARkid Overview', () => {
 	}) => {
 		await page.goto(OVERVIEW);
 
+		// Choosing sends nothing: the page is asked for with the button.
 		await page.getByLabel('Period').selectOption('7');
+		await expect(page).toHaveURL(/page=arkid-overview$/);
+		await page.getByRole('button', { name: 'Apply' }).click();
 
 		await expect(page).toHaveURL(/page=arkid-overview&days=7/);
 		await expect(page.getByLabel('Period')).toHaveValue('7');
@@ -152,6 +155,25 @@ test.describe('ARkid Overview', () => {
 		await expect(
 			page.getByText('vs the previous 7 days').first()
 		).toBeVisible();
+	});
+
+	test('a top viewer can be previewed without leaving the page', async ({
+		page,
+	}) => {
+		await page.goto(OVERVIEW);
+
+		await page
+			.locator('.arkid-catalogue-link__ranking')
+			.getByRole('button', { name: /^Preview / })
+			.click();
+
+		const dialog = page.getByRole('dialog');
+		await expect(dialog).toBeVisible();
+		await expect(dialog).toContainText('E2E Viewer');
+
+		await page.keyboard.press('Escape');
+		await expect(dialog).toBeHidden();
+		await expect(page).toHaveURL(/page=arkid-overview/);
 	});
 
 	test('a brand without a viewer leads to a search for its products', async ({
@@ -205,6 +227,10 @@ test.describe('ARkid Overview', () => {
 		).toBeVisible();
 		await expect(page.getByText('Coverage', { exact: true })).toBeVisible();
 		await expect(page.locator('.arkid-catalogue-link__kpi')).toHaveCount(0);
+		// The viewers without interactions could not be counted: no reassurance.
+		await expect(
+			page.getByText('Nothing needs your attention.')
+		).toHaveCount(0);
 	});
 
 	test.describe('with an API key that ARkid rejects', () => {

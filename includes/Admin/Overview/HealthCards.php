@@ -83,8 +83,8 @@ final class HealthCards {
 
 	/**
 	 * What the merchant may want to look at, each with the list that shows it.
-	 * When nothing is wrong the card says so; when nothing is known, there is no
-	 * card.
+	 * When nothing is wrong the card says so; when something could not be counted,
+	 * a "nothing" would be a guess and there is no card.
 	 *
 	 * @param bool $known Whether the account's viewers could be read: without them a "nothing" would be a guess.
 	 */
@@ -133,7 +133,8 @@ final class HealthCards {
 			);
 		}
 
-		if ( array() === $items && ! $known ) {
+		// Without the statistics the quiet viewers were not counted, so "nothing" is not known.
+		if ( array() === $items && ( ! $known || null === $quiet ) ) {
 			return '';
 		}
 

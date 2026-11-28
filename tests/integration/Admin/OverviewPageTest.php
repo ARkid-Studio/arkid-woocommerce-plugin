@@ -139,7 +139,7 @@ final class OverviewPageTest extends OverviewTestCase {
 		$this->assertStringContainsString( '<label for="arkid-catalogue-link-period">Period</label>', $html );
 		$this->assertStringContainsString( "<option value=\"90\" selected='selected'>Last 90 days</option>", $html );
 		$this->assertStringContainsString( '<option value="7">Last 7 days</option>', $html );
-		$this->assertStringContainsString( 'arkid-catalogue-link__period-apply', $html, 'a button, for where the script does not run' );
+		$this->assertStringContainsString( 'arkid-catalogue-link__period-apply', $html, 'the button sends the choice: the select does not' );
 	}
 
 	public function test_the_stats_are_asked_once_for_thirty_days_and_twice_for_another_period(): void {
@@ -468,7 +468,7 @@ final class OverviewPageTest extends OverviewTestCase {
 		$this->assertStringContainsString( 'ARkid could not give your statistics right now', $html );
 		$this->assertStringContainsString( '1 product shows a 3D viewer', $html, 'the shop counts' );
 		$this->assertStringContainsString( 'Coverage', $html, 'the coverage needs the lists, not the statistics' );
-		$this->assertStringContainsString( 'Needs attention', $html );
+		$this->assertStringNotContainsString( 'Nothing needs your attention', $html, 'the quiet viewers could not be counted, so nothing is not known' );
 		$this->assertStringContainsString( 'Connected', $html, 'the viewers could be read' );
 		$this->assertStringNotContainsString( 'arkid-catalogue-link__kpis', $html );
 		$this->assertStringNotContainsString( 'arkid-catalogue-link__trend', $html );

@@ -1,7 +1,7 @@
 /**
  * Internal dependencies
  */
-import { init, initPeriod, initTrend } from '../overview';
+import { init, initTrend } from '../overview';
 
 const SERIES = ['impressions', 'interactions', 'ar'];
 
@@ -154,55 +154,42 @@ describe('the trend toggle', () => {
 });
 
 describe('the period form', () => {
-	function formMarkup() {
-		return `<form class="arkid-catalogue-link__period">
+	// A select that reloads the page when it changes reloads it on the first
+	// arrow key of someone who is looking through the choices, so the form keeps
+	// its own button.
+	it('is left to its own button: choosing a period does not send it', () => {
+		document.body.innerHTML = `${trendMarkup()}<form class="arkid-catalogue-link__period">
 			<select name="days"><option value="7">7</option><option value="30" selected>30</option></select>
 			<button type="submit" class="button arkid-catalogue-link__period-apply">Apply</button>
 		</form>`;
-	}
-
-	it('is sent when another period is chosen, without the button', () => {
-		document.body.innerHTML = formMarkup();
 		const form = document.querySelector('form');
 		form.requestSubmit = jest.fn();
-		initPeriod(form);
+		form.submit = jest.fn();
+
+		init();
 
 		const select = form.querySelector('select');
 		select.value = '7';
 		select.dispatchEvent(new Event('change', { bubbles: true }));
 
-		expect(form.requestSubmit).toHaveBeenCalledTimes(1);
+		expect(form.requestSubmit).not.toHaveBeenCalled();
+		expect(form.submit).not.toHaveBeenCalled();
 		expect(
 			form.querySelector('.arkid-catalogue-link__period-apply').hidden
-		).toBe(true);
-	});
-
-	it('falls back to submit where requestSubmit does not exist', () => {
-		document.body.innerHTML = formMarkup();
-		const form = document.querySelector('form');
-		form.requestSubmit = undefined;
-		form.submit = jest.fn();
-		initPeriod(form);
-
-		form.querySelector('select').dispatchEvent(new Event('change'));
-
-		expect(form.submit).toHaveBeenCalledTimes(1);
+		).toBe(false);
 	});
 });
 
 describe('init', () => {
-	it('sets up every chart and form of the page', () => {
-		document.body.innerHTML = `${trendMarkup()}<form class="arkid-catalogue-link__period"><select></select><button class="arkid-catalogue-link__period-apply"></button></form>`;
+	it('sets up every chart of the page', () => {
+		document.body.innerHTML = trendMarkup();
 
 		init();
 
 		expect(shown()).toEqual(['impressions']);
-		expect(
-			document.querySelector('.arkid-catalogue-link__period-apply').hidden
-		).toBe(true);
 	});
 
-	it('does nothing on a page that has neither', () => {
+	it('does nothing on a page that has none', () => {
 		document.body.innerHTML = '<p>Another screen</p>';
 
 		expect(() => init()).not.toThrow();

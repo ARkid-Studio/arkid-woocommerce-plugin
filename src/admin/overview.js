@@ -2,21 +2,20 @@
  * ARkid Catalogue Link — the Overview page.
  *
  * The page is complete without a script: the trend chart lists every series, one
- * under the other, and the period is chosen with a button. This script only makes
- * the two nicer:
+ * under the other. This script only makes the trend a toggle: it shows one
+ * series at a time, chosen with a group of toggle buttons (`aria-pressed`), and
+ * says which one is showing.
  *
- *  - the trend shows one series at a time, chosen with a group of toggle buttons
- *    (`aria-pressed`), and says which one is showing;
- *  - the period form is sent as soon as another period is chosen.
+ * The period form is not touched. It is sent with its own "Apply" button: a
+ * select that sends the page when it changes would reload it on the first arrow
+ * key of someone who is only looking through the choices.
  */
 
 export const TREND_SELECTOR = '[data-arkid-trend]';
-export const PERIOD_SELECTOR = '.arkid-catalogue-link__period';
 
 const MODES_SELECTOR = '.arkid-catalogue-link__trend-modes';
 const MODE_SELECTOR = '.arkid-catalogue-link__trend-mode';
 const PANEL_SELECTOR = '.arkid-catalogue-link__trend-panel';
-const APPLY_SELECTOR = '.arkid-catalogue-link__period-apply';
 
 function settings() {
 	return window.arkidCatalogueLinkAdmin || {};
@@ -86,33 +85,8 @@ export function initTrend(root) {
 }
 
 /**
- * Send the period form when another period is chosen.
- *
- * @param {HTMLFormElement} form The period form.
- */
-export function initPeriod(form) {
-	const select = form.querySelector('select');
-	if (!select) {
-		return;
-	}
-
-	const apply = form.querySelector(APPLY_SELECTOR);
-	if (apply) {
-		apply.hidden = true;
-	}
-	select.addEventListener('change', () => {
-		if (typeof form.requestSubmit === 'function') {
-			form.requestSubmit();
-		} else {
-			form.submit();
-		}
-	});
-}
-
-/**
  * Enhance what the page has.
  */
 export function init() {
 	document.querySelectorAll(TREND_SELECTOR).forEach(initTrend);
-	document.querySelectorAll(PERIOD_SELECTOR).forEach(initPeriod);
 }

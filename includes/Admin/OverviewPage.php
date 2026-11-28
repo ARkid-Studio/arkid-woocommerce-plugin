@@ -89,9 +89,9 @@ class OverviewPage {
 		$health  = new Health( $this->account, $this->states, $this->matches );
 
 		// Each source is asked on its own, and what fails is left out and said so.
-		$embeds = $missing ? null : $this->account->embeds();
-		$stats  = null === $embeds ? null : $this->account->stats( $days );
-		$hint   = null === $embeds ? null : $health->matches();
+		$embeds  = $missing ? null : $this->account->embeds();
+		$stats   = null === $embeds ? null : $this->account->stats( $days );
+		$matches = null === $embeds ? null : $health->matches();
 
 		?>
 		<div class="wrap arkid-catalogue-link__overview">
@@ -104,12 +104,12 @@ class OverviewPage {
 			<?php
 			PageTabs::print( self::MENU_SLUG );
 			$this->print_connection_problem( $missing, $embeds );
-			$this->print_band( $health, $missing, null === $embeds ? null : count( $embeds ), $hint );
-			$this->print_steps( $health, null !== $embeds, $hint );
+			$this->print_band( $health, $missing, null === $embeds ? null : count( $embeds ), $matches );
+			$this->print_steps( $health, null !== $embeds, $matches, null === $embeds ? null : count( $embeds ) );
 
 			if ( null !== $embeds ) {
 				$this->print_period_form( $days );
-				$this->print_source_problems( null === $stats, null === $hint );
+				$this->print_source_problems( null === $stats, null === $matches );
 				$this->print_cards( $stats, $embeds, $health );
 			} elseif ( $health->attention() > 0 ) {
 				// The shop's own counts do not need ARkid.
@@ -220,14 +220,16 @@ class OverviewPage {
 	/**
 	 * The checklist, until every step is done.
 	 */
-	private function print_steps( Health $health, bool $connected, ?MatchResult $matches ): void {
+	private function print_steps( Health $health, bool $connected, ?MatchResult $matches, ?int $viewers ): void {
 		$steps = new SetupSteps(
 			$connected,
 			$this->options->default_position(),
 			$this->options->has_position(),
 			$health->live(),
 			null === $matches ? null : count( $matches->ids ),
-			null !== $matches && $matches->truncated
+			null !== $matches && $matches->truncated,
+			false,
+			$viewers
 		);
 
 		if ( ! $steps->is_complete() ) {

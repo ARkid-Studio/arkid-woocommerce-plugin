@@ -33,6 +33,7 @@ final class SetupSteps {
 	 * @param int|null $matches           How many products without a viewer may have a match; null when that was not worked out.
 	 * @param bool     $matches_truncated Whether there may be more matches than `$matches`.
 	 * @param bool     $on_settings       Whether the card is on the settings tab itself, where the key and the position are a click away.
+	 * @param int|null $viewers           How many viewers the account has; null when that is not known.
 	 */
 	public function __construct(
 		private readonly bool $connected,
@@ -41,7 +42,8 @@ final class SetupSteps {
 		private readonly int $live,
 		private readonly ?int $matches = null,
 		private readonly bool $matches_truncated = false,
-		private readonly bool $on_settings = false
+		private readonly bool $on_settings = false,
+		private readonly ?int $viewers = null
 	) {}
 
 	/**
@@ -134,6 +136,16 @@ final class SetupSteps {
 	}
 
 	private function link_text(): string {
+		// With nothing to link, the first thing to do is in ARkid.
+		if ( 0 === $this->viewers && 0 === $this->live ) {
+			return esc_html__( 'Your ARkid account has no viewers yet. Create one in ARkid, then link it to a product.', 'arkid-catalogue-link' ) . sprintf(
+				' <a href="%1$s" target="_blank" rel="noopener">%2$s<span class="screen-reader-text"> %3$s</span></a>',
+				esc_url( ApiStatus::CATALOGUE_URL ),
+				esc_html__( 'Open ARkid', 'arkid-catalogue-link' ),
+				esc_html__( '(opens in a new tab)', 'arkid-catalogue-link' )
+			);
+		}
+
 		$text = esc_html(
 			sprintf(
 				/* translators: %s: how many products show a viewer */

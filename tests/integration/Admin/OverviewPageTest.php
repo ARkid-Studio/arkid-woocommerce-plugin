@@ -557,6 +557,16 @@ final class OverviewPageTest extends OverviewTestCase {
 		$this->assertSame( 1, substr_count( $html, '>To do<' ), 'where viewers appear was never chosen' );
 	}
 
+	public function test_an_account_without_viewers_starts_with_making_one(): void {
+		$this->stub_overview();
+
+		$html = $this->page_text();
+
+		$this->assertStringContainsString( 'Your ARkid account has no viewers yet.', $html );
+		$this->assertStringContainsString( '0 viewers in your ARkid account', $html );
+		$this->assertStringContainsString( 'No product shows a viewer yet', $html );
+	}
+
 	public function test_the_steps_go_away_when_every_one_is_done(): void {
 		update_option(
 			Options::OPTION_KEY,

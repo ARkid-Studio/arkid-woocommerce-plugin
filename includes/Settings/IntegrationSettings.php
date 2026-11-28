@@ -285,7 +285,8 @@ class IntegrationSettings extends \WC_Integration {
 			( new ProductStates() )->live_count( null === $state['embeds'] ? null : array_map( static fn( EmbedDto $embed ): string => $embed->embed_id, $state['embeds'] ) ),
 			null,
 			false,
-			true
+			true,
+			null === $state['embeds'] ? null : count( $state['embeds'] )
 		);
 
 		return '<tr valign="top"><td colspan="2" class="forminp">' . $steps->render() . '</td></tr>';

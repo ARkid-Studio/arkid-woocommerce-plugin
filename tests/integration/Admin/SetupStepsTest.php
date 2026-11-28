@@ -75,6 +75,23 @@ final class SetupStepsTest extends TestCase {
 		$this->assertStringContainsString( '2,000+ more may have a viewer', $cut );
 	}
 
+	public function test_an_account_without_viewers_is_told_where_to_make_one(): void {
+		$html = html_entity_decode( ( new SetupSteps( true, 'below_product', true, 0, null, false, false, 0 ) )->render(), ENT_QUOTES );
+
+		$this->assertStringContainsString( 'Your ARkid account has no viewers yet. Create one in ARkid, then link it to a product.', $html );
+		$this->assertStringContainsString( 'href="https://catalogue.arkid.app/"', $html );
+		$this->assertStringContainsString( 'target="_blank" rel="noopener"', $html );
+		$this->assertStringNotContainsString( 'Open the products', $html );
+	}
+
+	public function test_that_is_only_said_where_it_is_known_and_where_nothing_is_live(): void {
+		$unknown = ( new SetupSteps( true, 'below_product', true, 0 ) )->render();
+		$this->assertStringNotContainsString( 'no viewers yet', $unknown, 'not knowing is not none' );
+
+		$some = ( new SetupSteps( true, 'below_product', true, 2, null, false, false, 0 ) )->render();
+		$this->assertStringNotContainsString( 'no viewers yet', $some, 'products that show a viewer say that it exists' );
+	}
+
 	public function test_a_person_who_may_not_open_the_settings_gets_no_link_to_them(): void {
 		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'editor' ) ) );
 

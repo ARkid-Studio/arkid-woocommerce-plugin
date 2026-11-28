@@ -169,6 +169,13 @@ final class IntegrationSettingsStatusTest extends TestCase {
 		$this->assertStringContainsString( 'href="#woocommerce_arkid-catalogue-link_default_position"', $html, 'the field is on this page' );
 	}
 
+	public function test_an_account_without_viewers_is_told_where_to_make_one(): void {
+		update_option( Options::OPTION_KEY, array( 'api_key' => 'good-key' ) );
+		$this->stub_http( '/api/ecom/embed', array( 'data' => array() ) );
+
+		$this->assertStringContainsString( 'Your ARkid account has no viewers yet.', $this->settings_html() );
+	}
+
 	public function test_a_product_whose_viewer_the_account_does_not_list_is_not_counted_as_showing_one(): void {
 		update_option( Options::OPTION_KEY, array( 'api_key' => 'good-key' ) );
 		$this->stub_http( '/api/ecom/embed', array( 'data' => array( $this->embed_payload( 'other' ) ) ) );

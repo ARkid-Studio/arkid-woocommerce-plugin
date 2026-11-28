@@ -233,6 +233,13 @@ rm -rf /var/www/html/wp-content/plugins/ac-check /tmp/ac
 
 One warning is expected: `load_plugin_textdomain` (see below).
 
+A second one means that the Description tab of `readme.txt` has grown too long
+("The Description section is too long and was truncated"). WordPress.org's parser
+counts **words**, at most 2,500, and folds every section it does not know into the
+Description: **External services** and **Source code** count with it (about 2,460
+today). Put new explanations in the FAQ, whose limit is 5,000 words, and keep the
+External services text to what is sent and when.
+
 ## WordPress.org listing assets
 
 The screenshots, icon and banner on the plugin page are generated, not

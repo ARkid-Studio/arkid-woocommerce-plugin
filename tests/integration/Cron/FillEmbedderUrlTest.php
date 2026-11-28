@@ -93,8 +93,10 @@ final class FillEmbedderUrlTest extends TestCase {
 	 * @param mixed                $message
 	 * @param mixed                $level
 	 * @param array<string, mixed> $context
+	 *
+	 * @return null Nothing: WooCommerce then writes no line to the files of the test site.
 	 */
-	public function catch_log( $message, $level, $context ): null {
+	public function catch_log( $message, $level, $context ) {
 		$line = array(
 			'level'   => is_string( $level ) ? $level : '',
 			'message' => is_string( $message ) ? $message : '',
@@ -404,29 +406,27 @@ final class FillEmbedderUrlTest extends TestCase {
 		$this->assertSame( array(), $this->sent );
 	}
 
-	public function test_the_environment_type_of_the_site_decides(): void {
-		// WordPress reads the environment of a site once, unless it runs its own
-		// tests, which this is allowed to say.
-		if ( ! defined( 'WP_RUN_CORE_TESTS' ) ) {
-			define( 'WP_RUN_CORE_TESTS', true );
-		}
-		$this->assertSame( 'production', wp_get_environment_type(), 'The default of WordPress.' );
+	/**
+	 * WordPress reads the environment of a site once per process, so a test cannot
+	 * move it to another; what it can check is that the answer of
+	 * `wp_get_environment_type()` is what is looked for in the list.
+	 */
+	public function test_the_environment_type_of_the_site_is_looked_for_in_the_list(): void {
+		$this->assertSame( 'production', wp_get_environment_type(), 'The default of WordPress, which is what a site is until it says otherwise.' );
 		$this->assertTrue( FillEmbedderUrl::is_production_site() );
 
-		$previous = getenv( 'WP_ENVIRONMENT_TYPE' );
-		putenv( 'WP_ENVIRONMENT_TYPE=staging' ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.runtime_configuration_putenv -- The test is about what the environment says.
-		try {
-			$this->assertSame( 'staging', wp_get_environment_type() );
-			$this->assertFalse( FillEmbedderUrl::is_production_site() );
+		add_filter( 'arkid_catalogue_link_embedder_url_environments', static fn(): array => array( 'staging', 'development' ) );
+		$this->assertFalse( FillEmbedderUrl::is_production_site() );
 
-			$this->turn_on();
-			$product_id = $this->product();
-			$this->worker()->fill( $product_id );
-			$this->assertSame( array(), $this->sent );
-		} finally {
-			// Put back. Unsetting it would leave WordPress with the last value it read.
-			putenv( 'WP_ENVIRONMENT_TYPE=' . ( false === $previous ? 'production' : $previous ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.runtime_configuration_putenv -- Put back.
-		}
+		// A site may allow the type it is, whatever it is called.
+		remove_all_filters( 'arkid_catalogue_link_embedder_url_environments' );
+		add_filter( 'arkid_catalogue_link_embedder_url_environments', static fn(): array => array( wp_get_environment_type() ) );
+		$this->assertTrue( FillEmbedderUrl::is_production_site() );
+
+		// What is not a name is not an environment.
+		remove_all_filters( 'arkid_catalogue_link_embedder_url_environments' );
+		add_filter( 'arkid_catalogue_link_embedder_url_environments', static fn(): array => array( 0, null, array( 'production' ) ) );
+		$this->assertFalse( FillEmbedderUrl::is_production_site() );
 	}
 
 	/**

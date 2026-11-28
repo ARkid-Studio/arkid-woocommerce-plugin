@@ -2,9 +2,8 @@
  * Internal dependencies
  */
 import { buildColorDots } from '../color-dots';
+import { FLUSH_EVENT, SAVED_EVENT } from '../events';
 import {
-	FLUSH_EVENT,
-	SAVED_EVENT,
 	flushAll,
 	init as initDotsEditor,
 	readColors,

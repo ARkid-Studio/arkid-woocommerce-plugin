@@ -81,7 +81,10 @@ test.describe('Colour dots', () => {
 		page,
 	}) => {
 		await page.goto(VIEWERS);
-		const colors = page.locator('#the-list tr').first().locator('.column-colors');
+		const colors = page
+			.locator('#the-list tr')
+			.first()
+			.locator('.column-colors');
 
 		await dot(colors, 'Moon Graphite', false).click();
 
@@ -111,7 +114,10 @@ test.describe('Colour dots', () => {
 		page,
 	}) => {
 		await page.goto(VIEWERS);
-		const colors = page.locator('#the-list tr').first().locator('.column-colors');
+		const colors = page
+			.locator('#the-list tr')
+			.first()
+			.locator('.column-colors');
 
 		await dot(colors, 'Moon Graphite', false).click();
 		await dot(colors, 'Copper Terra', true).click();
@@ -131,7 +137,10 @@ test.describe('Colour dots', () => {
 
 	test('the last colour cannot be hidden', async ({ page }) => {
 		await page.goto(VIEWERS);
-		const colors = page.locator('#the-list tr').first().locator('.column-colors');
+		const colors = page
+			.locator('#the-list tr')
+			.first()
+			.locator('.column-colors');
 
 		await dot(colors, 'Copper Terra', true).click();
 
@@ -148,7 +157,10 @@ test.describe('Colour dots', () => {
 	}) => {
 		wp(['option', 'update', 'arkid_e2e_put', '503']);
 		await page.goto(VIEWERS);
-		const colors = page.locator('#the-list tr').first().locator('.column-colors');
+		const colors = page
+			.locator('#the-list tr')
+			.first()
+			.locator('.column-colors');
 
 		await dot(colors, 'Moon Graphite', false).click();
 		await expect(dot(colors, 'Moon Graphite', true)).toBeVisible();
@@ -169,7 +181,10 @@ test.describe('Colour dots', () => {
 	}) => {
 		wp(['option', 'update', 'arkid_e2e_put', '422']);
 		await page.goto(VIEWERS);
-		const colors = page.locator('#the-list tr').first().locator('.column-colors');
+		const colors = page
+			.locator('#the-list tr')
+			.first()
+			.locator('.column-colors');
 
 		await dot(colors, 'Moon Graphite', false).click();
 
@@ -181,7 +196,10 @@ test.describe('Colour dots', () => {
 
 	test('the keyboard toggles a colour', async ({ page }) => {
 		await page.goto(VIEWERS);
-		const colors = page.locator('#the-list tr').first().locator('.column-colors');
+		const colors = page
+			.locator('#the-list tr')
+			.first()
+			.locator('.column-colors');
 		const graphite = dot(colors, 'Moon Graphite', false);
 
 		await graphite.focus();
@@ -195,7 +213,10 @@ test.describe('Colour dots', () => {
 		page,
 	}) => {
 		await page.goto(VIEWERS);
-		const colors = page.locator('#the-list tr').first().locator('.column-colors');
+		const colors = page
+			.locator('#the-list tr')
+			.first()
+			.locator('.column-colors');
 
 		await dot(colors, 'Moon Graphite', false).click();
 		// Gone before the 800 ms are over.
@@ -211,7 +232,9 @@ test.describe('Colour dots', () => {
 		await page.goto(PRODUCTS);
 		const chair = page
 			.locator('#the-list tr')
-			.filter({ has: page.getByRole('link', { name: 'E2E Chair', exact: true }) })
+			.filter({
+				has: page.getByRole('link', { name: 'E2E Chair', exact: true }),
+			})
 			.locator('.column-arkid');
 		const stool = page
 			.locator('#the-list tr')
@@ -255,7 +278,10 @@ test.describe('Colour dots', () => {
 	}) => {
 		wp(['option', 'update', 'arkid_e2e_look', '{"can_edit":false}']);
 		await page.goto(VIEWERS);
-		const colors = page.locator('#the-list tr').first().locator('.column-colors');
+		const colors = page
+			.locator('#the-list tr')
+			.first()
+			.locator('.column-colors');
 
 		await expect(
 			colors.getByRole('img', { name: 'Copper Terra: shown' })

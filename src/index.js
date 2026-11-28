@@ -8,7 +8,8 @@
  *    picker's results, and colour dots under the selected viewer.
  *  - Colour dots that are buttons, for whoever may change a viewer: a click
  *    shows or hides the colour and is saved to ARkid.
- *  - The viewer preview dialog of the Viewers list and the product meta box.
+ *  - The viewer preview dialog of the Viewers list and the product meta box,
+ *    and the "Edit look" button beside it (the dialog is `admin/look/`).
  *  - Link, change and unlink a viewer from the Products list.
  *  - The Overview's trend toggle and period form.
  */
@@ -107,6 +108,7 @@ function bindEmbedPicker() {
 				updatePreview($select, embed?.image || '');
 				updateColors($select, embed);
 				updatePreviewButton($select, embed);
+				updateLookButton($select, embed);
 				toggleRemoveButton($select, true);
 			});
 
@@ -120,6 +122,7 @@ function bindEmbedPicker() {
 					updatePreview($select, '');
 					updateColors($select, null);
 					updatePreviewButton($select, null);
+					updateLookButton($select, null);
 					toggleRemoveButton($select, false);
 				}
 			});
@@ -201,6 +204,34 @@ function updatePreviewButton($select, embed) {
 	);
 	button.setAttribute('data-edit-url', embed.edit_url || '');
 	button.setAttribute('data-analytics-url', embed.analytics_url || '');
+	button.hidden = false;
+}
+
+/**
+ * Point the "Edit look" button at the selected viewer, or hide it.
+ *
+ * @param {Object}      $select The picker, as a jQuery object.
+ * @param {Object|null} embed   The viewer's REST payload.
+ */
+function updateLookButton($select, embed) {
+	const button = $select
+		.closest('.arkid-catalogue-link__metabox')
+		.find('.arkid-catalogue-link__edit-look')[0];
+	if (!button) {
+		return;
+	}
+	if (!embed || !embed.embed_id || !config.canWrite) {
+		['embed-id', 'product-name'].forEach((name) =>
+			button.removeAttribute(`data-${name}`)
+		);
+		button.hidden = true;
+		return;
+	}
+	button.setAttribute('data-embed-id', embed.embed_id);
+	button.setAttribute(
+		'data-product-name',
+		`${embed.brand_name || ''} ${embed.product_name || ''}`.trim()
+	);
 	button.hidden = false;
 }
 

@@ -19,6 +19,9 @@ class Assets {
 
 	private const HANDLE = 'arkid-catalogue-link-admin';
 
+	/** The script and the style of the dialog that edits a viewer's look. */
+	private const LOOK_HANDLE = 'arkid-catalogue-link-look';
+
 	/**
 	 * Whether the screen being built opens viewer previews, and so needs the dialog.
 	 *
@@ -99,6 +102,81 @@ class Assets {
 		$this->needs_link_dialog    = 'edit.php' === $hook_suffix && ProductListActions::is_active();
 
 		wp_localize_script( self::HANDLE, 'arkidCatalogueLinkAdmin', $this->script_data() );
+
+		$this->enqueue_look( $hook_suffix );
+	}
+
+	/**
+	 * The dialog that edits a viewer's look: a React script of its own, with the
+	 * stylesheet of the components it is made of.
+	 *
+	 * Only on the screens that have an "Edit look" button, and only for someone who
+	 * may change viewers. Every other screen of wp-admin, and the Overview and the
+	 * settings of the plugin itself, carry nothing of it. The dialog is not mounted
+	 * until a button is clicked, so the page only pays for the files.
+	 */
+	private function enqueue_look( string $hook_suffix ): void {
+		if ( ! $this->has_look_button( $hook_suffix ) || ! Capabilities::can_write() ) {
+			return;
+		}
+
+		$asset_path = ARKID_CATALOGUE_LINK_PATH . 'build/admin-look.asset.php';
+		if ( ! file_exists( $asset_path ) ) {
+			return;
+		}
+
+		/** @var array{dependencies: array<int, non-empty-string>, version: string} $asset */
+		$asset = require $asset_path;
+
+		// WordPress registers it with the block editor's packages; `wp-components`
+		// is not on a classic screen unless something asks for it.
+		wp_enqueue_style( 'wp-components' );
+
+		wp_enqueue_style(
+			self::LOOK_HANDLE,
+			ARKID_CATALOGUE_LINK_URL . 'build/admin-look.css',
+			array( 'wp-components' ),
+			$asset['version']
+		);
+		wp_style_add_data( self::LOOK_HANDLE, 'rtl', 'replace' );
+
+		wp_enqueue_script(
+			self::LOOK_HANDLE,
+			ARKID_CATALOGUE_LINK_URL . 'build/admin-look.js',
+			// The admin script first: it prints the settings the dialog reads.
+			array_values( array_unique( array_merge( $asset['dependencies'], array( self::HANDLE ) ) ) ),
+			$asset['version'],
+			true
+		);
+
+		// The strings of a script that WordPress loads come from a JSON file of its
+		// own, named after the md5 of the script's path in the plugin
+		// (`build/admin-look.js`), which `wp i18n make-json` writes for every .po file
+		// that cites that path. Moving the entry breaks that name, and with it the
+		// translations: `AssetsTest` checks it.
+		wp_set_script_translations( self::LOOK_HANDLE, 'arkid-catalogue-link', ARKID_CATALOGUE_LINK_PATH . 'languages' );
+	}
+
+	/**
+	 * The screens with an "Edit look" button: the viewers list, the Products list
+	 * and the product edit screen.
+	 */
+	private function has_look_button( string $hook_suffix ): bool {
+		if ( 'woocommerce_page_' . ViewersPage::MENU_SLUG === $hook_suffix ) {
+			return true;
+		}
+
+		if ( $this->is_products_list( $hook_suffix ) ) {
+			return true;
+		}
+
+		if ( in_array( $hook_suffix, array( 'post.php', 'post-new.php' ), true ) ) {
+			$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+
+			return null !== $screen && 'product' === $screen->post_type;
+		}
+
+		return false;
 	}
 
 	/**

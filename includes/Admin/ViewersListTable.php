@@ -655,6 +655,10 @@ class ViewersListTable extends \WP_List_Table {
 				esc_html__( 'Preview', 'arkid-catalogue-link' )
 			);
 		}
+		$look = LookButton::button( $item->embed_id, trim( $item->brand_name . ' ' . $item->product_name ) );
+		if ( '' !== $look ) {
+			$links[] = $look;
+		}
 		$edit_url = Url::https( $item->edit_url );
 		if ( '' !== $edit_url ) {
 			$links[] = sprintf(

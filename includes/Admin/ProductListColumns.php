@@ -172,6 +172,10 @@ final class ProductListColumns {
 		}
 		if ( null !== $embed ) {
 			$html .= ColorDots::render( $embed, Capabilities::can_write() );
+			$look  = LookButton::button( $embed->embed_id, trim( $embed->brand_name . ' ' . $embed->product_name ) );
+			if ( '' !== $look ) {
+				$html .= ' ' . $look;
+			}
 		}
 
 		return $html . '</div></div>';

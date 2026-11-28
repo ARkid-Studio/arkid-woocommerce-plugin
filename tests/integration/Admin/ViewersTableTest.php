@@ -657,8 +657,10 @@ final class ViewersTableTest extends TestCase {
 
 		foreach ( array( $table->column_product_name( $embed ), $table->column_image( $embed ), $table->column_actions( $embed ) ) as $html ) {
 			$this->assertStringNotContainsString( 'data-embed-url', $html );
-			$this->assertStringNotContainsString( '<button', $html );
+			$this->assertStringNotContainsString( 'arkid-catalogue-link__preview', $html );
 		}
+		$this->assertStringNotContainsString( '<button', $table->column_product_name( $embed ) );
+		$this->assertStringNotContainsString( '<button', $table->column_image( $embed ) );
 		$this->assertStringContainsString( 'Product 1', $table->column_product_name( $embed ), 'The name is still shown.' );
 		$this->assertStringContainsString( 'Edit', $table->column_actions( $embed ), 'The links into ARkid stay.' );
 	}

@@ -19,16 +19,12 @@
  */
 import { ColorSaver, colorsOf } from './color-saver';
 import { buildColorDots, setDotState } from './color-dots';
+import { FLUSH_EVENT, SAVED_EVENT } from './events';
 import { announce, showNotice } from './list-notice';
 import { request } from './rest';
 
 export const DOTS_SELECTOR = '.arkid-catalogue-link__dots';
 export const DOT_SELECTOR = '.arkid-catalogue-link__dot[data-interactive]';
-
-/** Sent on `document` by whoever is about to read a viewer: its detail's `pending` list takes the promises to wait for. */
-export const FLUSH_EVENT = 'arkid-catalogue-link:flush';
-/** Sent on `document` once a viewer was saved elsewhere: its detail's `embed` is what the route answered. */
-export const SAVED_EVENT = 'arkid-catalogue-link:embed-saved';
 
 /** The savers, by lower-case viewer id. */
 const savers = new Map();

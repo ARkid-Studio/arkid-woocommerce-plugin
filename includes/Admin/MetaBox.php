@@ -78,6 +78,7 @@ class MetaBox {
 		$position_options = $this->position_choices();
 		$embed            = null !== $lookup ? $lookup->embed : null;
 		$preview          = $this->preview_attributes( $post->ID, $embed );
+		$look             = null === $embed ? '' : LookButton::attributes( $embed->embed_id, trim( $embed->brand_name . ' ' . $embed->product_name ) );
 		$problem          = $this->key_problem( $lookup );
 
 		if ( ! Capabilities::can_write( $post->ID ) ) {
@@ -129,6 +130,14 @@ class MetaBox {
 					<?php echo '' !== $preview ? $preview : 'hidden'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped attribute by attribute in preview_attributes(). ?>
 				>
 					<?php esc_html_e( 'Preview', 'arkid-catalogue-link' ); ?>
+				</button>
+				<button
+					type="button"
+					class="button-link arkid-catalogue-link__edit-look"
+					aria-haspopup="dialog"
+					<?php echo '' !== $look ? $look : 'hidden'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped attribute by attribute in LookButton::attributes(). ?>
+				>
+					<?php echo esc_html( LookButton::label() ); ?>
 				</button>
 				<button
 					type="button"

@@ -25,6 +25,9 @@ final class AssetsTest extends TestCase {
 		remove_all_filters( 'arkid_catalogue_link_write_capability' );
 		wp_dequeue_script( 'arkid-catalogue-link-admin' );
 		wp_dequeue_style( 'arkid-catalogue-link-admin' );
+		wp_dequeue_script( 'arkid-catalogue-link-look' );
+		wp_dequeue_style( 'arkid-catalogue-link-look' );
+		wp_dequeue_style( 'wp-components' );
 		unset( $GLOBALS['hook_suffix'] );
 		set_current_screen( 'front' );
 		parent::tear_down();
@@ -104,8 +107,8 @@ final class AssetsTest extends TestCase {
 	 * them are only checked where that has been done.
 	 */
 	private function enqueue_on( string $screen, string $hook_suffix ): Assets {
-		if ( ! file_exists( ARKID_CATALOGUE_LINK_PATH . 'build/index.asset.php' ) ) {
-			$this->markTestSkipped( 'The admin script is not built (npm run build).' );
+		if ( ! file_exists( ARKID_CATALOGUE_LINK_PATH . 'build/index.asset.php' ) || ! file_exists( ARKID_CATALOGUE_LINK_PATH . 'build/admin-look.asset.php' ) ) {
+			$this->markTestSkipped( 'The admin scripts are not built (npm run build).' );
 		}
 		set_current_screen( $screen );
 		$GLOBALS['hook_suffix'] = $hook_suffix;
@@ -247,5 +250,124 @@ final class AssetsTest extends TestCase {
 
 		$this->assertIsArray( $i18n );
 		$this->assertSame( 'Showing %s.', $i18n['showingSeries'] );
+	}
+
+	// ---- The dialog that edits a viewer's look ---------------------------------
+
+	/**
+	 * @return array<string, array{0: string, 1: string}>
+	 */
+	public static function screens_with_the_look_button(): array {
+		return array(
+			'the viewers list'      => array( 'woocommerce_page_arkid-viewers', 'woocommerce_page_arkid-viewers' ),
+			'the Products list'     => array( 'edit-product', 'edit.php' ),
+			'the product edit screen' => array( 'product', 'post.php' ),
+			'a new product'         => array( 'product', 'post-new.php' ),
+		);
+	}
+
+	/**
+	 * @dataProvider screens_with_the_look_button
+	 */
+	public function test_the_look_dialog_is_loaded_on_the_screens_that_open_it( string $screen, string $hook_suffix ): void {
+		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+
+		$this->enqueue_on( $screen, $hook_suffix );
+
+		$this->assertTrue( wp_script_is( 'arkid-catalogue-link-look', 'enqueued' ) );
+		$this->assertTrue( wp_style_is( 'arkid-catalogue-link-look', 'enqueued' ) );
+		$this->assertTrue( wp_style_is( 'wp-components', 'enqueued' ), 'The controls need the stylesheet of the components, which a classic screen does not load.' );
+		$deps = wp_scripts()->registered['arkid-catalogue-link-look']->deps;
+		$this->assertContains( 'wp-components', $deps );
+		$this->assertContains( 'wp-api-fetch', $deps );
+		$this->assertContains( 'wp-i18n', $deps );
+		$this->assertContains( 'arkid-catalogue-link-admin', $deps, 'The settings it reads are printed with the admin script.' );
+		$this->assertSame( 'replace', wp_styles()->get_data( 'arkid-catalogue-link-look', 'rtl' ) );
+	}
+
+	public function test_the_overview_and_the_settings_carry_nothing_of_the_look_dialog(): void {
+		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+
+		$this->enqueue_on( 'woocommerce_page_arkid-overview', 'woocommerce_page_arkid-overview' );
+
+		$this->assertTrue( wp_script_is( 'arkid-catalogue-link-admin', 'enqueued' ) );
+		$this->assertFalse( wp_script_is( 'arkid-catalogue-link-look', 'enqueued' ) );
+		$this->assertFalse( wp_style_is( 'wp-components', 'enqueued' ) );
+	}
+
+	public function test_the_look_dialog_is_not_loaded_for_someone_who_may_not_change_viewers(): void {
+		add_filter( 'arkid_catalogue_link_write_capability', static fn(): string => 'manage_options' );
+		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+
+		$this->enqueue_on( 'woocommerce_page_arkid-viewers', 'woocommerce_page_arkid-viewers' );
+
+		$this->assertTrue( wp_script_is( 'arkid-catalogue-link-admin', 'enqueued' ), 'They still see the list.' );
+		$this->assertFalse( wp_script_is( 'arkid-catalogue-link-look', 'enqueued' ) );
+		$this->assertFalse( wp_style_is( 'wp-components', 'enqueued' ) );
+	}
+
+	public function test_the_look_dialog_is_not_loaded_on_the_list_of_another_post_type(): void {
+		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+
+		$this->enqueue_on( 'edit-post', 'edit.php' );
+
+		$this->assertFalse( wp_script_is( 'arkid-catalogue-link-look', 'enqueued' ) );
+	}
+
+	/**
+	 * WordPress looks for the strings of a script in a JSON file named after the
+	 * md5 of the script's path in the plugin; `wp i18n make-json` writes it for the
+	 * path a string is cited at in the .po file, `build/admin-look.js`. If the
+	 * entry moves, no translation is ever found, and nothing else says so.
+	 */
+	public function test_the_strings_of_the_look_dialog_are_found_by_the_md5_of_its_path(): void {
+		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$this->enqueue_on( 'woocommerce_page_arkid-viewers', 'woocommerce_page_arkid-viewers' );
+
+		$script = wp_scripts()->registered['arkid-catalogue-link-look'];
+		$this->assertSame( 'build/admin-look.js', substr( (string) $script->src, strlen( ARKID_CATALOGUE_LINK_URL ) ), 'The path that the file name of the translations is made of.' );
+		$this->assertSame( 'arkid-catalogue-link', $script->textdomain );
+		$this->assertSame(
+			ARKID_CATALOGUE_LINK_PATH . 'languages',
+			$script->translations_path,
+			'A path of the plugin, so that its own files are found before WordPress.org\'s.'
+		);
+
+		$dir = trailingslashit( get_temp_dir() ) . 'arkid-look-' . wp_generate_password( 8, false );
+		wp_mkdir_p( $dir );
+		$file = $dir . '/arkid-catalogue-link-de_DE-' . md5( 'build/admin-look.js' ) . '.json';
+		file_put_contents( // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- A scratch file of the test.
+			$file,
+			(string) wp_json_encode(
+				array(
+					'translation-revision-date' => '2026-01-01 00:00+0000',
+					'generator'                 => 'test',
+					'domain'                    => 'messages',
+					'locale_data'               => array(
+						'messages' => array(
+							''       => array(
+								'domain'       => 'messages',
+								'lang'         => 'de_DE',
+								'plural-forms' => 'nplurals=2; plural=n != 1;',
+							),
+							'Saved.' => array( 'Gespeichert.' ),
+						),
+					),
+				)
+			)
+		);
+
+		// Where a merchant has it: a folder of the plugin below wp-content/plugins. The
+		// checkout the tests run from may be anywhere.
+		$script->src = content_url( 'plugins/arkid-catalogue-link/build/admin-look.js' ) . '?ver=1';
+
+		switch_to_locale( 'de_DE' );
+		$translations = load_script_textdomain( 'arkid-catalogue-link-look', 'arkid-catalogue-link', $dir );
+		restore_current_locale();
+		unlink( $file );
+		rmdir( $dir );
+
+		$this->assertIsString( $translations );
+		$this->assertStringContainsString( 'Gespeichert.', $translations );
 	}
 }

@@ -1,0 +1,142 @@
+// The dialog that edits a viewer's look. The controls are WordPress's own
+// (`wp-components`); these rules only lay them out.
+
+.arkid-catalogue-link__look-modal {
+
+	// As wide as its two columns need, and never wider than the screen.
+	&.components-modal__frame {
+		max-inline-size: min(960px, 100vw - 32px);
+	}
+
+	.description {
+		margin: 0;
+		color: #50575e;
+		font-size: 13px;
+	}
+}
+
+.arkid-catalogue-link__look {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 24px;
+
+	@media (min-width: 783px) {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	}
+}
+
+.arkid-catalogue-link__look-form {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	min-inline-size: 0;
+}
+
+.arkid-catalogue-link__look-fields {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.arkid-catalogue-link__look-colors {
+	margin: 0;
+	padding: 0;
+	border: 0;
+
+	legend {
+		margin-block-end: 8px;
+		padding: 0;
+		font-weight: 600;
+	}
+
+	ul {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	li {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin: 0;
+	}
+
+	p {
+		margin: 8px 0 0;
+	}
+}
+
+.arkid-catalogue-link__look-pair {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 16px;
+}
+
+.arkid-catalogue-link__look-color {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	min-inline-size: 0;
+
+	.components-base-control {
+		flex: 1;
+		min-inline-size: 0;
+	}
+
+	// Beside the field, level with its input and not with its label.
+	.component-color-indicator {
+		flex: none;
+		margin-block-start: 36px;
+	}
+}
+
+// The words of a field that is wrong: in words, so that they do not depend on
+// their colour.
+.arkid-catalogue-link__look-error {
+	color: #cc1818;
+
+	&::before {
+		content: "! ";
+		font-weight: 700;
+	}
+}
+
+.arkid-catalogue-link__look-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.arkid-catalogue-link__look-loading,
+.arkid-catalogue-link__look-preview-status {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+}
+
+.arkid-catalogue-link__look-preview {
+	min-inline-size: 0;
+
+	h3 {
+		margin: 0 0 8px;
+		font-size: 14px;
+	}
+
+	.description {
+		margin-block-start: 8px;
+	}
+}
+
+.arkid-catalogue-link__look-preview-frame {
+	display: block;
+	inline-size: 100%;
+	block-size: 420px;
+	border: 1px solid #c3c4c7;
+	border-radius: 2px;
+	background: #f6f7f7;
+}

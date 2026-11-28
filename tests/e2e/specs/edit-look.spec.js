@@ -529,7 +529,19 @@ test.describe('Edit look', () => {
 			1
 		);
 
+		// The Overview has the "Add viewer" button, which opens the dialog that
+		// creates a viewer: the same script, mounted only when it is pressed.
 		await page.goto('/wp-admin/admin.php?page=arkid-overview');
+		await expect(
+			page.locator('script[src*="arkid-catalogue-link/build/index.js"]')
+		).toHaveCount(1);
+		await expect(page.locator('script[src*="admin-look"]')).toHaveCount(1);
+		await expect(page.locator('.components-modal__frame')).toHaveCount(0);
+
+		// The settings of the plugin have no such button.
+		await page.goto(
+			'/wp-admin/admin.php?page=wc-settings&tab=integration&section=arkid-catalogue-link'
+		);
 		await expect(
 			page.locator('script[src*="arkid-catalogue-link/build/index.js"]')
 		).toHaveCount(1);

@@ -167,6 +167,11 @@ final class LookRoutes {
 	private static function input( array $fields ): EmbedInput {
 		$text     = static fn( string $field ): ?string => isset( $fields[ $field ] ) ? ( is_string( $fields[ $field ] ) ? $fields[ $field ] : '' ) : null;
 		$variants = $fields['variants'] ?? null;
+		// WordPress reads a list given as text ("a,b", as a form or a query sends it)
+		// as the list it names, after the check of the arguments: check it as that.
+		if ( is_string( $variants ) ) {
+			$variants = wp_parse_list( $variants );
+		}
 
 		return new EmbedInput(
 			color_a:     $text( 'color_a' ),

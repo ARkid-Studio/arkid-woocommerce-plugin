@@ -401,6 +401,8 @@ final class LookRoutesTest extends TestCase {
 			'a variant that is no id'   => array( array( 'variants' => array( 'red' ) ), 'variants' ),
 			'a variant that is a number' => array( array( 'variants' => array( 7 ) ), 'variants' ),
 			'a colour twice'            => array( array( 'variants' => array( self::RED, strtoupper( self::RED ) ) ), 'variants' ),
+			'colours as text that are no ids' => array( array( 'variants' => 'red,green' ), 'variants' ),
+			'colours as empty text'     => array( array( 'variants' => '' ), 'variants' ),
 		);
 	}
 

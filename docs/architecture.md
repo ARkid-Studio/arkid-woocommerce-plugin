@@ -14,6 +14,8 @@ Products list actions ─REST──▶ …/products/{id}/link | unlink   (no API
         │                     unlink; one GET of the viewer to link)
         │                     (manage_woocommerce, writes also the filterable
         │                      write capability; the API key never leaves the server)
+colour dots, Edit look ─REST─▶ …/embeds/{id} (POST|PUT|PATCH) ──▶ GET, then PUT, of
+        │                     the viewer; …/environments           the viewer at ARkid
         ▼ save_post_product
 post meta snapshot  ─────────────────────────▶ Renderer / gallery injectors
   _arkid_embed_id                                (zero API calls per page view)
@@ -119,6 +121,7 @@ Products list, and any script that calls the REST routes. They share one writer.
   | See the ARkid parts of the Products list, preview a viewer | `manage_woocommerce` |
   | Read the viewers, brands and one viewer (the picker) | `manage_woocommerce`, or the write capability |
   | Link, change, unlink, set the position (meta box, Products list, REST) | the write capability and `edit_post` on that product |
+  | Change a viewer's colours, background colours or environment (colour dots, Edit look, REST) | the write capability; no product, since a viewer is shared by every product that shows it |
 
   Someone who may edit the product but not write sees the meta box read-only, and
   `MetaBox::save()` returns before it reads the form, so a forged form changes
@@ -134,6 +137,8 @@ Products list, and any script that calls the REST routes. They share one writer.
   | `GET embeds` `?search=` `&brand=` `&type=` `&for_product=<id>` | The viewers, filtered; with a product the viewers whose names match it come first and carry `suggested: true`, closest first, followed by the other viewers made from the catalogue product of the viewer the product has (that viewer among them), in the account's order. Matched among all the account's viewers, so a filter changes what is listed and not what is suggested. |
   | `GET brands` | The account's brands, once each, in reading order, for the brand filter. A route of its own, not `embeds/brands`, which is a viewer called "brands". |
   | `GET embeds/{id}` | One viewer. |
+  | `POST`, `PUT` or `PATCH embeds/{id}` `variants?`, `color_a?`, `color_b?`, `environment?` | Change a viewer's look; [see below](#changing-a-viewers-look). Answers with the viewer as ARkid saved it. |
+  | `GET environments` | The environments a viewer can be set to, with their groups, named in the user's language. |
   | `POST products/{id}/link` `embed_id`, `position?` | Link; answers 200 with the state, `previous`, and the product's cell. |
   | `POST products/{id}/unlink` `position?` | Unlink; needs no API key and asks ARkid nothing. |
 
@@ -206,6 +211,126 @@ Products list, and any script that calls the REST routes. They share one writer.
   none: its Products table has row actions only (the word "bulk" appears in its
   merchant documentation, not in its code). In WordPress it would be a bulk action
   (`bulk_actions-edit-product`).
+
+## Changing a viewer's look
+
+Two things change how a viewer looks from wp-admin: the **colour dots**, which
+are buttons, and the **Edit look** dialog. Both write through one route,
+`Rest\LookRoutes`, registered on the same address as the read of one viewer
+(`Controller::EMBED_ROUTE`), which WordPress merges into one route.
+
+- **The route** (`POST|PUT|PATCH embeds/{id}`; `WP_REST_Server::EDITABLE`). The
+  scripts **post**: some hosts and firewalls refuse `PUT`, and the three are the
+  same route to WordPress. ARkid is asked with a `PUT`, which its API needs.
+  Whoever may write (`Support\Capabilities`, see above) may call it, with the
+  `wp_rest` nonce; without it WordPress treats the request as anonymous and the
+  answer is 401. What it does, in this order:
+  1. Reads only `variants` (the ids of the colours to show, in display order),
+     `color_a`, `color_b` and `environment`; any other field of the request is
+     never forwarded. Each is checked with the rules of `Api\EmbedInput`, which
+     are ARkid's (`#rrggbb`, UUID variant ids, an environment id of at most 32
+     letters, digits, `-` and `_`), so a bad value is a 400 and no request.
+  2. **Asks ARkid for the viewer**, which is how the request is held to what that
+     viewer allows: `can_edit` false is a 403 ("You can still link it to
+     products"), a colour that is not one of the viewer's is a 422, `color_a` and
+     `color_b` need `colors_editable`, the environment needs
+     `environment_editable` and has to be in `GET environment`.
+  3. Sends **only what differs** from the viewer, so an environment that the
+     configurator no longer offers stays as it is when something else is saved,
+     and a request that changes nothing asks ARkid for nothing.
+  4. Answers with the viewer ARkid answered (the same shape as `GET embeds/{id}`).
+  What ARkid says about the data (its `{"errors": {"field": "message"}}`) is
+  passed on as `data.errors` and in `message`, as the plain text it is: every
+  script shows it as text. A 403 that is about the viewer or the plan and not
+  about the key is not read as "check your API key" (`Api\Client::failure()`).
+  The id of the viewer is the same shape every route takes
+  (`[A-Za-z0-9-]{1,64}`, rawurlencoded when it is sent on); it is not held to a
+  UUID because the API takes its 22-character form as well and the viewer is
+  looked up with the account's key before anything is written, so an id that is
+  not the account's is a 404.
+- **Colour dots** (`Admin\ColorDots`, `src/admin/dots-editor.js`,
+  `src/admin/color-saver.js`) are buttons (`aria-pressed`; the name is the
+  colour's, and the tooltip says what a click does) when the person may write and
+  the viewer's `can_edit` is true, and pictures otherwise. A click shows at once;
+  the save waits until the clicks stop for 800 ms, so a row of clicks is one
+  request. The rules that took the time:
+  - **One request at a time per viewer.** A second request sent while the first
+    is out could be handled by the server first, and the older state would win.
+    What was clicked meanwhile goes out when the first is answered.
+  - **A refusal puts the colours back as ARkid last confirmed them**, drops the
+    clicks that waited on top of the refused ones, and says so in a notice
+    (`list-notice.js`, announced to screen readers). An answer replaces the local
+    state unless newer clicks are waiting.
+  - **A viewer shows at least one colour**: the click that would hide the last
+    one is refused, with a notice.
+  - **Every row of dots for a viewer on the page changes together** (the same
+    viewer on many rows of the Products list; the viewers list; the meta box),
+    found by `data-embed-id`, and the one that was clicked keeps its focus.
+  - **Leaving the page**: what is waiting is sent when the tab is hidden and on
+    `pagehide`, with `fetch(..., { keepalive: true })`. A click made while a
+    request is already out is the one case that can still be lost on the way out.
+  - **An expired nonce** (a tab left open for a day: WordPress counts a nonce
+    valid for twelve to twenty-four hours) is answered `rest_cookie_invalid_nonce`;
+    `src/admin/rest.js` fetches a new one from `admin-ajax.php?action=rest-nonce`
+    (what `wp.apiFetch` does, and what its `nonceEndpoint` is) and sends the request
+    again once. The Products list's link actions use the same helper.
+  Dots built by the script (the meta box, when another viewer is picked) are
+  buttons by the same rule; `arkidCatalogueLinkAdmin.canWrite` says whether the
+  person may write.
+- **Edit look** (`Admin\LookButton`, `src/admin/look/`) is a button in the actions of
+  the viewers list, next to the dots of the Products list and beside Preview on the
+  product edit screen (hidden until there is a viewer; it follows the picker). Its
+  dialog is the **first React in this plugin**:
+  - **A bundle of its own.** `webpack.config.js` has an entry `admin-look`, which
+    builds `build/admin-look.js`, its `.asset.php` and `build/admin-look.css`. The
+    WordPress packages it uses (`wp-components`, `wp-element`, `wp-i18n`,
+    `wp-api-fetch`, `wp-a11y`) are externals, so the file is 12 KB. `Admin\Assets`
+    enqueues it, with the style of `wp-components` and the admin script it reads
+    its settings from, **only on the viewers list, the Products list and the
+    product edit screen, and only for someone who may write**. WordPress loads
+    `wp-components` on admin screens already for its command palette (checked on
+    7.1: it is in the concatenated admin styles of the viewers list), so stating
+    the dependency costs nothing there. Nothing of the dialog is
+    mounted until a button is clicked (`createRoot` on click, unmounted on close);
+    loading the script itself on first click would need the closure of its
+    dependencies, which WordPress does not offer for classic scripts.
+  - **Translations.** The strings are `@wordpress/i18n`'s, and
+    `wp_set_script_translations()` points at the plugin's `languages/` folder. The
+    JSON file WordPress looks for is `arkid-catalogue-link-<locale>-<md5>.json`,
+    with the md5 of the script's path in the plugin, `build/admin-look.js`, which
+    is what `wp i18n make-json` writes when a .po file cites the string there. The
+    .pot is therefore made after `npm run build` (the strings are in the built
+    file), and moving the entry breaks the name: `AssetsTest` pins the path.
+  - **What the dialog does.** It reads the viewer and the environments (the second
+    with `?_locale=user`, which `wp.apiFetch` adds, so that the names are in the
+    user's language and `GET environment?lang=` gets its first segment), shows the
+    colours to show, colour A and B (`#rrggbb` or `#rgb`, normalised; a wrong one is
+    marked in words and blocks the save), and the environment in its groups, and
+    sends only what changed (`look-state.js`). A viewer the API key may not change
+    is shown with the controls off and a notice that it can still be linked; a
+    field that the design fixes (`colors_editable`, `environment_editable`) is
+    shown and says "Set by the design of the viewer". The colours to show are not
+    a background colour: a design that fixes those still lets them change. Closing
+    waits for a save that is out, and a click outside does not close it.
+  - **The preview** (`LookPreview.js`) is **one component with one mount point**,
+    and it takes only an address: the plain `embed_url` of the viewer as saved
+    (owner decision: no call to the preview endpoint yet), checked against
+    `IframeFactory::allowed_hosts()` like every other frame, in a sandboxed
+    `<iframe>` that is loaded again after a save. A live preview would replace this
+    one file. The frame is **not in the tab order**: tabbing out of an `<iframe>`
+    leaves the dialog's own handling of Tab and the focus reaches the page behind
+    (found in a browser; `edit-look.spec.js` presses Tab sixteen times).
+  - **With the dots.** Before the dialog reads the viewer it sends
+    `arkid-catalogue-link:flush` on `document`, and the dots send what is waiting
+    and are waited for; once saved it sends `arkid-catalogue-link:embed-saved` with
+    the viewer, and every row of dots for it changes (`src/admin/events.js`).
+- **Tests.** `tests/integration/Rest/LookRoutesTest.php` (the route: who may,
+  every refusal, diff-only, the environments, the language), the unit and Jest
+  tests of the saver (fake timers: debounce, order, rollback, last colour, leaving
+  the page), the dots, the nonce renewal, the form logic and the dialog (with
+  stand-ins for the `@wordpress/*` packages, which are not installed here: the
+  build marks them external), and `color-dots.spec.js` and `edit-look.spec.js` in a
+  browser against the API stub, which keeps what a `PUT` sets.
 
 ## The viewers screen
 
@@ -291,7 +416,9 @@ call is made once per request.
   `showModal()` supplies the focus trap and Escape; the script returns focus to
   the button and empties the frame on close. The viewers list, the product
   meta box and the Products list use the same dialog, and
-  `Admin\PreviewButton` makes the same data attributes for all three.
+  `Admin\PreviewButton` makes the same data attributes for all three. The
+  colour dots are buttons for whoever may change viewers, and "Edit look" sits
+  beside Preview ([Changing a viewer's look](#changing-a-viewers-look)).
 - **Links, thumbnails and previews from API data must be https**
   (`Support\Url::https()`): `esc_url()` alone also lets `http:` and `ftp:`
   through.

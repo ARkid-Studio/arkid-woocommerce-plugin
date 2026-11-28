@@ -162,6 +162,35 @@ npm run test:e2e
   inserter. A new *post* does not.
 - To exercise the block-based product gallery, install the template in
   [`tests/e2e/fixtures/`](tests/e2e/fixtures/README.md).
+- **The API stub keeps what a `PUT` sets** (`arkid-e2e-api-stub.php`): the next
+  read of a viewer has the colours, background colours and environment that were
+  sent, and the bodies it got are in the option `arkid_e2e_puts`. A spec that
+  writes resets `arkid_e2e_looks`, `arkid_e2e_puts`, `arkid_e2e_put` (a status to
+  refuse every write with) and `arkid_e2e_look` (what every viewer allows) when it
+  is done, as `color-dots.spec.js` and `edit-look.spec.js` do.
+- **A modal hides the page from the accessibility tree.** Behind WordPress's
+  `Modal`, `getByRole` does not find the page's own buttons (the dots of a row,
+  say): find them by their markup. And the words of a notice can be in other
+  places too (`getByText('Saved.')` also matches "as it is saved."): use `exact`
+  or the notice's class.
+
+### Testing React code
+
+`@wordpress/components`, `@wordpress/i18n`, `@wordpress/api-fetch` and
+`@wordpress/a11y` are not in `node_modules`: the build marks them external and
+WordPress supplies them as `wp.*` globals, so Jest cannot load them. The Edit look
+dialog (`src/admin/look/`) is tested two ways:
+
+- **Everything that is a rule is plain JavaScript** with no `@wordpress/*`
+  import (`look-state.js`, `../color-saver.js`, `../rest.js`), so it is tested as
+  it is.
+- **The components are rendered with stand-ins** for those packages
+  (`src/admin/look/test/helpers/wp-mocks.js`, installed with
+  `jest.mock( ..., { virtual: true } )`), on the real `@wordpress/element`. They
+  prove what the dialog does with its controls; that WordPress's real controls look
+  and behave as expected is what `tests/e2e/specs/edit-look.spec.js` is for. Do not
+  add the packages as devDependencies for this: it would pin a second copy of what
+  WordPress ships.
 
 In CI, WordPress runs on the runner itself (`bin/install-e2e-site.sh`), because
 the suite drives it through wp-cli and the filesystem as well as over HTTP.
@@ -255,6 +284,16 @@ in the `.json` files and are left out of the `.mo`, since PHP never looks them
 up. The script compiles from a scratch copy of the `.po` files so that it gives
 the same result on every wp-cli version (`wp i18n` changed how it splits them
 in i18n-command 2.7); don't add version-specific flags such as `--no-purge`.
+
+**React bundles and their translations.** The `.pot` is made from the PHP files
+and from the *built* scripts, so run `npm run build` before `npm run makepot`. A
+script that WordPress loads gets its strings from
+`<domain>-<locale>-<md5 of its path in the plugin>.json`, and `wp i18n make-json`
+names the file after the path a string is cited at in the `.po` file. The Edit look
+dialog is `build/admin-look.js` (the webpack entry `admin-look`), registered with
+`wp_set_script_translations()` against `languages/`; renaming or moving the entry
+makes every translation silently disappear, which is why `AssetsTest` checks the
+path.
 
 ## Releasing
 

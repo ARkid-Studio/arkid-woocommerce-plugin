@@ -41,6 +41,7 @@ final class MetaBoxTest extends TestCase {
 
 	public function tear_down(): void {
 		delete_option( Options::OPTION_KEY );
+		remove_all_filters( 'arkid_catalogue_link_write_capability' );
 		$_POST = array();
 		parent::tear_down();
 	}
@@ -505,5 +506,81 @@ final class MetaBoxTest extends TestCase {
 
 		$this->assertStringNotContainsString( 'arkid-catalogue-link__dot', $html );
 		$this->assertMatchesRegularExpression( '/arkid-catalogue-link__embed-colors"[^>]*\bhidden\b/', $html );
+	}
+
+	// ---- Who may change the link; the picker's brand filter and product ------
+
+	public function test_the_picker_is_told_which_product_to_suggest_viewers_for(): void {
+		$product_id = (int) self::factory()->post->create( array( 'post_type' => 'product', 'post_title' => 'Felix Learning Tower' ) );
+
+		$html = $this->render( fn() => $this->metabox()->render( get_post( $product_id ) ) );
+
+		$this->assertStringContainsString( 'data-product-id="' . $product_id . '"', $html );
+	}
+
+	/**
+	 * A draft nobody has named yet has nothing to match.
+	 */
+	public function test_a_draft_that_has_no_title_yet_has_no_suggestions(): void {
+		$product_id = (int) self::factory()->post->create( array( 'post_type' => 'product', 'post_status' => 'auto-draft' ) );
+
+		$html = $this->render( fn() => $this->metabox()->render( get_post( $product_id ) ) );
+
+		$this->assertStringNotContainsString( 'data-product-id', $html );
+		$this->assertStringContainsString( 'arkid_catalogue_link_embed_id', $html, 'The picker is there all the same.' );
+	}
+
+	/**
+	 * The filter is hidden until the script knows the account's brands (one brand
+	 * would filter nothing), and is not a field of the product form.
+	 */
+	public function test_the_brand_filter_is_hidden_until_the_script_fills_it_and_is_not_posted(): void {
+		$product_id = (int) self::factory()->post->create( array( 'post_type' => 'product' ) );
+
+		$html = $this->render( fn() => $this->metabox()->render( get_post( $product_id ) ) );
+
+		$this->assertMatchesRegularExpression( '/<p class="arkid-catalogue-link__brand-filter" hidden>/', $html );
+		$this->assertMatchesRegularExpression( '/<select id="arkid_catalogue_link_brand" class="arkid-catalogue-link__brand-select"/', $html );
+		$this->assertStringNotContainsString( 'name="arkid_catalogue_link_brand"', $html, 'A filter is not a field of the product.' );
+		$this->assertStringContainsString( 'All brands', $html );
+	}
+
+	public function test_someone_who_may_edit_the_product_but_not_write_the_link_sees_it_and_cannot_change_it(): void {
+		$product_id = $this->make_product_with_embed( 'abc-123', 'above_product' );
+		$this->stub_http( '/api/ecom/embed/', $this->viewer_with_colours() );
+		add_filter( 'arkid_catalogue_link_write_capability', static fn(): string => 'manage_options' );
+		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+
+		$html = $this->render( fn() => $this->metabox()->render( get_post( $product_id ) ) );
+
+		$this->assertStringContainsString( 'arkid-catalogue-link__metabox--read-only', $html );
+		$this->assertStringContainsString( '#7 - Felix - Learning Tower', $html, 'They see which viewer it is.' );
+		$this->assertStringContainsString( 'Above product', $html );
+		$this->assertStringContainsString( 'do not have permission to change it', $html );
+		$this->assertStringNotContainsString( '<select', $html );
+		$this->assertStringNotContainsString( 'arkid_catalogue_link_metabox_nonce', $html, 'There is no form to send.' );
+		$this->assertStringNotContainsString( 'arkid-catalogue-link__remove-viewer', $html );
+		$this->assertStringContainsString( 'arkid-catalogue-link__preview', $html, 'Looking at it is allowed.' );
+	}
+
+	public function test_a_save_by_someone_who_may_not_write_the_link_leaves_it_alone(): void {
+		$product_id = $this->make_product_with_embed( 'abc-123', 'above_product' );
+		add_filter( 'arkid_catalogue_link_write_capability', static fn(): string => 'manage_options' );
+		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+
+		// A forged form, with a valid nonce of their own: the capability decides.
+		$this->post_a_save( $product_id, '', 'button_only' );
+
+		$this->assertSame( 'abc-123', PostMeta::embed_id( $product_id ) );
+		$this->assertSame( 'above_product', PostMeta::position( $product_id ) );
+	}
+
+	public function test_an_administrator_still_saves_when_the_site_makes_writing_stricter(): void {
+		$product_id = $this->make_product_with_embed( 'abc-123' );
+		add_filter( 'arkid_catalogue_link_write_capability', static fn(): string => 'manage_options' );
+
+		$this->post_a_save( $product_id, '' );
+
+		$this->assertSame( '', PostMeta::embed_id( $product_id ) );
 	}
 }

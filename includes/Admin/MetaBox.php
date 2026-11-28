@@ -11,13 +11,14 @@ namespace Arkid\CatalogueLink\Admin;
 
 use Arkid\CatalogueLink\Api\ClientFactory;
 use Arkid\CatalogueLink\Api\EmbedDto;
-use Arkid\CatalogueLink\Cron\RefreshEmbeds;
 use Arkid\CatalogueLink\Frontend\IframeFactory;
 use Arkid\CatalogueLink\Links\EmbedLookup;
+use Arkid\CatalogueLink\Links\LinkService;
 use Arkid\CatalogueLink\Links\LinkState;
 use Arkid\CatalogueLink\Links\Lookup;
 use Arkid\CatalogueLink\PostMeta;
 use Arkid\CatalogueLink\Settings\Options;
+use Arkid\CatalogueLink\Support\Capabilities;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -30,12 +31,15 @@ class MetaBox {
 
 	private readonly IframeFactory $iframes;
 
+	private readonly LinkService $links;
+
 	public function __construct(
 		private readonly Options $options,
 		ClientFactory $api
 	) {
 		$this->lookup  = new EmbedLookup( $api );
 		$this->iframes = new IframeFactory( $options );
+		$this->links   = new LinkService( $api );
 	}
 
 	public function register(): void {
@@ -75,10 +79,24 @@ class MetaBox {
 		$embed            = null !== $lookup ? $lookup->embed : null;
 		$preview          = $this->preview_attributes( $post->ID, $embed );
 
+		if ( ! Capabilities::can_write( $post->ID ) ) {
+			$this->render_read_only( $post, $state, $current_label, $preview, $embed );
+			return;
+		}
+
 		wp_nonce_field( self::NONCE_ACTION, self::NONCE_NAME );
 		?>
 		<div class="arkid-catalogue-link__metabox">
 			<?php $this->render_link_notice( $state, null !== $lookup && $lookup->is_unavailable() ); ?>
+			<?php // Filled and shown by the script once the account's brands are known; a filter of one brand would filter nothing. ?>
+			<p class="arkid-catalogue-link__brand-filter" hidden>
+				<label for="arkid_catalogue_link_brand">
+					<strong><?php esc_html_e( 'Brand', 'arkid-catalogue-link' ); ?></strong>
+				</label>
+				<select id="arkid_catalogue_link_brand" class="arkid-catalogue-link__brand-select" style="width:100%;">
+					<option value=""><?php esc_html_e( 'All brands', 'arkid-catalogue-link' ); ?></option>
+				</select>
+			</p>
 			<p>
 				<label for="arkid_catalogue_link_embed_id">
 					<strong><?php esc_html_e( 'Viewer', 'arkid-catalogue-link' ); ?></strong>
@@ -91,6 +109,8 @@ class MetaBox {
 					data-rest-url="<?php echo esc_attr( rest_url( 'arkid-catalogue-link/v1/embeds' ) ); ?>"
 					data-rest-nonce="<?php echo esc_attr( wp_create_nonce( 'wp_rest' ) ); ?>"
 					data-saved-id="<?php echo esc_attr( $current_id ); ?>"
+					<?php // The product the picker suggests viewers for; a draft that has no title yet has nothing to match. ?>
+					<?php echo 'auto-draft' === $post->post_status ? '' : 'data-product-id="' . esc_attr( (string) $post->ID ) . '"'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The id is an integer, escaped as an attribute value. ?>
 					style="width:100%;"
 				>
 					<option value=""><?php esc_html_e( '— No viewer —', 'arkid-catalogue-link' ); ?></option>
@@ -152,6 +172,38 @@ class MetaBox {
 				);
 				?>
 			</p>
+		</div>
+		<?php
+	}
+
+	/**
+	 * The box for someone who may edit the product but not change its viewer (see
+	 * `Support\Capabilities`): what is linked, and nothing to change it with. No
+	 * nonce field is printed, and `save()` leaves the link alone.
+	 */
+	private function render_read_only( \WP_Post $post, LinkState $state, string $label, string $preview, ?EmbedDto $embed ): void {
+		$position = PostMeta::position( $post->ID );
+		$dots     = null !== $embed ? ColorDots::render( $embed ) : '';
+		?>
+		<div class="arkid-catalogue-link__metabox arkid-catalogue-link__metabox--read-only">
+			<?php $this->render_link_notice( $state, false ); ?>
+			<p>
+				<strong><?php esc_html_e( 'Viewer', 'arkid-catalogue-link' ); ?></strong><br />
+				<?php echo '' === $label ? esc_html__( '— No viewer —', 'arkid-catalogue-link' ) : esc_html( $label ); ?>
+				<?php if ( '' !== $preview ) : ?>
+					<button type="button" class="button-link arkid-catalogue-link__preview" aria-haspopup="dialog" <?php echo $preview; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped attribute by attribute in preview_attributes(). ?>>
+						<?php esc_html_e( 'Preview', 'arkid-catalogue-link' ); ?>
+					</button>
+				<?php endif; ?>
+			</p>
+			<?php if ( '' !== $dots ) : ?>
+				<p class="arkid-catalogue-link__embed-colors"><?php echo $dots; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in ColorDots. ?></p>
+			<?php endif; ?>
+			<p>
+				<strong><?php esc_html_e( 'Position override', 'arkid-catalogue-link' ); ?></strong><br />
+				<?php echo esc_html( $this->position_label( $position ) ); ?>
+			</p>
+			<p class="description"><?php esc_html_e( 'You can see this viewer, but you do not have permission to change it.', 'arkid-catalogue-link' ); ?></p>
 		</div>
 		<?php
 	}
@@ -244,7 +296,9 @@ class MetaBox {
 		if ( 'product' !== $post->post_type ) {
 			return;
 		}
-		if ( ! current_user_can( 'edit_post', $post_id ) ) {
+		// Whoever may edit the product but not write the link leaves it as it is:
+		// the meta box showed them the viewer and no way to change it.
+		if ( ! Capabilities::can_write( $post_id ) ) {
 			return;
 		}
 
@@ -269,74 +323,10 @@ class MetaBox {
 		if ( '' === $embed_id ) {
 			// Unlink, but keep whatever the position select says. The override is
 			// the merchant's own choice and should survive a re-link.
-			PostMeta::write( $post_id, null, $position );
+			$this->links->unlink( $post_id, $position );
 			return;
 		}
 
-		$lookup = $this->lookup->find( $embed_id );
-
-		if ( null !== $lookup->embed ) {
-			PostMeta::write( $post_id, $lookup->embed, $position );
-			return;
-		}
-
-		if ( $lookup->is_not_found() ) {
-			$this->save_missing( $post_id, $embed_id, $position );
-			return;
-		}
-
-		$this->save_unverified( $post_id, $embed_id, $position );
-	}
-
-	/**
-	 * Save path for a viewer that ARkid says does not exist.
-	 *
-	 * The merchant's choice is kept, so the editor can show which viewer it was
-	 * and offer to replace it, but nothing is left to render under it: not the
-	 * previous viewer's snapshot, and not this id's own, which ARkid has just
-	 * disowned. A retry is queued because a viewer created a moment ago may not
-	 * be visible to the API yet; it heals the link if so.
-	 */
-	private function save_missing( int $post_id, string $embed_id, string $position ): void {
-		update_post_meta( $post_id, PostMeta::KEY_EMBED_ID, $embed_id );
-		PostMeta::mark_missing( $post_id );
-		PostMeta::write_position( $post_id, $position );
-		$this->queue_refresh( $post_id );
-	}
-
-	/**
-	 * Save path for when ARkid couldn't be reached.
-	 *
-	 * The snapshot meta (url + image) describes a specific embed, so it must
-	 * never be left describing a DIFFERENT embed than the stored id — that
-	 * combination makes the storefront render the previous viewer under the new
-	 * id. Keep the merchant's selection either way, but drop the snapshot when
-	 * we can't vouch for it, and queue a retry. What ARkid last said about the
-	 * previous viewer (that it is missing) says nothing about a different one,
-	 * so it goes too; for the same one it still stands.
-	 */
-	private function save_unverified( int $post_id, string $embed_id, string $position ): void {
-		$is_same_embed = PostMeta::embed_id( $post_id ) === $embed_id;
-
-		update_post_meta( $post_id, PostMeta::KEY_EMBED_ID, $embed_id );
-
-		if ( ! $is_same_embed ) {
-			delete_post_meta( $post_id, PostMeta::KEY_EMBED_URL );
-			delete_post_meta( $post_id, PostMeta::KEY_EMBED_IMAGE );
-			PostMeta::clear_status( $post_id );
-		}
-
-		PostMeta::write_position( $post_id, $position );
-		$this->queue_refresh( $post_id );
-	}
-
-	private function queue_refresh( int $post_id ): void {
-		if ( function_exists( 'as_enqueue_async_action' ) ) {
-			as_enqueue_async_action(
-				RefreshEmbeds::HOOK_PRODUCT,
-				array( 'product_id' => $post_id ),
-				RefreshEmbeds::GROUP
-			);
-		}
+		$this->links->link( $post_id, $embed_id, $position );
 	}
 }

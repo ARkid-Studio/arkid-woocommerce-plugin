@@ -16,6 +16,9 @@ Products list actions ─REST──▶ …/products/{id}/link | unlink   (no API
         │                      write capability; the API key never leaves the server)
 colour dots, Edit look ─REST─▶ …/embeds/{id} (POST|PUT|PATCH) ──▶ GET, then PUT, of
         │                     the viewer; …/environments           the viewer at ARkid
+Create new viewer ─REST──────▶ …/catalogue, …/catalogue/{id}  ──▶ GET product, product/{id}
+        │                     …/embeds (POST)                     POST embed (the link is a
+        │                                                         second request: …/link)
         ▼ save_post_product
 post meta snapshot  ─────────────────────────▶ Renderer / gallery injectors
   _arkid_embed_id                                (zero API calls per page view)
@@ -27,7 +30,9 @@ post meta snapshot  ────────────────────
         └── Action Scheduler: a daily sweep fans out one async task per linked
             product (`arkid_catalogue_link_refresh_interval` filters the period).
             Changing the API key queues a full re-sync, because a new key can
-            belong to a different ARkid account.
+            belong to a different ARkid account. With "Product page address" on,
+            a link (or the sweep) also queues the page of a product to be sent
+            to a viewer that has none (see [below](#sending-the-page-of-a-product)).
 ```
 
 - **Product pages never call the API.** Each product stores a snapshot of its
@@ -122,6 +127,7 @@ Products list, and any script that calls the REST routes. They share one writer.
   | Read the viewers, brands and one viewer (the picker) | `manage_woocommerce`, or the write capability |
   | Link, change, unlink, set the position (meta box, Products list, REST) | the write capability and `edit_post` on that product |
   | Change a viewer's colours, background colours or environment (colour dots, Edit look, REST) | the write capability; no product, since a viewer is shared by every product that shows it |
+  | Create a viewer from the ARkid catalogue (REST; it can count against the plan) | the write capability; no product, since a viewer is made before it is linked |
 
   Someone who may edit the product but not write sees the meta box read-only, and
   `MetaBox::save()` returns before it reads the form, so a forged form changes
@@ -139,6 +145,9 @@ Products list, and any script that calls the REST routes. They share one writer.
   | `GET embeds/{id}` | One viewer. |
   | `POST`, `PUT` or `PATCH embeds/{id}` `variants?`, `color_a?`, `color_b?`, `environment?` | Change a viewer's look; [see below](#changing-a-viewers-look). Answers with the viewer as ARkid saved it. |
   | `GET environments` | The environments a viewer can be set to, with their groups, named in the user's language. |
+  | `GET catalogue` `?for_product=<id>` | The catalogue's products a viewer can be made of, light (id, name, brand, type, picture, `suggested`), with the ones whose names match the shop product first, and `suggested_id`; [see below](#creating-a-viewer). |
+  | `GET catalogue/{id}` | One catalogue product whole: its colours, whether a viewer of it may set colours and the environment, and the look a new viewer of it starts with. |
+  | `POST embeds` `product_id`, `variants?`, `color_a?`, `color_b?`, `environment?` | Create a viewer; answers 201 with `embed` and its picker `label`. |
   | `POST products/{id}/link` `embed_id`, `position?` | Link; answers 200 with the state, `previous`, and the product's cell. |
   | `POST products/{id}/unlink` `position?` | Unlink; needs no API key and asks ARkid nothing. |
 
@@ -354,6 +363,122 @@ are buttons, and the **Edit look** dialog. Both write through one route,
   wrong (the real `403 rest_cookie_invalid_nonce` and the real
   `admin-ajax.php?action=rest-nonce`) and moves the browser's clock with
   Playwright's to make the script think the page is old.
+
+## Creating a viewer
+
+A viewer is made of a product of ARkid's catalogue. The dialog that does it
+(`src/admin/create/`, mounted on demand, in the look script `build/admin-look.js`
+so that the form of the look is the one "Edit look" has) is opened from four
+places: "Add viewer" on the viewer list and on the Overview (a viewer for no
+product, which reloads the page once one was made), "Create new viewer" under
+the picker of the product edit screen, and "Create new viewer" in the Products
+list's link dialog. All of them are for whoever may write
+(`Support\Capabilities`).
+
+- **Routes** (`Rest\CreateRoutes`, merged onto the address of `embeds`, as
+  `LookRoutes` is). `GET catalogue` is one request for the whole catalogue, light,
+  filtered by type and brand in the browser; nothing is kept on the server between
+  requests. With `for_product` it ranks the catalogue by the shop product's title
+  and brand with the matcher (`Suggester::ranked_catalog()`), which is checked
+  against `edit_post` like the viewer picker's `for_product`. `GET catalogue/{id}`
+  reads one product whole when it is chosen. `POST embeds` reads the product, holds
+  the request to what the product allows (the colours must be its own; `color_a`
+  and `color_b` only where `colors_editable`, the environment only where
+  `environment_editable` and offered by `GET environment`; what a design fixes can
+  be sent only as it already is, and is then left out), and creates the viewer with
+  `variants` (the colours to show, in order; all of them unless the form said
+  otherwise), the look, and `name`.
+- **The name.** Every viewer made here is called `Created via WooCommerce plugin`
+  (`CreateRoutes::CREATED_NAME`), whatever the request says. ARkid's `name` is the
+  viewer's note, which its app and the viewer list show; ARkid also marks the viewer
+  as made by this shop system by itself, from the `source` that every request of the
+  client carries. Shopify's plugin does the same with "Created via Shopify
+  extension"; WordPress calls what this is a plugin.
+- **It counts.** Creating can count against the plan of the ARkid account, which
+  the backend does not say in advance. The dialog says so on its first screen,
+  asks "Create this viewer?" with the model, the colours and the environment on its
+  second, and creates only when that is confirmed. A refusal is shown as what ARkid
+  said, in plain text: the routes strip the markup from what ARkid sent, cut it to
+  300 characters, and answer a 402 with a sentence of their own about the plan, a
+  403 about the key's permission to write (which is not "check your API key"; that
+  is a 401), a 429 with its `retry_after`, and a 422 field by field into the form.
+  React puts all of it in the page as text.
+- **Two requests, and a viewer that is never made twice.** The route does not link:
+  the dialog links with the Products list's route (`POST products/{id}/link`), so
+  that the link is the same link, with the same answer, notice and undo. Between
+  the two a viewer exists that the plugin may not know about. The id is written to
+  `sessionStorage` (`src/admin/created-memory.js`, one entry per product, a day)
+  *before* the link is asked for, and forgotten when it is confirmed. A dialog
+  opened for the same product finds it, asks ARkid for it, and offers "Link viewer"
+  and "Create another viewer"; it never creates unasked. The product edit screen has
+  no link request (the picker chooses, the save links), so it keeps the id until the
+  page is loaded with that viewer saved (`forgetIfLinked()`). Storage that is not
+  there leaves nothing remembered and breaks nothing: a viewer that is forgotten
+  shows in the viewer list as one that is not linked. What is *not* guarded is an
+  answer that never arrived (the browser went offline just after ARkid saved the
+  viewer): ARkid has no idempotency key, and the next try makes another.
+- **One press, one request.** `exclusive()` in `CreateModal.js` is a ref and not
+  the state: two presses in one render both see an idle dialog, and a viewer made
+  twice counts twice. The Jest test presses twice in one `act`.
+- **The Products list's dialog.** It is a `<dialog>` in the browser's top layer,
+  which nothing else can be above, so "Create new viewer" closes it and the other
+  dialog is opened by an event (`arkid-catalogue-link:create-viewer`) for the same
+  product, with focus going back to the row's button. What is made there is
+  announced as `arkid-catalogue-link:embed-linked` and the row, the notice
+  ("Viewer created and linked to ...", with an Undo) and the counts are
+  `link-dialog.js`'s, in the main script, which the two scripts do not share. On
+  the edit screen `arkid-catalogue-link:embed-created` makes the picker choose the
+  viewer as if it had been picked, and nothing is linked before the product is
+  saved. A new product (an auto-draft) is not given to the dialog: there is nothing
+  to remember a viewer for, and "Auto Draft" is not a name.
+- **The preview** (`CreatePreview.js`) is one component with one mount point, as
+  the look dialog's is, and shows the picture of the model: a viewer that does not
+  exist has no address to show. The live preview is left for later (owner decision).
+- **Accessibility.** The type is a group of radio buttons (the arrow keys move
+  between the cards; a type without models is disabled and says "0 models
+  available"), each step's heading takes the focus when it is reached, errors are
+  notices (announced) with the words of what is wrong and not only a colour, and
+  nothing closes the dialog while a request is out.
+- **Tests.** `tests/integration/Rest/CreateRoutesTest.php` (every refusal, what a
+  design fixes, plain text, who may), `tests/integration/Admin/CreateButtonTest.php`,
+  the Jest tests of the dialog (`src/admin/create/test/`, with the same stand-ins
+  for `@wordpress/*` as the look dialog), and `create-viewer.spec.js` in a browser
+  against the API stub, which keeps what a `POST` makes.
+
+## Sending the page of a product
+
+ARkid keeps a page address for each viewer, `embedder_url`. The QR code of a viewer
+opens it, and ARkid can read the page to match the viewer's colours where the merchant turns that on in ARkid. A viewer made
+in ARkid's app has none until someone types it. The setting **Product page
+address** (`fill_embedder_url`, a checkbox, **off**) sends it.
+
+- **When.** `Links\LinkService::link()` and the daily refresh
+  (`Cron\RefreshEmbeds::refresh_product()`) call `FillEmbedderUrl::queue_for()`
+  with the viewer ARkid has just answered with. It queues an Action Scheduler task
+  (hook `arkid_catalogue_link_fill_embedder_url`, once for each product) only when
+  the setting is on, the site is a production site, the viewer's `can_edit` is true
+  and it has no address (white space counts as none, as it does for ARkid). A save
+  never waits for it. The refresh is also what sends the page of a product that was
+  a draft, or whose viewer was not known to ARkid yet, when it was linked.
+- **The worker** asks again, because the task may be old: the setting, the
+  environment, the viewer (it may have got an address since, or the key may no
+  longer change it), and that the product still has this viewer. Then it sends
+  `{"embedder_url": "<permalink>"}` and nothing else. The permalink is that of a
+  **published** product with **no password**, an `http(s)` address of at most 510
+  characters, which is ARkid's rule. ARkid keeps the first address it gets.
+- **Production only.** `wp_get_environment_type()` must be `production`
+  (`arkid_catalogue_link_embedder_url_environments` filters the list of types): a
+  staging or development copy that uses the live API key would otherwise write an
+  address that is gone tomorrow, permanently, into the live account. WordPress
+  takes a site for production unless `WP_ENVIRONMENT_TYPE` says otherwise, so the
+  setting's text and the readme say to set it on a copy.
+- **Failure** is a line in WooCommerce's log (source `arkid-catalogue-link`; the
+  API key is never in a message) and nothing else: the link that queued it was
+  saved before. A viewer that is gone, or a key that ARkid does not accept, is not
+  logged here, since the product and the key notices say so.
+- **Disclosure.** It is the only place the plugin sends the address of the site,
+  so `readme.txt` ("External services") says so, and so does the setting.
+  Uninstalling cancels what is queued.
 
 ## The viewers screen
 
@@ -842,6 +967,18 @@ next/previous.
 
 ## Known limitations
 
+- **A viewer is created in ARkid with no idempotency key.** The dialog never
+  creates twice when the link fails, and a press is one request, but an answer that
+  does not arrive (the browser or the network goes away just after ARkid has
+  saved it) leaves a viewer the plugin does not know. It shows in the viewer list
+  as one that is not linked, and the next try makes another. ARkid's API offers no
+  way to tell the two apart before the answer.
+- **The plan limit is not known in advance.** The backend of this version does not
+  state a status for a plan that has no room; the plugin reads a 402 (or a 403 with
+  words) as such, shows what ARkid says as text and creates nothing. The wording
+  of that text is ARkid's.
+- **A staging copy that was not told it is one is a production site.** WordPress
+  has no other way to know, and "Product page address" is off until it is asked for.
 - **The link dialog's dropdown leans on a private method of selectWoo.**
   `alignDropdown()` (`src/admin/viewer-picker.js`) wraps `_positionDropdown` of
   the select2 instance that WooCommerce bundles, to correct a `top` that selectWoo

@@ -9,14 +9,14 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-28T21:33:52+00:00\n"
+"POT-Creation-Date: 2026-11-28T22:19:33+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: arkid-catalogue-link\n"
 
 #. Plugin Name of the plugin
 #: arkid-catalogue-link.php
-#: includes/Admin/MetaBox.php:53
+#: includes/Admin/MetaBox.php:54
 #: includes/Admin/Notices.php:42
 #: includes/Admin/ProductListViews.php:356
 #: includes/Settings/IntegrationSettings.php:56
@@ -87,7 +87,7 @@ msgstr ""
 #. translators: %s: error message
 #: includes/Admin/ApiStatus.php:94
 #: includes/Links/AccountData.php:297
-#: includes/Settings/IntegrationSettings.php:238
+#: includes/Settings/IntegrationSettings.php:245
 #, php-format
 msgid "Could not reach the ARkid API: %s"
 msgstr ""
@@ -99,14 +99,14 @@ msgstr ""
 
 #: includes/Admin/ApiStatus.php:147
 #: includes/Admin/SetupSteps.php:102
-#: includes/Settings/IntegrationSettings.php:262
+#: includes/Settings/IntegrationSettings.php:269
 msgid "Get your API key"
 msgstr ""
 
 #: includes/Admin/ApiStatus.php:148
 #: includes/Admin/SetupSteps.php:103
 #: includes/Admin/SetupSteps.php:145
-#: includes/Settings/IntegrationSettings.php:262
+#: includes/Settings/IntegrationSettings.php:269
 msgid "(opens in a new tab)"
 msgstr ""
 
@@ -115,13 +115,13 @@ msgid "Contact ARkid support"
 msgstr ""
 
 #: includes/Admin/Assets.php:208
-#: includes/Admin/LinkDialog.php:53
-#: includes/Admin/MetaBox.php:111
+#: includes/Admin/LinkDialog.php:54
+#: includes/Admin/MetaBox.php:112
 msgid "Search viewers…"
 msgstr ""
 
 #: includes/Admin/Assets.php:209
-#: includes/Settings/IntegrationSettings.php:195
+#: includes/Settings/IntegrationSettings.php:202
 msgid "Reveal"
 msgstr ""
 
@@ -147,14 +147,14 @@ msgstr ""
 #: includes/Frontend/ClassicGalleryInjector.php:92
 #: includes/Frontend/ClassicGalleryInjector.php:109
 #: includes/Frontend/IframeFactory.php:107
-#: build/admin-look.js:2
+#: build/admin-look.js:12
 #, php-format,js-format
 msgid "%s 3D viewer"
 msgstr ""
 
 #: includes/Admin/Assets.php:216
 #: includes/Frontend/Assets.php:76
-#: build/admin-look.js:2
+#: build/admin-look.js:12
 msgid "3D viewer"
 msgstr ""
 
@@ -182,11 +182,13 @@ msgstr ""
 
 #: includes/Admin/Assets.php:227
 #: build/admin-look.js:1
-#: build/admin-look.js:3
+#: build/admin-look.js:4
+#: build/admin-look.js:13
 msgid "A viewer has to show at least one colour."
 msgstr ""
 
 #: includes/Admin/Assets.php:228
+#: build/admin-look.js:11
 msgid "Suggested"
 msgstr ""
 
@@ -196,7 +198,7 @@ msgid "Unlink viewer"
 msgstr ""
 
 #: includes/Admin/Assets.php:236
-#: build/admin-look.js:3
+#: build/admin-look.js:13
 msgid "Saving…"
 msgstr ""
 
@@ -238,20 +240,26 @@ msgstr ""
 msgid "Dismiss this notice."
 msgstr ""
 
-#: includes/Admin/Assets.php:249
-msgid "The viewer could not be linked."
-msgstr ""
-
+#. translators: %s: product name
 #: includes/Admin/Assets.php:250
-msgid "The viewer could not be unlinked."
+#, php-format
+msgid "Viewer created and linked to “%s”."
 msgstr ""
 
 #: includes/Admin/Assets.php:251
+msgid "The viewer could not be linked."
+msgstr ""
+
+#: includes/Admin/Assets.php:252
+msgid "The viewer could not be unlinked."
+msgstr ""
+
+#: includes/Admin/Assets.php:253
 msgid "The change could not be undone."
 msgstr ""
 
 #. translators: %s: what the chart shows, for example "Interactions"
-#: includes/Admin/Assets.php:254
+#: includes/Admin/Assets.php:256
 #, php-format
 msgid "Showing %s."
 msgstr ""
@@ -279,37 +287,51 @@ msgstr ""
 msgid "%s: hidden. Click to show it."
 msgstr ""
 
-#: includes/Admin/LinkDialog.php:38
+#: includes/Admin/LinkDialog.php:39
 #: includes/Admin/PreviewDialog.php:43
-#: build/admin-look.js:3
+#: build/admin-look.js:8
+#: build/admin-look.js:9
+#: build/admin-look.js:13
 msgid "Close"
 msgstr ""
 
-#: includes/Admin/LinkDialog.php:43
-#: includes/Admin/MetaBox.php:97
+#: includes/Admin/LinkDialog.php:44
+#: includes/Admin/MetaBox.php:98
 #: includes/Admin/ViewersListTable.php:102
+#: build/admin-look.js:11
 msgid "Brand"
 msgstr ""
 
-#: includes/Admin/LinkDialog.php:45
-#: includes/Admin/MetaBox.php:100
+#: includes/Admin/LinkDialog.php:46
+#: includes/Admin/MetaBox.php:101
 #: includes/Admin/ViewersListTable.php:429
 msgid "All brands"
 msgstr ""
 
-#: includes/Admin/LinkDialog.php:49
-#: includes/Admin/MetaBox.php:105
-#: includes/Admin/MetaBox.php:207
+#: includes/Admin/LinkDialog.php:50
+#: includes/Admin/MetaBox.php:106
+#: includes/Admin/MetaBox.php:217
 #: build/blocks/embed/index.js:1
 msgid "Viewer"
 msgstr ""
 
-#: includes/Admin/LinkDialog.php:63
+#: includes/Admin/LinkDialog.php:61
+#: includes/Admin/MetaBox.php:157
+msgid "Not in the list?"
+msgstr ""
+
+#: includes/Admin/LinkDialog.php:62
+#: includes/Admin/MetaBox.php:158
+msgid "Create new viewer"
+msgstr ""
+
+#: includes/Admin/LinkDialog.php:69
+#: build/admin-look.js:11
 msgid "Cancel"
 msgstr ""
 
 #: includes/Admin/LookButton.php:26
-#: build/admin-look.js:3
+#: build/admin-look.js:13
 msgid "Edit look"
 msgstr ""
 
@@ -319,77 +341,78 @@ msgstr ""
 msgid "Edit look of %s"
 msgstr ""
 
-#: includes/Admin/MetaBox.php:119
-#: includes/Admin/MetaBox.php:208
+#: includes/Admin/MetaBox.php:120
+#: includes/Admin/MetaBox.php:218
 msgid "— No viewer —"
 msgstr ""
 
-#: includes/Admin/MetaBox.php:132
-#: includes/Admin/MetaBox.php:211
+#: includes/Admin/MetaBox.php:133
+#: includes/Admin/MetaBox.php:221
 #: includes/Admin/ViewersListTable.php:99
 #: includes/Admin/ViewersListTable.php:655
-#: build/admin-look.js:2
+#: build/admin-look.js:1
+#: build/admin-look.js:12
 msgid "Preview"
 msgstr ""
 
-#: includes/Admin/MetaBox.php:148
+#: includes/Admin/MetaBox.php:149
 msgid "Remove viewer"
 msgstr ""
 
-#: includes/Admin/MetaBox.php:166
+#: includes/Admin/MetaBox.php:176
 msgid "Clicking a colour shows or hides it in ARkid at once, for every product that shows this viewer."
 msgstr ""
 
-#: includes/Admin/MetaBox.php:171
-#: includes/Admin/MetaBox.php:219
+#: includes/Admin/MetaBox.php:181
+#: includes/Admin/MetaBox.php:229
 msgid "Position override"
 msgstr ""
 
 #. translators: %s: site default position label
-#: includes/Admin/MetaBox.php:185
+#: includes/Admin/MetaBox.php:195
 #, php-format
 msgid "Site default: %s"
 msgstr ""
 
-#: includes/Admin/MetaBox.php:222
+#: includes/Admin/MetaBox.php:232
 msgid "You can see this viewer, but you do not have permission to change it."
 msgstr ""
 
-#: includes/Admin/MetaBox.php:295
+#: includes/Admin/MetaBox.php:305
 msgid "This viewer no longer exists in your ARkid account. Pick another viewer or remove it."
 msgstr ""
 
-#: includes/Admin/MetaBox.php:298
+#: includes/Admin/MetaBox.php:308
 msgid "This viewer has not been synced from ARkid yet, so it is not shown on the product page. It will appear once the connection succeeds."
 msgstr ""
 
-#: includes/Admin/MetaBox.php:301
+#: includes/Admin/MetaBox.php:311
 msgid "ARkid could not be reached, so this viewer could not be checked just now. The product page keeps showing the last synced viewer."
 msgstr ""
 
-#: includes/Admin/MetaBox.php:317
+#: includes/Admin/MetaBox.php:327
 msgid "Use site default"
 msgstr ""
 
-#: includes/Admin/MetaBox.php:318
+#: includes/Admin/MetaBox.php:328
 msgid "First image (gallery)"
 msgstr ""
 
-#: includes/Admin/MetaBox.php:319
+#: includes/Admin/MetaBox.php:329
 msgid "Last image (gallery, modal)"
 msgstr ""
 
-#: includes/Admin/MetaBox.php:320
+#: includes/Admin/MetaBox.php:330
 #: includes/Settings/IntegrationSettings.php:103
 msgid "Above product"
 msgstr ""
 
-#: includes/Admin/MetaBox.php:321
+#: includes/Admin/MetaBox.php:331
 #: includes/Settings/IntegrationSettings.php:104
 msgid "Below product"
 msgstr ""
 
-#: includes/Admin/MetaBox.php:322
+#: includes/Admin/MetaBox.php:332
 msgid "Button only"
 msgstr ""
 
@@ -445,7 +468,7 @@ msgstr ""
 
 #. translators: %s: how many products may have a viewer, for example "12" or "2,000+"
 #: includes/Admin/Overview/HealthCards.php:62
-#: includes/Admin/OverviewPage.php:201
+#: includes/Admin/OverviewPage.php:204
 #, php-format
 msgid "Review %s match"
 msgid_plural "Review %s matches"
@@ -546,7 +569,7 @@ msgid "Top viewers"
 msgstr ""
 
 #: includes/Admin/Overview/StatsCards.php:165
-#: includes/Admin/OverviewPage.php:208
+#: includes/Admin/OverviewPage.php:211
 msgid "All viewers"
 msgstr ""
 
@@ -701,35 +724,40 @@ msgstr ""
 
 #: includes/Admin/OverviewPage.php:100
 #: includes/Admin/ViewersPage.php:145
+msgid "Add viewer"
+msgstr ""
+
+#: includes/Admin/OverviewPage.php:103
+#: includes/Admin/ViewersPage.php:148
 msgid "Refresh"
 msgstr ""
 
-#: includes/Admin/OverviewPage.php:168
-#: includes/Settings/IntegrationSettings.php:244
+#: includes/Admin/OverviewPage.php:171
+#: includes/Settings/IntegrationSettings.php:251
 msgid "Not connected"
 msgstr ""
 
-#: includes/Admin/OverviewPage.php:171
-#: includes/Settings/IntegrationSettings.php:230
+#: includes/Admin/OverviewPage.php:174
+#: includes/Settings/IntegrationSettings.php:237
 msgid "API key rejected"
 msgstr ""
 
-#: includes/Admin/OverviewPage.php:171
-#: includes/Settings/IntegrationSettings.php:235
+#: includes/Admin/OverviewPage.php:174
+#: includes/Settings/IntegrationSettings.php:242
 msgid "Not reachable"
 msgstr ""
 
-#: includes/Admin/OverviewPage.php:173
-#: includes/Settings/IntegrationSettings.php:221
+#: includes/Admin/OverviewPage.php:176
+#: includes/Settings/IntegrationSettings.php:228
 msgid "Connected"
 msgstr ""
 
-#: includes/Admin/OverviewPage.php:177
+#: includes/Admin/OverviewPage.php:180
 msgid "No product shows a viewer yet"
 msgstr ""
 
 #. translators: %s: how many products show a viewer
-#: includes/Admin/OverviewPage.php:180
+#: includes/Admin/OverviewPage.php:183
 #, php-format
 msgid "%s product shows a 3D viewer"
 msgid_plural "%s products show a 3D viewer"
@@ -737,26 +765,26 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: how many viewers the ARkid account has
-#: includes/Admin/OverviewPage.php:188
+#: includes/Admin/OverviewPage.php:191
 #, php-format
 msgid "%s viewer in your ARkid account"
 msgid_plural "%s viewers in your ARkid account"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin/OverviewPage.php:258
+#: includes/Admin/OverviewPage.php:261
 msgid "Period"
 msgstr ""
 
-#: includes/Admin/OverviewPage.php:261
+#: includes/Admin/OverviewPage.php:264
 msgid "Apply"
 msgstr ""
 
-#: includes/Admin/OverviewPage.php:279
+#: includes/Admin/OverviewPage.php:282
 msgid "ARkid could not give your statistics right now, so the figures, the trend and the lists of brands and products are left out. The rest of this page does not depend on them. Reload the page to try again."
 msgstr ""
 
-#: includes/Admin/OverviewPage.php:287
+#: includes/Admin/OverviewPage.php:290
 msgid "ARkid could not give its catalogue right now, so the products that may have a viewer are not counted. Reload the page to try again."
 msgstr ""
 
@@ -779,8 +807,8 @@ msgid "Close preview"
 msgstr ""
 
 #: includes/Admin/PreviewDialog.php:37
-#: build/admin-look.js:2
-#: build/admin-look.js:3
+#: build/admin-look.js:12
+#: build/admin-look.js:13
 msgid "Loading the viewer…"
 msgstr ""
 
@@ -798,6 +826,7 @@ msgid "Change viewer"
 msgstr ""
 
 #: includes/Admin/ProductListActions.php:127
+#: build/admin-look.js:2
 msgid "Link viewer"
 msgstr ""
 
@@ -1009,10 +1038,12 @@ msgid "#"
 msgstr ""
 
 #: includes/Admin/ViewersListTable.php:101
+#: build/admin-look.js:1
 msgid "Product"
 msgstr ""
 
 #: includes/Admin/ViewersListTable.php:103
+#: build/admin-look.js:9
 msgid "Type"
 msgstr ""
 
@@ -1121,11 +1152,11 @@ msgstr ""
 msgid "Viewers per page"
 msgstr ""
 
-#: includes/Admin/ViewersPage.php:159
+#: includes/Admin/ViewersPage.php:162
 msgid "The interactions of the last 30 days could not be loaded from ARkid, so the interactions column and the \"No interactions\" view are left out. Refresh to try again."
 msgstr ""
 
-#: includes/Admin/ViewersPage.php:192
+#: includes/Admin/ViewersPage.php:195
 #: build/blocks/embed/index.js:1
 msgid "Search viewers"
 msgstr ""
@@ -1166,12 +1197,85 @@ msgid "You do not have permission to access the ARkid Catalogue Link API."
 msgstr ""
 
 #: includes/Rest/Controller.php:377
+#: includes/Rest/CreateRoutes.php:394
 msgid "That product does not exist."
 msgstr ""
 
 #: includes/Rest/Controller.php:491
+#: includes/Rest/CreateRoutes.php:514
 #: includes/Rest/LookRoutes.php:429
 msgid "No ARkid API key configured. Set one under WooCommerce → Settings → Integration → ARkid Catalogue Link."
+msgstr ""
+
+#: includes/Rest/CreateRoutes.php:156
+#: includes/Rest/CreateRoutes.php:401
+msgid "You do not have permission to create ARkid viewers."
+msgstr ""
+
+#: includes/Rest/CreateRoutes.php:173
+msgid "That is not the id of a product of the ARkid catalogue."
+msgstr ""
+
+#: includes/Rest/CreateRoutes.php:333
+msgid "This product has no colours to show, so a viewer cannot be made of it."
+msgstr ""
+
+#: includes/Rest/CreateRoutes.php:335
+msgid "That is not a colour of this product."
+msgstr ""
+
+#: includes/Rest/CreateRoutes.php:344
+#: includes/Rest/CreateRoutes.php:352
+#: includes/Rest/LookRoutes.php:332
+#: includes/Rest/LookRoutes.php:339
+#: build/admin-look.js:1
+msgid "Set by the design of the viewer."
+msgstr ""
+
+#: includes/Rest/CreateRoutes.php:359
+#: includes/Rest/LookRoutes.php:346
+msgid "That is not an environment ARkid offers."
+msgstr ""
+
+#: includes/Rest/CreateRoutes.php:430
+msgid "ARkid did not accept the viewer."
+msgstr ""
+
+#: includes/Rest/CreateRoutes.php:451
+#: includes/Rest/LookRoutes.php:386
+msgid "ARkid did not accept the API key. Check it in the plugin settings."
+msgstr ""
+
+#: includes/Rest/CreateRoutes.php:458
+msgid "That product is not in your ARkid catalogue."
+msgstr ""
+
+#: includes/Rest/CreateRoutes.php:465
+#: includes/Rest/LookRoutes.php:400
+msgid "ARkid could not be reached. Try again in a moment."
+msgstr ""
+
+#: includes/Rest/CreateRoutes.php:480
+#: includes/Rest/LookRoutes.php:409
+msgid "ARkid is receiving too many requests. Try again in a moment."
+msgstr ""
+
+#: includes/Rest/CreateRoutes.php:482
+msgid "Your ARkid plan does not allow another viewer. Check your plan in ARkid, or remove a viewer you no longer use."
+msgstr ""
+
+#: includes/Rest/CreateRoutes.php:484
+msgid "ARkid does not let this API key create viewers. The key needs the permission to write."
+msgstr ""
+
+#: includes/Rest/CreateRoutes.php:486
+msgid "ARkid did not create the viewer."
+msgstr ""
+
+#. translators: %s: what ARkid said, as plain text
+#: includes/Rest/CreateRoutes.php:493
+#, php-format
+msgid "ARkid says: %s"
 msgstr ""
 
 #: includes/Rest/LookRoutes.php:114
@@ -1189,7 +1293,7 @@ msgid "Send the colours to show, a background colour or an environment."
 msgstr ""
 
 #: includes/Rest/LookRoutes.php:206
-#: build/admin-look.js:3
+#: build/admin-look.js:13
 msgid "ARkid does not let this API key change this viewer. You can still link it to products."
 msgstr ""
 
@@ -1197,34 +1301,12 @@ msgstr ""
 msgid "That is not a colour of this viewer."
 msgstr ""
 
-#: includes/Rest/LookRoutes.php:332
-#: includes/Rest/LookRoutes.php:339
-#: build/admin-look.js:1
-msgid "Set by the design of the viewer."
-msgstr ""
-
-#: includes/Rest/LookRoutes.php:346
-msgid "That is not an environment ARkid offers."
-msgstr ""
-
 #: includes/Rest/LookRoutes.php:362
 msgid "ARkid did not accept the changes."
 msgstr ""
 
-#: includes/Rest/LookRoutes.php:386
-msgid "ARkid did not accept the API key. Check it in the plugin settings."
-msgstr ""
-
 #: includes/Rest/LookRoutes.php:393
 msgid "That viewer does not exist in your ARkid account."
-msgstr ""
-
-#: includes/Rest/LookRoutes.php:400
-msgid "ARkid could not be reached. Try again in a moment."
-msgstr ""
-
-#: includes/Rest/LookRoutes.php:409
-msgid "ARkid is receiving too many requests. Try again in a moment."
 msgstr ""
 
 #: includes/Rest/LookRoutes.php:410
@@ -1280,43 +1362,55 @@ msgid "Label of the standalone \"Button only\" trigger. Leave empty to use the l
 msgstr ""
 
 #: includes/Settings/IntegrationSettings.php:145
-msgid "Require visitor consent"
+msgid "Product page address"
 msgstr ""
 
 #: includes/Settings/IntegrationSettings.php:147
-msgid "Only load the viewer when the visitor has granted marketing consent (requires the WP Consent API plugin)."
+msgid "Tell ARkid which product page shows a viewer."
 msgstr ""
 
 #: includes/Settings/IntegrationSettings.php:149
+msgid "When on, the address of a product page is sent to ARkid, once, for a viewer that has no page address yet. ARkid keeps the first address it gets and uses it, for example, to open that page from the viewer's QR code. This is the only thing that sends the address of your site to ARkid. Nothing is sent from a site that is not set up as a production site (see WP_ENVIRONMENT_TYPE), and nothing for a product that is not published or has a password."
+msgstr ""
+
+#: includes/Settings/IntegrationSettings.php:152
+msgid "Require visitor consent"
+msgstr ""
+
+#: includes/Settings/IntegrationSettings.php:154
+msgid "Only load the viewer when the visitor has granted marketing consent (requires the WP Consent API plugin)."
+msgstr ""
+
+#: includes/Settings/IntegrationSettings.php:156
 msgid "When enabled and consent is missing, the viewer area is left empty."
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:231
+#: includes/Settings/IntegrationSettings.php:238
 msgid "ARkid did not accept this key. Check that you copied all of it."
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:245
+#: includes/Settings/IntegrationSettings.php:252
 msgid "Enter your API key below and save to load your viewers."
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:340
+#: includes/Settings/IntegrationSettings.php:347
 msgid "the answer could not be read"
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:369
+#: includes/Settings/IntegrationSettings.php:376
 msgid "ARkid Catalogue Link: the API key was removed. Your viewers cannot be loaded from ARkid until you enter a key. Product pages keep showing the viewers that were synced before."
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:381
+#: includes/Settings/IntegrationSettings.php:388
 msgid "ARkid Catalogue Link: connected successfully."
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:385
+#: includes/Settings/IntegrationSettings.php:392
 msgid "ARkid Catalogue Link: the API key was rejected. Double-check the key."
 msgstr ""
 
 #. translators: %s: error message
-#: includes/Settings/IntegrationSettings.php:392
+#: includes/Settings/IntegrationSettings.php:399
 #, php-format
 msgid "ARkid Catalogue Link: could not reach the API (%s). The key was saved anyway."
 msgstr ""
@@ -1346,44 +1440,263 @@ msgid "Background colour B"
 msgstr ""
 
 #: build/admin-look.js:1
+#: build/admin-look.js:10
 msgid "Environment"
 msgstr ""
 
+#: build/admin-look.js:1
+msgid "You can look at the viewer once it is created."
+msgstr ""
+
+#: build/admin-look.js:1
+msgid "Choose a model to see its picture."
+msgstr ""
+
+#: build/admin-look.js:1
+msgid "The regular 3D and AR viewer for one product, with its colours."
+msgstr ""
+
+#: build/admin-look.js:1
+msgid "Experience"
+msgstr ""
+
+#: build/admin-look.js:1
+msgid "A branded experience that follows the brand guidelines."
+msgstr ""
+
+#: build/admin-look.js:1
+msgid "Assembly"
+msgstr ""
+
+#: build/admin-look.js:1
+msgid "Step-by-step assembly instructions in 3D."
+msgstr ""
+
+#: build/admin-look.js:1
+msgid "Type of viewer"
+msgstr ""
+
+#. translators: %s: how many models of a type the account can make viewers of
 #: build/admin-look.js:2
-msgid "This viewer cannot be previewed here."
+#, js-format
+msgid "%s model available"
+msgid_plural "%s models available"
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/admin-look.js:2
+msgid "Linking…"
 msgstr ""
 
 #: build/admin-look.js:2
+msgid "Use this viewer"
+msgstr ""
+
+#: build/admin-look.js:2
+msgid "Creating…"
+msgstr ""
+
+#: build/admin-look.js:2
+msgid "Create viewer"
+msgstr ""
+
+#. translators: %s: the name of a product of the shop
+#: build/admin-look.js:3
+#, js-format
+msgid "It is linked to “%s” at once."
+msgstr ""
+
+#. translators: %s: the name of a product of the shop
+#: build/admin-look.js:4
+#, js-format
+msgid "It is chosen for “%s” and linked when you update the product."
+msgstr ""
+
+#: build/admin-look.js:4
+msgid "It is not linked to a product."
+msgstr ""
+
+#: build/admin-look.js:4
+msgid "It is chosen for this product. It is linked when you update the product."
+msgstr ""
+
+#: build/admin-look.js:4
+msgid "It is not linked to a product yet. Link it from a product’s page or from the Products list."
+msgstr ""
+
+#. translators: 1: the name of a product of the shop, 2: what went wrong, in the words of the server or of ARkid
+#: build/admin-look.js:5
+#, js-format
+msgid "The viewer exists, but it could not be linked to “%1$s”: %2$s"
+msgstr ""
+
+#. translators: %s: the name of a product of the shop
+#: build/admin-look.js:6
+#, js-format
+msgid "The viewer exists, but it could not be linked to “%s”."
+msgstr ""
+
+#: build/admin-look.js:6
+msgid "The viewer could not be created."
+msgstr ""
+
+#. translators: %s: the name of a product of the shop
+#: build/admin-look.js:7
+#, js-format
+msgid "Create a viewer for “%s”"
+msgstr ""
+
+#: build/admin-look.js:7
+msgid "Create a viewer"
+msgstr ""
+
+#: build/admin-look.js:7
+msgid "Creating a viewer can count against your ARkid plan."
+msgstr ""
+
+#: build/admin-look.js:7
+msgid "Looking for the viewer…"
+msgstr ""
+
+#: build/admin-look.js:7
+msgid "A viewer is waiting for this product"
+msgstr ""
+
+#. translators: %s: the name of a product of the shop
+#: build/admin-look.js:8
+#, js-format
+msgid "You created a viewer for “%s” and it is not linked to it yet. Link it instead of creating another one."
+msgstr ""
+
+#: build/admin-look.js:8
+msgid "It is linked when you update the product."
+msgstr ""
+
+#: build/admin-look.js:8
+msgid "Create another viewer"
+msgstr ""
+
+#: build/admin-look.js:8
+msgid "The viewer was created"
+msgstr ""
+
+#. translators: %s: the name of the viewer, brand and model
+#: build/admin-look.js:9
+#, js-format
+msgid "Created the viewer “%s”."
+msgstr ""
+
+#: build/admin-look.js:9
+msgid "Loading the catalogue…"
+msgstr ""
+
+#: build/admin-look.js:9
+msgid "The ARkid catalogue could not be loaded."
+msgstr ""
+
+#: build/admin-look.js:9
+#: build/admin-look.js:11
+#: build/admin-look.js:13
+msgid "Try again"
+msgstr ""
+
+#: build/admin-look.js:9
+msgid "The ARkid catalogue has no products your account can make a viewer of."
+msgstr ""
+
+#: build/admin-look.js:9
+msgid "Create this viewer?"
+msgstr ""
+
+#: build/admin-look.js:9
+#: build/admin-look.js:11
+msgid "Model"
+msgstr ""
+
+#: build/admin-look.js:9
+msgid "Colours shown"
+msgstr ""
+
+#. translators: 1: how many colours the viewer shows, 2: how many colours the model has
+#: build/admin-look.js:10
+#, js-format
+msgid "%1$s of %2$s"
+msgstr ""
+
+#: build/admin-look.js:10
+msgid "Creating this viewer counts against your ARkid plan. If your plan has no room for it, ARkid refuses it and nothing is created."
+msgstr ""
+
+#: build/admin-look.js:10
+msgid "Back"
+msgstr ""
+
+#: build/admin-look.js:10
+#: build/admin-look.js:11
+msgid "Choose a model"
+msgstr ""
+
+#. translators: %s: the name of a product of the shop
+#: build/admin-look.js:11
+#, js-format
+msgid "Suggested for “%s”"
+msgstr ""
+
+#: build/admin-look.js:11
+msgid "Choose a brand"
+msgstr ""
+
+#: build/admin-look.js:11
+msgid "No brand"
+msgstr ""
+
+#: build/admin-look.js:11
+msgid "Other models"
+msgstr ""
+
+#: build/admin-look.js:11
+msgid "Loading the model…"
+msgstr ""
+
+#: build/admin-look.js:11
+msgid "The model could not be loaded."
+msgstr ""
+
+#: build/admin-look.js:11
+msgid "Continue"
+msgstr ""
+
+#: build/admin-look.js:12
+msgid "This viewer cannot be previewed here."
+msgstr ""
+
+#: build/admin-look.js:12
 msgid "The preview shows the viewer as it is saved."
 msgstr ""
 
 #. translators: %s: the name of a viewer
-#: build/admin-look.js:3
+#: build/admin-look.js:13
 #, js-format
 msgid "Edit look: %s"
 msgstr ""
 
-#: build/admin-look.js:3
+#: build/admin-look.js:13
 msgid "Saved."
 msgstr ""
 
-#: build/admin-look.js:3
+#: build/admin-look.js:13
 msgid "The changes could not be saved."
 msgstr ""
 
-#: build/admin-look.js:3
+#: build/admin-look.js:13
 msgid "The viewer could not be loaded."
 msgstr ""
 
-#: build/admin-look.js:3
-msgid "Try again"
-msgstr ""
-
-#: build/admin-look.js:3
+#: build/admin-look.js:13
 msgid "A viewer can be shown on several products. A change applies to all of them."
 msgstr ""
 
-#: build/admin-look.js:3
+#: build/admin-look.js:13
 msgid "Save changes"
 msgstr ""
 

@@ -61,6 +61,23 @@ on the product display page.
   beside it; only what changed is sent, a viewer the API key may not change is
   shown read-only, and a viewer is shared by every product that shows it. Same
   write capability filter.
+- **Create a viewer from the ARkid catalogue** without leaving wp-admin: "Add
+  viewer" on the viewer list and the Overview, "Create new viewer" on the product
+  edit screen (the picker chooses it, and it is linked when the product is saved)
+  and in the Products list's link dialog (linked to the product at once). The
+  dialog is the "Edit look" form behind a choice of type (product, experience,
+  assembly), brand and model, the model the product's name matches first, and a
+  confirmation that says a viewer can count against the ARkid plan. The viewer is
+  made under the note "Created via WooCommerce plugin". Creating and linking are
+  two requests: a viewer that was made and could not be linked is remembered for
+  the product and linked on the next try, never made again. What ARkid says (a
+  plan with no room, a refused colour) is shown as plain text. Same write
+  capability filter.
+- **Product page address** (opt-in, off by default): sends ARkid the address of
+  a published product page that shows a viewer that has no page address yet,
+  once, in the background, from a production site only (see
+  `WP_ENVIRONMENT_TYPE`). It is the one place the plugin sends the address of the
+  site.
 - **No API calls on product pages.** Each product stores its own viewer link,
   so the storefront keeps working if ARkid is unreachable; a daily Action
   Scheduler job keeps those links current.
@@ -122,15 +139,16 @@ includes/                  PHP, PSR-4 → Arkid\CatalogueLink\
   Links/                   the one writer of a product's link (LinkService), the state of a link (none, linked, not synced, missing), live lookup, which products show which viewer, the counts and the bounded scan behind the Products list
   Matching/                the port of the Shopify matcher: names, accents, candidates, classification, viewer ids
   Settings/                WooCommerce integration tab + typed options
-  Admin/                   meta box, viewer list and its page, the Overview (and Overview/: statistics cards, trend chart, coverage), Products list column, views, filters and row actions, colour dots and the Edit look button, preview and link dialogs, the API-key notice, the setup steps, assets
+  Admin/                   meta box, viewer list and its page, the Overview (and Overview/: statistics cards, trend chart, coverage), Products list column, views, filters and row actions, colour dots and the Edit look and Create new viewer buttons, preview and link dialogs, the API-key notice, the setup steps, assets
   Frontend/                renderer, iframe builder, modal, consent, gallery injectors
   Blocks/                  server-rendered embed block
-  Cron/                    Action Scheduler refresh
+  Cron/                    Action Scheduler: the daily refresh, and the page address of a product sent to ARkid (opt-in)
   Migrations/              schema-version upgrades
-  Rest/                    /arkid-catalogue-link/v1: viewers, brands, link and unlink a product, change a viewer's look, the environments
+  Rest/                    /arkid-catalogue-link/v1: viewers, brands, link and unlink a product, change a viewer's look, the environments, the catalogue and creating a viewer
   Support/                 the write capability, multibyte-safe text helpers (viewer search, name ordering), API timestamps, https check
 src/admin/                 the viewer picker, the Products list's link dialog and notices, colour dots (clickable, autosaved), the preview dialog and the Overview's trend toggle
 src/admin/look/            the Edit look dialog: React, @wordpress/components, a script of its own (build/admin-look.js)
+src/admin/create/          the dialog that creates a viewer, in the same script: the choice of model, the confirmation, the memory of a viewer that was made and not linked
 src/shared/                the viewer address check, used by the storefront and wp-admin
 src/                       JS / SCSS sources (built with @wordpress/scripts into build/)
 languages/                 .pot and .po sources

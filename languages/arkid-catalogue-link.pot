@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-28T16:48:30+00:00\n"
+"POT-Creation-Date: 2026-11-28T18:31:17+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: arkid-catalogue-link\n"
@@ -72,7 +72,7 @@ msgid "Check your API key"
 msgstr ""
 
 #: includes/Admin/ApiStatus.php:86
-#: includes/Links/AccountData.php:287
+#: includes/Links/AccountData.php:292
 msgid "The API key was rejected. Update it in the integration settings."
 msgstr ""
 
@@ -86,7 +86,7 @@ msgstr ""
 
 #. translators: %s: error message
 #: includes/Admin/ApiStatus.php:94
-#: includes/Links/AccountData.php:292
+#: includes/Links/AccountData.php:297
 #: includes/Settings/IntegrationSettings.php:238
 #, php-format
 msgid "Could not reach the ARkid API: %s"
@@ -447,11 +447,11 @@ msgstr[1] ""
 msgid "Link these viewers"
 msgstr ""
 
-#: includes/Admin/Overview/HealthCards.php:140
+#: includes/Admin/Overview/HealthCards.php:141
 msgid "Nothing needs your attention."
 msgstr ""
 
-#: includes/Admin/Overview/HealthCards.php:155
+#: includes/Admin/Overview/HealthCards.php:156
 #: includes/Admin/ProductListViews.php:164
 msgid "Needs attention"
 msgstr ""
@@ -1098,7 +1098,7 @@ msgstr ""
 msgid "Open the 3D viewer for %s in a new window"
 msgstr ""
 
-#: includes/Links/AccountData.php:297
+#: includes/Links/AccountData.php:302
 msgid "ARkid could not be asked for its viewers."
 msgstr ""
 

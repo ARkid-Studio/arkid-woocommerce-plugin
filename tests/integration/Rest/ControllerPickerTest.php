@@ -135,6 +135,24 @@ final class ControllerPickerTest extends TestCase {
 		$this->assertSame( array( 1, 3, 4 ), $this->rows( array( 'brand' => 'FELIX' ) ) );
 	}
 
+	/**
+	 * The brand dropdown sends back the name the account has, character for
+	 * character. `sanitize_text_field()` would take "%Be" out of "50%Beef Co" as
+	 * if it were a percent-encoded octet, and the brand would match nothing.
+	 */
+	public function test_a_brand_with_a_percent_sign_is_found_as_the_dropdown_sent_it(): void {
+		$this->stub_list(
+			array(
+				array( '50%Beef Co', 'Grill', 'pdp' ),
+				array( 'Felix', 'Highchair', 'pdp' ),
+			)
+		);
+
+		$this->assertSame( array( 1 ), $this->rows( array( 'brand' => '50%Beef Co' ) ) );
+		$this->assertSame( array( 1 ), $this->rows( array( 'search' => '50%Beef' ) ), 'A search is not cut either.' );
+		$this->assertSame( array( '50%Beef Co', 'Felix' ), (array) $this->get( '/arkid-catalogue-link/v1/brands' )->get_data() );
+	}
+
 	public function test_a_brand_that_no_viewer_has_lists_nothing(): void {
 		$this->assertSame( array(), $this->rows( array( 'brand' => 'Nobody' ) ) );
 	}

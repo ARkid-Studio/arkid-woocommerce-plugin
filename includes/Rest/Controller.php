@@ -70,14 +70,14 @@ class Controller {
 						'type'              => 'string',
 						'required'          => false,
 						'default'           => '',
-						'sanitize_callback' => 'sanitize_text_field',
+						'sanitize_callback' => array( self::class, 'sanitize_query_text' ),
 					),
 					'brand'       => array(
 						'type'              => 'string',
 						'required'          => false,
 						'default'           => '',
 						'maxLength'         => 200,
-						'sanitize_callback' => 'sanitize_text_field',
+						'sanitize_callback' => array( self::class, 'sanitize_query_text' ),
 						'validate_callback' => 'rest_validate_request_arg',
 					),
 					'type'        => array(
@@ -183,6 +183,21 @@ class Controller {
 			'sanitize_callback' => 'absint',
 			'validate_callback' => 'rest_validate_request_arg',
 		);
+	}
+
+	/**
+	 * A word to look for or a brand to keep, as the request sent it.
+	 *
+	 * It is only compared with the names of the account's viewers, never stored
+	 * nor printed, so what it must be is text that is valid UTF-8. It is not run
+	 * through `sanitize_text_field()`, which takes anything that looks like a
+	 * percent-encoded octet out of a name ("%Be" from "50%Beef Co") and so
+	 * would make the brand a dropdown has just listed match nothing.
+	 *
+	 * @param mixed $value The parameter.
+	 */
+	public static function sanitize_query_text( mixed $value ): string {
+		return is_string( $value ) ? trim( wp_check_invalid_utf8( $value ) ) : '';
 	}
 
 	/**

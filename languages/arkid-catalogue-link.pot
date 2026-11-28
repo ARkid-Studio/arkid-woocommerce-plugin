@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-28T19:55:19+00:00\n"
+"POT-Creation-Date: 2026-11-28T20:09:16+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: arkid-catalogue-link\n"
@@ -1170,64 +1170,64 @@ msgid "That product does not exist."
 msgstr ""
 
 #: includes/Rest/Controller.php:491
-#: includes/Rest/LookRoutes.php:422
+#: includes/Rest/LookRoutes.php:424
 msgid "No ARkid API key configured. Set one under WooCommerce → Settings → Integration → ARkid Catalogue Link."
 msgstr ""
 
-#: includes/Rest/LookRoutes.php:112
+#: includes/Rest/LookRoutes.php:114
 msgid "You do not have permission to change ARkid viewers."
 msgstr ""
 
 #. translators: 1: the name of a field of the request, 2: what is wrong with it
-#: includes/Rest/LookRoutes.php:140
+#: includes/Rest/LookRoutes.php:142
 #, php-format
 msgid "%1$s is not valid: %2$s"
 msgstr ""
 
-#: includes/Rest/LookRoutes.php:189
+#: includes/Rest/LookRoutes.php:191
 msgid "Send the colours to show, a background colour or an environment."
 msgstr ""
 
-#: includes/Rest/LookRoutes.php:199
+#: includes/Rest/LookRoutes.php:201
 #: build/admin-look.js:3
 msgid "ARkid does not let this API key change this viewer. You can still link it to products."
 msgstr ""
 
-#: includes/Rest/LookRoutes.php:318
+#: includes/Rest/LookRoutes.php:320
 msgid "That is not a colour of this viewer."
 msgstr ""
 
-#: includes/Rest/LookRoutes.php:325
-#: includes/Rest/LookRoutes.php:332
+#: includes/Rest/LookRoutes.php:327
+#: includes/Rest/LookRoutes.php:334
 #: build/admin-look.js:1
 msgid "Set by the design of the viewer."
 msgstr ""
 
-#: includes/Rest/LookRoutes.php:339
+#: includes/Rest/LookRoutes.php:341
 msgid "That is not an environment ARkid offers."
 msgstr ""
 
-#: includes/Rest/LookRoutes.php:355
+#: includes/Rest/LookRoutes.php:357
 msgid "ARkid did not accept the changes."
 msgstr ""
 
-#: includes/Rest/LookRoutes.php:379
+#: includes/Rest/LookRoutes.php:381
 msgid "ARkid did not accept the API key. Check it in the plugin settings."
 msgstr ""
 
-#: includes/Rest/LookRoutes.php:386
+#: includes/Rest/LookRoutes.php:388
 msgid "That viewer does not exist in your ARkid account."
 msgstr ""
 
-#: includes/Rest/LookRoutes.php:393
+#: includes/Rest/LookRoutes.php:395
 msgid "ARkid could not be reached. Try again in a moment."
 msgstr ""
 
-#: includes/Rest/LookRoutes.php:402
+#: includes/Rest/LookRoutes.php:404
 msgid "ARkid is receiving too many requests. Try again in a moment."
 msgstr ""
 
-#: includes/Rest/LookRoutes.php:403
+#: includes/Rest/LookRoutes.php:405
 msgid "ARkid does not allow this."
 msgstr ""
 

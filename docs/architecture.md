@@ -600,7 +600,13 @@ next/previous.
   fixes `top` itself leaves the dropdown where it is, and one that has no such
   method leaves the dropdown as selectWoo placed it (under the field of a dialog
   only by luck). The browser spec "picks a viewer from the dropdown inside the
-  dialog" is what tells.
+  dialog" is what tells. The fix is needed over the whole range the plugin
+  declares: WooCommerce 8.0.0 (`WC requires at least`), 9.0.0, 10.0.0, 10.9.0 and
+  11.0.1 ship the same `selectWoo.js`, byte for byte (the same checksum), and in it
+  `_positionDropdown` subtracts the parent's offset from `left` only. selectWoo has
+  no option for where a dropdown opens other than `dropdownParent`, so a public
+  way to the same result would be a non-modal dialog (no focus trap, no Escape) or
+  an own dropdown; neither is better than a measured correction that is tested.
 - **Variation switching on the block gallery drops the viewer slide.**
   WooCommerce rebuilds `imageData` from the variation's images. This is not
   fixable from outside: WooCommerce's `isValidImageId` is

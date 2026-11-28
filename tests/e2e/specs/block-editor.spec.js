@@ -121,10 +121,14 @@ test.describe('embed block', () => {
 				)
 				.first()
 				.fill('ARkid');
-			await page
-				.locator('.block-editor-block-types-list__item')
-				.first()
-				.click();
+
+			// Wait for the search to narrow the list: until it has, the first item
+			// is another block's, and a click on it inserts that one instead.
+			const results = page.locator(
+				'.block-editor-block-types-list__item'
+			);
+			await expect(results).toHaveCount(1);
+			await results.first().click();
 
 			const canvas = page.frameLocator('[name="editor-canvas"]');
 			const block = canvas.locator(

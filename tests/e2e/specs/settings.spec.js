@@ -28,16 +28,25 @@ const FIELD = {
  * Type a key and save it.
  *
  * WooCommerce keeps "Save changes" disabled until the form says it changed, and
- * `fill()` sends `input` but not `change`, which only comes with a blur.
+ * `fill()` sends `input` but not `change`, which only comes with a blur. The
+ * page's script may not be listening yet when the field is filled right after a
+ * save, so the event is sent again until the button is enabled.
  *
  * @param {import('@playwright/test').Page} page
  * @param {string}                          key
  */
 async function saveKey(page, key) {
 	const field = page.locator(FIELD.apiKey);
+	const save = page
+		.locator('button[name="save"], .woocommerce-save-button')
+		.first();
+
 	await field.fill(key);
-	await field.dispatchEvent('change');
-	await page.click('button[name="save"], .woocommerce-save-button');
+	await expect(async () => {
+		await field.dispatchEvent('change');
+		await expect(save).toBeEnabled({ timeout: 1_000 });
+	}).toPass({ timeout: 15_000 });
+	await save.click();
 }
 
 test.describe('integration settings', () => {

@@ -133,7 +133,7 @@ test.describe('Link, change and unlink a viewer from the Products list', () => {
 		const open = row.locator('.arkid-catalogue-link__link-action');
 		await expect(open).toHaveText('Link viewer');
 		await expect(open).toHaveAccessibleName(
-			'Link a viewer to “ARkid E2E Viewer”'
+			'Link viewer to “ARkid E2E Viewer”'
 		);
 		await open.click();
 
@@ -141,23 +141,23 @@ test.describe('Link, change and unlink a viewer from the Products list', () => {
 		await expect(dialog).toBeVisible();
 		await expect(
 			dialog.getByRole('heading', {
-				name: 'Link a viewer to “ARkid E2E Viewer”',
+				name: 'Link viewer to “ARkid E2E Viewer”',
 			})
 		).toBeVisible();
 		// The viewer its name matches is chosen already.
 		await expect(
 			dialog.locator('.select2-selection__rendered')
 		).toContainText('ARkid');
-		await expect(dialog.locator('select.arkid-catalogue-link__embed-picker')).toHaveValue(
-			'e2e-viewer'
-		);
+		await expect(
+			dialog.locator('select.arkid-catalogue-link__embed-picker')
+		).toHaveValue('e2e-viewer');
 
 		await dialog.getByRole('button', { name: 'Link viewer' }).click();
 
 		await expect(dialog).toBeHidden();
 		await expect(open).toHaveText('Change viewer');
 		await expect(open).toHaveAccessibleName(
-			'Change the viewer of “ARkid E2E Viewer”'
+			'Change viewer of “ARkid E2E Viewer”'
 		);
 		await expect(open).toBeFocused();
 		await expect(row.locator('.column-arkid')).toContainText(
@@ -193,7 +193,7 @@ test.describe('Link, change and unlink a viewer from the Products list', () => {
 		const row = rowOf(page, 'E2E Garden Hose');
 		await hover(row);
 		await row
-			.getByRole('button', { name: 'Link a viewer to “E2E Garden Hose”' })
+			.getByRole('button', { name: 'Link viewer to “E2E Garden Hose”' })
 			.click();
 
 		const dialog = page.locator(DIALOG);
@@ -230,7 +230,7 @@ test.describe('Link, change and unlink a viewer from the Products list', () => {
 		const row = rowOf(page, 'ARkid E2E Viewer');
 		await hover(row);
 		await row
-			.getByRole('button', { name: 'Link a viewer to “ARkid E2E Viewer”' })
+			.getByRole('button', { name: 'Link viewer to “ARkid E2E Viewer”' })
 			.click();
 
 		const dialog = page.locator(DIALOG);
@@ -247,7 +247,10 @@ test.describe('Link, change and unlink a viewer from the Products list', () => {
 
 		await expect(
 			options.nth(0).locator('img.arkid-catalogue-link__result-image')
-		).toHaveAttribute('src', 'https://cloud.arkid.app/covers/e2e-thumb.png');
+		).toHaveAttribute(
+			'src',
+			'https://cloud.arkid.app/covers/e2e-thumb.png'
+		);
 		await expect(options.nth(0)).toContainText('MODEL');
 		await expect(options.nth(1)).toContainText('PDP');
 		await expect(options.nth(2)).toContainText('EXP');
@@ -267,7 +270,7 @@ test.describe('Link, change and unlink a viewer from the Products list', () => {
 		const row = rowOf(page, 'E2E Garden Hose');
 		await hover(row);
 		await row
-			.getByRole('button', { name: 'Link a viewer to “E2E Garden Hose”' })
+			.getByRole('button', { name: 'Link viewer to “E2E Garden Hose”' })
 			.click();
 
 		const dialog = page.locator(DIALOG);
@@ -304,13 +307,15 @@ test.describe('Link, change and unlink a viewer from the Products list', () => {
 		const row = rowOf(page, 'E2E Garden Hose');
 		await hover(row);
 		const open = row.getByRole('button', {
-			name: 'Link a viewer to “E2E Garden Hose”',
+			name: 'Link viewer to “E2E Garden Hose”',
 		});
 		await open.click();
 
 		const dialog = page.locator(DIALOG);
 		await dialog.locator('.select2-selection').click();
-		await expect(dialog.locator('.select2-results__option').first()).toBeVisible();
+		await expect(
+			dialog.locator('.select2-results__option').first()
+		).toBeVisible();
 
 		await page.keyboard.press('Escape');
 		await expect(dialog.locator('.select2-results__option')).toHaveCount(0);
@@ -330,7 +335,7 @@ test.describe('Link, change and unlink a viewer from the Products list', () => {
 		const row = rowOf(page, 'E2E Linked Lamp');
 		await hover(row);
 		const open = row.getByRole('button', {
-			name: 'Change the viewer of “E2E Linked Lamp”',
+			name: 'Change viewer of “E2E Linked Lamp”',
 		});
 		await expect(open).toHaveText('Change viewer');
 		await open.click();
@@ -357,7 +362,10 @@ test.describe('Link, change and unlink a viewer from the Products list', () => {
 		expect(meta._arkid_embed_position).toBe('above_product');
 
 		// Undo puts the first viewer back.
-		await page.locator(NOTICE).getByRole('button', { name: 'Undo' }).click();
+		await page
+			.locator(NOTICE)
+			.getByRole('button', { name: 'Undo' })
+			.click();
 		await expect(page.locator(NOTICE)).toContainText(
 			'The change to “E2E Linked Lamp” was undone.'
 		);
@@ -373,7 +381,7 @@ test.describe('Link, change and unlink a viewer from the Products list', () => {
 		const row = rowOf(page, 'E2E Linked Lamp');
 		await hover(row);
 		const unlink = row.getByRole('button', {
-			name: 'Unlink the viewer from “E2E Linked Lamp”',
+			name: 'Unlink viewer from “E2E Linked Lamp”',
 		});
 		await expect(unlink).toHaveText('Unlink viewer');
 		await unlink.click();
@@ -390,7 +398,7 @@ test.describe('Link, change and unlink a viewer from the Products list', () => {
 		await expect(unlink).toBeHidden();
 		await expect(
 			row.getByRole('button', {
-				name: 'Link a viewer to “E2E Linked Lamp”',
+				name: 'Link viewer to “E2E Linked Lamp”',
 			})
 		).toBeFocused();
 
@@ -407,7 +415,7 @@ test.describe('Link, change and unlink a viewer from the Products list', () => {
 		await expect(row.locator('.column-arkid')).toContainText('Linked');
 		await expect(
 			row.getByRole('button', {
-				name: 'Change the viewer of “E2E Linked Lamp”',
+				name: 'Change viewer of “E2E Linked Lamp”',
 			})
 		).toBeVisible();
 		meta = linkMeta(ids.linked);
@@ -435,7 +443,7 @@ test.describe('Link, change and unlink a viewer from the Products list', () => {
 		await hover(row);
 		await row
 			.getByRole('button', {
-				name: 'Unlink the viewer from “E2E Linked Lamp”',
+				name: 'Unlink viewer from “E2E Linked Lamp”',
 			})
 			.click();
 		await expect(page.locator(NOTICE)).toContainText('unlinked');
@@ -449,23 +457,25 @@ test.describe('Link, change and unlink a viewer from the Products list', () => {
 	test('a refused link says why in the dialog and keeps it open', async ({
 		page,
 	}) => {
-		await page.route('**/arkid-catalogue-link/v1/products/*/link*', (route) =>
-			route.fulfill({
-				status: 403,
-				contentType: 'application/json',
-				body: JSON.stringify({
-					code: 'arkid_catalogue_link_forbidden',
-					message: 'You do not have permission to change this.',
-					data: { status: 403 },
-				}),
-			})
+		await page.route(
+			'**/arkid-catalogue-link/v1/products/*/link*',
+			(route) =>
+				route.fulfill({
+					status: 403,
+					contentType: 'application/json',
+					body: JSON.stringify({
+						code: 'arkid_catalogue_link_forbidden',
+						message: 'You do not have permission to change this.',
+						data: { status: 403 },
+					}),
+				})
 		);
 		await page.goto(PRODUCTS);
 
 		const row = rowOf(page, 'ARkid E2E Viewer');
 		await hover(row);
 		await row
-			.getByRole('button', { name: 'Link a viewer to “ARkid E2E Viewer”' })
+			.getByRole('button', { name: 'Link viewer to “ARkid E2E Viewer”' })
 			.click();
 
 		const dialog = page.locator(DIALOG);
@@ -484,7 +494,7 @@ test.describe('Link, change and unlink a viewer from the Products list', () => {
 		await page.keyboard.press('Escape');
 		await expect(dialog).toBeHidden();
 		await row
-			.getByRole('button', { name: 'Link a viewer to “ARkid E2E Viewer”' })
+			.getByRole('button', { name: 'Link viewer to “ARkid E2E Viewer”' })
 			.click();
 		await expect(dialog.getByRole('alert')).toBeHidden();
 	});
@@ -492,15 +502,16 @@ test.describe('Link, change and unlink a viewer from the Products list', () => {
 	test('a failed unlink says so and leaves the viewer on the product', async ({
 		page,
 	}) => {
-		await page.route('**/arkid-catalogue-link/v1/products/*/unlink*', (route) =>
-			route.abort('failed')
+		await page.route(
+			'**/arkid-catalogue-link/v1/products/*/unlink*',
+			(route) => route.abort('failed')
 		);
 		await page.goto(PRODUCTS);
 
 		const row = rowOf(page, 'E2E Linked Lamp');
 		await hover(row);
 		const unlink = row.getByRole('button', {
-			name: 'Unlink the viewer from “E2E Linked Lamp”',
+			name: 'Unlink viewer from “E2E Linked Lamp”',
 		});
 		await unlink.click();
 
@@ -520,7 +531,7 @@ test.describe('Link, change and unlink a viewer from the Products list', () => {
 		await hover(row);
 		await row
 			.getByRole('button', {
-				name: 'Unlink the viewer from “E2E Linked Lamp”',
+				name: 'Unlink viewer from “E2E Linked Lamp”',
 			})
 			.click();
 
@@ -554,12 +565,12 @@ test.describe('Link, change and unlink a viewer from the Products list', () => {
 		await expect(again.locator('.column-arkid')).toContainText('Linked');
 		await hover(again);
 		const unlink = again.getByRole('button', {
-			name: 'Unlink the viewer from “E2E Linked Lamp”',
+			name: 'Unlink viewer from “E2E Linked Lamp”',
 		});
 		await expect(unlink).toBeVisible();
 		await expect(
 			again.getByRole('button', {
-				name: 'Change the viewer of “E2E Linked Lamp”',
+				name: 'Change viewer of “E2E Linked Lamp”',
 			})
 		).toBeVisible();
 

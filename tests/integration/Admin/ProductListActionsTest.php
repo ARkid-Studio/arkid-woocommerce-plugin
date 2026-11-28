@@ -54,7 +54,7 @@ final class ProductListActionsTest extends ProductListTestCase {
 		$html = $this->html( $id );
 
 		$this->assertMatchesRegularExpression( '/<button type="button" class="button-link arkid-catalogue-link__link-action"[^>]*>Link viewer<\/button>/', $html );
-		$this->assertStringContainsString( 'aria-label="Link a viewer to “Garden hose”"', $html, 'The rows can be told apart by a screen reader.' );
+		$this->assertStringContainsString( 'aria-label="Link viewer to “Garden hose”"', $html, 'The rows can be told apart by a screen reader.' );
 		$this->assertStringContainsString( 'data-product-id="' . $id . '"', $html );
 		$this->assertStringContainsString( 'data-product-title="Garden hose"', $html );
 		$this->assertStringContainsString( 'aria-haspopup="dialog"', $html );
@@ -86,13 +86,13 @@ final class ProductListActionsTest extends ProductListTestCase {
 		$html = $this->html( $id );
 
 		$this->assertMatchesRegularExpression( '/<button[^>]*arkid-catalogue-link__link-action[^>]*>Change viewer<\/button>/', $html );
-		$this->assertStringContainsString( 'aria-label="Change the viewer of “Fame stroller”"', $html );
+		$this->assertStringContainsString( 'aria-label="Change viewer of “Fame stroller”"', $html );
 		$this->assertStringContainsString( 'data-embed-id="viewer-a"', $html );
 		$this->assertStringContainsString( 'data-embed-label="#12 - Maxi-Cosi - Fame - 2026-01-01"', $html );
 		$this->assertStringContainsString( 'data-suggested-id=""', $html, 'The viewer it has is the one to start from.' );
 
 		$this->assertMatchesRegularExpression( '/<span class="arkid-catalogue-link__unlink-wrap"> \| <button[^>]*arkid-catalogue-link__unlink-action[^>]*>Unlink viewer<\/button><\/span>/', $html );
-		$this->assertStringContainsString( 'aria-label="Unlink the viewer from “Fame stroller”"', $html );
+		$this->assertStringContainsString( 'aria-label="Unlink viewer from “Fame stroller”"', $html );
 	}
 
 	/**
@@ -298,8 +298,19 @@ final class ProductListActionsTest extends ProductListTestCase {
 	public function test_the_names_of_the_buttons_are_the_ones_the_script_uses_to_change_them(): void {
 		$this->assertSame( 'Link viewer', ProductListActions::link_label( false ) );
 		$this->assertSame( 'Change viewer', ProductListActions::link_label( true ) );
-		$this->assertSame( 'Link a viewer to “%s”', ProductListActions::link_title( false, '%s' ) );
-		$this->assertSame( 'Change the viewer of “%s”', ProductListActions::link_title( true, '%s' ) );
-		$this->assertSame( 'Unlink the viewer from “%s”', ProductListActions::unlink_title( '%s' ) );
+		$this->assertSame( 'Link viewer to “%s”', ProductListActions::link_title( false, '%s' ) );
+		$this->assertSame( 'Change viewer of “%s”', ProductListActions::link_title( true, '%s' ) );
+		$this->assertSame( 'Unlink viewer from “%s”', ProductListActions::unlink_title( '%s' ) );
+	}
+
+	/**
+	 * WCAG 2.5.3 (Label in Name): a person who says what they see ("click Link
+	 * viewer") must reach the button, so the name the row's buttons are given for
+	 * a screen reader contains the words they show.
+	 */
+	public function test_the_accessible_names_of_the_buttons_contain_their_visible_words(): void {
+		$this->assertStringContainsString( ProductListActions::link_label( false ), ProductListActions::link_title( false, 'X' ) );
+		$this->assertStringContainsString( ProductListActions::link_label( true ), ProductListActions::link_title( true, 'X' ) );
+		$this->assertStringContainsString( 'Unlink viewer', ProductListActions::unlink_title( 'X' ) );
 	}
 }

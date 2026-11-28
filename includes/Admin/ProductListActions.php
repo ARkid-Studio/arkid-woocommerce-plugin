@@ -129,19 +129,25 @@ final class ProductListActions {
 
 	/**
 	 * What the link button is called for a screen reader, and what the dialog is
-	 * headed with: the product, so that the rows can be told apart.
+	 * headed with: the product, so that the rows can be told apart. The words the
+	 * button shows (`link_label()`) come first and whole, because an accessible
+	 * name has to contain its visible label (WCAG 2.5.3).
 	 */
 	public static function link_title( bool $linked, string $title ): string {
 		return $linked
 			/* translators: %s: product name */
-			? sprintf( __( 'Change the viewer of “%s”', 'arkid-catalogue-link' ), $title )
+			? sprintf( __( 'Change viewer of “%s”', 'arkid-catalogue-link' ), $title )
 			/* translators: %s: product name */
-			: sprintf( __( 'Link a viewer to “%s”', 'arkid-catalogue-link' ), $title );
+			: sprintf( __( 'Link viewer to “%s”', 'arkid-catalogue-link' ), $title );
 	}
 
+	/**
+	 * What the unlink button is called for a screen reader; it starts with the
+	 * words the button shows, "Unlink viewer".
+	 */
 	public static function unlink_title( string $title ): string {
 		/* translators: %s: product name */
-		return sprintf( __( 'Unlink the viewer from “%s”', 'arkid-catalogue-link' ), $title );
+		return sprintf( __( 'Unlink viewer from “%s”', 'arkid-catalogue-link' ), $title );
 	}
 
 	/**

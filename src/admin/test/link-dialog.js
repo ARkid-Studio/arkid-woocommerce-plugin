@@ -12,8 +12,8 @@ import {
 const I18N = {
 	linkViewer: 'Link viewer',
 	changeViewer: 'Change viewer',
-	linkTitle: 'Link a viewer to “%s”',
-	changeTitle: 'Change the viewer of “%s”',
+	linkTitle: 'Link viewer to “%s”',
+	changeTitle: 'Change viewer of “%s”',
 	linked: 'Viewer linked to “%s”.',
 	linkedNotSynced: 'Linked “%s”, not synced.',
 	linkedMissing: 'Linked “%s”, missing.',
@@ -35,7 +35,7 @@ function rowHtml({ linked }) {
 							data-product-id="12" data-product-title="Fame stroller"
 							data-embed-id="${linked ? 'old-viewer' : ''}" data-embed-label="${linked ? '#1 Old' : ''}"
 							data-suggested-id="${linked ? '' : 'sug'}" data-suggested-label="${linked ? '' : 'Suggested one'}"
-							aria-label="${linked ? 'Change the viewer of “Fame stroller”' : 'Link a viewer to “Fame stroller”'}">${linked ? 'Change viewer' : 'Link viewer'}</button><span class="arkid-catalogue-link__unlink-wrap"${linked ? '' : ' hidden'}> | <button type="button" class="button-link arkid-catalogue-link__unlink-action" data-product-id="12" data-product-title="Fame stroller">Unlink viewer</button></span>
+							aria-label="${linked ? 'Change viewer of “Fame stroller”' : 'Link viewer to “Fame stroller”'}">${linked ? 'Change viewer' : 'Link viewer'}</button><span class="arkid-catalogue-link__unlink-wrap"${linked ? '' : ' hidden'}> | <button type="button" class="button-link arkid-catalogue-link__unlink-action" data-product-id="12" data-product-title="Fame stroller">Unlink viewer</button></span>
 					</span>
 				</div>
 			</td>
@@ -129,7 +129,7 @@ describe('updateRow', () => {
 
 		const link = document.querySelector('.arkid-catalogue-link__link-action');
 		expect(link.textContent).toBe('Change viewer');
-		expect(link.getAttribute('aria-label')).toBe('Change the viewer of “Fame stroller”');
+		expect(link.getAttribute('aria-label')).toBe('Change viewer of “Fame stroller”');
 		expect(link.dataset.embedId).toBe('new-viewer');
 		expect(link.dataset.embedLabel).toBe('#7 - ARkid - New');
 		expect(link.dataset.suggestedId).toBe('');
@@ -145,7 +145,7 @@ describe('updateRow', () => {
 
 		const link = document.querySelector('.arkid-catalogue-link__link-action');
 		expect(link.textContent).toBe('Link viewer');
-		expect(link.getAttribute('aria-label')).toBe('Link a viewer to “Fame stroller”');
+		expect(link.getAttribute('aria-label')).toBe('Link viewer to “Fame stroller”');
 		expect(link.dataset.embedId).toBe('');
 		expect(link.dataset.embedLabel).toBe('');
 		expect(document.querySelector('.arkid-catalogue-link__unlink-wrap').hidden).toBe(true);

@@ -138,8 +138,8 @@ final class AssetsTest extends TestCase {
 		$this->assertSame( 'Suggested', $i18n['suggested'] );
 		$this->assertSame( 'Link viewer', $i18n['linkViewer'] );
 		$this->assertSame( 'Change viewer', $i18n['changeViewer'] );
-		$this->assertSame( 'Link a viewer to “%s”', $i18n['linkTitle'] );
-		$this->assertSame( 'Change the viewer of “%s”', $i18n['changeTitle'] );
+		$this->assertSame( 'Link viewer to “%s”', $i18n['linkTitle'] );
+		$this->assertSame( 'Change viewer of “%s”', $i18n['changeTitle'] );
 		$this->assertSame( 'Undo', $i18n['undo'] );
 
 		foreach ( array( 'linked', 'linkedNotSynced', 'linkedMissing', 'unlinked', 'undone', 'linkTitle', 'changeTitle', 'unlinkTitle' ) as $key ) {

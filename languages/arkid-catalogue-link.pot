@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-28T16:22:28+00:00\n"
+"POT-Creation-Date: 2026-11-28T16:48:30+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: arkid-catalogue-link\n"
@@ -451,7 +451,7 @@ msgstr ""
 msgid "Nothing needs your attention."
 msgstr ""
 
-#: includes/Admin/Overview/HealthCards.php:156
+#: includes/Admin/Overview/HealthCards.php:155
 #: includes/Admin/ProductListViews.php:164
 msgid "Needs attention"
 msgstr ""
@@ -1186,24 +1186,24 @@ msgstr ""
 msgid "Enter your API key below and save to load your viewers."
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:338
+#: includes/Settings/IntegrationSettings.php:340
 msgid "the answer could not be read"
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:367
+#: includes/Settings/IntegrationSettings.php:369
 msgid "ARkid Catalogue Link: the API key was removed. Your viewers cannot be loaded from ARkid until you enter a key. Product pages keep showing the viewers that were synced before."
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:379
+#: includes/Settings/IntegrationSettings.php:381
 msgid "ARkid Catalogue Link: connected successfully."
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:383
+#: includes/Settings/IntegrationSettings.php:385
 msgid "ARkid Catalogue Link: the API key was rejected. Double-check the key."
 msgstr ""
 
 #. translators: %s: error message
-#: includes/Settings/IntegrationSettings.php:390
+#: includes/Settings/IntegrationSettings.php:392
 #, php-format
 msgid "ARkid Catalogue Link: could not reach the API (%s). The key was saved anyway."
 msgstr ""

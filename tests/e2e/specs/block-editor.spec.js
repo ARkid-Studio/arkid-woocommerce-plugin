@@ -95,6 +95,58 @@ test.describe('embed block', () => {
 		).toBeVisible();
 	});
 
+	/**
+	 * Past a handful of viewers a dropdown is hard to read, so the block's picker
+	 * has a search. The server does it, as it does for the product screen's picker.
+	 */
+	test('the picker can be searched when the account has many viewers', async ({
+		page,
+	}) => {
+		wp(['option', 'update', 'arkid_e2e_viewers', '8']);
+
+		try {
+			await page.goto('/wp-admin/post-new.php?post_type=post');
+
+			const inserter = page.locator('button[aria-label="Block Inserter"]');
+			await expect(inserter).toBeVisible();
+			const modal = page.locator('.components-modal__screen-overlay');
+			if (await modal.count()) {
+				await page.keyboard.press('Escape');
+				await expect(modal).toHaveCount(0);
+			}
+			await inserter.first().click();
+			await page
+				.locator(
+					'.block-editor-inserter__search input, input.components-search-control__input'
+				)
+				.first()
+				.fill('ARkid');
+			await page
+				.locator('.block-editor-block-types-list__item')
+				.first()
+				.click();
+
+			const canvas = page.frameLocator('[name="editor-canvas"]');
+			const block = canvas.locator(
+				'[data-type="arkid-catalogue-link/embed"]'
+			);
+			const options = block.getByRole('combobox').locator('option');
+
+			// The placeholder, then the eight viewers.
+			await expect(options).toHaveCount(9);
+
+			await block.getByLabel('Search viewers').fill('acme viewer 4');
+			await expect(options).toHaveCount(2);
+			await expect(options.nth(1)).toContainText('#4 - Acme - E2E Viewer 4');
+
+			// Clearing the search brings the whole list back.
+			await block.getByLabel('Search viewers').fill('');
+			await expect(options).toHaveCount(9);
+		} finally {
+			wp(['option', 'delete', 'arkid_e2e_viewers']);
+		}
+	});
+
 	test('renders the persisted viewer on the front end', async ({ page }) => {
 		const id = makePostWithBlock({
 			embedId: 'e2e-viewer',

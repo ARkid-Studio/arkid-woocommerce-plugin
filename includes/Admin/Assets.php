@@ -98,6 +98,7 @@ class Assets {
 	public function script_data(): array {
 		return array(
 			'restUrl'      => esc_url_raw( rest_url( 'arkid-catalogue-link/v1/embeds' ) ),
+			'brandsUrl'    => esc_url_raw( rest_url( 'arkid-catalogue-link/v1/brands' ) ),
 			'nonce'        => wp_create_nonce( 'wp_rest' ),
 			// The one list the server checks viewer addresses against; the preview
 			// checks the same, so the two cannot disagree.
@@ -116,6 +117,7 @@ class Assets {
 				'colorShown'             => __( '%s: shown', 'arkid-catalogue-link' ),
 				/* translators: %s: colour name */
 				'colorHidden'            => __( '%s: hidden', 'arkid-catalogue-link' ),
+				'suggested'              => __( 'Suggested', 'arkid-catalogue-link' ),
 			),
 		);
 	}

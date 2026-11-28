@@ -278,4 +278,151 @@ test.describe('product meta box', () => {
 			}
 		});
 	});
+
+	/**
+	 * The picker lists the viewers with their thumbnail, number, brand, type and
+	 * colours, puts the ones that match the product's name first under a
+	 * "Suggested" badge, and has a brand filter.
+	 *
+	 * The API stub lists three viewers here: `e2e-viewer` ("ARkid E2E Viewer"),
+	 * `e2e-viewer-2` ("Acme E2E Viewer 2", type exp) and `e2e-viewer-3` ("ARkid
+	 * E2E Viewer 3").
+	 */
+	test.describe('picker', () => {
+		const PICKER = '#arkid-catalogue-link-metabox .select2-selection';
+		const OPTIONS = '.select2-results__option';
+		let id = '';
+
+		test.beforeEach(async ({ page }) => {
+			await page.route('https://cloud.arkid.app/**', (route) =>
+				route.fulfill({
+					contentType: 'image/png',
+					body: Buffer.from(
+						'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+						'base64'
+					),
+				})
+			);
+			wp(['option', 'update', 'arkid_e2e_viewers', '3']);
+			id = wp([
+				'post',
+				'create',
+				'--post_type=product',
+				'--post_status=publish',
+				'--post_title=ARkid E2E Viewer',
+				'--porcelain',
+			]);
+		});
+
+		test.afterEach(() => {
+			wp(['post', 'delete', id, '--force']);
+			wp(['option', 'delete', 'arkid_e2e_viewers']);
+		});
+
+		test('lists the viewers whose names match the product first, with a Suggested badge, thumbnails and colours', async ({
+			page,
+		}) => {
+			await page.goto(`/wp-admin/post.php?post=${id}&action=edit`);
+			await page.locator(PICKER).click();
+
+			const options = page.locator(OPTIONS);
+			await expect(options).toHaveCount(3);
+			await expect(options.nth(0)).toContainText('#1 ARkid E2E Viewer');
+			await expect(options.nth(0)).toContainText('Suggested');
+			await expect(options.nth(1)).toContainText('Suggested');
+			await expect(options.nth(2)).toContainText('Acme');
+			await expect(options.nth(2)).not.toContainText('Suggested');
+			await expect(
+				options.nth(0).locator('img.arkid-catalogue-link__result-image')
+			).toHaveAttribute(
+				'src',
+				'https://cloud.arkid.app/covers/e2e-thumb.png'
+			);
+			await expect(options.nth(2)).toContainText('EXP');
+			await expect(
+				options.nth(0).getByRole('img', { name: 'Copper Terra: shown' })
+			).toBeVisible();
+		});
+
+		test('picks a suggested viewer and saves it', async ({ page }) => {
+			await page.goto(`/wp-admin/post.php?post=${id}&action=edit`);
+			await page.locator(PICKER).click();
+			await page
+				.locator(OPTIONS)
+				.filter({ hasText: 'Acme E2E Viewer 2' })
+				.click();
+
+			await page.locator('#publish').click();
+			await page.waitForURL(/message=1/);
+
+			const meta = JSON.parse(
+				wp([
+					'post',
+					'meta',
+					'list',
+					id,
+					'--keys=_arkid_embed_id',
+					'--fields=meta_key,meta_value',
+					'--format=json',
+				])
+			);
+			expect(meta).toEqual([
+				{ meta_key: '_arkid_embed_id', meta_value: 'e2e-viewer-2' },
+			]);
+		});
+
+		test('filters by brand, without making the filter a field of the product', async ({
+			page,
+		}) => {
+			await page.goto(`/wp-admin/post.php?post=${id}&action=edit`);
+
+			const brand = page.locator('#arkid_catalogue_link_brand');
+			await expect(brand).toBeVisible();
+			await expect(brand.locator('option')).toHaveText([
+				'All brands',
+				'Acme',
+				'ARkid',
+			]);
+			await expect(brand).not.toHaveAttribute('name', /.*/);
+
+			await brand.selectOption('Acme');
+			await page.locator(PICKER).click();
+			const options = page.locator(OPTIONS);
+			await expect(options).toHaveCount(1);
+			await expect(options.first()).toContainText('Acme E2E Viewer 2');
+		});
+
+		test('keeps showing the selected viewer when the filter would hide it', async ({
+			page,
+		}) => {
+			wp(['post', 'meta', 'update', id, '_arkid_embed_id', 'e2e-viewer']);
+			await page.goto(`/wp-admin/post.php?post=${id}&action=edit`);
+
+			const selected = page.locator(
+				'#arkid-catalogue-link-metabox .select2-selection__rendered'
+			);
+			await expect(selected).toContainText('#1 - ARkid - E2E Viewer');
+
+			await page
+				.locator('#arkid_catalogue_link_brand')
+				.selectOption('Acme');
+			await page.locator(PICKER).click();
+			await expect(page.locator(OPTIONS)).toHaveCount(1);
+			await page.keyboard.press('Escape');
+
+			await expect(selected).toContainText('#1 - ARkid - E2E Viewer');
+			await expect(
+				page.locator('#arkid_catalogue_link_embed_id')
+			).toHaveValue('e2e-viewer');
+		});
+
+		test('searches across brand and product', async ({ page }) => {
+			await page.goto(`/wp-admin/post.php?post=${id}&action=edit`);
+			await page.locator(PICKER).click();
+			await page.keyboard.type('acme viewer');
+
+			await expect(page.locator(OPTIONS)).toHaveCount(1);
+			await expect(page.locator(OPTIONS).first()).toContainText('Acme');
+		});
+	});
 });

@@ -4,7 +4,8 @@
  *  - Reveal/Hide toggle for the API key field on the integration settings page.
  *  - jQuery + Select2 ajax picker for the product edit meta box.
  *  - "Refresh" link on the Viewers list (vanilla — just a page reload).
- *  - Colour dots in the picker's results and under the selected viewer.
+ *  - Thumbnails, a brand filter, "Suggested" viewers and colour dots in the
+ *    picker's results, and colour dots under the selected viewer.
  *  - The viewer preview dialog of the Viewers list and the product meta box.
  */
 
@@ -14,6 +15,7 @@
 import './index.scss';
 import { buildColorDots } from './admin/color-dots';
 import { init as initPreviewDialog } from './admin/preview-dialog';
+import { bindBrands, initPicker } from './admin/viewer-picker';
 
 const config = window.arkidCatalogueLinkAdmin || {};
 
@@ -75,78 +77,46 @@ function bindRemoveViewerButtons() {
 /* eslint-disable @typescript-eslint/no-use-before-define -- Function declarations are hoisted; call order reflects flow. */
 
 function bindEmbedPicker() {
-	const $ = window.jQuery;
-	if (!$ || !$.fn || !$.fn.selectWoo) {
-		return;
-	}
-
-	$('.arkid-catalogue-link__embed-picker').each(function () {
-		const $select = $(this);
-		const restUrl = $select.data('rest-url') || config.restUrl;
-		const nonce = $select.data('rest-nonce') || config.nonce;
-		if (!restUrl) {
-			return;
-		}
-
-		$select.selectWoo({
-			placeholder:
-				$select.data('placeholder') ||
-				config.i18n?.searchPlaceholder ||
-				'Search viewers…',
-			allowClear: true,
-			minimumInputLength: 0,
-			width: '100%',
-			ajax: {
-				delay: 200,
-				url: restUrl,
-				dataType: 'json',
-				headers: { 'X-WP-Nonce': nonce },
-				data(params) {
-					return { search: params.term || '' };
-				},
-				processResults(data) {
-					return {
-						results: (data || []).map((row) => ({
-							id: row.value,
-							text: row.label,
-							embed: row.embed,
-						})),
-					};
-				},
-			},
-			templateResult: (result) => resultTemplate(result),
-			language: {
-				noResults: () => config.i18n?.noResults || 'No viewers found.',
-				searching: () => config.i18n?.searching || 'Searching…',
-				errorLoading: () =>
-					config.i18n?.loadError || 'Could not load viewers.',
-			},
-		});
-
-		// Live preview update on Select2 pick — uses the embed payload
-		// attached to the ajax result.
-		$select.on('select2:select', (event) => {
-			const embed = event.params?.data?.embed;
-			updatePreview($select, embed?.image || '');
-			updateColors($select, embed?.all_colors);
-			updatePreviewButton($select, embed);
-			toggleRemoveButton($select, true);
-		});
-
-		// Catches every clear path: Select2's allowClear `x`, the Remove
-		// button (programmatic `val('').trigger('change')`), and any
-		// future call site.
-		$select.on('change', () => {
-			syncLinkNotice($select);
-			const value = $select.val();
-			if (value === '' || value === null) {
-				updatePreview($select, '');
-				updateColors($select, null);
-				updatePreviewButton($select, null);
-				toggleRemoveButton($select, false);
+	document
+		.querySelectorAll(
+			'.arkid-catalogue-link__metabox .arkid-catalogue-link__embed-picker'
+		)
+		.forEach((select) => {
+			const brandSelect = select
+				.closest('.arkid-catalogue-link__metabox')
+				?.querySelector('.arkid-catalogue-link__brand-select');
+			const $select = initPicker(select, { brandSelect });
+			if (!$select) {
+				return;
 			}
+			if (brandSelect) {
+				bindBrands(brandSelect);
+			}
+
+			// Live preview update on Select2 pick — uses the embed payload
+			// attached to the ajax result.
+			$select.on('select2:select', (event) => {
+				const embed = event.params?.data?.embed;
+				updatePreview($select, embed?.image || '');
+				updateColors($select, embed?.all_colors);
+				updatePreviewButton($select, embed);
+				toggleRemoveButton($select, true);
+			});
+
+			// Catches every clear path: Select2's allowClear `x`, the Remove
+			// button (programmatic `val('').trigger('change')`), and any
+			// future call site.
+			$select.on('change', () => {
+				syncLinkNotice($select);
+				const value = $select.val();
+				if (value === '' || value === null) {
+					updatePreview($select, '');
+					updateColors($select, null);
+					updatePreviewButton($select, null);
+					toggleRemoveButton($select, false);
+				}
+			});
 		});
-	});
 }
 
 /**
@@ -165,28 +135,6 @@ function syncLinkNotice($select) {
 	}
 	const saved = $select.attr('data-saved-id') || '';
 	notice.hidden = String($select.val() || '') !== saved;
-}
-
-/**
- * One row of the picker's results: the viewer's label and its colour dots.
- * Built with the DOM, because the label and the names come from ARkid.
- *
- * @param {Object} result The Select2 result; `embed` is the REST payload.
- * @return {string|HTMLElement} What to show for the result.
- */
-function resultTemplate(result) {
-	const dots = buildColorDots(result.embed?.all_colors, config.i18n);
-	if (result.loading || !dots) {
-		return result.text;
-	}
-
-	const row = document.createElement('span');
-	row.className = 'arkid-catalogue-link__result';
-	const label = document.createElement('span');
-	label.textContent = result.text;
-	row.append(label, dots);
-
-	return row;
 }
 
 /**

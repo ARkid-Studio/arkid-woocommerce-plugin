@@ -72,12 +72,15 @@
 	}
 }
 
-// One row of the picker's results: the label, then the colours.
+// A row of the picker's results (the product edit screen and the link dialog):
+// thumbnail, name and detail, then what kind of viewer it is, whether it is
+// suggested for the product, and its colours.
 .arkid-catalogue-link__result {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
-	justify-content: space-between;
-	gap: 0.75em;
+	gap: 4px 0.75em;
+	padding-block: 2px;
 }
 
 .arkid-catalogue-link__viewers {
@@ -362,4 +365,78 @@
 	.button[hidden] {
 		display: none;
 	}
+}
+
+.arkid-catalogue-link__result-image {
+	flex: none;
+	inline-size: 40px;
+	block-size: 40px;
+	border-radius: 4px;
+	object-fit: cover;
+	background: #f0f0f1;
+}
+
+.arkid-catalogue-link__result-body {
+	display: flex;
+	flex: 1 1 9em;
+	flex-direction: column;
+	min-inline-size: 0;
+}
+
+.arkid-catalogue-link__result-title {
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.arkid-catalogue-link__result-detail {
+	color: #50575e;
+	font-size: 12px;
+	overflow-wrap: anywhere;
+}
+
+// Beside the name where there is room (the dialog), under it where there is
+// not (the product screen's narrow column).
+.arkid-catalogue-link__result-side {
+	display: flex;
+	flex: 0 1 auto;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 4px 6px;
+	margin-inline-start: auto;
+}
+
+// The highlighted result of the dropdown is white on blue; the badges keep
+// their own colours so that "Suggested" reads there too.
+.select2-results__option--highlighted .arkid-catalogue-link__result-detail {
+	color: inherit;
+}
+
+.arkid-catalogue-link__result .arkid-catalogue-link__type-badge {
+	display: inline-block;
+	padding: 0.125em 0.5em;
+	border-radius: 999px;
+	background: #f0f0f1;
+	color: #1d2327;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+}
+
+// The brand filter above a picker. `hidden` until the script has the brands;
+// an author `display` would beat the browser's own `[hidden]` rule.
+.arkid-catalogue-link__brand-filter {
+
+	&[hidden] {
+		display: none;
+	}
+
+	select {
+		inline-size: 100%;
+		max-inline-size: 100%;
+	}
+}
+
+.arkid-catalogue-link__metabox--read-only p {
+	margin: 0;
 }

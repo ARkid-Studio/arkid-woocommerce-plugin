@@ -35,6 +35,7 @@ function Button({
 	variant,
 	isBusy,
 	accessibleWhenDisabled,
+	...rest
 }) {
 	return h(
 		'button',
@@ -43,6 +44,7 @@ function Button({
 			onClick: disabled ? undefined : onClick,
 			disabled: disabled && !accessibleWhenDisabled ? true : undefined,
 			'aria-disabled': disabled ? 'true' : undefined,
+			'aria-pressed': rest['aria-pressed'],
 			'data-variant': variant,
 			'aria-busy': isBusy ? 'true' : undefined,
 		},
@@ -150,6 +152,18 @@ function sprintf(format, ...args) {
 	);
 }
 
+/**
+ * `_n` of `@wordpress/i18n`, untranslated: the singular for 1, else the plural.
+ *
+ * @param {string} single The text for one.
+ * @param {string} plural The text for any other number.
+ * @param {number} number The number.
+ * @return {string} The text.
+ */
+function _n(single, plural, number) {
+	return number === 1 ? single : plural;
+}
+
 module.exports = {
 	components: {
 		Modal,
@@ -161,5 +175,5 @@ module.exports = {
 		CheckboxControl,
 		ColorIndicator,
 	},
-	i18n: { __: (text) => text, sprintf },
+	i18n: { __: (text) => text, _n, sprintf },
 };

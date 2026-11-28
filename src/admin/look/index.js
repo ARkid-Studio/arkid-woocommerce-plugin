@@ -1,10 +1,13 @@
 /**
- * ARkid Catalogue Link — the dialog that edits a viewer's look.
+ * ARkid Catalogue Link — the dialogs that edit a viewer's look and create a
+ * viewer.
  *
- * A script of its own, on the screens that have an "Edit look" button for
- * someone who may change viewers, and nowhere else. Nothing of the dialog is in
- * the page until a button is clicked: the click mounts it, and closing it takes
- * it away again.
+ * A script of its own, on the screens that have an "Edit look" or a "Create new
+ * viewer" button for someone who may change viewers, and nowhere else. Nothing of
+ * either dialog is in the page until a button is clicked: the click mounts it, and
+ * closing it takes it away again. They share this script, and the form of the look
+ * with it (`LookForm`), so that a viewer is made with the same controls it is
+ * changed with; `../create/` is the second.
  *
  * Before the dialog reads the viewer, the colour dots are asked to send the
  * clicks that are still waiting (`FLUSH_EVENT`), so that it does not show, and
@@ -21,6 +24,7 @@ import { createRoot } from '@wordpress/element';
  * Internal dependencies
  */
 import './look.scss';
+import '../create';
 import { FLUSH_EVENT, SAVED_EVENT } from '../events';
 import { LookModal } from './LookModal';
 

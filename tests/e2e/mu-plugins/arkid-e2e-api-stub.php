@@ -40,6 +40,19 @@
  * `arkid_e2e_*` options it set (`arkid_e2e_look`, `arkid_e2e_put`, `arkid_e2e_looks`,
  * `arkid_e2e_puts`) when it is done.
  *
+ * Creating a viewer (POST /embed) is kept as well, as ARkid keeps it: the viewer
+ * is `e2e-created-1`, `e2e-created-2` ... in the order of the creates, its note is
+ * the `name` that was sent, its colours are those of the catalogue product the
+ * body names (the ones in `variants` shown), and it is listed after the other
+ * viewers and answered for by GET /embed/{id}. The bodies that reached it are
+ * listed in `arkid_e2e_posts`, newest last. More options for this:
+ *
+ *   arkid_e2e_catalogue  `rich`: GET /product lists three products of two brands and
+ *                        two types (`e2e-product` is the single one of the default list)
+ *   arkid_e2e_post       a status (`402`, `503` ...): every POST is refused with it, as
+ *                        ARkid would (a 402 says a plan limit in a field with markup in it)
+ *   arkid_e2e_created    the viewers that POSTs made (a spec deletes it with the others)
+ *
  * GET /stats lists traffic for `e2e-viewer` only, so every other viewer is quiet.
  *
  * @package Arkid\CatalogueLink
@@ -88,7 +101,54 @@ add_filter(
 		$allows = is_string( $allows ) ? json_decode( $allows, true ) : null;
 		$allows = is_array( $allows ) ? $allows : array();
 
-		$embed = static function ( string $embed_id ) use ( $allows ): array {
+		// The products of the catalogue. The default is the one product the other
+		// specs know; `rich` is for the specs of creating a viewer.
+		$catalogue = static function (): array {
+			$copper   = array(
+				'variant_id' => '887054d4-4d59-11f1-45ee-903d874f4ba7',
+				'name'       => 'Copper Terra',
+				'rgb'        => '#b55f39',
+			);
+			$graphite = array(
+				'variant_id' => '8dae23b3-4d59-11f1-88ee-7e3b4ee7b7d2',
+				'name'       => 'Moon Graphite',
+				'rgb'        => '#929498',
+			);
+			$product  = static fn( string $id, string $name, string $brand, string $type, array $variants, array $extra = array() ): array => array_merge(
+				array(
+					'product_id'           => $id,
+					'name'                 => $name,
+					'brand_name'           => $brand,
+					'type'                 => $type,
+					'image'                => 'https://cloud.arkid.app/covers/' . $id . '.png',
+					'variants'             => $variants,
+					'colors_editable'      => true,
+					'environment_editable' => true,
+					'color_a'              => '#ffffff',
+					'color_b'              => '#ededed',
+					'environment'          => 'env9',
+				),
+				$extra
+			);
+
+			if ( 'rich' !== get_option( 'arkid_e2e_catalogue' ) ) {
+				return array(
+					array_merge(
+						$product( '761023ba-4d2e-11f1-fc62-e0c83dd5547a', 'E2E Product', 'ARkid', 'pdp', array( $copper ) ),
+						array( 'image' => home_url( '/wp-content/uploads/e2e-thumb.png' ) )
+					),
+				);
+			}
+
+			return array(
+				$product( '761023ba-4d2e-11f1-fc62-e0c83dd5547a', 'E2E Product', 'ARkid', 'pdp', array( $copper ) ),
+				$product( '761023ba-4d2e-11f1-fc62-0000000000a1', 'E2E Lounger', 'ARkid', 'pdp', array( $copper, $graphite ) ),
+				$product( '761023ba-4d2e-11f1-fc62-0000000000a2', 'E2E Chair', 'Acme', 'pdp', array( $graphite ) ),
+				$product( '761023ba-4d2e-11f1-fc62-0000000000b1', 'E2E Room', 'Acme', 'exp', array( $copper ), array( 'environment_editable' => false ) ),
+			);
+		};
+
+		$embed = static function ( string $embed_id ) use ( $allows, $catalogue ): array {
 			$viewer = array(
 				'embed_id'             => $embed_id,
 				'row_number'           => 1,
@@ -132,6 +192,39 @@ add_filter(
 				'environment_editable' => false !== ( $allows['environment_editable'] ?? true ),
 				'tags'                 => array(),
 			);
+
+			// A viewer that a POST made is what the POST said it should be.
+			$created = get_option( 'arkid_e2e_created' );
+			$made    = is_array( $created ) && is_array( $created[ $embed_id ] ?? null ) ? $created[ $embed_id ] : null;
+			if ( null !== $made ) {
+				$model = null;
+				foreach ( $catalogue() as $candidate ) {
+					if ( $candidate['product_id'] === $made['product_id'] ) {
+						$model = $candidate;
+					}
+				}
+				if ( null !== $model ) {
+					$shown                  = is_array( $made['variants'] ?? null ) ? $made['variants'] : array();
+					$viewer['product_id']   = $model['product_id'];
+					$viewer['product_name'] = $model['name'];
+					$viewer['brand_name']   = $model['brand_name'];
+					$viewer['type']         = $model['type'];
+					$viewer['internal_note'] = (string) ( $made['name'] ?? '' );
+					$viewer['color_a']      = $made['color_a'] ?? $model['color_a'];
+					$viewer['color_b']      = $made['color_b'] ?? $model['color_b'];
+					$viewer['environment']  = $made['environment'] ?? $model['environment'];
+					$viewer['variants']     = $shown;
+					$viewer['colors']       = array_map(
+						static fn( array $variant ): array => array_merge( $variant, array( 'enabled' => in_array( $variant['variant_id'], $shown, true ) ) ),
+						$model['variants']
+					);
+					$viewer['colors_editable']      = $model['colors_editable'];
+					$viewer['environment_editable'] = $model['environment_editable'];
+					$viewer['edit_url']             = 'https://catalogue.arkid.app/configure/edit/' . $embed_id;
+					$viewer['analytics_url']        = 'https://catalogue.arkid.app/analytics/' . $embed_id;
+					$viewer['embed_url']            = 'https://catalogue.arkid.app/e/' . $embed_id;
+				}
+			}
 
 			// What a PUT set earlier is what ARkid answers with now.
 			$looks = get_option( 'arkid_e2e_looks' );
@@ -185,6 +278,12 @@ add_filter(
 					}
 					$rows[] = $row;
 				}
+				$created = get_option( 'arkid_e2e_created' );
+				foreach ( is_array( $created ) ? array_keys( $created ) : array() as $made_id ) {
+					$row               = $embed( (string) $made_id );
+					$row['row_number'] = count( $rows ) + 1;
+					$rows[]            = $row;
+				}
 				return $reply( 200, array( 'data' => $rows ) );
 			}
 			if ( 'GET' === $method ) {
@@ -194,10 +293,46 @@ add_filter(
 				if ( ! $is_json() ) {
 					return $reply( 415, array( 'errors' => array( 'body' => 'Send the body as Content-Type: application/json.' ) ) );
 				}
-				if ( ! isset( $body['product_id'] ) ) {
-					return $reply( 422, array( 'errors' => array( 'product_id' => 'Required: the product_id of a product the API lists.' ) ) );
+
+				$posts   = get_option( 'arkid_e2e_posts' );
+				$posts   = is_array( $posts ) ? $posts : array();
+				$posts[] = $body;
+				update_option( 'arkid_e2e_posts', $posts, false );
+
+				$refused = (int) get_option( 'arkid_e2e_post', 0 );
+				if ( 402 === $refused ) {
+					// A plan limit, with the markup an answer must never be able to bring into wp-admin.
+					return $reply( 402, array( 'errors' => array( 'plan' => "Your plan allows 10 products.\n<a href=\"https://evil.example/\">Upgrade now</a><script>window.__arkidInjected = true;</script>" ) ) );
 				}
-				return $reply( 201, array_merge( $embed( 'e2e-created' ), array_intersect_key( $body, $embed( '' ) ) ) );
+				if ( $refused >= 400 ) {
+					return $reply( $refused, array( 'errors' => array( 'server' => 'Refused by the e2e stub.' ) ) );
+				}
+
+				$model = null;
+				foreach ( $catalogue() as $candidate ) {
+					if ( ( $body['product_id'] ?? '' ) === $candidate['product_id'] ) {
+						$model = $candidate;
+					}
+				}
+				if ( null === $model ) {
+					return $reply( 422, array( 'errors' => array( 'product_id' => 'Not a product the API lists for this organisation.' ) ) );
+				}
+				$known = array_column( $model['variants'], 'variant_id' );
+				if ( isset( $body['variants'] ) && ( ! is_array( $body['variants'] ) || array() === $body['variants'] || array() !== array_diff( $body['variants'], $known ) ) ) {
+					return $reply( 422, array( 'errors' => array( 'variants' => 'Not a variant of the product.' ) ) );
+				}
+				if ( ( ! $model['colors_editable'] && ( isset( $body['color_a'] ) || isset( $body['color_b'] ) ) ) || ( ! $model['environment_editable'] && isset( $body['environment'] ) ) ) {
+					return $reply( 422, array( 'errors' => array( 'color_a' => "Set by the product's skin." ) ) );
+				}
+
+				$created             = get_option( 'arkid_e2e_created' );
+				$created             = is_array( $created ) ? $created : array();
+				$made_id             = 'e2e-created-' . ( count( $created ) + 1 );
+				$body['variants']    = $body['variants'] ?? $known;
+				$created[ $made_id ] = $body;
+				update_option( 'arkid_e2e_created', $created, false );
+
+				return $reply( 201, $embed( $made_id ) );
 			}
 			if ( 'PUT' === $method && '' !== $id ) {
 				if ( str_ends_with( $id, '-readonly' ) ) {
@@ -256,37 +391,22 @@ add_filter(
 		if ( 'GET' !== $method ) {
 			return $reply( 405, array( 'errors' => array( 'method' => 'Allowed: GET, HEAD.' ) ), array( 'allow' => 'GET, HEAD' ) );
 		}
-		if ( '' !== $id ) {
+		if ( '' !== $id && 'product' !== $endpoint ) {
 			return $reply( 404, array( 'errors' => array( $endpoint => 'Not found.' ) ) );
 		}
 
 		if ( 'product' === $endpoint ) {
-			return $reply(
-				200,
-				array(
-					'data' => array(
-						array(
-							'product_id'           => '761023ba-4d2e-11f1-fc62-e0c83dd5547a',
-							'name'                 => 'E2E Product',
-							'brand_name'           => 'ARkid',
-							'type'                 => 'pdp',
-							'image'                => home_url( '/wp-content/uploads/e2e-thumb.png' ),
-							'variants'             => array(
-								array(
-									'variant_id' => '887054d4-4d59-11f1-45ee-903d874f4ba7',
-									'name'       => 'Copper Terra',
-									'rgb'        => '#b55f39',
-								),
-							),
-							'colors_editable'      => true,
-							'environment_editable' => true,
-							'color_a'              => '#ffffff',
-							'color_b'              => '#ededed',
-							'environment'          => 'env9',
-						),
-					),
-				)
-			);
+			$products = $catalogue();
+			if ( '' === $id ) {
+				return $reply( 200, array( 'data' => $products ) );
+			}
+			foreach ( $products as $candidate ) {
+				if ( $candidate['product_id'] === $id ) {
+					return $reply( 200, $candidate );
+				}
+			}
+
+			return $reply( 404, array( 'errors' => array( 'product_id' => 'Not found.' ) ) );
 		}
 
 		if ( 'environment' === $endpoint ) {

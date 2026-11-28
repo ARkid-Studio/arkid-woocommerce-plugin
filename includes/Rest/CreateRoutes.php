@@ -36,6 +36,7 @@ use Arkid\CatalogueLink\Api\EmbedInput;
 use Arkid\CatalogueLink\Api\EmbedSource;
 use Arkid\CatalogueLink\Api\NotFoundException;
 use Arkid\CatalogueLink\Api\RefusedException;
+use Arkid\CatalogueLink\Api\TransportException;
 use Arkid\CatalogueLink\Api\ValidationException;
 use Arkid\CatalogueLink\Links\ProductScan;
 use Arkid\CatalogueLink\Matching\Candidate;
@@ -265,14 +266,24 @@ final class CreateRoutes {
 		$id     = $request->get_param( 'product_id' );
 		$wanted = self::requested( $request );
 
+		// Nothing that makes a viewer has been sent yet, so a failure here is a plain "try again".
 		try {
 			$product  = $client->get_product( is_string( $id ) ? $id : '' );
 			$problems = $this->problems( $client, $product, $wanted );
 			if ( array() !== $problems ) {
 				return self::invalid( $problems );
 			}
+		} catch ( ApiException $e ) {
+			return self::failure( $e );
+		}
 
+		try {
 			$embed = $client->create_embed( self::input( $product, $wanted ) );
+		} catch ( TransportException ) {
+			// The request may have reached ARkid and the viewer may be saved, whatever
+			// came back (nothing in time, a 5xx, a body that is not JSON). ARkid has no
+			// idempotency key, so a second try can make a second viewer.
+			return self::unconfirmed();
 		} catch ( ApiException $e ) {
 			return self::failure( $e );
 		}
@@ -463,6 +474,20 @@ final class CreateRoutes {
 		return new \WP_Error(
 			'arkid_catalogue_link_transport',
 			__( 'ARkid could not be reached. Try again in a moment.', 'arkid-catalogue-link' ),
+			array( 'status' => 502 )
+		);
+	}
+
+	/**
+	 * The create went out and no answer that can be trusted came back, so the
+	 * viewer may or may not exist. It is not the plain "try again" of a read: a
+	 * second try can make a second viewer, which counts again against the plan. A
+	 * viewer that was made and is not linked is in the viewer list.
+	 */
+	private static function unconfirmed(): \WP_Error {
+		return new \WP_Error(
+			'arkid_catalogue_link_create_unconfirmed',
+			__( 'ARkid did not confirm the viewer, so it may have been created. Check WooCommerce → ARkid Viewers before you try again: a second try can make a second viewer.', 'arkid-catalogue-link' ),
 			array( 'status' => 502 )
 		);
 	}

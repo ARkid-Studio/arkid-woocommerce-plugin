@@ -183,6 +183,8 @@ const $ = (selector) => container.querySelector(selector);
 const $$ = (selector) => Array.from(container.querySelectorAll(selector));
 const byText = (selector, text) =>
 	$$(selector).find((node) => node.textContent.trim() === text);
+// The words of the notice, without the button that dismisses it.
+const said = () => $('.notice-error').firstChild.textContent;
 const select = (label) => container.querySelector(`#select-${label}`);
 
 async function click(node) {
@@ -685,6 +687,87 @@ describe('creating', () => {
 
 		expect($('h2').textContent).toBe('The viewer was created');
 		expect(api.createViewer).toHaveBeenCalledTimes(2);
+	});
+
+	it.each([
+		[
+			'the connection drops',
+			{ code: 'fetch_error', message: 'You are probably offline.' },
+		],
+		[
+			'a web server answers with a page and not JSON',
+			{
+				code: 'invalid_json',
+				message: 'The response is not a valid JSON response.',
+			},
+		],
+	])(
+		'says the viewer may exist when %s, and where to look before a second try',
+		async (when, error) => {
+			const api = fakeApi({
+				createViewer: jest.fn(() => Promise.reject(error)),
+			});
+			const { onCreated } = await show({
+				api,
+				mode: 'none',
+				product: null,
+			});
+			await choose(select('Brand'), 'Maxi-Cosi');
+			await choose(select('Model'), 'p-fame');
+			await click(proceed());
+			await click(create());
+
+			const notice = said();
+			expect(notice).toContain('may have been created');
+			expect(notice).toContain('WooCommerce → ARkid Viewers');
+			expect(notice).toContain('a second try can make a second viewer');
+			// Not the browser's words, which say nothing about the viewer.
+			expect(notice).not.toContain(error.message);
+			// Nothing is known to have been made, and the form is still there.
+			expect(onCreated).not.toHaveBeenCalled();
+			expect($('h2').textContent).toBe('Choose a model');
+			expect(api.createViewer).toHaveBeenCalledTimes(1);
+		}
+	);
+
+	it('shows the words of the site when ARkid did not confirm the viewer', async () => {
+		const sentence =
+			'ARkid did not confirm the viewer, so it may have been created. Check WooCommerce → ARkid Viewers before you try again: a second try can make a second viewer.';
+		const api = fakeApi({
+			createViewer: jest.fn(() =>
+				Promise.reject({
+					code: 'arkid_catalogue_link_create_unconfirmed',
+					message: sentence,
+					data: { status: 502 },
+				})
+			),
+		});
+		await show({ api, mode: 'none', product: null });
+		await choose(select('Brand'), 'Maxi-Cosi');
+		await choose(select('Model'), 'p-fame');
+		await click(proceed());
+		await click(create());
+
+		expect(said()).toBe(sentence);
+	});
+
+	it('does not say the viewer may exist when the site refused the request', async () => {
+		const api = fakeApi({
+			createViewer: jest.fn(() =>
+				Promise.reject({
+					code: 'rest_cookie_invalid_nonce',
+					message: 'Cookie check failed',
+					data: { status: 403 },
+				})
+			),
+		});
+		await show({ api, mode: 'none', product: null });
+		await choose(select('Brand'), 'Maxi-Cosi');
+		await choose(select('Model'), 'p-fame');
+		await click(proceed());
+		await click(create());
+
+		expect(said()).toBe('Cookie check failed');
 	});
 
 	it('cannot be closed while the request is out', async () => {

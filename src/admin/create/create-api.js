@@ -48,6 +48,25 @@ export function getCatalogueProduct(productId) {
 }
 
 /**
+ * What `apiFetch` rejects with when no answer that can be read came back from
+ * the site: the connection dropped or timed out (`fetch_error`), or the answer
+ * was a web server's error page and not JSON (`invalid_json`).
+ */
+const NO_ANSWER = ['fetch_error', 'invalid_json'];
+
+/**
+ * Whether a failed request is one whose answer was lost. For the request that
+ * creates a viewer it is not "nothing happened": the site may have asked ARkid
+ * and ARkid may have saved the viewer.
+ *
+ * @param {*} error What the request rejected with.
+ * @return {boolean} True if the answer never came.
+ */
+export function isAnswerLost(error) {
+	return NO_ANSWER.includes(error?.code);
+}
+
+/**
  * Create a viewer. This is the request that can count against the ARkid plan,
  * and it is sent once for each press of the button.
  *

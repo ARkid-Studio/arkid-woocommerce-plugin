@@ -414,9 +414,22 @@ list's link dialog. All of them are for whoever may write
   no link request (the picker chooses, the save links), so it keeps the id until the
   page is loaded with that viewer saved (`forgetIfLinked()`). Storage that is not
   there leaves nothing remembered and breaks nothing: a viewer that is forgotten
-  shows in the viewer list as one that is not linked. What is *not* guarded is an
-  answer that never arrived (the browser went offline just after ARkid saved the
-  viewer): ARkid has no idempotency key, and the next try makes another.
+  shows in the viewer list as one that is not linked.
+- **An answer that is lost.** What cannot be guarded is a create whose answer
+  never arrived (ARkid saved the viewer and the connection dropped): ARkid has no
+  idempotency key, so the next try makes another. The dialog cannot know, so it
+  does not say "try again". `POST embeds` answers a failure of the create itself
+  (a timeout, a 5xx, a body that is not JSON: a `TransportException`) with `502`
+  and the code `arkid_catalogue_link_create_unconfirmed`, "ARkid did not confirm
+  the viewer, so it may have been created. Check WooCommerce → ARkid Viewers
+  before you try again: a second try can make a second viewer." The dialog says
+  the same of what `apiFetch` rejects with when the site's own answer is lost
+  (`fetch_error`, `invalid_json`: `isAnswerLost()` in `create-api.js`). A failure
+  *before* the create (reading the product or the environments) is still the plain
+  `arkid_catalogue_link_transport`, "Try again in a moment": nothing was asked to
+  make anything. The form stays open after either, so the person can try again
+  once they have looked; a viewer that was made is in the viewer list under "Not
+  linked".
 - **One press, one request.** `exclusive()` in `CreateModal.js` is a ref and not
   the state: two presses in one render both see an idle dialog, and a viewer made
   twice counts twice. The Jest test presses twice in one `act`.
@@ -972,7 +985,9 @@ next/previous.
   does not arrive (the browser or the network goes away just after ARkid has
   saved it) leaves a viewer the plugin does not know. It shows in the viewer list
   as one that is not linked, and the next try makes another. ARkid's API offers no
-  way to tell the two apart before the answer.
+  way to tell the two apart before the answer, so the dialog says that the viewer
+  may exist and sends the person to the viewer list before a second try; it cannot
+  check for them.
 - **The plan limit is not known in advance.** The backend of this version does not
   state a status for a plan that has no room; the plugin reads a 402 (or a 403 with
   words) as such, shows what ARkid says as text and creates nothing. The wording

@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-28T22:19:33+00:00\n"
+"POT-Creation-Date: 2026-11-28T23:24:44+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: arkid-catalogue-link\n"
@@ -1197,83 +1197,87 @@ msgid "You do not have permission to access the ARkid Catalogue Link API."
 msgstr ""
 
 #: includes/Rest/Controller.php:377
-#: includes/Rest/CreateRoutes.php:394
+#: includes/Rest/CreateRoutes.php:405
 msgid "That product does not exist."
 msgstr ""
 
 #: includes/Rest/Controller.php:491
-#: includes/Rest/CreateRoutes.php:514
+#: includes/Rest/CreateRoutes.php:539
 #: includes/Rest/LookRoutes.php:429
 msgid "No ARkid API key configured. Set one under WooCommerce → Settings → Integration → ARkid Catalogue Link."
 msgstr ""
 
-#: includes/Rest/CreateRoutes.php:156
-#: includes/Rest/CreateRoutes.php:401
+#: includes/Rest/CreateRoutes.php:157
+#: includes/Rest/CreateRoutes.php:412
 msgid "You do not have permission to create ARkid viewers."
 msgstr ""
 
-#: includes/Rest/CreateRoutes.php:173
+#: includes/Rest/CreateRoutes.php:174
 msgid "That is not the id of a product of the ARkid catalogue."
 msgstr ""
 
-#: includes/Rest/CreateRoutes.php:333
+#: includes/Rest/CreateRoutes.php:344
 msgid "This product has no colours to show, so a viewer cannot be made of it."
 msgstr ""
 
-#: includes/Rest/CreateRoutes.php:335
+#: includes/Rest/CreateRoutes.php:346
 msgid "That is not a colour of this product."
 msgstr ""
 
-#: includes/Rest/CreateRoutes.php:344
-#: includes/Rest/CreateRoutes.php:352
+#: includes/Rest/CreateRoutes.php:355
+#: includes/Rest/CreateRoutes.php:363
 #: includes/Rest/LookRoutes.php:332
 #: includes/Rest/LookRoutes.php:339
 #: build/admin-look.js:1
 msgid "Set by the design of the viewer."
 msgstr ""
 
-#: includes/Rest/CreateRoutes.php:359
+#: includes/Rest/CreateRoutes.php:370
 #: includes/Rest/LookRoutes.php:346
 msgid "That is not an environment ARkid offers."
 msgstr ""
 
-#: includes/Rest/CreateRoutes.php:430
+#: includes/Rest/CreateRoutes.php:441
 msgid "ARkid did not accept the viewer."
 msgstr ""
 
-#: includes/Rest/CreateRoutes.php:451
+#: includes/Rest/CreateRoutes.php:462
 #: includes/Rest/LookRoutes.php:386
 msgid "ARkid did not accept the API key. Check it in the plugin settings."
 msgstr ""
 
-#: includes/Rest/CreateRoutes.php:458
+#: includes/Rest/CreateRoutes.php:469
 msgid "That product is not in your ARkid catalogue."
 msgstr ""
 
-#: includes/Rest/CreateRoutes.php:465
+#: includes/Rest/CreateRoutes.php:476
 #: includes/Rest/LookRoutes.php:400
 msgid "ARkid could not be reached. Try again in a moment."
 msgstr ""
 
-#: includes/Rest/CreateRoutes.php:480
+#: includes/Rest/CreateRoutes.php:490
+msgid "ARkid did not confirm the viewer, so it may have been created. Check WooCommerce → ARkid Viewers before you try again: a second try can make a second viewer."
+msgstr ""
+
+#: includes/Rest/CreateRoutes.php:505
 #: includes/Rest/LookRoutes.php:409
 msgid "ARkid is receiving too many requests. Try again in a moment."
 msgstr ""
 
-#: includes/Rest/CreateRoutes.php:482
+#: includes/Rest/CreateRoutes.php:507
 msgid "Your ARkid plan does not allow another viewer. Check your plan in ARkid, or remove a viewer you no longer use."
 msgstr ""
 
-#: includes/Rest/CreateRoutes.php:484
+#: includes/Rest/CreateRoutes.php:509
 msgid "ARkid does not let this API key create viewers. The key needs the permission to write."
 msgstr ""
 
-#: includes/Rest/CreateRoutes.php:486
+#: includes/Rest/CreateRoutes.php:511
 msgid "ARkid did not create the viewer."
 msgstr ""
 
 #. translators: %s: what ARkid said, as plain text
-#: includes/Rest/CreateRoutes.php:493
+#: includes/Rest/CreateRoutes.php:518
 #, php-format
 msgid "ARkid says: %s"
 msgstr ""
@@ -1534,6 +1538,10 @@ msgstr ""
 #: build/admin-look.js:6
 #, js-format
 msgid "The viewer exists, but it could not be linked to “%s”."
+msgstr ""
+
+#: build/admin-look.js:6
+msgid "No answer came back, so the viewer may have been created. Check WooCommerce → ARkid Viewers before you try again: a second try can make a second viewer."
 msgstr ""
 
 #: build/admin-look.js:6

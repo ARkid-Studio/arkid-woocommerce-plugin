@@ -43,9 +43,16 @@ final class CreateRoutesTest extends TestCase {
 	/**
 	 * What ARkid answers to the create, in place of the viewer it would make.
 	 *
-	 * @var array{status: int, body: array<string, mixed>, headers: array<string, string>}|null
+	 * `raw` is the body as it is, for an answer that is not JSON.
+	 *
+	 * @var array{status: int, body: array<string, mixed>, headers: array<string, string>, raw?: string}|null
 	 */
 	private ?array $create_answer = null;
+
+	/**
+	 * Whether the create fails before ARkid answers, as a timeout does.
+	 */
+	private bool $create_unreachable = false;
 
 	/**
 	 * The status ARkid answers the read of a product with, when it is not 200.
@@ -55,10 +62,11 @@ final class CreateRoutesTest extends TestCase {
 	public function set_up(): void {
 		parent::set_up();
 
-		$this->sent           = array();
-		$this->create_answer  = null;
-		$this->product_status = 200;
-		$this->catalogue      = $this->fixture();
+		$this->sent               = array();
+		$this->create_answer      = null;
+		$this->create_unreachable = false;
+		$this->product_status     = 200;
+		$this->catalogue          = $this->fixture();
 
 		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		update_option( Options::OPTION_KEY, array( 'api_key' => 'test-key' ) );
@@ -101,7 +109,7 @@ final class CreateRoutesTest extends TestCase {
 	 * @param mixed                $preempt
 	 * @param array<string, mixed> $args
 	 *
-	 * @return array<string, mixed>|false
+	 * @return array<string, mixed>|false|\WP_Error
 	 */
 	public function answer_as_arkid( $preempt, $args, string $url ) {
 		if ( ! str_contains( $url, 'catalogue.arkid.app' ) ) {
@@ -142,8 +150,16 @@ final class CreateRoutesTest extends TestCase {
 		}
 
 		if ( 'POST' === $method && str_ends_with( $path, '/api/ecom/embed' ) ) {
+			if ( $this->create_unreachable ) {
+				return new \WP_Error( 'http_request_failed', 'cURL error 28: Operation timed out after 10001 milliseconds with 0 bytes received' );
+			}
 			if ( null !== $this->create_answer ) {
-				return $this->reply( $this->create_answer['status'], $this->create_answer['body'], $this->create_answer['headers'] );
+				$answer = $this->reply( $this->create_answer['status'], $this->create_answer['body'], $this->create_answer['headers'] );
+				if ( isset( $this->create_answer['raw'] ) ) {
+					$answer['body'] = $this->create_answer['raw'];
+				}
+
+				return $answer;
 			}
 
 			return $this->reply( 201, $this->created( is_array( $body ) ? $body : array() ) );
@@ -650,17 +666,70 @@ final class CreateRoutesTest extends TestCase {
 		);
 	}
 
-	public function test_an_outage_is_a_502_that_says_to_try_again(): void {
-		$this->create_answer = array(
-			'status'  => 503,
-			'body'    => array(),
-			'headers' => array(),
+	/**
+	 * A create whose answer is lost may have been saved by ARkid, which has no
+	 * idempotency key: the route must not say "try again" as it does for a read.
+	 *
+	 * @return array<string, array{0: callable(self): void}>
+	 */
+	public static function lost_answers(): array {
+		return array(
+			'a timeout'                  => array(
+				static function ( self $test ): void {
+					$test->create_unreachable = true;
+				},
+			),
+			'a 5xx'                      => array(
+				static function ( self $test ): void {
+					$test->create_answer = array(
+						'status'  => 503,
+						'body'    => array(),
+						'headers' => array(),
+					);
+				},
+			),
+			'a 201 that is not readable' => array(
+				static function ( self $test ): void {
+					$test->create_answer = array(
+						'status'  => 201,
+						'body'    => array(),
+						'headers' => array(),
+						'raw'     => '<html>Bad gateway</html>',
+					);
+				},
+			),
 		);
+	}
+
+	/**
+	 * @dataProvider lost_answers
+	 */
+	public function test_a_create_whose_answer_is_lost_says_the_viewer_may_exist_and_where_to_look( callable $lose ): void {
+		$lose( $this );
 
 		$response = $this->post( array( 'product_id' => self::FAME ) );
+		$data     = $this->data( $response );
 
 		$this->assertSame( 502, $response->get_status() );
-		$this->assertSame( 'arkid_catalogue_link_transport', $this->data( $response )['code'] );
+		$this->assertSame( 'arkid_catalogue_link_create_unconfirmed', $data['code'] );
+		$this->assertIsString( $data['message'] );
+		$this->assertStringContainsString( 'may have been created', $data['message'] );
+		$this->assertStringContainsString( 'WooCommerce → ARkid Viewers', $data['message'] );
+		$this->assertStringNotContainsString( 'Try again in a moment', $data['message'] );
+		$this->assertCount( 1, $this->writes(), 'The create was sent once, and the route does not send it again.' );
+	}
+
+	public function test_an_outage_before_the_create_is_a_plain_try_again_because_nothing_was_asked_to_make_anything(): void {
+		$this->product_status = 503;
+
+		$response = $this->post( array( 'product_id' => self::FAME ) );
+		$data     = $this->data( $response );
+
+		$this->assertSame( 502, $response->get_status() );
+		$this->assertSame( 'arkid_catalogue_link_transport', $data['code'] );
+		$this->assertIsString( $data['message'] );
+		$this->assertStringContainsString( 'Try again in a moment', $data['message'] );
+		$this->assertSame( array(), $this->writes() );
 	}
 
 	// Who may.

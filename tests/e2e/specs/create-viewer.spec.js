@@ -304,6 +304,30 @@ test.describe('Create a viewer from the ARkid catalogue', () => {
 		expect(posts()).toHaveLength(2);
 	});
 
+	test('says the viewer may exist when ARkid does not confirm it, and where to look first', async ({
+		page,
+	}) => {
+		wp(['option', 'update', 'arkid_e2e_post', '503']);
+		await page.goto(VIEWERS);
+		await page.getByRole('button', { name: 'Add viewer' }).click();
+		const box = wizard(page);
+		await choose(box, 'pdp', 'ARkid', LOUNGER);
+		await box.getByRole('button', { name: 'Continue' }).click();
+
+		await box.getByRole('button', { name: 'Create viewer' }).click();
+
+		// Not "try again in a moment": a second try can make a second viewer.
+		const notice = box.locator('.components-notice.is-error');
+		await expect(notice).toBeVisible();
+		await expect(notice).toContainText('may have been created');
+		await expect(notice).toContainText('WooCommerce → ARkid Viewers');
+		await expect(notice).not.toContainText('Try again in a moment');
+		await expect(
+			box.getByRole('button', { name: 'Continue' })
+		).toBeEnabled();
+		expect(posts()).toHaveLength(1);
+	});
+
 	test('makes a viewer from the Products list and links it to the product at once', async ({
 		page,
 	}) => {

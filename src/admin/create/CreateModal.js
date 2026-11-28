@@ -42,7 +42,7 @@ import {
 } from '../created-memory';
 import { LookForm } from '../look/LookForm';
 import * as defaultApi from './create-api';
-import { describeError } from './create-api';
+import { describeError, isAnswerLost } from './create-api';
 import {
 	NO_BRAND,
 	brandKey,
@@ -507,12 +507,18 @@ export function CreateModal({
 				setErrors(said.errors);
 				setNotice({
 					status: 'error',
-					message:
-						said.message ||
-						__(
-							'The viewer could not be created.',
-							'arkid-catalogue-link'
-						),
+					// The browser's own words ("You are probably offline.") say
+					// nothing about the viewer; the site may have made it.
+					message: isAnswerLost(error)
+						? __(
+								'No answer came back, so the viewer may have been created. Check WooCommerce → ARkid Viewers before you try again: a second try can make a second viewer.',
+								'arkid-catalogue-link'
+							)
+						: said.message ||
+							__(
+								'The viewer could not be created.',
+								'arkid-catalogue-link'
+							),
 				});
 				setPhase('form');
 				return;

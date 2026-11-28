@@ -14,6 +14,7 @@ use Arkid\CatalogueLink\Admin\Setup as AdminSetup;
 use Arkid\CatalogueLink\Api\ClientFactory;
 use Arkid\CatalogueLink\Api\EmbedDto;
 use Arkid\CatalogueLink\Blocks\EmbedBlock;
+use Arkid\CatalogueLink\Cron\FillEmbedderUrl;
 use Arkid\CatalogueLink\Cron\RefreshEmbeds;
 use Arkid\CatalogueLink\Frontend\Consent;
 use Arkid\CatalogueLink\Frontend\IframeFactory;
@@ -86,6 +87,7 @@ final class Plugin {
 		( new LookRoutes( $api ) )->register();
 		( new CreateRoutes( $api ) )->register();
 		( new RefreshEmbeds( $api ) )->register();
+		( new FillEmbedderUrl( $api, $this->options ) )->register();
 
 		( new EmbedBlock(
 			new IframeFactory( $this->options ),

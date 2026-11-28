@@ -10,6 +10,7 @@ const FIELD = {
 	position: '#woocommerce_arkid-catalogue-link_default_position',
 	buttonText: '#woocommerce_arkid-catalogue-link_button_text',
 	consent: '#woocommerce_arkid-catalogue-link_require_consent',
+	pageAddress: '#woocommerce_arkid-catalogue-link_fill_embedder_url',
 };
 
 /**
@@ -57,6 +58,58 @@ test.describe('integration settings', () => {
 		await expect(page.locator(FIELD.position)).toBeVisible();
 		await expect(page.locator(FIELD.buttonText)).toBeVisible();
 		await expect(page.locator(FIELD.consent)).toBeVisible();
+		await expect(page.locator(FIELD.pageAddress)).toBeVisible();
+	});
+
+	/**
+	 * Sending the address of a product page to ARkid is the one thing the plugin
+	 * does with the address of the site, so it is off until it is asked for, and
+	 * says what it sends where it is asked for.
+	 */
+	test('sends no page address until the box is checked, and remembers the choice', async ({
+		page,
+	}) => {
+		const OPTION = 'woocommerce_arkid-catalogue-link_settings';
+		const before = wp(['option', 'get', OPTION, '--format=json']);
+		const save = page
+			.locator('button[name="save"], .woocommerce-save-button')
+			.first();
+
+		try {
+			await page.goto(SETTINGS_URL);
+			const box = page.locator(FIELD.pageAddress);
+			await expect(box).not.toBeChecked();
+			await expect(
+				page.getByText(
+					'This is the only thing that sends the address of your site to ARkid.'
+				)
+			).toBeVisible();
+
+			await expect(async () => {
+				await box.check();
+				await expect(save).toBeEnabled({ timeout: 1_000 });
+			}).toPass({ timeout: 15_000 });
+			await save.click();
+			await expect(
+				page.locator('.updated, .notice-success')
+			).toBeVisible();
+
+			expect(getSetting('fill_embedder_url')).toBe('yes');
+			await expect(page.locator(FIELD.pageAddress)).toBeChecked();
+
+			await expect(async () => {
+				await page.locator(FIELD.pageAddress).uncheck();
+				await expect(save).toBeEnabled({ timeout: 1_000 });
+			}).toPass({ timeout: 15_000 });
+			await save.click();
+			await expect(
+				page.locator('.updated, .notice-success')
+			).toBeVisible();
+
+			expect(getSetting('fill_embedder_url')).toBe('no');
+		} finally {
+			wp(['option', 'update', OPTION, before, '--format=json']);
+		}
 	});
 
 	/**

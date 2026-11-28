@@ -141,6 +141,13 @@ class IntegrationSettings extends \WC_Integration {
 				'description' => __( 'Label of the standalone "Button only" trigger. Leave empty to use the localized default for each visitor.', 'arkid-catalogue-link' ),
 				'desc_tip'    => true,
 			),
+			'fill_embedder_url'        => array(
+				'title'       => __( 'Product page address', 'arkid-catalogue-link' ),
+				'type'        => 'checkbox',
+				'label'       => __( 'Tell ARkid which product page shows a viewer.', 'arkid-catalogue-link' ),
+				'default'     => 'no',
+				'description' => __( 'When on, the address of a product page is sent to ARkid, once, for a viewer that has no page address yet. ARkid keeps the first address it gets and uses it, for example, to open that page from the viewer\'s QR code. This is the only thing that sends the address of your site to ARkid. Nothing is sent from a site that is not set up as a production site (see WP_ENVIRONMENT_TYPE), and nothing for a product that is not published or has a password.', 'arkid-catalogue-link' ),
+			),
 			'require_consent'          => array(
 				'title'       => __( 'Require visitor consent', 'arkid-catalogue-link' ),
 				'type'        => 'checkbox',

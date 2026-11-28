@@ -139,6 +139,10 @@ class RefreshEmbeds {
 		}
 
 		PostMeta::write( $product_id, $lookup->embed, PostMeta::position( $product_id ) );
+
+		// A product that was not published when it was linked, or a viewer whose
+		// address the merchant has removed, is offered its page now.
+		FillEmbedderUrl::queue_for( $product_id, $lookup->embed );
 	}
 
 	/**

@@ -73,6 +73,14 @@ final class Options {
 		return 'yes' === $this->raw( 'require_consent' );
 	}
 
+	/**
+	 * Whether the address of a product page may be sent to ARkid, for a viewer that
+	 * has no page address yet. Off until the merchant turns it on.
+	 */
+	public function fill_embedder_url(): bool {
+		return 'yes' === $this->raw( 'fill_embedder_url' );
+	}
+
 	public function button_text(): string {
 		$value = $this->raw( 'button_text' );
 		$value = is_string( $value ) ? trim( $value ) : '';

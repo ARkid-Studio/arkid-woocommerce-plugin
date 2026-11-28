@@ -57,6 +57,7 @@ function arkid_catalogue_link_uninstall_site(): void {
 	if ( function_exists( 'as_unschedule_all_actions' ) ) {
 		as_unschedule_all_actions( 'arkid_catalogue_link_refresh_embeds' );
 		as_unschedule_all_actions( 'arkid_catalogue_link_refresh_product' );
+		as_unschedule_all_actions( 'arkid_catalogue_link_fill_embedder_url' );
 	}
 }
 

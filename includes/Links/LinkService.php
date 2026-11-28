@@ -14,6 +14,9 @@
  *    a snapshot of a different viewer must never sit under a new id, and a
  *    refresh is queued.
  *
+ * A viewer that ARkid has is also offered the page of the product, in the
+ * background, when the merchant has turned that on (`Cron\FillEmbedderUrl`).
+ *
  * Unlinking removes the viewer and keeps the position override. It is the
  * merchant's own setting, not part of the link, and it survives a re-link.
  *
@@ -28,6 +31,7 @@ declare( strict_types = 1 );
 namespace Arkid\CatalogueLink\Links;
 
 use Arkid\CatalogueLink\Api\ClientFactory;
+use Arkid\CatalogueLink\Cron\FillEmbedderUrl;
 use Arkid\CatalogueLink\Cron\RefreshEmbeds;
 use Arkid\CatalogueLink\PostMeta;
 
@@ -63,6 +67,7 @@ class LinkService {
 
 		if ( null !== $lookup->embed ) {
 			PostMeta::write( $product_id, $lookup->embed, $position );
+			FillEmbedderUrl::queue_for( $product_id, $lookup->embed );
 		} elseif ( $lookup->is_not_found() ) {
 			$this->save_missing( $product_id, $embed_id, $position );
 		} else {

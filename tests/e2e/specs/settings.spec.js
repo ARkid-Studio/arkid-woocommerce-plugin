@@ -114,4 +114,82 @@ test.describe('integration settings', () => {
 
 		expect(label.trim()).not.toBe('');
 	});
+
+	test('says in what state the connection is and where a key comes from', async ({
+		page,
+	}) => {
+		await page.goto(SETTINGS_URL);
+
+		const status = page.locator('.arkid-catalogue-link__connection');
+		await expect(status).toHaveAttribute('data-status', 'connected');
+		await expect(status).toContainText('Connected');
+		await expect(status).toContainText('in your ARkid account');
+		await expect(
+			page.getByRole('link', { name: /Get your API key/ }).first()
+		).toHaveAttribute(
+			'href',
+			'https://catalogue.arkid.app/settings/developer'
+		);
+		await expect(
+			page.getByRole('link', { name: 'support@arkid.app' })
+		).toHaveAttribute('href', 'mailto:support@arkid.app');
+
+		// The three steps: connected, and the product pages already show a viewer.
+		await expect(
+			page.getByRole('heading', { name: 'Set up ARkid' })
+		).toBeVisible();
+		await expect(
+			page.getByText('Your ARkid account is connected.')
+		).toBeVisible();
+		await expect(page.getByText('products show a viewer.')).toBeVisible();
+	});
+
+	test.describe('a key that is removed and put back', () => {
+		test.afterEach(() => {
+			// Whatever the test did, the other specs need the key they were seeded with.
+			wp([
+				'eval',
+				"$o = get_option( 'woocommerce_arkid-catalogue-link_settings', array() ); $o['api_key'] = 'e2e-key'; update_option( 'woocommerce_arkid-catalogue-link_settings', $o );",
+			]);
+		});
+
+		test('clearing the key says what it means, and a key that ARkid rejects is told too', async ({
+			page,
+		}) => {
+			await page.goto(SETTINGS_URL);
+
+			await page.fill(FIELD.apiKey, '');
+			await page.click('button[name="save"], .woocommerce-save-button');
+
+			await expect(
+				page.locator('#message', { hasText: 'the API key was removed' })
+			).toBeVisible();
+			await expect(
+				page.locator('.arkid-catalogue-link__connection')
+			).toHaveAttribute('data-status', 'missing');
+
+			await page.fill(FIELD.apiKey, 'bad-key');
+			await page.click('button[name="save"], .woocommerce-save-button');
+
+			await expect(
+				page.locator('#message', {
+					hasText: 'the API key was rejected',
+				})
+			).toBeVisible();
+			await expect(
+				page.locator('.arkid-catalogue-link__connection')
+			).toHaveAttribute('data-status', 'rejected');
+			await expect(page.getByText('API key rejected')).toBeVisible();
+
+			await page.fill(FIELD.apiKey, 'e2e-key');
+			await page.click('button[name="save"], .woocommerce-save-button');
+
+			await expect(
+				page.locator('#message', { hasText: 'connected successfully' })
+			).toBeVisible();
+			await expect(
+				page.locator('.arkid-catalogue-link__connection')
+			).toHaveAttribute('data-status', 'connected');
+		});
+	});
 });

@@ -245,6 +245,77 @@ add_filter(
 		if ( 'down' === get_option( 'arkid_e2e_stats' ) ) {
 			return $reply( 503, array( 'errors' => array( 'server' => 'Unavailable.' ) ) );
 		}
+		if ( 'overview' === get_option( 'arkid_e2e_stats' ) ) {
+			// The way ARkid's own answer is made: `days` is what was asked, one value
+			// for each day, and the period before as long as the period.
+			parse_str( (string) wp_parse_url( (string) $url, PHP_URL_QUERY ), $query );
+			$days = in_array( (int) ( $query['days'] ?? 30 ), array( 7, 30, 90 ), true ) ? (int) $query['days'] : 30;
+			$make = static function ( int $per_day, int $before_per_day ) use ( $days ): array {
+				return array(
+					'total'         => $per_day * $days,
+					'before'        => $before_per_day * $days,
+					'series'        => array_fill( 0, $days, $per_day ),
+					'before_series' => array_fill( 0, $days, $before_per_day ),
+				);
+			};
+			$dates = array();
+			for ( $i = 0; $i < $days; $i++ ) {
+				$dates[] = gmdate( 'Y-m-d', (int) strtotime( '2026-03-01 +' . $i . ' days' ) );
+			}
+
+			return $reply(
+				200,
+				array(
+					'days'                    => $days,
+					'dates'                   => $dates,
+					'impressions'             => $make( 10, 5 ),
+					'interactions'            => $make( 2, 0 ),
+					'ar'                      => $make( 1, 2 ),
+					'avg_interaction_seconds' => 72.4,
+					'avg_ar_seconds'          => 45.0,
+					'embeds'                  => array(
+						array(
+							'embed_id'     => 'e2e-viewer',
+							'impressions'  => 10 * $days,
+							'interactions' => 2 * $days,
+						),
+					),
+					'unused_brands'           => array(
+						array(
+							'name'     => 'Acme & Sons',
+							'logo'     => 'https://cloud.arkid.app/brands/acme.png',
+							'products' => 4,
+						),
+						array(
+							'name'     => 'Zeta',
+							'logo'     => '',
+							'products' => 1,
+						),
+					),
+					'latest_products'         => array(
+						array(
+							'product_id' => '761023ba-4d2e-11f1-fc62-e0c83dd5547a',
+							'name'       => 'E2E Product',
+							'brand_name' => 'ARkid',
+							'type'       => 'pdp',
+							'image'      => 'https://cloud.arkid.app/covers/e2e-thumb.png',
+							'created'    => '2026-03-01',
+							'embedded'   => true,
+						),
+						array(
+							'product_id' => '761023ba-4d2e-11f1-fc62-000000000002',
+							'name'       => 'Experience Room',
+							'brand_name' => 'Zeta',
+							'type'       => 'exp',
+							'image'      => 'https://cloud.arkid.app/covers/e2e-room.png',
+							'created'    => '2026-03-02',
+							'embedded'   => false,
+						),
+					),
+				)
+			);
+		}
+
 		$days = 7;
 		return $reply(
 			200,

@@ -24,6 +24,22 @@ const FIELD = {
  * classic project to the front-end specs, because the admin does not vary with
  * the storefront theme.
  */
+/**
+ * Type a key and save it.
+ *
+ * WooCommerce keeps "Save changes" disabled until the form says it changed, and
+ * `fill()` sends `input` but not `change`, which only comes with a blur.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string}                          key
+ */
+async function saveKey(page, key) {
+	const field = page.locator(FIELD.apiKey);
+	await field.fill(key);
+	await field.dispatchEvent('change');
+	await page.click('button[name="save"], .woocommerce-save-button');
+}
+
 test.describe('integration settings', () => {
 	test('exposes every documented field', async ({ page }) => {
 		await page.goto(SETTINGS_URL);
@@ -158,8 +174,7 @@ test.describe('integration settings', () => {
 		}) => {
 			await page.goto(SETTINGS_URL);
 
-			await page.fill(FIELD.apiKey, '');
-			await page.click('button[name="save"], .woocommerce-save-button');
+			await saveKey(page, '');
 
 			await expect(
 				page.locator('#message', { hasText: 'the API key was removed' })
@@ -168,8 +183,7 @@ test.describe('integration settings', () => {
 				page.locator('.arkid-catalogue-link__connection')
 			).toHaveAttribute('data-status', 'missing');
 
-			await page.fill(FIELD.apiKey, 'bad-key');
-			await page.click('button[name="save"], .woocommerce-save-button');
+			await saveKey(page, 'bad-key');
 
 			await expect(
 				page.locator('#message', {
@@ -181,8 +195,7 @@ test.describe('integration settings', () => {
 			).toHaveAttribute('data-status', 'rejected');
 			await expect(page.getByText('API key rejected')).toBeVisible();
 
-			await page.fill(FIELD.apiKey, 'e2e-key');
-			await page.click('button[name="save"], .woocommerce-save-button');
+			await saveKey(page, 'e2e-key');
 
 			await expect(
 				page.locator('#message', { hasText: 'connected successfully' })

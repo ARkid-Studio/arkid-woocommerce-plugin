@@ -270,7 +270,7 @@ class IntegrationSettings extends \WC_Integration {
 	}
 
 	/**
-	 * Custom field type: the checklist of the three steps, across the whole row.
+	 * Custom field type: the checklist of the three steps.
 	 *
 	 * @param string               $key
 	 * @param array<string, mixed> $data
@@ -289,7 +289,9 @@ class IntegrationSettings extends \WC_Integration {
 			null === $state['embeds'] ? null : count( $state['embeds'] )
 		);
 
-		return '<tr valign="top"><td colspan="2" class="forminp">' . $steps->render() . '</td></tr>';
+		$title = isset( $data['title'] ) && is_string( $data['title'] ) ? $data['title'] : '';
+
+		return '<tr valign="top"><th scope="row" class="titledesc">' . esc_html( $title ) . '</th><td class="forminp">' . $steps->render() . '</td></tr>';
 	}
 
 	/**

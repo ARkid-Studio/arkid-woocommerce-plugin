@@ -140,10 +140,9 @@ final class HealthCards {
 		$body = '<p>' . esc_html__( 'Nothing needs your attention.', 'arkid-catalogue-link' ) . '</p>';
 		if ( array() !== $items ) {
 			$body = '<ul class="arkid-catalogue-link__attention">';
-			foreach ( $items as [ $count, $text, $url, $action ] ) {
+			foreach ( $items as [ , $text, $url, $action ] ) {
 				$body .= sprintf(
-					'<li class="arkid-catalogue-link__item arkid-catalogue-link__item--top"><strong class="arkid-catalogue-link__figure">%1$s</strong><div><p class="arkid-catalogue-link__line">%2$s</p><a href="%3$s">%4$s</a></div></li>',
-					esc_html( number_format_i18n( $count ) ),
+					'<li class="arkid-catalogue-link__item"><div><p class="arkid-catalogue-link__line">%1$s</p><a href="%2$s">%3$s</a></div></li>',
 					esc_html( $text ),
 					esc_url( $url ),
 					esc_html( $action )

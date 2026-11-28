@@ -578,10 +578,6 @@ tr[aria-busy="true"] {
 	&:last-child {
 		border-block-end: 0;
 	}
-
-	&--top {
-		align-items: flex-start;
-	}
 }
 
 // The three steps.
@@ -610,8 +606,13 @@ tr[aria-busy="true"] {
 	margin: 0;
 }
 
-// Core makes the heading of a postbox a drag handle; these do not move.
+// A postbox outside a post screen gets no spacing for its heading from core,
+// and core makes it a drag handle; these do not move.
 .arkid-catalogue-link__card .hndle {
+	margin: 0;
+	padding: 8px 12px;
+	font-size: 14px;
+	line-height: 1.4;
 	cursor: default;
 }
 

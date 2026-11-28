@@ -11,6 +11,7 @@ namespace Arkid\CatalogueLink\Admin;
 
 use Arkid\CatalogueLink\Frontend\IframeFactory;
 use Arkid\CatalogueLink\Settings\IntegrationSettings;
+use Arkid\CatalogueLink\Support\Capabilities;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -112,6 +113,12 @@ class Assets {
 			'brandsUrl'    => esc_url_raw( rest_url( 'arkid-catalogue-link/v1/brands' ) ),
 			'productsUrl'  => esc_url_raw( rest_url( 'arkid-catalogue-link/v1/products' ) ),
 			'nonce'        => wp_create_nonce( 'wp_rest' ),
+			// Where a script gets a new REST nonce once its own has expired, which
+			// WordPress's own scripts do too (`wp.apiFetch.nonceEndpoint`).
+			'nonceUrl'     => esc_url_raw( admin_url( 'admin-ajax.php?action=rest-nonce' ) ),
+			// Whether the person may change viewers: the dots the script draws are
+			// buttons only then. The routes check it again.
+			'canWrite'     => Capabilities::can_write(),
 			// The one list the server checks viewer addresses against; the preview
 			// checks the same, so the two cannot disagree.
 			'allowedHosts' => $this->iframes->allowed_hosts(),
@@ -129,6 +136,12 @@ class Assets {
 				'colorShown'             => __( '%s: shown', 'arkid-catalogue-link' ),
 				/* translators: %s: colour name */
 				'colorHidden'            => __( '%s: hidden', 'arkid-catalogue-link' ),
+				'colorShownAction'       => ColorDots::action_label( '%s', true ),
+				'colorHiddenAction'      => ColorDots::action_label( '%s', false ),
+				'colorsGroup'            => __( 'Colours', 'arkid-catalogue-link' ),
+				'colorsSaved'            => __( 'Colours saved.', 'arkid-catalogue-link' ),
+				'colorsSaveFailed'       => __( 'The colours could not be saved, so they are back as they were.', 'arkid-catalogue-link' ),
+				'lastColor'              => __( 'A viewer has to show at least one colour.', 'arkid-catalogue-link' ),
 				'suggested'              => __( 'Suggested', 'arkid-catalogue-link' ),
 				// The Products list's row actions, the dialog and the notices.
 				'linkViewer'             => ProductListActions::link_label( false ),

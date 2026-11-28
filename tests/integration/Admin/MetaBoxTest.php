@@ -548,6 +548,43 @@ final class MetaBoxTest extends TestCase {
 		$this->assertDoesNotMatchRegularExpression( '/arkid-catalogue-link__embed-colors"[^>]*\bhidden\b/', $html );
 	}
 
+	public function test_the_colours_are_buttons_when_the_key_may_change_the_viewer_and_the_person_may_write(): void {
+		$product_id = $this->make_product_with_embed( 'abc-123' );
+		$this->stub_http( '/api/ecom/embed/', $this->viewer_with_colours( array( 'can_edit' => true ) ) );
+
+		$html = $this->render( fn() => $this->metabox()->render( get_post( $product_id ) ) );
+
+		$this->assertStringContainsString( 'role="group" aria-label="Colours"', $html );
+		$this->assertStringContainsString( 'data-embed-id="abc-123"', $html );
+		$this->assertMatchesRegularExpression( '/<button type="button" class="arkid-catalogue-link__dot" data-interactive data-state="shown" data-variant-id="v1"[^>]*aria-pressed="true" aria-label="Copper"/', $html );
+		$this->assertMatchesRegularExpression( '/<button type="button" class="arkid-catalogue-link__dot is-hidden" data-interactive data-state="hidden" data-variant-id="v2"[^>]*aria-pressed="false" aria-label="Graphite"/', $html );
+		$this->assertDoesNotMatchRegularExpression( '/arkid-catalogue-link__embed-colors-hint"[^>]*\bhidden\b/', $html, 'It says what a click does.' );
+		$this->assertStringContainsString( 'for every product that shows this viewer', $html );
+	}
+
+	public function test_the_colours_stay_pictures_when_the_key_may_not_change_the_viewer(): void {
+		$product_id = $this->make_product_with_embed( 'abc-123' );
+		$this->stub_http( '/api/ecom/embed/', $this->viewer_with_colours( array( 'can_edit' => false ) ) );
+
+		$html = $this->render( fn() => $this->metabox()->render( get_post( $product_id ) ) );
+
+		$this->assertStringNotContainsString( 'data-interactive', $html );
+		$this->assertStringContainsString( 'aria-label="Copper: shown"', $html );
+		$this->assertMatchesRegularExpression( '/arkid-catalogue-link__embed-colors-hint"[^>]*\bhidden\b/', $html, 'There is nothing to explain.' );
+	}
+
+	public function test_the_colours_stay_pictures_for_someone_who_may_edit_the_product_but_not_write(): void {
+		$product_id = $this->make_product_with_embed( 'abc-123' );
+		$this->stub_http( '/api/ecom/embed/', $this->viewer_with_colours( array( 'can_edit' => true ) ) );
+		add_filter( 'arkid_catalogue_link_write_capability', static fn(): string => 'manage_options' );
+		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+
+		$html = $this->render( fn() => $this->metabox()->render( get_post( $product_id ) ) );
+
+		$this->assertStringNotContainsString( 'data-interactive', $html );
+		$this->assertStringContainsString( 'aria-label="Copper: shown"', $html );
+	}
+
 	public function test_no_colours_are_shown_when_the_viewer_cannot_be_asked_about(): void {
 		$product_id = $this->make_product_with_embed( 'abc-123' );
 		$this->stub_http_status( '/api/ecom/embed/', 503 );

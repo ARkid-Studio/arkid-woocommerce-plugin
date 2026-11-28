@@ -72,6 +72,40 @@
 	}
 }
 
+// Dots that are buttons, for whoever may change the viewer. Their targets are
+// the 24px that WCAG 2.2 asks for, or far enough apart that a 24px circle round
+// one touches no other.
+.arkid-catalogue-link__dots[role="group"] {
+	gap: 6px;
+
+	// A save is waiting or out.
+	&.is-saving {
+		cursor: progress;
+	}
+}
+
+button.arkid-catalogue-link__dot {
+	margin: 0;
+	padding: 0;
+	cursor: pointer;
+
+	&:hover {
+		border-color: #2271b1;
+	}
+
+	&:focus-visible {
+		outline: 2px solid #2271b1;
+		outline-offset: 2px;
+	}
+
+	@media (forced-colors: active) {
+
+		&:focus-visible {
+			outline-color: Highlight;
+		}
+	}
+}
+
 // A row of the picker's results (the product edit screen and the link dialog):
 // thumbnail, name and detail, then what kind of viewer it is, whether it is
 // suggested for the product, and its colours.

@@ -59,6 +59,40 @@ final class ProductListColumnsTest extends ProductListTestCase {
 		$this->assertStringContainsString( 'class="button-link arkid-catalogue-link__preview"', $html );
 	}
 
+	public function test_the_colours_are_buttons_for_someone_who_may_change_the_viewer(): void {
+		$this->stub_account( array( array_merge( $this->viewer( 'viewer-a', 'Maxi-Cosi', 'Fame', 12 ), array( 'can_edit' => true ) ) ) );
+		$id = $this->linked( 'Fame stroller', 'viewer-a' );
+
+		$html = $this->column()->cell( $id );
+
+		$this->assertStringContainsString( 'data-embed-id="viewer-a"', $html );
+		$this->assertStringContainsString( 'aria-pressed="true" aria-label="Oak"', $html );
+		$this->assertStringContainsString( 'aria-pressed="false" aria-label="Walnut"', $html );
+		$this->assertStringContainsString( 'title="Walnut: hidden. Click to show it."', $html );
+	}
+
+	public function test_the_colours_are_pictures_when_the_key_may_not_change_the_viewer(): void {
+		$this->stub_account( array( array_merge( $this->viewer( 'viewer-a', 'Maxi-Cosi', 'Fame', 12 ), array( 'can_edit' => false ) ) ) );
+		$id = $this->linked( 'Fame stroller', 'viewer-a' );
+
+		$html = $this->column()->cell( $id );
+
+		$this->assertStringNotContainsString( 'data-interactive', $html );
+		$this->assertStringContainsString( 'Oak: shown', $html );
+	}
+
+	public function test_the_colours_are_pictures_for_someone_the_site_does_not_let_write(): void {
+		$this->stub_account( array( array_merge( $this->viewer( 'viewer-a', 'Maxi-Cosi', 'Fame', 12 ), array( 'can_edit' => true ) ) ) );
+		$id = $this->linked( 'Fame stroller', 'viewer-a' );
+		add_filter( 'arkid_catalogue_link_write_capability', static fn(): string => 'manage_options' );
+		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+
+		$html = $this->column()->cell( $id );
+
+		$this->assertStringContainsString( 'Oak: shown', $html, 'They still see the column.' );
+		$this->assertStringNotContainsString( 'data-interactive', $html );
+	}
+
 	/**
 	 * The answer of a link from the list builds the cell of the product, and
 	 * everything it needs is in the answer already.

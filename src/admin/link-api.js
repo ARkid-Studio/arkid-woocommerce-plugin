@@ -2,9 +2,14 @@
  * ARkid Catalogue Link — the requests of the Products list's link actions.
  *
  * Linking and unlinking are POSTs to the plugin's REST routes with the REST
- * nonce, as WordPress's own admin scripts send theirs. An undo is a link of what
- * the answer of the first request said was there before.
+ * nonce, as WordPress's own admin scripts send theirs (`rest.js`). An undo is a
+ * link of what the answer of the first request said was there before.
  */
+
+/**
+ * Internal dependencies
+ */
+import { request } from './rest';
 
 function settings() {
 	return window.arkidCatalogueLinkAdmin || {};
@@ -18,42 +23,19 @@ function settings() {
  * @return {Promise<{ok: boolean, data?: Object, message?: string}>} The answer, or why there is none.
  */
 async function post(path, body) {
-	const { productsUrl, nonce } = settings();
-	if (!productsUrl || typeof window.fetch !== 'function') {
+	const { productsUrl } = settings();
+	if (!productsUrl) {
 		return { ok: false, message: '' };
 	}
 
-	let response;
-	try {
-		response = await window.fetch(`${productsUrl}/${path}`, {
-			method: 'POST',
-			credentials: 'same-origin',
-			headers: {
-				'X-WP-Nonce': nonce,
-				'Content-Type': 'application/json',
-				Accept: 'application/json',
-			},
-			body: JSON.stringify(body),
-		});
-	} catch {
-		return { ok: false, message: '' };
-	}
+	const result = await request(`${productsUrl}/${path}`, {
+		method: 'POST',
+		body,
+	});
 
-	let data = null;
-	try {
-		data = await response.json();
-	} catch {
-		// Not JSON (a proxy's error page, say): no message to show.
-	}
-
-	if (response.ok && data && typeof data === 'object') {
-		return { ok: true, data };
-	}
-
-	return {
-		ok: false,
-		message: data && typeof data.message === 'string' ? data.message : '',
-	};
+	return result.ok
+		? { ok: true, data: result.data }
+		: { ok: false, message: result.message || '' };
 }
 
 /**

@@ -71,13 +71,14 @@ test.describe('ARkid Viewers screen', () => {
 			})
 		).toBeVisible();
 
-		// A shown colour and a hidden one, each with its state in words.
+		// A shown colour and a hidden one: buttons, because the admin may change the
+		// viewer, each pressed or not.
 		const colors = row.locator('.column-colors');
 		await expect(
-			colors.getByRole('img', { name: 'Copper Terra: shown' })
+			colors.getByRole('button', { name: 'Copper Terra', pressed: true })
 		).toBeVisible();
 		await expect(
-			colors.getByRole('img', { name: 'Moon Graphite: hidden' })
+			colors.getByRole('button', { name: 'Moon Graphite', pressed: false })
 		).toBeVisible();
 
 		await expect(row.locator('.column-interactions')).toHaveText('14');
@@ -455,7 +456,10 @@ test.describe('ARkid Viewers screen', () => {
 			await option.click();
 			await expect(colors).toBeVisible();
 			await expect(
-				colors.getByRole('img', { name: 'Moon Graphite: hidden' })
+				colors.getByRole('button', {
+					name: 'Moon Graphite',
+					pressed: false,
+				})
 			).toHaveCount(1);
 			await expect(preview).toHaveAttribute(
 				'data-product-name',
@@ -488,10 +492,16 @@ test.describe('ARkid Viewers screen', () => {
 
 			const colors = page.locator('.arkid-catalogue-link__embed-colors');
 			await expect(
-				colors.getByRole('img', { name: 'Copper Terra: shown' })
+				colors.getByRole('button', {
+					name: 'Copper Terra',
+					pressed: true,
+				})
 			).toBeVisible();
 			await expect(
-				colors.getByRole('img', { name: 'Moon Graphite: hidden' })
+				colors.getByRole('button', {
+					name: 'Moon Graphite',
+					pressed: false,
+				})
 			).toBeVisible();
 		});
 	});

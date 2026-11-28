@@ -60,6 +60,28 @@ final class AssetsTest extends TestCase {
 		$this->assertArrayHasKey( 'searchPlaceholder', $i18n, 'The strings the script already had stay.' );
 	}
 
+	public function test_the_script_is_told_whether_the_person_may_change_viewers_and_where_to_renew_its_nonce(): void {
+		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$data = $this->assets()->script_data();
+
+		$this->assertTrue( $data['canWrite'] );
+		$this->assertStringEndsWith( '/wp-admin/admin-ajax.php?action=rest-nonce', $data['nonceUrl'] );
+
+		add_filter( 'arkid_catalogue_link_write_capability', static fn(): string => 'do_not_allow' );
+		$this->assertFalse( $this->assets()->script_data()['canWrite'], 'The dots it draws are pictures then.' );
+	}
+
+	public function test_the_script_gets_the_words_of_the_clickable_dots(): void {
+		$i18n = $this->assets()->script_data()['i18n'];
+
+		$this->assertIsArray( $i18n );
+		$this->assertSame( '%s: shown. Click to hide it.', $i18n['colorShownAction'] );
+		$this->assertSame( '%s: hidden. Click to show it.', $i18n['colorHiddenAction'] );
+		foreach ( array( 'colorsGroup', 'colorsSaved', 'colorsSaveFailed', 'lastColor' ) as $key ) {
+			$this->assertNotSame( '', $i18n[ $key ] ?? '', $key );
+		}
+	}
+
 	public function test_the_dialog_is_empty_and_named(): void {
 		$html = $this->render( array( PreviewDialog::class, 'render' ) );
 

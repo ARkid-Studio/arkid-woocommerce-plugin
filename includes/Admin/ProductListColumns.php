@@ -26,6 +26,7 @@ use Arkid\CatalogueLink\Links\AccountData;
 use Arkid\CatalogueLink\Links\LinkState;
 use Arkid\CatalogueLink\Links\ProductScan;
 use Arkid\CatalogueLink\PostMeta;
+use Arkid\CatalogueLink\Support\Capabilities;
 use Arkid\CatalogueLink\Support\Url;
 
 defined( 'ABSPATH' ) || exit;
@@ -170,7 +171,7 @@ final class ProductListColumns {
 			$html .= '<span class="description arkid-catalogue-link__note">' . esc_html__( 'Linked to a viewer your ARkid account does not list.', 'arkid-catalogue-link' ) . '</span>';
 		}
 		if ( null !== $embed ) {
-			$html .= ColorDots::render( $embed );
+			$html .= ColorDots::render( $embed, Capabilities::can_write() );
 		}
 
 		return $html . '</div></div>';

@@ -14,6 +14,7 @@ use Arkid\CatalogueLink\Frontend\IframeFactory;
 use Arkid\CatalogueLink\Links\LinkedProduct;
 use Arkid\CatalogueLink\Links\ProductLinks;
 use Arkid\CatalogueLink\Support\ApiTime;
+use Arkid\CatalogueLink\Support\Capabilities;
 use Arkid\CatalogueLink\Support\EmbedSearch;
 use Arkid\CatalogueLink\Support\Text;
 use Arkid\CatalogueLink\Support\Url;
@@ -571,7 +572,7 @@ class ViewersListTable extends \WP_List_Table {
 	}
 
 	public function column_colors( EmbedDto $item ): string {
-		return ColorDots::render( $item );
+		return ColorDots::render( $item, Capabilities::can_write() );
 	}
 
 	public function column_interactions( EmbedDto $item ): string {

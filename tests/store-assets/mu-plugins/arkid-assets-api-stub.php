@@ -39,12 +39,50 @@ add_filter(
 			return $preempt;
 		}
 
-		// Only reads are recorded. Answer a write the way ARkid answers a method it
-		// does not offer, instead of handing back the list.
-		if ( 'GET' !== strtoupper( (string) ( $args['method'] ?? 'GET' ) ) ) {
+		$method = strtoupper( (string) ( $args['method'] ?? 'GET' ) );
+		$path   = (string) wp_parse_url( (string) $url, PHP_URL_PATH );
+		$id     = ltrim( rawurldecode( substr( $path, strlen( '/api/ecom/embed' ) ) ), '/' );
+
+		// Only reads are recorded, and a PUT of a viewer is answered with the viewer
+		// as the body would leave it (nothing is kept: the next read is the
+		// recording again, which is what a picture of a catalogue wants). Any other
+		// write is answered the way ARkid answers a method it does not offer, instead
+		// of handing back the list.
+		if ( 'PUT' === $method && ! $is_stats && '' !== $id ) {
+			$body = json_decode( (string) ( $args['body'] ?? '' ), true );
+			foreach ( $embeds as $embed ) {
+				if ( is_array( $embed ) && ( $embed['embed_id'] ?? null ) === $id ) {
+					foreach ( array( 'color_a', 'color_b', 'environment' ) as $field ) {
+						if ( is_array( $body ) && isset( $body[ $field ] ) ) {
+							$embed[ $field ] = $body[ $field ];
+						}
+					}
+					if ( is_array( $body ) && isset( $body['variants'] ) && is_array( $body['variants'] ) && is_array( $embed['colors'] ?? null ) ) {
+						foreach ( $embed['colors'] as $i => $color ) {
+							$embed['colors'][ $i ]['enabled'] = in_array( $color['variant_id'] ?? '', $body['variants'], true );
+						}
+						$embed['variants'] = $body['variants'];
+					}
+
+					return array(
+						'headers'  => array(),
+						'body'     => (string) wp_json_encode( $embed ),
+						'response' => array(
+							'code'    => 200,
+							'message' => 'OK',
+						),
+						'cookies'  => array(),
+						'filename' => null,
+					);
+				}
+			}
+		}
+		if ( 'GET' !== $method ) {
+			$allow = '' === $id || $is_stats ? 'GET, HEAD' : 'GET, HEAD, PUT';
+
 			return array(
-				'headers'  => array( 'allow' => 'GET, HEAD' ),
-				'body'     => (string) wp_json_encode( array( 'errors' => array( 'method' => 'Allowed: GET, HEAD.' ) ) ),
+				'headers'  => array( 'allow' => $allow ),
+				'body'     => (string) wp_json_encode( array( 'errors' => array( 'method' => 'Allowed: ' . $allow . '.' ) ) ),
 				'response' => array(
 					'code'    => 405,
 					'message' => 'Method Not Allowed',
@@ -99,10 +137,6 @@ add_filter(
 				'filename' => null,
 			);
 		}
-
-		$path = (string) wp_parse_url( (string) $url, PHP_URL_PATH );
-		$id   = rawurldecode( substr( $path, strlen( '/api/ecom/embed' ) ) );
-		$id   = ltrim( $id, '/' );
 
 		$status = 200;
 		if ( '' === $id ) {

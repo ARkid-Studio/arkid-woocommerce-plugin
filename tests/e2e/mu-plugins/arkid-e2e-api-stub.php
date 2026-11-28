@@ -14,7 +14,7 @@
  *
  *   GET  /embed, /embed/{id}, /product, /environment, /stats
  *   POST /embed          (201; JSON body required, else 415; `product_id` required, else 422)
- *   PUT  /embed/{id}     (200, the viewer with the body applied; JSON body required)
+ *   PUT  /embed/{id}     (200, the viewer with the body applied and kept; JSON body required)
  *   anything else        405 with an `Allow` header
  *
  * Scenarios are chosen by the id in the path, so a spec needs no extra state:
@@ -26,11 +26,19 @@
  * and by the key: `bad-key` is answered 403 with ARkid's "Missing or invalid API
  * key.", which is how the real API rejects a key (it does not send a 401).
  *
- * Two options shape the viewers screen's answers, and a spec sets them with
- * `wp option update`:
+ * Options shape the answers, and a spec sets them with `wp option update`:
  *
  *   arkid_e2e_viewers  how many viewers GET /embed lists (default 1; the first is `e2e-viewer`)
  *   arkid_e2e_stats    `down` answers GET /stats with 503
+ *   arkid_e2e_look     JSON, `{"can_edit": false, "colors_editable": false, "environment_editable": false}`:
+ *                      what every viewer says it allows (each is true unless this says false)
+ *   arkid_e2e_put      a status (`422`, `503` ...): every PUT is refused with it, as ARkid would
+ *
+ * A PUT is kept, as ARkid keeps it: the next GET answers with the colours, the
+ * background colours and the environment that were set. The bodies that reached
+ * it are listed in `arkid_e2e_puts`, newest last. A spec deletes the three
+ * `arkid_e2e_*` options it set (`arkid_e2e_look`, `arkid_e2e_put`, `arkid_e2e_looks`,
+ * `arkid_e2e_puts`) when it is done.
  *
  * GET /stats lists traffic for `e2e-viewer` only, so every other viewer is quiet.
  *
@@ -76,8 +84,12 @@ add_filter(
 			return $reply( 403, array( 'errors' => array( 'auth' => 'Missing or invalid API key.' ) ) );
 		}
 
-		$embed = static function ( string $embed_id ): array {
-			return array(
+		$allows = get_option( 'arkid_e2e_look' );
+		$allows = is_string( $allows ) ? json_decode( $allows, true ) : null;
+		$allows = is_array( $allows ) ? $allows : array();
+
+		$embed = static function ( string $embed_id ) use ( $allows ): array {
+			$viewer = array(
 				'embed_id'             => $embed_id,
 				'row_number'           => 1,
 				'product_id'           => '761023ba-4d2e-11f1-fc62-e0c83dd5547a',
@@ -115,11 +127,27 @@ add_filter(
 				'color_a'              => '#ffffff',
 				'color_b'              => '#ededed',
 				'environment'          => 'env9',
-				'can_edit'             => true,
-				'colors_editable'      => true,
-				'environment_editable' => true,
+				'can_edit'             => false !== ( $allows['can_edit'] ?? true ),
+				'colors_editable'      => false !== ( $allows['colors_editable'] ?? true ),
+				'environment_editable' => false !== ( $allows['environment_editable'] ?? true ),
 				'tags'                 => array(),
 			);
+
+			// What a PUT set earlier is what ARkid answers with now.
+			$looks = get_option( 'arkid_e2e_looks' );
+			$set   = is_array( $looks ) && is_array( $looks[ $embed_id ] ?? null ) ? $looks[ $embed_id ] : array();
+			foreach ( array( 'color_a', 'color_b', 'environment', 'variants' ) as $field ) {
+				if ( isset( $set[ $field ] ) ) {
+					$viewer[ $field ] = $set[ $field ];
+				}
+			}
+			if ( isset( $set['variants'] ) && is_array( $set['variants'] ) ) {
+				foreach ( $viewer['colors'] as $i => $color ) {
+					$viewer['colors'][ $i ]['enabled'] = in_array( $color['variant_id'], $set['variants'], true );
+				}
+			}
+
+			return $viewer;
 		};
 
 		$is_json = static function () use ( $args ): bool {
@@ -178,7 +206,47 @@ add_filter(
 				if ( ! $is_json() ) {
 					return $reply( 415, array( 'errors' => array( 'body' => 'Send the body as Content-Type: application/json.' ) ) );
 				}
-				return $reply( 200, array_merge( $embed( $id ), array_intersect_key( $body, $embed( '' ) ) ) );
+
+				$puts   = get_option( 'arkid_e2e_puts' );
+				$puts   = is_array( $puts ) ? $puts : array();
+				$puts[] = array_merge( array( 'embed_id' => $id ), $body );
+				update_option( 'arkid_e2e_puts', $puts, false );
+
+				$refused = (int) get_option( 'arkid_e2e_put', 0 );
+				if ( $refused >= 400 ) {
+					return $reply( $refused, array( 'errors' => array( 'server' => 'Refused by the e2e stub.' ) ) );
+				}
+
+				$current = $embed( $id );
+				if ( ! $current['can_edit'] ) {
+					return $reply( 403, array( 'errors' => array( 'auth' => 'The user of this API key may not do this.' ) ) );
+				}
+				// What ARkid's own checks of a write say.
+				$errors = array();
+				$known  = array_column( $current['colors'], 'variant_id' );
+				if ( isset( $body['variants'] ) && ( ! is_array( $body['variants'] ) || array() === $body['variants'] || array() !== array_diff( $body['variants'], $known ) ) ) {
+					$errors['variants'] = 'Not a variant of the product.';
+				}
+				if ( ! $current['colors_editable'] ) {
+					foreach ( array( 'color_a', 'color_b' ) as $field ) {
+						if ( isset( $body[ $field ] ) ) {
+							$errors[ $field ] = "Set by the product's skin.";
+						}
+					}
+				}
+				if ( isset( $body['environment'] ) && ( ! $current['environment_editable'] || ! in_array( $body['environment'], array( 'env9', 'env0' ), true ) ) ) {
+					$errors['environment'] = $current['environment_editable'] ? 'One of env9, env0.' : "Set by the product's skin.";
+				}
+				if ( array() !== $errors ) {
+					return $reply( 422, array( 'errors' => $errors ) );
+				}
+
+				$looks        = get_option( 'arkid_e2e_looks' );
+				$looks        = is_array( $looks ) ? $looks : array();
+				$looks[ $id ] = array_merge( is_array( $looks[ $id ] ?? null ) ? $looks[ $id ] : array(), array_intersect_key( $body, array_flip( array( 'color_a', 'color_b', 'environment', 'variants' ) ) ) );
+				update_option( 'arkid_e2e_looks', $looks, false );
+
+				return $reply( 200, $embed( $id ) );
 			}
 
 			$allow = '' === $id ? 'GET, HEAD, POST' : 'GET, HEAD, PUT';

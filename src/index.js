@@ -6,6 +6,8 @@
  *  - "Refresh" link on the Viewers list (vanilla — just a page reload).
  *  - Thumbnails, a brand filter, "Suggested" viewers and colour dots in the
  *    picker's results, and colour dots under the selected viewer.
+ *  - Colour dots that are buttons, for whoever may change a viewer: a click
+ *    shows or hides the colour and is saved to ARkid.
  *  - The viewer preview dialog of the Viewers list and the product meta box.
  *  - Link, change and unlink a viewer from the Products list.
  *  - The Overview's trend toggle and period form.
@@ -16,6 +18,7 @@
  */
 import './index.scss';
 import { buildColorDots } from './admin/color-dots';
+import { init as initDotsEditor } from './admin/dots-editor';
 import { init as initLinkDialog } from './admin/link-dialog';
 import { init as initOverview } from './admin/overview';
 import { init as initPreviewDialog } from './admin/preview-dialog';
@@ -102,7 +105,7 @@ function bindEmbedPicker() {
 			$select.on('select2:select', (event) => {
 				const embed = event.params?.data?.embed;
 				updatePreview($select, embed?.image || '');
-				updateColors($select, embed?.all_colors);
+				updateColors($select, embed);
 				updatePreviewButton($select, embed);
 				toggleRemoveButton($select, true);
 			});
@@ -142,21 +145,30 @@ function syncLinkNotice($select) {
 }
 
 /**
- * Show the colours of the selected viewer under its image.
+ * Show the colours of the selected viewer under its image: buttons for whoever
+ * may change the viewer, pictures for the rest.
  *
- * @param {Object}     $select The picker, as a jQuery object.
- * @param {Array|null} colors  The viewer's `all_colors`.
+ * @param {Object}      $select The picker, as a jQuery object.
+ * @param {Object|null} embed   The viewer's REST payload.
  */
-function updateColors($select, colors) {
-	const wrapper = $select
-		.closest('.arkid-catalogue-link__metabox')
-		.find('.arkid-catalogue-link__embed-colors')[0];
+function updateColors($select, embed) {
+	const box = $select.closest('.arkid-catalogue-link__metabox');
+	const wrapper = box.find('.arkid-catalogue-link__embed-colors')[0];
 	if (!wrapper) {
 		return;
 	}
-	const dots = buildColorDots(colors, config.i18n);
+	const interactive = Boolean(config.canWrite && embed?.can_edit);
+	const dots = buildColorDots(embed?.all_colors, config.i18n, {
+		embedId: embed?.embed_id || '',
+		interactive,
+	});
 	wrapper.replaceChildren(...(dots ? [dots] : []));
 	wrapper.hidden = !dots;
+
+	const hint = box.find('.arkid-catalogue-link__embed-colors-hint')[0];
+	if (hint) {
+		hint.hidden = !dots || !dots.querySelector('[data-interactive]');
+	}
 }
 
 /**
@@ -227,6 +239,7 @@ function init() {
 	bindRemoveViewerButtons();
 	initPreviewDialog();
 	initLinkDialog();
+	initDotsEditor();
 	initOverview();
 }
 

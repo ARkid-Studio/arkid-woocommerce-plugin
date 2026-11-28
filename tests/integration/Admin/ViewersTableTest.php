@@ -723,4 +723,51 @@ final class ViewersTableTest extends TestCase {
 		$this->assertStringContainsString( 'wp-list-table', $html );
 		$this->assertStringNotContainsString( 'class="wp-list-table widefat fixed', $html, 'Fixed layout would squeeze the name columns.' );
 	}
+
+	/**
+	 * @return array<string, mixed>
+	 */
+	private function with_colours( bool $can_edit ): array {
+		return array(
+			'can_edit' => $can_edit,
+			'colors'   => array(
+				array( 'variant_id' => 'v1', 'name' => 'Copper', 'rgb' => '#b55f39', 'enabled' => true ),
+				array( 'variant_id' => 'v2', 'name' => 'Graphite', 'rgb' => '#929498', 'enabled' => false ),
+			),
+		);
+	}
+
+	private function table_of( EmbedDto $embed ): ViewersListTable {
+		return new ViewersListTable( array( $embed ), array(), null, new IframeFactory( new Options() ) );
+	}
+
+	public function test_the_colours_are_buttons_for_someone_who_may_change_the_viewer(): void {
+		$embed = $this->embed( 1, $this->with_colours( true ) );
+
+		$html = $this->table_of( $embed )->column_colors( $embed );
+
+		$this->assertStringContainsString( '<span class="arkid-catalogue-link__dots" data-embed-id="embed-1" role="group" aria-label="Colours">', $html );
+		$this->assertStringContainsString( 'aria-pressed="true" aria-label="Copper"', $html );
+		$this->assertStringContainsString( 'aria-pressed="false" aria-label="Graphite"', $html );
+	}
+
+	public function test_the_colours_are_pictures_when_the_key_may_not_change_the_viewer(): void {
+		$embed = $this->embed( 1, $this->with_colours( false ) );
+
+		$html = $this->table_of( $embed )->column_colors( $embed );
+
+		$this->assertStringNotContainsString( '<button', $html );
+		$this->assertStringContainsString( 'Copper: shown', $html );
+	}
+
+	public function test_the_colours_are_pictures_for_someone_the_site_does_not_let_write(): void {
+		add_filter( 'arkid_catalogue_link_write_capability', static fn(): string => 'do_not_allow' );
+		$embed = $this->embed( 1, $this->with_colours( true ) );
+
+		$html = $this->table_of( $embed )->column_colors( $embed );
+
+		remove_all_filters( 'arkid_catalogue_link_write_capability' );
+		$this->assertStringNotContainsString( '<button', $html );
+		$this->assertStringContainsString( 'Graphite: hidden', $html );
+	}
 }

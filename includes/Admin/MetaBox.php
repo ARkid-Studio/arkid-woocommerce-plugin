@@ -148,9 +148,13 @@ class MetaBox {
 				/>
 			</p>
 
-			<?php $dots = null !== $embed ? ColorDots::render( $embed ) : ''; ?>
+			<?php $dots = null !== $embed ? ColorDots::render( $embed, true ) : ''; ?>
 			<p class="arkid-catalogue-link__embed-colors" <?php echo '' !== $dots ? '' : 'hidden'; ?>>
 				<?php echo $dots; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in ColorDots. ?>
+			</p>
+			<?php // Printed always, shown by the script when the dots are buttons: it also does when another viewer is picked. ?>
+			<p class="description arkid-catalogue-link__embed-colors-hint" <?php echo '' !== $dots && str_contains( $dots, 'data-interactive' ) ? '' : 'hidden'; ?>>
+				<?php esc_html_e( 'Clicking a colour shows or hides it in ARkid at once, for every product that shows this viewer.', 'arkid-catalogue-link' ); ?>
 			</p>
 
 			<p>

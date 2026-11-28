@@ -1,7 +1,13 @@
 /**
  * Internal dependencies
  */
-import { buildColorDots, dotLabel, safeColor } from '../color-dots';
+import {
+	buildColorDots,
+	dotActionLabel,
+	dotLabel,
+	safeColor,
+	setDotState,
+} from '../color-dots';
 
 const COPPER = {
 	variant_id: 'v1',
@@ -120,5 +126,118 @@ describe('buildColorDots', () => {
 	it('skips an entry that is not a colour', () => {
 		expect(buildColorDots([null, 'red', { rgb: '#000' }])).toBeNull();
 		expect(buildColorDots([null, COPPER]).children).toHaveLength(1);
+	});
+});
+
+describe('dotActionLabel', () => {
+	it('says the state and what a click does, in the given words', () => {
+		const i18n = {
+			colorShownAction: '%s: sichtbar. Klicken zum Verstecken.',
+			colorHiddenAction: '%s: versteckt. Klicken zum Zeigen.',
+		};
+
+		expect(dotActionLabel('Copper', true, i18n)).toBe(
+			'Copper: sichtbar. Klicken zum Verstecken.'
+		);
+		expect(dotActionLabel('Copper', false, i18n)).toBe(
+			'Copper: versteckt. Klicken zum Zeigen.'
+		);
+	});
+
+	it('falls back to English, and does not read a name as a pattern', () => {
+		expect(dotActionLabel('Sand $& Sky', true)).toBe(
+			'Sand $& Sky: shown. Click to hide it.'
+		);
+		expect(dotActionLabel('Copper', false)).toBe(
+			'Copper: hidden. Click to show it.'
+		);
+	});
+});
+
+describe('buildColorDots that are buttons', () => {
+	const options = { embedId: 'viewer-1', interactive: true };
+
+	it('draws a pressed button for a shown colour and a plain one for a hidden colour', () => {
+		const dots = buildColorDots([COPPER, GRAPHITE], {}, options);
+		const [first, second] = dots.children;
+
+		expect(dots.dataset.embedId).toBe('viewer-1');
+		expect(dots.getAttribute('role')).toBe('group');
+		expect(dots.getAttribute('aria-label')).toBe('Colours');
+		expect(first.tagName).toBe('BUTTON');
+		expect(first.type).toBe('button');
+		expect(first.hasAttribute('data-interactive')).toBe(true);
+		expect(first.getAttribute('aria-pressed')).toBe('true');
+		expect(first.getAttribute('aria-label')).toBe('Copper');
+		expect(first.title).toBe('Copper: shown. Click to hide it.');
+		expect(first.hasAttribute('role')).toBe(false);
+		expect(second.getAttribute('aria-pressed')).toBe('false');
+		expect(second.title).toBe('Graphite: hidden. Click to show it.');
+		expect(second.classList.contains('is-hidden')).toBe(true);
+		expect(second.dataset.variantId).toBe('v2');
+		expect(second.dataset.name).toBe('Graphite');
+	});
+
+	it('uses the translated group name', () => {
+		const dots = buildColorDots(
+			[COPPER],
+			{ colorsGroup: 'Farben' },
+			options
+		);
+
+		expect(dots.getAttribute('aria-label')).toBe('Farben');
+	});
+
+	it('are pictures when the viewer is not known, or a colour cannot be named in a save', () => {
+		const unknown = buildColorDots([COPPER], {}, { interactive: true });
+		const noId = buildColorDots(
+			[COPPER, { name: 'Plain', rgb: '#000000' }],
+			{},
+			options
+		);
+
+		expect(unknown.firstChild.tagName).toBe('SPAN');
+		expect(unknown.hasAttribute('role')).toBe(false);
+		expect(noId.firstChild.tagName).toBe('SPAN');
+		expect(noId.dataset.embedId).toBe('viewer-1');
+	});
+
+	it('are pictures unless they are asked to be buttons', () => {
+		const dots = buildColorDots([COPPER], {}, { embedId: 'viewer-1' });
+
+		expect(dots.firstChild.tagName).toBe('SPAN');
+	});
+});
+
+describe('setDotState', () => {
+	it('turns a picture from shown to hidden and back, in words', () => {
+		const dot = buildColorDots([COPPER]).firstChild;
+
+		setDotState(dot, 'Copper', false);
+		expect(dot.classList.contains('is-hidden')).toBe(true);
+		expect(dot.dataset.state).toBe('hidden');
+		expect(dot.getAttribute('aria-label')).toBe('Copper: hidden');
+		expect(dot.title).toBe('Copper: hidden');
+
+		setDotState(dot, 'Copper', true);
+		expect(dot.classList.contains('is-hidden')).toBe(false);
+		expect(dot.getAttribute('aria-label')).toBe('Copper: shown');
+	});
+
+	it('turns a button from pressed to not pressed without renaming it', () => {
+		const dot = buildColorDots(
+			[COPPER],
+			{},
+			{
+				embedId: 'viewer-1',
+				interactive: true,
+			}
+		).firstChild;
+
+		setDotState(dot, 'Copper', false);
+
+		expect(dot.getAttribute('aria-pressed')).toBe('false');
+		expect(dot.getAttribute('aria-label')).toBe('Copper');
+		expect(dot.title).toBe('Copper: hidden. Click to show it.');
 	});
 });

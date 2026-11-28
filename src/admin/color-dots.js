@@ -6,6 +6,9 @@
  * viewers table: one dot per colour of the product, in display order. A colour
  * the viewer shows is filled; one it hides keeps its colour and is struck
  * through. Each dot says its state in words too, so it never depends on colour.
+ *
+ * Where the person may change the viewer the dots are buttons (`interactive`):
+ * pressed is shown, not pressed is hidden, and `dots-editor.js` saves the clicks.
  */
 
 /**
@@ -40,36 +43,102 @@ export function dotLabel(name, shown, i18n = {}) {
 }
 
 /**
+ * What a dot that is a button says in its tooltip: its state, and what a click does.
+ *
+ * @param {string}  name  The colour's name.
+ * @param {boolean} shown Whether the viewer shows it.
+ * @param {Object}  i18n  The translated templates, `%s` for the name.
+ * @return {string} The label.
+ */
+export function dotActionLabel(name, shown, i18n = {}) {
+	const template =
+		(shown ? i18n.colorShownAction : i18n.colorHiddenAction) ||
+		(shown
+			? '%s: shown. Click to hide it.'
+			: '%s: hidden. Click to show it.');
+	return template.replace('%s', () => name);
+}
+
+/**
+ * Make a dot say what its colour is and whether the viewer shows it.
+ *
+ * Sets the class, the state, the name and the tooltip, for a picture and for a
+ * button; a button's name is the colour's, and its state is `aria-pressed`.
+ *
+ * @param {HTMLElement} dot   The dot.
+ * @param {string}      name  The colour's name.
+ * @param {boolean}     shown Whether the viewer shows it.
+ * @param {Object}      i18n  The translated templates.
+ */
+export function setDotState(dot, name, shown, i18n = {}) {
+	dot.classList.toggle('is-hidden', !shown);
+	dot.dataset.state = shown ? 'shown' : 'hidden';
+	dot.dataset.name = name;
+
+	if (dot.hasAttribute('data-interactive')) {
+		dot.setAttribute('aria-pressed', shown ? 'true' : 'false');
+		dot.setAttribute('aria-label', name);
+		dot.title = dotActionLabel(name, shown, i18n);
+		return;
+	}
+
+	const label = dotLabel(name, shown, i18n);
+	dot.setAttribute('aria-label', label);
+	dot.title = label;
+}
+
+/**
  * The dots of a viewer, or null when its product has no colours.
  *
  * Built with the DOM, not with markup: names come from ARkid.
  *
- * @param {Array}  colors The viewer's `all_colors`.
- * @param {Object} i18n   The translated templates.
+ * @param {Array}    colors              The viewer's `all_colors`.
+ * @param {Object}   i18n                The translated templates.
+ * @param {Object=}  options
+ * @param {string=}  options.embedId     The viewer the dots belong to: every row of dots for it on a page changes together.
+ * @param {boolean=} options.interactive Whether the dots are buttons. They are not without the id of the viewer and of each colour, which a save needs.
  * @return {HTMLElement|null} The row of dots.
  */
-export function buildColorDots(colors, i18n = {}) {
+export function buildColorDots(colors, i18n = {}, options = {}) {
 	if (!Array.isArray(colors) || !colors.length) {
 		return null;
 	}
 
+	const { embedId = '' } = options;
+	const interactive =
+		options.interactive === true &&
+		embedId !== '' &&
+		colors.every(
+			(color) =>
+				color &&
+				typeof color.variant_id === 'string' &&
+				color.variant_id !== ''
+		);
+
 	const wrapper = document.createElement('span');
 	wrapper.className = 'arkid-catalogue-link__dots';
+	if (embedId) {
+		wrapper.dataset.embedId = embedId;
+	}
+	if (interactive) {
+		wrapper.setAttribute('role', 'group');
+		wrapper.setAttribute('aria-label', i18n.colorsGroup || 'Colours');
+	}
 
 	colors.forEach((color) => {
 		if (!color || typeof color.name !== 'string') {
 			return;
 		}
 		const shown = color.enabled !== false;
-		const label = dotLabel(color.name, shown, i18n);
-		const dot = document.createElement('span');
-		dot.className = shown
-			? 'arkid-catalogue-link__dot'
-			: 'arkid-catalogue-link__dot is-hidden';
-		dot.setAttribute('role', 'img');
-		dot.setAttribute('aria-label', label);
-		dot.title = label;
-		dot.dataset.state = shown ? 'shown' : 'hidden';
+		const dot = document.createElement(interactive ? 'button' : 'span');
+		dot.className = 'arkid-catalogue-link__dot';
+		if (interactive) {
+			dot.type = 'button';
+			dot.setAttribute('data-interactive', '');
+		} else {
+			dot.setAttribute('role', 'img');
+		}
+		setDotState(dot, color.name, shown, i18n);
 		if (typeof color.variant_id === 'string') {
 			dot.dataset.variantId = color.variant_id;
 		}

@@ -120,10 +120,10 @@ test.describe('ARkid on the Products list', () => {
 		await expect(cell).toContainText('#1 ARkid E2E Viewer');
 		await expect(cell.getByText('Linked', { exact: true })).toBeVisible();
 		await expect(
-			cell.getByRole('img', { name: 'Copper Terra: shown' })
+			cell.getByRole('button', { name: 'Copper Terra', pressed: true })
 		).toBeVisible();
 		await expect(
-			cell.getByRole('img', { name: 'Moon Graphite: hidden' })
+			cell.getByRole('button', { name: 'Moon Graphite', pressed: false })
 		).toBeVisible();
 
 		await expect(

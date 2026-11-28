@@ -2,10 +2,12 @@
 /**
  * Who may change what an ARkid viewer is linked to.
  *
- * One place for the capability of every write the plugin makes to a product's
- * link: the product edit screen, the Products list and the REST routes they
- * use. A site that wants stricter control (only administrators may link, say)
- * changes it with one filter instead of one per screen.
+ * One place for the capability of every write the plugin makes: to a product's
+ * link (the product edit screen, the Products list and the REST routes they
+ * use) and to the look of a viewer, which is shared by every product that shows
+ * it and so is not a write to any one product. A site that wants stricter
+ * control (only administrators may link, say) changes it with one filter
+ * instead of one per screen.
  *
  * | Action                               | Needs                                              |
  * | ------------------------------------ | -------------------------------------------------- |
@@ -13,6 +15,7 @@
  * | Search the viewers (picker)          | `manage_woocommerce`, or the write capability      |
  * | Preview a viewer                     | `manage_woocommerce`                               |
  * | Link, replace, unlink, set position  | the write capability, and `edit_post` on the product |
+ * | Change a viewer's colours, background colours or environment | the write capability       |
  *
  * @package Arkid\CatalogueLink
  */
@@ -29,7 +32,8 @@ final class Capabilities {
 	public const DEFAULT_WRITE = 'manage_woocommerce';
 
 	/**
-	 * The capability that may link, replace and unlink viewers.
+	 * The capability that may link, replace and unlink viewers, and change how
+	 * a viewer looks.
 	 *
 	 * A filter that answers anything but a capability name (a bug, or a callback
 	 * meant for another hook) leaves nobody able to write, rather than everybody
@@ -37,9 +41,11 @@ final class Capabilities {
 	 */
 	public static function write(): string {
 		/**
-		 * Filters the capability that may link, replace and unlink ARkid viewers.
+		 * Filters the capability that may link, replace and unlink ARkid viewers,
+		 * and change their colours, background colours and environment.
 		 *
-		 * The person also needs permission to edit the product itself.
+		 * To link a viewer the person also needs permission to edit the product
+		 * itself.
 		 *
 		 * @param string $capability The capability. Default `manage_woocommerce`.
 		 */

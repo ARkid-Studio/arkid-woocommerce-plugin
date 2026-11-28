@@ -38,6 +38,12 @@ class Controller {
 
 	public const NAMESPACE = 'arkid-catalogue-link/v1';
 
+	/**
+	 * The route of one viewer. `Rest\LookRoutes` registers the write on the same
+	 * string, which is how WordPress merges the two into one route.
+	 */
+	public const EMBED_ROUTE = '/embeds/(?P<id>[A-Za-z0-9-]{1,64})';
+
 	private readonly LinkService $links;
 
 	/**
@@ -111,7 +117,7 @@ class Controller {
 
 		register_rest_route(
 			self::NAMESPACE,
-			'/embeds/(?P<id>[A-Za-z0-9-]{1,64})',
+			self::EMBED_ROUTE,
 			array(
 				'methods'             => \WP_REST_Server::READABLE,
 				'callback'            => array( $this, 'get_embed' ),

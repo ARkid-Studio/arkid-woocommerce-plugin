@@ -59,6 +59,45 @@ final class ProductListColumnsTest extends ProductListTestCase {
 		$this->assertStringContainsString( 'class="button-link arkid-catalogue-link__preview"', $html );
 	}
 
+	/**
+	 * The answer of a link from the list builds the cell of the product, and
+	 * everything it needs is in the answer already.
+	 */
+	public function test_a_cell_built_for_a_viewer_that_is_known_asks_nobody(): void {
+		$id    = $this->linked( 'Fame stroller', 'viewer-a' );
+		$embed = \Arkid\CatalogueLink\Api\EmbedDto::from_array( $this->viewer( 'viewer-a', 'Maxi-Cosi', 'Fame', 12 ) );
+
+		$html = $this->column()->cell( $id, $embed, false );
+
+		$this->assertStringContainsString( '#12 Maxi-Cosi Fame', $html );
+		$this->assertStringContainsString( 'Linked</span>', $html );
+		$this->assertStringContainsString( 'Oak: shown', $html );
+		$this->assertSame( array(), $this->http_calls );
+	}
+
+	public function test_a_cell_that_may_not_ask_shows_what_is_stored(): void {
+		$id = $this->product( 'Fame stroller', 'viewer-a', array( PostMeta::KEY_EMBED_IMAGE => 'https://cloud.arkid.app/covers/a.jpg' ) );
+
+		$html = $this->column()->cell( $id, null, false );
+
+		$this->assertStringContainsString( 'viewer-a', $html, 'The id stands for the name.' );
+		$this->assertStringContainsString( 'Not synced yet', $html );
+		$this->assertStringContainsString( 'src="https://cloud.arkid.app/covers/a.jpg"', $html );
+		$this->assertSame( array(), $this->http_calls );
+	}
+
+	public function test_a_cell_that_may_not_ask_suggests_nothing_for_a_product_without_a_viewer(): void {
+		$this->stub_account( array( $this->viewer( 'viewer-a', 'Maxi-Cosi', 'Fame' ) ) );
+		$id = $this->product( 'Maxi-Cosi Fame' );
+
+		$this->assertStringContainsString( 'Suggested viewer', $this->column()->cell( $id ), 'The page of the list does suggest.' );
+
+		$html = $this->column()->cell( $id, null, false );
+
+		$this->assertStringNotContainsString( 'Suggested', $html );
+		$this->assertStringContainsString( 'No viewer', $html );
+	}
+
 	public function test_the_account_is_asked_once_for_the_whole_page(): void {
 		$this->stub_account( array( $this->viewer( 'viewer-a', 'Maxi-Cosi', 'Fame' ), $this->viewer( 'viewer-b', 'Bugaboo', 'Fox 5', 8 ) ), array( $this->catalog_product( 'p1', 'Cybex', 'Priam' ) ) );
 		$ids   = array(

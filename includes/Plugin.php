@@ -9,13 +9,17 @@ declare( strict_types = 1 );
 
 namespace Arkid\CatalogueLink;
 
+use Arkid\CatalogueLink\Admin\ProductListColumns;
 use Arkid\CatalogueLink\Admin\Setup as AdminSetup;
 use Arkid\CatalogueLink\Api\ClientFactory;
+use Arkid\CatalogueLink\Api\EmbedDto;
 use Arkid\CatalogueLink\Blocks\EmbedBlock;
 use Arkid\CatalogueLink\Cron\RefreshEmbeds;
 use Arkid\CatalogueLink\Frontend\Consent;
 use Arkid\CatalogueLink\Frontend\IframeFactory;
 use Arkid\CatalogueLink\Frontend\Setup as FrontendSetup;
+use Arkid\CatalogueLink\Links\AccountData;
+use Arkid\CatalogueLink\Links\LinkService;
 use Arkid\CatalogueLink\Migrations\Migrator;
 use Arkid\CatalogueLink\Rest\Controller as RestController;
 use Arkid\CatalogueLink\Settings\IntegrationSettings;
@@ -68,7 +72,15 @@ final class Plugin {
 			array( IntegrationSettings::class, 'register' )
 		);
 
-		( new RestController( $api ) )->register();
+		// A write answers with the product's cell of the Products list, so the list
+		// shows it in place. The cell is only built when a write asks for it, and
+		// without asking ARkid again.
+		$options = $this->options;
+		( new RestController(
+			$api,
+			new LinkService( $api ),
+			static fn( int $product_id, ?EmbedDto $embed ): string => ( new ProductListColumns( new AccountData( $api ), new IframeFactory( $options ) ) )->cell( $product_id, $embed, false )
+		) )->register();
 		( new RefreshEmbeds( $api ) )->register();
 
 		( new EmbedBlock(

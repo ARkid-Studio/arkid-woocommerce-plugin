@@ -31,6 +31,9 @@ final class PluginTest extends TestCase {
 		$routes = array_keys( rest_get_server()->get_routes() );
 
 		$this->assertContains( '/arkid-catalogue-link/v1/embeds', $routes );
+		$this->assertContains( '/arkid-catalogue-link/v1/brands', $routes );
+		$this->assertContains( '/arkid-catalogue-link/v1/products/(?P<id>[0-9]{1,20})/link', $routes );
+		$this->assertContains( '/arkid-catalogue-link/v1/products/(?P<id>[0-9]{1,20})/unlink', $routes );
 	}
 
 	public function test_the_woocommerce_integration_is_registered(): void {

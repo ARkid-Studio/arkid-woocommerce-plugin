@@ -1,6 +1,7 @@
 <?php
 /**
- * Free-text search over a list of embeds.
+ * Free-text search and the brand and type filters over a list of embeds, as the
+ * viewer picker uses them.
  *
  * @package Arkid\CatalogueLink
  */
@@ -54,5 +55,82 @@ final class EmbedSearch {
 				}
 			)
 		);
+	}
+
+	/**
+	 * Keep the embeds of one brand. The brand is compared the way a search is:
+	 * without regard to case, accents or the spacing of a name, so that the
+	 * name a dropdown sent back finds the embeds it was taken from. An empty
+	 * brand keeps everything.
+	 *
+	 * @param array<int, EmbedDto> $embeds
+	 *
+	 * @return array<int, EmbedDto>
+	 */
+	public static function of_brand( array $embeds, string $brand ): array {
+		$wanted = self::key( $brand );
+		if ( '' === $wanted ) {
+			return $embeds;
+		}
+
+		return array_values(
+			array_filter(
+				$embeds,
+				static fn( EmbedDto $embed ): bool => self::key( $embed->brand_name ) === $wanted
+			)
+		);
+	}
+
+	/**
+	 * Keep the embeds of one type ("pdp", "exp", "asm"), without regard to case.
+	 * An empty type keeps everything.
+	 *
+	 * @param array<int, EmbedDto> $embeds
+	 *
+	 * @return array<int, EmbedDto>
+	 */
+	public static function of_type( array $embeds, string $type ): array {
+		$wanted = self::key( $type );
+		if ( '' === $wanted ) {
+			return $embeds;
+		}
+
+		return array_values(
+			array_filter(
+				$embeds,
+				static fn( EmbedDto $embed ): bool => self::key( $embed->type ) === $wanted
+			)
+		);
+	}
+
+	/**
+	 * The brands of the embeds, each once, in the order a person reads them.
+	 * Two spellings that differ only in case, accents or spacing are one brand;
+	 * the first one found is the one shown.
+	 *
+	 * @param array<int, EmbedDto> $embeds
+	 *
+	 * @return array<int, string>
+	 */
+	public static function brands( array $embeds ): array {
+		$brands = array();
+		foreach ( $embeds as $embed ) {
+			$key = self::key( $embed->brand_name );
+			if ( '' !== $key && ! isset( $brands[ $key ] ) ) {
+				$brands[ $key ] = trim( (string) preg_replace( '/\s+/u', ' ', $embed->brand_name ) );
+			}
+		}
+
+		$names = array_values( $brands );
+		usort( $names, array( Text::class, 'compare' ) );
+
+		return $names;
+	}
+
+	/**
+	 * A name as it is compared: folded, with any run of white space as one space.
+	 */
+	private static function key( string $name ): string {
+		return trim( (string) preg_replace( '/\s+/u', ' ', Text::fold( $name ) ) );
 	}
 }

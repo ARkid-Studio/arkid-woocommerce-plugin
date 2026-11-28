@@ -128,4 +128,67 @@ final class EmbedSearchTest extends TestCase {
 		$this->assertSame( array( 0, 1 ), array_keys( $found ) );
 		$this->assertSame( array( 1, 2 ), $this->rows( $found ) );
 	}
+
+	/**
+	 * @return array<int, EmbedDto>
+	 */
+	private function brand_and_type_catalogue(): array {
+		$with_type = static fn( EmbedDto $embed, string $type ): EmbedDto => EmbedDto::from_array( array_merge( $embed->to_array(), array( 'type' => $type ) ) );
+
+		return array(
+			$with_type( $this->embed( 1, 'Felix', 'Learning Tower' ), 'pdp' ),
+			$with_type( $this->embed( 2, '  felix ', 'Highchair' ), 'exp' ),
+			$with_type( $this->embed( 3, 'Müller  Möbel', 'Lampe' ), 'PDP' ),
+			$with_type( $this->embed( 4, '', 'No brand' ), '' ),
+		);
+	}
+
+	public function test_a_brand_filter_keeps_the_embeds_of_that_brand_only(): void {
+		$embeds = $this->brand_and_type_catalogue();
+
+		$this->assertSame( array( 1, 2 ), $this->rows( EmbedSearch::of_brand( $embeds, 'Felix' ) ) );
+		$this->assertSame( array( 3 ), $this->rows( EmbedSearch::of_brand( $embeds, 'Müller Möbel' ) ) );
+		$this->assertSame( array(), $this->rows( EmbedSearch::of_brand( $embeds, 'Fel' ) ), 'A brand is the whole name, not a part of it.' );
+	}
+
+	/**
+	 * The name a dropdown sends back is the one it was given, however the API
+	 * spelled the case, the accents and the spaces.
+	 */
+	public function test_a_brand_filter_ignores_case_accents_and_spacing(): void {
+		$embeds = $this->brand_and_type_catalogue();
+
+		$this->assertSame( array( 1, 2 ), $this->rows( EmbedSearch::of_brand( $embeds, 'FELIX' ) ) );
+		$this->assertSame( array( 3 ), $this->rows( EmbedSearch::of_brand( $embeds, 'MÜLLER Möbel' ) ) );
+	}
+
+	public function test_an_empty_brand_or_type_keeps_everything(): void {
+		$embeds = $this->brand_and_type_catalogue();
+
+		$this->assertSame( array( 1, 2, 3, 4 ), $this->rows( EmbedSearch::of_brand( $embeds, '' ) ) );
+		$this->assertSame( array( 1, 2, 3, 4 ), $this->rows( EmbedSearch::of_brand( $embeds, '   ' ) ) );
+		$this->assertSame( array( 1, 2, 3, 4 ), $this->rows( EmbedSearch::of_type( $embeds, '' ) ) );
+	}
+
+	public function test_a_type_filter_ignores_case(): void {
+		$embeds = $this->brand_and_type_catalogue();
+
+		$this->assertSame( array( 1, 3 ), $this->rows( EmbedSearch::of_type( $embeds, 'pdp' ) ) );
+		$this->assertSame( array( 2 ), $this->rows( EmbedSearch::of_type( $embeds, 'EXP' ) ) );
+		$this->assertSame( array(), $this->rows( EmbedSearch::of_type( $embeds, 'asm' ) ) );
+	}
+
+	public function test_the_brands_are_listed_once_each_in_reading_order(): void {
+		$embeds = array_merge(
+			$this->brand_and_type_catalogue(),
+			array( $this->embed( 5, 'acme', 'Anvil' ), $this->embed( 6, 'Ørsted', 'Sofa' ) )
+		);
+
+		$this->assertSame( array( 'acme', 'Felix', 'Müller Möbel', 'Ørsted' ), EmbedSearch::brands( $embeds ) );
+	}
+
+	public function test_an_account_without_brands_lists_none(): void {
+		$this->assertSame( array(), EmbedSearch::brands( array( $this->embed( 1, '', 'No brand' ), $this->embed( 2, '  ', 'Blank' ) ) ) );
+		$this->assertSame( array(), EmbedSearch::brands( array() ) );
+	}
 }

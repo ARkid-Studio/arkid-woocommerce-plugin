@@ -84,22 +84,40 @@ final class ProductListColumns {
 
 	/**
 	 * The cell of one product.
+	 *
+	 * The page of the list asks ARkid for the account once and lets every cell
+	 * read it. A cell built outside the page (the answer of a link or an unlink
+	 * from the list) is told the viewer it was just linked to, and not to ask,
+	 * so that it costs no request: it shows what is known, and the list's
+	 * suggestions come back when the page is loaded again.
+	 *
+	 * @param int           $product_id The product.
+	 * @param EmbedDto|null $embed      The viewer, when it is already known.
+	 * @param bool          $ask        Whether the cell may ask ARkid for the account, to name the viewer and to suggest one.
 	 */
-	public function cell( int $product_id ): string {
+	public function cell( int $product_id, ?EmbedDto $embed = null, bool $ask = true ): string {
 		$embed_id = PostMeta::embed_id( $product_id );
 
-		return '' === $embed_id ? $this->unlinked_cell( $product_id ) : $this->linked_cell( $product_id, $embed_id );
+		return '' === $embed_id ? $this->unlinked_cell( $product_id, $ask ) : $this->linked_cell( $product_id, $embed_id, $embed, $ask );
 	}
 
 	/**
 	 * A product that has a viewer: the viewer (as far as it is known), the colours
 	 * and the state of the link.
 	 */
-	private function linked_cell( int $product_id, string $embed_id ): string {
-		$embed      = $this->account->embed( $embed_id );
+	private function linked_cell( int $product_id, string $embed_id, ?EmbedDto $given, bool $ask ): string {
+		if ( null !== $given ) {
+			$embed = $given;
+			$known = true;
+		} elseif ( $ask ) {
+			$embed = $this->account->embed( $embed_id );
+			$known = $this->account->has_embeds();
+		} else {
+			$embed = null;
+			$known = false;
+		}
 		$stored_url = PostMeta::embed_url( $product_id );
 		$image      = Url::https( null !== $embed ? $embed->image : PostMeta::embed_image( $product_id ) );
-		$known      = $this->account->has_embeds();
 
 		if ( null !== $embed ) {
 			// ARkid has it, so a `missing` an earlier refresh left behind is stale.
@@ -161,8 +179,8 @@ final class ProductListColumns {
 	/**
 	 * A product without a viewer: the match ARkid has for its name, if there is one.
 	 */
-	private function unlinked_cell( int $product_id ): string {
-		$suggester  = $this->account->suggester();
+	private function unlinked_cell( int $product_id, bool $ask ): string {
+		$suggester  = $ask ? $this->account->suggester() : null;
 		$suggestion = null === $suggester
 			? null
 			: $suggester->suggest( self::title_of( $product_id ), ProductScan::brand_of( $product_id ) );

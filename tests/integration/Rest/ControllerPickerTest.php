@@ -1,0 +1,278 @@
+<?php
+/**
+ * The viewer picker's reads: filters by brand and type, the brands themselves,
+ * and the viewers that match a product's name first.
+ *
+ * @package Arkid\CatalogueLink
+ */
+
+declare( strict_types = 1 );
+
+namespace Arkid\CatalogueLink\Tests\Integration\Rest;
+
+use Arkid\CatalogueLink\Settings\Options;
+use Arkid\CatalogueLink\Tests\Integration\TestCase;
+
+final class ControllerPickerTest extends TestCase {
+
+	private const ROUTE = '/arkid-catalogue-link/v1/embeds';
+
+	public function set_up(): void {
+		parent::set_up();
+
+		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+
+		global $wp_rest_server;
+		$wp_rest_server = new \WP_REST_Server();
+		do_action( 'rest_api_init', $wp_rest_server );
+
+		update_option( Options::OPTION_KEY, array( 'api_key' => 'test-key' ) );
+
+		$this->stub_list(
+			array(
+				array( 'Felix', 'Highchair', 'pdp' ),
+				array( 'Müller Möbel', 'Straßenlampe', 'pdp' ),
+				array( 'Felix', 'Learning Tower', 'exp' ),
+				array( 'Felix', 'Learning Tower Natural', 'pdp' ),
+				array( 'Ørsted Design', 'Sofa', 'asm' ),
+				array( '', 'Unbranded', 'pdp' ),
+			)
+		);
+	}
+
+	public function tear_down(): void {
+		global $wp_rest_server;
+		$wp_rest_server = null;
+		delete_option( Options::OPTION_KEY );
+		parent::tear_down();
+	}
+
+	/**
+	 * @param array<int, array{0: string, 1: string, 2: string}> $rows brand, product, type.
+	 */
+	private function stub_list( array $rows ): void {
+		$data = array();
+		foreach ( $rows as $index => $row ) {
+			$payload                 = $this->embed_payload( 'embed-' . ( $index + 1 ) );
+			$payload['row_number']   = $index + 1;
+			$payload['brand_name']   = $row[0];
+			$payload['product_name'] = $row[1];
+			$payload['type']         = $row[2];
+			$data[]                  = $payload;
+		}
+
+		$this->stub_http( '/api/ecom/embed', array( 'data' => $data ) );
+	}
+
+	private function product( string $title ): int {
+		return (int) self::factory()->post->create(
+			array(
+				'post_type'   => 'product',
+				'post_status' => 'publish',
+				'post_title'  => $title,
+			)
+		);
+	}
+
+	/**
+	 * @param array<string, mixed> $params
+	 */
+	private function get( string $route, array $params = array() ): \WP_REST_Response {
+		$request = new \WP_REST_Request( 'GET', $route );
+		foreach ( $params as $key => $value ) {
+			$request->set_param( $key, $value );
+		}
+
+		return rest_do_request( $request );
+	}
+
+	/**
+	 * @param array<string, mixed> $params
+	 *
+	 * @return array<int, int> Row numbers of the viewers listed, in order.
+	 */
+	private function rows( array $params = array() ): array {
+		$response = $this->get( self::ROUTE, $params );
+		$this->assertSame( 200, $response->get_status() );
+
+		$rows = array();
+		foreach ( (array) $response->get_data() as $item ) {
+			$this->assertIsArray( $item );
+			$embed  = $item['embed'] ?? array();
+			$rows[] = is_array( $embed ) ? (int) ( $embed['row_number'] ?? 0 ) : 0;
+		}
+
+		return $rows;
+	}
+
+	/**
+	 * @param array<string, mixed> $params
+	 *
+	 * @return array<int, int> Row numbers of the viewers flagged as suggested.
+	 */
+	private function suggested( array $params ): array {
+		$suggested = array();
+		foreach ( (array) $this->get( self::ROUTE, $params )->get_data() as $item ) {
+			$this->assertIsArray( $item );
+			$this->assertIsBool( $item['suggested'] );
+			if ( $item['suggested'] ) {
+				$embed       = $item['embed'];
+				$suggested[] = is_array( $embed ) ? (int) $embed['row_number'] : 0;
+			}
+		}
+
+		return $suggested;
+	}
+
+	public function test_a_brand_narrows_the_list_to_its_viewers(): void {
+		$this->assertSame( array( 1, 3, 4 ), $this->rows( array( 'brand' => 'Felix' ) ) );
+		$this->assertSame( array( 2 ), $this->rows( array( 'brand' => 'Müller Möbel' ) ) );
+	}
+
+	public function test_a_brand_is_found_without_its_accents_or_capitals(): void {
+		$this->assertSame( array( 2 ), $this->rows( array( 'brand' => 'muller mobel' ) ) );
+		$this->assertSame( array( 5 ), $this->rows( array( 'brand' => 'ørsted design' ) ) );
+		$this->assertSame( array( 1, 3, 4 ), $this->rows( array( 'brand' => 'FELIX' ) ) );
+	}
+
+	public function test_a_brand_that_no_viewer_has_lists_nothing(): void {
+		$this->assertSame( array(), $this->rows( array( 'brand' => 'Nobody' ) ) );
+	}
+
+	public function test_a_type_narrows_the_list_to_that_type(): void {
+		$this->assertSame( array( 3 ), $this->rows( array( 'type' => 'exp' ) ) );
+		$this->assertSame( array( 1, 2, 4, 6 ), $this->rows( array( 'type' => 'PDP' ) ) );
+	}
+
+	public function test_brand_type_and_search_work_together(): void {
+		$this->assertSame( array( 3, 4 ), $this->rows( array( 'brand' => 'Felix', 'search' => 'learning' ) ) );
+		$this->assertSame( array( 4 ), $this->rows( array( 'brand' => 'Felix', 'search' => 'learning', 'type' => 'pdp' ) ) );
+		$this->assertSame( array(), $this->rows( array( 'brand' => 'Felix', 'search' => 'lampe' ) ) );
+	}
+
+	/**
+	 * @dataProvider bad_filters
+	 *
+	 * @param array<string, mixed> $params
+	 */
+	public function test_a_filter_that_is_not_valid_is_refused( array $params ): void {
+		$this->assertSame( 400, $this->get( self::ROUTE, $params )->get_status() );
+	}
+
+	/**
+	 * @return array<string, array{0: array<string, mixed>}>
+	 */
+	public static function bad_filters(): array {
+		return array(
+			'a type with a space'          => array( array( 'type' => 'a b' ) ),
+			'a type that is a tag'         => array( array( 'type' => '<b>' ) ),
+			'a type that is too long'      => array( array( 'type' => str_repeat( 'a', 33 ) ) ),
+			'a product that is not a number' => array( array( 'for_product' => 'abc' ) ),
+			'a negative product'           => array( array( 'for_product' => -4 ) ),
+			'a brand that is too long'     => array( array( 'brand' => str_repeat( 'a', 201 ) ) ),
+		);
+	}
+
+	public function test_the_viewers_that_match_a_product_come_first_and_are_flagged(): void {
+		$id = $this->product( 'Felix Learning Tower' );
+
+		$this->assertSame( array( 3, 4, 1, 2, 5, 6 ), $this->rows( array( 'for_product' => $id ) ) );
+		$this->assertSame( array( 3, 4 ), $this->suggested( array( 'for_product' => $id ) ) );
+	}
+
+	public function test_without_a_product_nothing_is_suggested_and_the_order_is_the_accounts(): void {
+		$this->assertSame( array( 1, 2, 3, 4, 5, 6 ), $this->rows() );
+		$this->assertSame( array(), $this->suggested( array() ) );
+		$this->assertSame( array(), $this->suggested( array( 'for_product' => 0 ) ) );
+	}
+
+	public function test_a_product_nothing_matches_gets_the_plain_list(): void {
+		$id = $this->product( 'Garden Hose' );
+
+		$this->assertSame( array( 1, 2, 3, 4, 5, 6 ), $this->rows( array( 'for_product' => $id ) ) );
+		$this->assertSame( array(), $this->suggested( array( 'for_product' => $id ) ) );
+	}
+
+	/**
+	 * A brand filter changes what is listed, not which viewers match the product:
+	 * those stay suggested wherever they are, and come first among what is left.
+	 */
+	public function test_suggestions_survive_a_filter_and_the_search(): void {
+		$id = $this->product( 'Felix Learning Tower' );
+
+		$this->assertSame( array( 3, 4, 1 ), $this->rows( array( 'for_product' => $id, 'brand' => 'Felix' ) ) );
+		$this->assertSame( array( 3, 4 ), $this->suggested( array( 'for_product' => $id, 'brand' => 'Felix' ) ) );
+		$this->assertSame( array( 1 ), $this->rows( array( 'for_product' => $id, 'search' => 'highchair' ) ) );
+		$this->assertSame( array(), $this->suggested( array( 'for_product' => $id, 'search' => 'highchair' ) ), 'The viewer that is listed does not match.' );
+		$this->assertSame( array( 3 ), $this->rows( array( 'for_product' => $id, 'type' => 'exp' ) ) );
+	}
+
+	public function test_a_product_is_matched_with_its_brand(): void {
+		if ( ! taxonomy_exists( 'product_brand' ) ) {
+			$this->markTestSkipped( 'This WooCommerce has no brand taxonomy.' );
+		}
+		$id = $this->product( 'Learning Tower' );
+		wp_set_object_terms( $id, array( 'Felix' ), 'product_brand' );
+
+		$this->assertContains( 3, $this->suggested( array( 'for_product' => $id ) ) );
+	}
+
+	public function test_a_product_that_does_not_exist_is_refused(): void {
+		$this->assertSame( 404, $this->get( self::ROUTE, array( 'for_product' => 99999 ) )->get_status() );
+		$this->assertSame( array(), $this->http_calls );
+	}
+
+	public function test_a_post_that_is_not_a_product_is_refused(): void {
+		$post = (int) self::factory()->post->create( array( 'post_type' => 'post' ) );
+
+		$this->assertSame( 404, $this->get( self::ROUTE, array( 'for_product' => $post ) )->get_status() );
+	}
+
+	public function test_a_product_one_may_not_edit_is_refused(): void {
+		$id = $this->product( 'Felix Learning Tower' );
+		add_filter(
+			'map_meta_cap',
+			static fn( array $caps, string $cap, int $user, array $args ): array => 'edit_post' === $cap && ( $args[0] ?? 0 ) === $id ? array( 'do_not_allow' ) : $caps,
+			10,
+			4
+		);
+
+		$this->assertSame( 403, $this->get( self::ROUTE, array( 'for_product' => $id ) )->get_status() );
+		$this->assertSame( array(), $this->http_calls, 'The product is checked before ARkid is asked.' );
+	}
+
+	public function test_the_brands_are_listed_once_each_in_reading_order(): void {
+		$response = $this->get( '/arkid-catalogue-link/v1/brands' );
+
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame( array( 'Felix', 'Müller Möbel', 'Ørsted Design' ), $response->get_data() );
+	}
+
+	public function test_the_brands_route_is_for_store_managers_and_needs_a_key(): void {
+		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
+		$this->assertSame( 403, $this->get( '/arkid-catalogue-link/v1/brands' )->get_status() );
+
+		wp_set_current_user( 0 );
+		$this->assertSame( 401, $this->get( '/arkid-catalogue-link/v1/brands' )->get_status() );
+
+		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		delete_option( Options::OPTION_KEY );
+		$this->assertSame( 412, $this->get( '/arkid-catalogue-link/v1/brands' )->get_status() );
+	}
+
+	public function test_the_brands_route_says_when_arkid_cannot_be_reached(): void {
+		$this->stub_http_status( '/api/ecom/embed', 503 );
+
+		$this->assertSame( 502, $this->get( '/arkid-catalogue-link/v1/brands' )->get_status() );
+	}
+
+	public function test_the_brands_route_is_not_taken_for_a_viewer_called_brands(): void {
+		$this->http_responses = array();
+		$this->stub_http( '/api/ecom/embed/brands', $this->embed_payload( 'brands', 'https://catalogue.arkid.app/e/brands' ) );
+
+		$one = $this->get( '/arkid-catalogue-link/v1/embeds/brands' );
+
+		$this->assertSame( 200, $one->get_status() );
+		$this->assertSame( 'brands', ( (array) $one->get_data() )['embed_id'] );
+	}
+}

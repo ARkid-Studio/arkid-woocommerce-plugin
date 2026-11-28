@@ -11,6 +11,11 @@ import {
 
 beforeEach(() => {
 	window.sessionStorage.clear();
+	delete window.arkidCatalogueLinkAdmin;
+});
+
+afterAll(() => {
+	delete window.arkidCatalogueLinkAdmin;
 });
 
 describe('the viewers that were created and not yet linked', () => {
@@ -20,6 +25,32 @@ describe('the viewers that were created and not yet linked', () => {
 		expect(recallCreated(12)).toBe('viewer-a');
 		expect(recallCreated('12')).toBe('viewer-a');
 		expect(recallCreated(13)).toBe('');
+	});
+
+	it('keeps the products of two sites that share an origin apart', () => {
+		// A network in sub-folders: one origin, one sessionStorage, and a product 12 on each site.
+		window.arkidCatalogueLinkAdmin = {
+			restUrl:
+				'https://shop.test/one/wp-json/arkid-catalogue-link/v1/embeds',
+		};
+		rememberCreated(12, 'viewer-of-one');
+
+		window.arkidCatalogueLinkAdmin = {
+			restUrl:
+				'https://shop.test/two/wp-json/arkid-catalogue-link/v1/embeds',
+		};
+		expect(recallCreated(12)).toBe('');
+		rememberCreated(12, 'viewer-of-two');
+		forgetCreated(12);
+		expect(recallCreated(12)).toBe('');
+
+		window.arkidCatalogueLinkAdmin = {
+			restUrl:
+				'https://shop.test/one/wp-json/arkid-catalogue-link/v1/embeds',
+		};
+		expect(recallCreated(12)).toBe('viewer-of-one');
+		forgetIfLinked(12, 'VIEWER-OF-ONE');
+		expect(recallCreated(12)).toBe('');
 	});
 
 	it('keeps one for each product', () => {

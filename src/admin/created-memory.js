@@ -21,6 +21,23 @@ const KEY = 'arkid-catalogue-link:created';
 /** How long a memory is kept, in milliseconds: a viewer created yesterday is not what the person means today. */
 export const MAX_AGE = 24 * 60 * 60 * 1000;
 
+/**
+ * Which entry of the memory is a product's. A network of sites in sub-folders
+ * shares one origin, and so one `sessionStorage`, and product 12 of one site is
+ * not product 12 of another: the site's REST address, which is its own, goes in
+ * front. A page that does not print it (a test) has one site.
+ *
+ * @param {number|string} productId The shop product.
+ * @return {string} The key.
+ */
+function entryKey(productId) {
+	const site = window.arkidCatalogueLinkAdmin?.restUrl;
+
+	return typeof site === 'string' && site !== ''
+		? `${site}|${productId}`
+		: String(productId);
+}
+
 function storage() {
 	try {
 		return window.sessionStorage || null;
@@ -67,7 +84,7 @@ export function rememberCreated(productId, embedId, now = Date.now()) {
 
 	write(store, {
 		...read(store),
-		[String(productId)]: { embedId: String(embedId), at: now },
+		[entryKey(productId)]: { embedId: String(embedId), at: now },
 	});
 }
 
@@ -84,7 +101,7 @@ export function recallCreated(productId, now = Date.now()) {
 		return '';
 	}
 
-	const entry = read(store)[String(productId)];
+	const entry = read(store)[entryKey(productId)];
 	if (
 		!entry ||
 		typeof entry.embedId !== 'string' ||
@@ -109,8 +126,9 @@ export function forgetCreated(productId) {
 	}
 
 	const memory = read(store);
-	if (String(productId) in memory) {
-		delete memory[String(productId)];
+	const key = entryKey(productId);
+	if (key in memory) {
+		delete memory[key];
 		write(store, memory);
 	}
 }

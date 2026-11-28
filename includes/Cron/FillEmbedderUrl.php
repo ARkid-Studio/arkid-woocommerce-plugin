@@ -4,11 +4,11 @@
  *
  * ARkid keeps a page address for each viewer (`embedder_url`): the QR code of the
  * viewer opens it, and it says where the viewer is used. A viewer made in the ARkid
- * app has none until someone types it. With the setting "Send product page
- * addresses" on (it is off), the page of a product that shows a viewer that has no
- * address yet is sent to ARkid. ARkid keeps the first address it gets, so a viewer
- * that is shown on several products keeps the first page, and a viewer that already
- * has an address is never written to.
+ * app has none until someone types it. With the setting "Product page address" on
+ * (it is off), the page of a product that shows a viewer that has no address yet
+ * is sent to ARkid. ARkid keeps the first address it gets, so a viewer that is
+ * shown on several products keeps the first page, and a viewer that already has an
+ * address is never written to.
  *
  * It is the one place the plugin sends the address of the site, which is why it is
  * opt-in and the "External services" text says so, and why it does nothing on a

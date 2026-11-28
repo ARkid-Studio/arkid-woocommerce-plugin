@@ -65,6 +65,8 @@ final class LookRoutes {
 					'variants'    => array(
 						'type'              => 'array',
 						'required'          => false,
+						// A product has a handful of colours; this only keeps a request from being a megabyte.
+						'maxItems'          => 100,
 						'items'             => array( 'type' => 'string' ),
 						'validate_callback' => array( self::class, 'validate_field' ),
 					),

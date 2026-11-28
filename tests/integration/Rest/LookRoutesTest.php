@@ -418,6 +418,18 @@ final class LookRoutesTest extends TestCase {
 		$this->assertSame( array(), $this->sent, 'No request at all, not even the read of the viewer.' );
 	}
 
+	public function test_a_request_for_more_colours_than_a_product_can_have_is_refused_unread(): void {
+		$ids = array();
+		for ( $i = 0; $i < 101; $i++ ) {
+			$ids[] = sprintf( 'acdff9b4-5e37-11f0-8d1e-%012x', $i );
+		}
+
+		$response = $this->call( array( 'variants' => $ids ) );
+
+		$this->assertSame( 400, $response->get_status() );
+		$this->assertSame( array(), $this->sent );
+	}
+
 	public function test_an_environment_ARkid_does_not_offer_is_refused(): void {
 		$response = $this->call( array( 'environment' => 'env404' ) );
 

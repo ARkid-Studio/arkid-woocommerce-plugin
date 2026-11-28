@@ -499,6 +499,47 @@ test.describe('Link, change and unlink a viewer from the Products list', () => {
 		await expect(dialog.getByRole('alert')).toBeHidden();
 	});
 
+	test('nothing closes the dialog while the request is out, and it is marked busy', async ({
+		page,
+	}) => {
+		let release = () => {};
+		const gate = new Promise((resolve) => {
+			release = resolve;
+		});
+		await page.route(
+			'**/arkid-catalogue-link/v1/products/*/link*',
+			async (route) => {
+				await gate;
+				await route.continue();
+			}
+		);
+		await page.goto(PRODUCTS);
+
+		const row = rowOf(page, 'ARkid E2E Viewer');
+		await hover(row);
+		await row.locator('.arkid-catalogue-link__link-action').click();
+
+		const dialog = page.locator(DIALOG);
+		const form = dialog.locator('form');
+		await expect(form).not.toHaveAttribute('aria-busy', 'true');
+		await dialog.getByRole('button', { name: 'Link viewer' }).click();
+
+		// "true", not an empty attribute, which a screen reader reads as false.
+		await expect(form).toHaveAttribute('aria-busy', 'true');
+		await expect(dialog.getByRole('status')).toHaveText('Saving…');
+		await expect(
+			dialog.getByRole('button', { name: 'Cancel' })
+		).toBeDisabled();
+
+		await page.keyboard.press('Escape');
+		await expect(dialog).toBeVisible();
+
+		release();
+		await expect(dialog).toBeHidden();
+		await expect(form).toHaveAttribute('aria-busy', 'false');
+		expect(linkMeta(ids.suggested)._arkid_embed_id).toBe('e2e-viewer');
+	});
+
 	test('a failed unlink says so and leaves the viewer on the product', async ({
 		page,
 	}) => {

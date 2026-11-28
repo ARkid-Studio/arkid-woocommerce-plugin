@@ -287,7 +287,8 @@ function bindDialog(dialog) {
 
 	function setBusy(on) {
 		busy = on;
-		form.toggleAttribute('aria-busy', on);
+		// "true", not an empty attribute: ARIA reads an empty aria-busy as false.
+		form.setAttribute('aria-busy', String(on));
 		cancel.disabled = on;
 		dismiss.disabled = on;
 		status.textContent = on ? strings().saving || 'Saving…' : '';

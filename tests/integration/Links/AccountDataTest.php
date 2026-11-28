@@ -104,6 +104,36 @@ final class AccountDataTest extends TestCase {
 		$this->assertNotNull( $account->embeds() );
 	}
 
+	public function test_after_a_failure_no_other_period_is_asked_either(): void {
+		$this->stub_http( '/api/ecom/embed', array( 'data' => array() ) );
+		$this->stub_http_status( '/api/ecom/stats', 503 );
+		$account = $this->account();
+
+		$this->assertNull( $account->stats( 7 ) );
+		$this->assertNull( $account->stats( 30 ), 'ARkid does not fail for a period: asking again would only make the screen wait again' );
+		$this->assertNull( $account->stats( 90 ) );
+
+		$this->assertCount( 1, $this->calls_to( '/api/ecom/stats' ) );
+		$this->assertStringContainsString( 'days=7', $this->calls_to( '/api/ecom/stats' )[0] );
+		$this->assertNotNull( $account->failure( AccountData::SOURCE_STATS ) );
+	}
+
+	public function test_a_failure_of_another_period_leaves_the_one_that_was_read(): void {
+		$this->stub_http( '/api/ecom/embed', array( 'data' => array() ) );
+		// A needle that names the period, which the stub of `stub_stats()` does not.
+		$this->stub_http_status( 'days=30', 503 );
+		$this->stub_stats( 7 );
+		$account = $this->account();
+
+		$seven = $account->stats( 7 );
+		$this->assertNotNull( $seven );
+		$this->assertNull( $account->stats( 30 ) );
+
+		$this->assertSame( $seven, $account->stats( 7 ), 'what was read stays read' );
+		$this->assertCount( 2, $this->calls_to( '/api/ecom/stats' ) );
+		$this->assertNotNull( $account->failure( AccountData::SOURCE_STATS ) );
+	}
+
 	public function test_without_the_viewers_the_statistics_are_not_asked(): void {
 		$this->stub_http_status( '/api/ecom/embed', 503 );
 		$account = $this->account();

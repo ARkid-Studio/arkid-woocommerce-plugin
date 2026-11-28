@@ -313,12 +313,13 @@ place.
   the matches, the catalogue's products (`GET product`). When the period is not
   30 days it asks the statistics once more for 30 days, because the "quiet
   viewers" of "Needs attention" link to the viewers list's "No interactions, 30
-  days" view and must count the same viewers. The page blocks while it waits
-  (5 s for the viewers, 10 s for the others, in sequence); there is no cache and
-  no background request, by design. It never asks for ARkid's banner or intro, and
-  nothing ARkid sends is written as HTML: names and numbers are text, pictures are
-  `<img>` with an https address, and the only links from remote data go into
-  wp-admin.
+  days" view and must count the same viewers; it does not, when ARkid did not
+  answer for the period (see "Each source fails on its own"). The page blocks
+  while it waits (5 s for the viewers, 10 s for the others, in sequence); there
+  is no cache and no background request, by design. It never asks for ARkid's
+  banner or intro, and nothing ARkid sends is written as HTML: names and numbers
+  are text, pictures are `<img>` with an https address, and the only links from
+  remote data go into wp-admin.
 - **The change from the period before** needs no second request. The statistics
   carry `before`, the total of the period of equal length before, and
   `before_series` for the chart. `StatsSeries::percent_change()` rounds half up,
@@ -336,8 +337,12 @@ place.
   counts, the steps and the notice; the statistics failing leaves everything but
   the figures, the trend and the two lists; the catalogue failing leaves out the
   coverage and the matches only. A failure of the statistics is not asked again
-  in the same request, and when the viewers could not be read nothing else is
-  asked.
+  in the same request, for the same period or another (`AccountData::stats()`):
+  a period is no reason for ARkid to fail, so a page on 7 days whose statistics
+  failed does not wait a second time for the 30 days of the quiet viewers, which
+  are then left out of "Needs attention" as not counted. A period that was read
+  stays read when another one fails. When the viewers could not be read nothing
+  else is asked.
 - **The trend** (`Overview\TrendChart`) is inline SVG drawn on the server, with
   the curve of the Shopify app's `TrendChart` (a test compares it with that
   function's own output). All three series are in the page, each with a

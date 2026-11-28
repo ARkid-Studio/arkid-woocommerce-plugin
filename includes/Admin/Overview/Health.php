@@ -106,6 +106,9 @@ class Health {
 	 * How many of the account's viewers had no interactions in the last 30 days,
 	 * the period of the viewers list's "No interactions" view, or null when that is
 	 * not known.
+	 *
+	 * When the page shows another period this is a second question to ARkid, one
+	 * that `AccountData::stats()` does not ask after the first was not answered.
 	 */
 	public function quiet_viewers(): ?int {
 		$embeds = $this->account->embeds();

@@ -62,7 +62,8 @@ class AccountData {
 
 	/**
 	 * The traffic of each period that was asked for, by days; a period ARkid could
-	 * not answer for is kept as null, so that it is not asked for twice.
+	 * not answer for, or that was not asked for after another failed, is kept as
+	 * null, so that it is not asked for twice.
 	 *
 	 * @var array<int, StatsDto|null>
 	 */
@@ -157,6 +158,10 @@ class AccountData {
 	 * The traffic of the account over the last `$days` days (7, 30 or 90), or null
 	 * when ARkid could not say, or when the viewers could not be read, which makes
 	 * another try pointless. Asked for once per period and request.
+	 *
+	 * Once ARkid has failed to give the traffic of one period, it is not asked for
+	 * another in the same request: a period is no reason for it to fail, and the
+	 * screen would only wait for the same failure again.
 	 */
 	public function stats( int $days ): ?StatsDto {
 		$days = StatsDto::normalize_period( $days );
@@ -165,7 +170,7 @@ class AccountData {
 		}
 
 		$this->stats[ $days ] = null;
-		if ( null === $this->embeds() ) {
+		if ( null === $this->embeds() || isset( $this->failures[ self::SOURCE_STATS ] ) ) {
 			return null;
 		}
 		$client = $this->api->create();

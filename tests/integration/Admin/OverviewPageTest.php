@@ -476,6 +476,36 @@ final class OverviewPageTest extends OverviewTestCase {
 		$this->assertStringNotContainsString( 'data-status="unreachable"', $html, 'the account is fine' );
 	}
 
+	public function test_when_the_stats_fail_for_the_period_the_page_does_not_wait_again_for_thirty_days(): void {
+		$_GET['days'] = '7';
+		$this->linked( 'Chair', 'v-1' );
+		$this->stub_account( array( $this->viewer( 'v-1', 'Acme', 'Chair', 1 ) ) );
+		$this->stub_http_status( '/api/ecom/stats', 503 );
+
+		$html = $this->page_text();
+
+		$this->assertCount( 1, $this->calls_to( '/api/ecom/stats' ), 'a second question to an ARkid that did not answer the first would only be a second wait' );
+		$this->assertStringContainsString( 'days=7', $this->calls_to( '/api/ecom/stats' )[0] );
+		$this->assertStringContainsString( 'ARkid could not give your statistics right now', $html );
+		$this->assertStringNotContainsString( 'Nothing needs your attention', $html, 'the quiet viewers could not be counted' );
+	}
+
+	public function test_when_only_the_thirty_days_fail_the_figures_of_the_period_stay(): void {
+		$_GET['days'] = '7';
+		$this->linked( 'Chair', 'v-1' );
+		$this->stub_account( array( $this->viewer( 'v-1', 'Acme', 'Chair', 1 ) ) );
+		// The needles name the period: the first that matches answers.
+		$this->stub_http_status( 'days=30', 503 );
+		$this->stub_http( 'days=7', $this->stats_payload() );
+
+		$html = $this->page_text();
+
+		$this->assertStringContainsString( 'arkid-catalogue-link__kpis', $html );
+		$this->assertStringNotContainsString( 'ARkid could not give your statistics', $html, 'the statistics of the period were read' );
+		$this->assertStringNotContainsString( 'viewer had no interactions', $html );
+		$this->assertStringNotContainsString( 'Nothing needs your attention', $html, 'the quiet viewers could not be counted' );
+	}
+
 	public function test_a_rejected_key_on_the_stats_alone_is_the_shared_notice(): void {
 		$this->stub_account( array( $this->viewer( 'v-1', 'Acme', 'Chair', 1 ) ) );
 		$this->stub_http_status( '/api/ecom/stats', 403 );

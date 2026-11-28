@@ -180,10 +180,7 @@ final class ProductListColumns {
 	 * A product without a viewer: the match ARkid has for its name, if there is one.
 	 */
 	private function unlinked_cell( int $product_id, bool $ask ): string {
-		$suggester  = $ask ? $this->account->suggester() : null;
-		$suggestion = null === $suggester
-			? null
-			: $suggester->suggest( self::title_of( $product_id ), ProductScan::brand_of( $product_id ) );
+		$suggestion = $ask ? $this->account->suggestion( $product_id ) : null;
 
 		if ( null === $suggestion ) {
 			return '<span aria-hidden="true">&ndash;</span><span class="screen-reader-text">' . esc_html__( 'No viewer', 'arkid-catalogue-link' ) . '</span>';

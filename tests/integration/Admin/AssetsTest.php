@@ -8,6 +8,7 @@ declare( strict_types = 1 );
 namespace Arkid\CatalogueLink\Tests\Integration\Admin;
 
 use Arkid\CatalogueLink\Admin\Assets;
+use Arkid\CatalogueLink\Admin\LinkDialog;
 use Arkid\CatalogueLink\Admin\PreviewDialog;
 use Arkid\CatalogueLink\Frontend\IframeFactory;
 use Arkid\CatalogueLink\Settings\Options;
@@ -21,6 +22,7 @@ final class AssetsTest extends TestCase {
 
 	public function tear_down(): void {
 		remove_all_filters( 'arkid_catalogue_link_allowed_embed_hosts' );
+		remove_all_filters( 'arkid_catalogue_link_write_capability' );
 		wp_dequeue_script( 'arkid-catalogue-link-admin' );
 		wp_dequeue_style( 'arkid-catalogue-link-admin' );
 		unset( $GLOBALS['hook_suffix'] );
@@ -118,5 +120,91 @@ final class AssetsTest extends TestCase {
 
 		$this->assertFalse( wp_script_is( 'arkid-catalogue-link-admin', 'enqueued' ) );
 		$this->assertSame( '', $this->render( array( $assets, 'print_preview_dialog' ) ) );
+	}
+
+	public function test_the_script_is_told_where_the_routes_of_the_list_actions_and_the_brands_are(): void {
+		$data = $this->assets()->script_data();
+
+		$this->assertStringEndsWith( '/arkid-catalogue-link/v1/embeds', $data['restUrl'] );
+		$this->assertStringEndsWith( '/arkid-catalogue-link/v1/brands', $data['brandsUrl'] );
+		$this->assertStringEndsWith( '/arkid-catalogue-link/v1/products', $data['productsUrl'], 'The script adds {id}/link and {id}/unlink.' );
+		$this->assertMatchesRegularExpression( '/^[0-9a-f]{10}$/', $data['nonce'] );
+	}
+
+	public function test_the_script_gets_the_words_of_the_list_actions_the_dialog_and_the_notices(): void {
+		$i18n = $this->assets()->script_data()['i18n'];
+
+		$this->assertIsArray( $i18n );
+		$this->assertSame( 'Suggested', $i18n['suggested'] );
+		$this->assertSame( 'Link viewer', $i18n['linkViewer'] );
+		$this->assertSame( 'Change viewer', $i18n['changeViewer'] );
+		$this->assertSame( 'Link a viewer to “%s”', $i18n['linkTitle'] );
+		$this->assertSame( 'Change the viewer of “%s”', $i18n['changeTitle'] );
+		$this->assertSame( 'Undo', $i18n['undo'] );
+
+		foreach ( array( 'linked', 'linkedNotSynced', 'linkedMissing', 'unlinked', 'undone', 'linkTitle', 'changeTitle', 'unlinkTitle' ) as $key ) {
+			$this->assertStringContainsString( '%s', $i18n[ $key ], $key . ' has a place for the product\'s name.' );
+		}
+		foreach ( array( 'saving', 'dismissNotice', 'linkFailed', 'unlinkFailed', 'undoFailed', 'unlinkViewer' ) as $key ) {
+			$this->assertNotSame( '', $i18n[ $key ] ?? '', $key );
+		}
+	}
+
+	public function test_the_link_dialog_is_empty_named_and_has_its_picker_inside(): void {
+		$html = $this->render( array( LinkDialog::class, 'render' ) );
+
+		$this->assertStringContainsString( '<dialog id="arkid-catalogue-link-link-dialog"', $html );
+		$this->assertStringContainsString( 'aria-labelledby="arkid-catalogue-link-link-dialog-title"', $html );
+		$this->assertStringContainsString( 'id="arkid-catalogue-link-link-dialog-title"', $html );
+		$this->assertMatchesRegularExpression( '/<label for="arkid-catalogue-link-link-dialog-viewer">Viewer<\/label>\s*<select\s+id="arkid-catalogue-link-link-dialog-viewer"\s+class="arkid-catalogue-link__embed-picker"/', $html );
+		$this->assertMatchesRegularExpression( '/<label for="arkid-catalogue-link-link-dialog-brand">Brand<\/label>/', $html );
+		$this->assertMatchesRegularExpression( '/<p class="arkid-catalogue-link__brand-filter" hidden>/', $html, 'Shown once the brands are known.' );
+		$this->assertStringContainsString( 'data-rest-url="', $html );
+		$this->assertStringContainsString( '/arkid-catalogue-link/v1/embeds', $html );
+		$this->assertStringContainsString( 'data-rest-nonce="', $html );
+		$this->assertStringNotContainsString( 'name="', $html, 'The dialog is not a form that is ever submitted.' );
+
+		// Announced as it changes.
+		$this->assertMatchesRegularExpression( '/data-role="status" role="status" aria-live="polite"/', $html );
+		$this->assertMatchesRegularExpression( '/class="notice notice-error inline[^"]*" data-role="error" role="alert" hidden/', $html );
+
+		// Nothing to confirm until a viewer is chosen; the icon-only close has a name.
+		$this->assertMatchesRegularExpression( '/<button type="submit" class="button button-primary" data-role="confirm" disabled>/', $html );
+		$this->assertStringContainsString( 'data-role="cancel"', $html );
+		$this->assertMatchesRegularExpression( '/data-role="dismiss">\s*<span class="dashicons dashicons-no-alt" aria-hidden="true"><\/span>\s*<span class="screen-reader-text">Close<\/span>/', $html );
+		$this->assertStringNotContainsString( 'data-product-id', $html, 'No product until a row action opens it.' );
+	}
+
+	public function test_the_products_list_gets_the_link_dialog_for_a_store_manager(): void {
+		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+
+		$assets = $this->enqueue_on( 'edit-product', 'edit.php' );
+		$html   = $this->render( array( $assets, 'print_preview_dialog' ) );
+
+		$this->assertStringContainsString( '<dialog id="arkid-catalogue-link-preview"', $html );
+		$this->assertStringContainsString( '<dialog id="arkid-catalogue-link-link-dialog"', $html );
+		$this->assertContains( 'wp-a11y', wp_scripts()->registered['arkid-catalogue-link-admin']->deps, 'The notices are announced with wp.a11y.speak.' );
+	}
+
+	public function test_the_link_dialog_is_not_printed_for_someone_who_may_not_write_the_link(): void {
+		add_filter( 'arkid_catalogue_link_write_capability', static fn(): string => 'manage_options' );
+		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+
+		$assets = $this->enqueue_on( 'edit-product', 'edit.php' );
+		$html   = $this->render( array( $assets, 'print_preview_dialog' ) );
+
+		$this->assertTrue( wp_script_is( 'arkid-catalogue-link-admin', 'enqueued' ), 'They still see the list\'s column.' );
+		$this->assertStringContainsString( '<dialog id="arkid-catalogue-link-preview"', $html );
+		$this->assertStringNotContainsString( 'arkid-catalogue-link-link-dialog', $html );
+	}
+
+	public function test_the_link_dialog_is_not_printed_on_the_product_edit_screen_or_the_viewers_list(): void {
+		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+
+		$edit = $this->enqueue_on( 'product', 'post.php' );
+		$this->assertStringNotContainsString( 'arkid-catalogue-link-link-dialog', $this->render( array( $edit, 'print_preview_dialog' ) ) );
+
+		$viewers = $this->enqueue_on( 'woocommerce_page_arkid-viewers', 'woocommerce_page_arkid-viewers' );
+		$this->assertStringNotContainsString( 'arkid-catalogue-link-link-dialog', $this->render( array( $viewers, 'print_preview_dialog' ) ) );
 	}
 }

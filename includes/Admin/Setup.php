@@ -39,6 +39,7 @@ class Setup {
 		$account = new AccountData( $this->api );
 		( new ProductListColumns( $account, new IframeFactory( $this->options ) ) )->register();
 		( new ProductListViews( $account, new ProductStates(), new ProductMatches( new ProductScan(), $account ) ) )->register();
+		( new ProductListActions( $account ) )->register();
 
 		( new Assets( new IframeFactory( $this->options ) ) )->register();
 

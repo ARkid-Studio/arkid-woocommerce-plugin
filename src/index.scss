@@ -440,3 +440,76 @@
 .arkid-catalogue-link__metabox--read-only p {
 	margin: 0;
 }
+
+// The Products list's row actions. "Unlink viewer" hides with its separator
+// while the product has no viewer: the separator is inside it.
+.row-actions .arkid-catalogue-link__unlink-wrap[hidden] {
+	display: none;
+}
+
+.row-actions .arkid-catalogue-link__unlink-action {
+	color: #b32d2e;
+}
+
+tr[aria-busy="true"] {
+	opacity: 0.7;
+}
+
+// The dialog in which a viewer is linked to a product.
+.arkid-catalogue-link__link-dialog {
+	inline-size: min(560px, calc(100vw - 32px));
+	// The dropdown of the picker opens inside the dialog, so the dialog is as
+	// tall as the dropdown is.
+	overflow: visible;
+
+	.arkid-catalogue-link__link-form {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.arkid-catalogue-link__link-dialog-body {
+		position: relative;
+		min-block-size: 22em;
+		padding: 16px;
+
+		p {
+			margin: 0 0 1em;
+		}
+
+		label {
+			display: block;
+			margin-block-end: 4px;
+			font-weight: 600;
+		}
+
+		select {
+			inline-size: 100%;
+			max-inline-size: 100%;
+		}
+	}
+
+	.select2-results > .select2-results__options {
+		max-block-size: 280px;
+	}
+
+	.arkid-catalogue-link__link-status:empty {
+		display: none;
+	}
+
+	.arkid-catalogue-link__link-error {
+		margin: 0;
+
+		&[hidden] {
+			display: none;
+		}
+	}
+
+	.arkid-catalogue-link__admin-dialog-footer {
+		border-radius: 0 0 4px 4px;
+		background: #fff;
+	}
+
+	.arkid-catalogue-link__admin-dialog-header {
+		border-radius: 4px 4px 0 0;
+	}
+}

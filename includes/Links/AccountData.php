@@ -23,6 +23,7 @@ use Arkid\CatalogueLink\Api\ClientFactory;
 use Arkid\CatalogueLink\Api\EmbedDto;
 use Arkid\CatalogueLink\Matching\Candidate;
 use Arkid\CatalogueLink\Matching\Suggester;
+use Arkid\CatalogueLink\Matching\Suggestion;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -45,6 +46,14 @@ class AccountData {
 	private ?string $error = null;
 
 	private ?Suggester $suggester = null;
+
+	/**
+	 * What was suggested for each product that was asked about, by product id; a
+	 * product with no suggestion is kept as null.
+	 *
+	 * @var array<int, Suggestion|null>
+	 */
+	private array $suggestions = array();
 
 	/**
 	 * @var array<string, EmbedDto>|null
@@ -173,6 +182,26 @@ class AccountData {
 		}
 
 		return $this->suggester;
+	}
+
+	/**
+	 * The viewer and the catalogue product that match a shop product's name, or
+	 * null when none does or when the account is not known. Worked out once per
+	 * product: the column and the row actions of the list both ask.
+	 */
+	public function suggestion( int $product_id ): ?Suggestion {
+		if ( ! array_key_exists( $product_id, $this->suggestions ) ) {
+			$suggester = $this->suggester();
+
+			$this->suggestions[ $product_id ] = null === $suggester
+				? null
+				: $suggester->suggest(
+					ProductScan::title( get_post_field( 'post_title', $product_id ) ),
+					ProductScan::brand_of( $product_id )
+				);
+		}
+
+		return $this->suggestions[ $product_id ];
 	}
 
 	/**

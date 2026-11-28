@@ -25,6 +25,13 @@ class Assets {
 	 */
 	private bool $needs_preview_dialog = false;
 
+	/**
+	 * Whether the screen being built has the row actions that open the link dialog.
+	 *
+	 * @var bool
+	 */
+	private bool $needs_link_dialog = false;
+
 	public function __construct( private readonly IframeFactory $iframes ) {}
 
 	public function register(): void {
@@ -39,6 +46,9 @@ class Assets {
 	public function print_preview_dialog(): void {
 		if ( $this->needs_preview_dialog ) {
 			PreviewDialog::render();
+		}
+		if ( $this->needs_link_dialog ) {
+			LinkDialog::render();
 		}
 	}
 
@@ -61,7 +71,7 @@ class Assets {
 		$dependencies = array_unique(
 			array_merge(
 				$asset['dependencies'],
-				array( 'jquery', 'select2', 'wc-enhanced-select' )
+				array( 'jquery', 'select2', 'wc-enhanced-select', 'wp-a11y' )
 			)
 		);
 
@@ -85,6 +95,7 @@ class Assets {
 		);
 
 		$this->needs_preview_dialog = $this->is_preview_screen( $hook_suffix );
+		$this->needs_link_dialog    = 'edit.php' === $hook_suffix && ProductListActions::is_active();
 
 		wp_localize_script( self::HANDLE, 'arkidCatalogueLinkAdmin', $this->script_data() );
 	}
@@ -99,6 +110,7 @@ class Assets {
 		return array(
 			'restUrl'      => esc_url_raw( rest_url( 'arkid-catalogue-link/v1/embeds' ) ),
 			'brandsUrl'    => esc_url_raw( rest_url( 'arkid-catalogue-link/v1/brands' ) ),
+			'productsUrl'  => esc_url_raw( rest_url( 'arkid-catalogue-link/v1/products' ) ),
 			'nonce'        => wp_create_nonce( 'wp_rest' ),
 			// The one list the server checks viewer addresses against; the preview
 			// checks the same, so the two cannot disagree.
@@ -118,6 +130,29 @@ class Assets {
 				/* translators: %s: colour name */
 				'colorHidden'            => __( '%s: hidden', 'arkid-catalogue-link' ),
 				'suggested'              => __( 'Suggested', 'arkid-catalogue-link' ),
+				// The Products list's row actions, the dialog and the notices.
+				'linkViewer'             => ProductListActions::link_label( false ),
+				'changeViewer'           => ProductListActions::link_label( true ),
+				'unlinkViewer'           => __( 'Unlink viewer', 'arkid-catalogue-link' ),
+				'linkTitle'              => ProductListActions::link_title( false, '%s' ),
+				'changeTitle'            => ProductListActions::link_title( true, '%s' ),
+				'unlinkTitle'            => ProductListActions::unlink_title( '%s' ),
+				'saving'                 => __( 'Saving…', 'arkid-catalogue-link' ),
+				/* translators: %s: product name */
+				'linked'                 => __( 'Viewer linked to “%s”.', 'arkid-catalogue-link' ),
+				/* translators: %s: product name */
+				'linkedNotSynced'        => __( 'Viewer linked to “%s”, but ARkid could not be reached to check it. The product page shows it once it has synced.', 'arkid-catalogue-link' ),
+				/* translators: %s: product name */
+				'linkedMissing'          => __( 'Viewer linked to “%s”, but it no longer exists in your ARkid account, so the product page shows nothing.', 'arkid-catalogue-link' ),
+				/* translators: %s: product name */
+				'unlinked'               => __( 'Viewer unlinked from “%s”.', 'arkid-catalogue-link' ),
+				/* translators: %s: product name */
+				'undone'                 => __( 'The change to “%s” was undone.', 'arkid-catalogue-link' ),
+				'undo'                   => __( 'Undo', 'arkid-catalogue-link' ),
+				'dismissNotice'          => __( 'Dismiss this notice.', 'arkid-catalogue-link' ),
+				'linkFailed'             => __( 'The viewer could not be linked.', 'arkid-catalogue-link' ),
+				'unlinkFailed'           => __( 'The viewer could not be unlinked.', 'arkid-catalogue-link' ),
+				'undoFailed'             => __( 'The change could not be undone.', 'arkid-catalogue-link' ),
 			),
 		);
 	}

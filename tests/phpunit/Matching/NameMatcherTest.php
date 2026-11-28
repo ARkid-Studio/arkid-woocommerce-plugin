@@ -8,18 +8,28 @@ use Arkid\CatalogueLink\Matching\Candidate;
 use Arkid\CatalogueLink\Matching\CandidateIndex;
 use Arkid\CatalogueLink\Matching\Decomposition;
 use Arkid\CatalogueLink\Matching\NameMatcher;
+use Arkid\CatalogueLink\Support\Text;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The matcher is an exact port of the Shopify plugin's, so the shared vectors are
- * the specification. Each is checked on the way this host normalises text and on
- * the table that stands in for ext-intl, whichever the host has.
+ * the specification. Each is checked on the way this host normalises and lower-cases
+ * text and on the tables that stand in for ext-intl and mbstring, whichever the
+ * host has: a host with neither must give the same scores.
  */
 final class NameMatcherTest extends TestCase {
 
 	protected function tearDown(): void {
-		Decomposition::force_table( false );
+		self::use_tables( false );
 		parent::tearDown();
+	}
+
+	/**
+	 * Take the tables that stand in for ext-intl and mbstring, or this host's way.
+	 */
+	private static function use_tables( bool $tables ): void {
+		Decomposition::force_table( $tables );
+		Text::force_lower_table( $tables );
 	}
 
 	/**
@@ -28,7 +38,7 @@ final class NameMatcherTest extends TestCase {
 	public static function ways(): array {
 		return array(
 			'as this host normalises' => array( false ),
-			'with the table'          => array( true ),
+			'with the tables'         => array( true ),
 		);
 	}
 
@@ -39,7 +49,7 @@ final class NameMatcherTest extends TestCase {
 		$cases = array();
 		foreach ( Vectors::section( 'similarity' ) as $index => $vector ) {
 			foreach ( array( false, true ) as $table ) {
-				$cases[ sprintf( '#%d %s ~ %s%s', $index, $vector['a'], $vector['b'], $table ? ' (table)' : '' ) ] = array(
+				$cases[ sprintf( '#%d %s ~ %s%s', $index, $vector['a'], $vector['b'], $table ? ' (tables)' : '' ) ] = array(
 					(string) $vector['a'],
 					(string) $vector['b'],
 					(float) $vector['score'],
@@ -55,7 +65,7 @@ final class NameMatcherTest extends TestCase {
 	 * @dataProvider similarity_vectors
 	 */
 	public function test_similarity_gives_the_score_of_the_shopify_matcher( string $a, string $b, float $score, bool $table ): void {
-		Decomposition::force_table( $table );
+		self::use_tables( $table );
 
 		$this->assertEqualsWithDelta( $score, NameMatcher::similarity( $a, $b ), 1e-9 );
 		// Symmetric, as the pairing of words is.
@@ -75,7 +85,7 @@ final class NameMatcherTest extends TestCase {
 			foreach ( array( false, true ) as $table ) {
 				/** @var array<string, string> $target */
 				$target = $vector['target'];
-				$cases[ sprintf( '#%d "%s" by "%s"%s', $index, $target['title'], $target['vendor'], $table ? ' (table)' : '' ) ] = array( $vector, $table );
+				$cases[ sprintf( '#%d "%s" by "%s"%s', $index, $target['title'], $target['vendor'], $table ? ' (tables)' : '' ) ] = array( $vector, $table );
 			}
 		}
 
@@ -88,7 +98,7 @@ final class NameMatcherTest extends TestCase {
 	 * @param array<string, mixed> $vector
 	 */
 	public function test_best_and_ranked_pick_the_candidates_of_the_shopify_matcher( array $vector, bool $table ): void {
-		Decomposition::force_table( $table );
+		self::use_tables( $table );
 		/** @var array<string, string> $target */
 		$target   = $vector['target'];
 		$embeds   = Vectors::embeds();
@@ -138,9 +148,11 @@ final class NameMatcherTest extends TestCase {
 	 * @dataProvider ways
 	 */
 	public function test_words_are_the_same_on_both_ways_of_normalising( bool $table ): void {
-		Decomposition::force_table( $table );
+		self::use_tables( $table );
 
 		$this->assertSame( array( 'cafe', 'creme' ), NameMatcher::words( 'CAFÉ Crème' ) );
+		$this->assertSame( array( 'ørsted', 'æble', 'łodz', 'uber' ), NameMatcher::words( 'ØRSTED ÆBLE ŁÓDŹ ÜBER' ), 'a capital letter without a base letter is lower-cased, though it keeps its shape' );
+		$this->assertSame( array( 'москва', 'елка' ), NameMatcher::words( 'МОСКВА Ёлка' ) );
 		$this->assertSame( array( 'στρατος' ), NameMatcher::words( 'ΣΤΡΆΤΟΣ' ), 'Greek: the tonos goes, a capital sigma that ends the word is the final sigma' );
 		$this->assertSame( array( 'στρατος' ), NameMatcher::words( 'στρατος' ) );
 		$this->assertSame( array( 'σα', 'σ' ), NameMatcher::words( 'ΣΑ Σ' ), 'A capital sigma at the start of a word, or alone, is not final' );
@@ -226,7 +238,7 @@ final class NameMatcherTest extends TestCase {
 		$cases = array();
 		foreach ( Vectors::section( 'similarity', 'extra-vectors' ) as $index => $vector ) {
 			foreach ( array( false, true ) as $table ) {
-				$cases[ sprintf( '#%d %s ~ %s%s', $index, $vector['a'], $vector['b'], $table ? ' (table)' : '' ) ] = array(
+				$cases[ sprintf( '#%d %s ~ %s%s', $index, $vector['a'], $vector['b'], $table ? ' (tables)' : '' ) ] = array(
 					(string) $vector['a'],
 					(string) $vector['b'],
 					(float) $vector['score'],
@@ -244,7 +256,7 @@ final class NameMatcherTest extends TestCase {
 	 * @dataProvider extra_similarity_vectors
 	 */
 	public function test_similarity_of_random_names_in_many_scripts( string $a, string $b, float $score, bool $table ): void {
-		Decomposition::force_table( $table );
+		self::use_tables( $table );
 
 		$this->assertEqualsWithDelta( $score, NameMatcher::similarity( $a, $b ), 1e-9 );
 	}
@@ -253,7 +265,7 @@ final class NameMatcherTest extends TestCase {
 	 * @dataProvider ways
 	 */
 	public function test_best_and_ranked_of_random_names_in_many_scripts( bool $table ): void {
-		Decomposition::force_table( $table );
+		self::use_tables( $table );
 		$embeds = Vectors::embeds( 'extra-vectors' );
 		$index  = new CandidateIndex( $embeds );
 		$ids    = static fn( array $candidates ): array => array_map( static fn( Candidate $c ): string => $c->id, $candidates );

@@ -15,10 +15,15 @@
  * the Shopify code. `CandidateIndex` finds the same answers without scoring every
  * candidate, and a test holds it to these.
  *
- * Differences from the JavaScript that cannot be avoided: without mbstring the
- * lower-casing covers ASCII only, and the length of a word is counted in UTF-16
- * code units, as JavaScript does, so that a word of two astral characters is as
- * long as there.
+ * PHP is made to give what JavaScript gives: the length of a word is counted in
+ * UTF-16 code units, so that a word of two astral characters is as long as there,
+ * and accents (`Decomposition`) and case (`Support\Text::lower()`) are removed by
+ * the extension that does it where there is one (intl, mbstring) and by a table
+ * made from JavaScript where there is not, so that the words of a name do not
+ * depend on the host. What cannot be the same is the Unicode version: which
+ * characters are letters, numbers or marks is the PCRE's of this PHP, and
+ * JavaScript's is its engine's. A character that only the newer one knows
+ * separates words on the one side and not on the other.
  *
  * @package Arkid\CatalogueLink
  */

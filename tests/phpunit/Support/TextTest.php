@@ -43,6 +43,7 @@ final class TextTest extends TestCase {
 	}
 
 	protected function tearDown(): void {
+		Text::force_lower_table( false );
 		Monkey\tearDown();
 		parent::tearDown();
 	}
@@ -55,18 +56,132 @@ final class TextTest extends TestCase {
 	}
 
 	/**
+	 * Hosts without mbstring lower-case with a table, and must give the same.
+	 *
+	 * @dataProvider lower_cases
+	 */
+	public function test_lower_with_the_table_gives_the_same( string $input, string $expected ): void {
+		$this->assertSame( $expected, Text::lower_with_table( $input ) );
+
+		Text::force_lower_table( true );
+		$this->assertSame( $expected, Text::lower( $input ) );
+	}
+
+	/**
 	 * @return array<string, array{0: string, 1: string}>
 	 */
 	public static function lower_cases(): array {
 		return array(
-			'ascii'          => array( 'Felix Learning', 'felix learning' ),
-			'german umlauts' => array( 'ÄPFEL ÖL ÜBER', 'äpfel öl über' ),
-			'polish'         => array( 'ŁÓDŹ', 'łódź' ),
-			'danish'         => array( 'ÆBLE ØL ÅR', 'æble øl år' ),
-			'cyrillic'       => array( 'МОСКВА', 'москва' ),
-			'cjk unchanged'  => array( '日本語ブランド', '日本語ブランド' ),
-			'empty'          => array( '', '' ),
+			'ascii'                      => array( 'Felix Learning', 'felix learning' ),
+			'german umlauts'             => array( 'ÄPFEL ÖL ÜBER', 'äpfel öl über' ),
+			'polish'                     => array( 'ŁÓDŹ', 'łódź' ),
+			'danish'                     => array( 'ÆBLE ØL ÅR', 'æble øl år' ),
+			'cyrillic'                   => array( 'МОСКВА', 'москва' ),
+			'greek'                      => array( 'ΑΒΓ Σ', 'αβγ σ' ),
+			'armenian and georgian'      => array( 'ԱԲԳ ᲐᲑᲒ', 'աբգ აბგ' ),
+			'titlecase letter'           => array( 'ǅ', 'ǆ' ),
+			'capital sharp s'            => array( 'STRAẞE', 'straße' ),
+			'dotted capital i'           => array( 'İSTANBUL', "i\u{307}stanbul" ),
+			'kelvin, ohm, angstrom'      => array( "\u{212A}\u{2126}\u{212B}", "k\u{3C9}\u{E5}" ),
+			'roman numerals and circles' => array( 'Ⅷ Ⓐ', 'ⅷ ⓐ' ),
+			'fullwidth latin'            => array( 'ＡＢＣ', 'ａｂｃ' ),
+			'deseret, outside the bmp'   => array( "\u{10400}", "\u{10428}" ),
+			'adlam, outside the bmp'     => array( "\u{1E900}", "\u{1E922}" ),
+			'cjk unchanged'              => array( '日本語ブランド', '日本語ブランド' ),
+			'digits and symbols'         => array( '5 × 3 - Ⅻ', '5 × 3 - ⅻ' ),
+			'empty'                      => array( '', '' ),
 		);
+	}
+
+	public function test_lower_uses_the_table_when_asked_to_and_says_so(): void {
+		Text::force_lower_table( true );
+
+		$this->assertFalse( Text::has_mbstring() );
+		$this->assertSame( 'über', Text::lower( 'ÜBER' ) );
+
+		Text::force_lower_table( false );
+		$this->assertSame( function_exists( 'mb_strtolower' ), Text::has_mbstring() );
+		$this->assertSame( 'über', Text::lower( 'ÜBER' ) );
+	}
+
+	/**
+	 * `strtolower()` before PHP 8.2 follows the locale, and in a single-byte one it
+	 * changes the bytes of a multibyte character; the table does not look at one.
+	 * A byte that is no UTF-8 stays where `mb_strtolower()` makes a "?" of it.
+	 */
+	public function test_lower_with_the_table_leaves_bytes_it_does_not_know_alone(): void {
+		$this->assertSame( "caf\xC9 abc", Text::lower_with_table( "CAF\xC9 ABC" ) );
+		$this->assertSame( "\xC3\xC4\xD6", Text::lower_with_table( "\xC3\xC4\xD6" ) );
+	}
+
+	/**
+	 * The table is JavaScript's `toLowerCase()` of Unicode 17 and mbstring's is
+	 * Unicode 15 to 16 on the PHP versions this plugin runs on, so the table must
+	 * give every lower-case that mbstring gives, and may give more only for the
+	 * characters mbstring is too old to know.
+	 *
+	 * Block by block, so that all of Unicode is compared in a fraction of a second;
+	 * a block that differs is then taken apart. A capital sigma is left out of the
+	 * blocks, which mbstring lower-cases by what stands next to it from PHP 8.3 on.
+	 */
+	public function test_the_table_lower_cases_every_character_as_mb_strtolower_does(): void {
+		if ( ! function_exists( 'mb_strtolower' ) ) {
+			$this->markTestSkipped( 'mbstring is not loaded: nothing to compare with.' );
+		}
+
+		$missing = array();
+		$invented = array();
+		for ( $first = 0; $first <= 0x10FFFF; $first += 4096 ) {
+			$block = '';
+			for ( $code_point = $first; $code_point < $first + 4096 && $code_point <= 0x10FFFF; $code_point++ ) {
+				if ( ( $code_point >= 0xD800 && $code_point <= 0xDFFF ) || 0x3A3 === $code_point ) {
+					continue;
+				}
+				$block .= mb_chr( $code_point, 'UTF-8' );
+			}
+			if ( mb_strtolower( $block, 'UTF-8' ) === Text::lower_with_table( $block ) ) {
+				continue;
+			}
+
+			foreach ( mb_str_split( $block, 1, 'UTF-8' ) as $char ) {
+				$by_mbstring = mb_strtolower( $char, 'UTF-8' );
+				$by_table    = Text::lower_with_table( $char );
+				if ( $by_mbstring === $by_table ) {
+					continue;
+				}
+				if ( $char === $by_table ) {
+					$missing[] = sprintf( 'U+%04X', mb_ord( $char, 'UTF-8' ) );
+				} elseif ( $char === $by_mbstring ) {
+					$invented[ mb_ord( $char, 'UTF-8' ) ] = $char;
+				} else {
+					$missing[] = sprintf( 'U+%04X is %s, should be %s', mb_ord( $char, 'UTF-8' ), bin2hex( $by_table ), bin2hex( $by_mbstring ) );
+				}
+			}
+		}
+
+		$this->assertSame( array(), $missing, 'characters that mb_strtolower() lower-cases and the table does not, or lower-cases differently' );
+
+		// What the table lower-cases and mbstring does not has to be a character
+		// that mbstring's Unicode is too old for. Without ICU the age is not known.
+		if ( class_exists( '\IntlChar' ) ) {
+			$old = array();
+			foreach ( $invented as $code_point => $char ) {
+				$age = \IntlChar::charAge( $code_point );
+				if ( array( 0, 0, 0, 0 ) !== $age && $age <= array( 15, 1, 0, 0 ) ) {
+					$old[] = sprintf( 'U+%04X', $code_point );
+				}
+			}
+			$this->assertSame( array(), $old, 'characters of Unicode 15.1 or older that only the table lower-cases' );
+		}
+	}
+
+	/**
+	 * `mb_strtolower()` gives these two by full case mapping and the table by the
+	 * entries of `toLowerCase()`; they are the characters of more than one code point.
+	 */
+	public function test_the_table_has_the_one_lower_case_of_two_code_points(): void {
+		$this->assertSame( "i\u{307}", Text::lower_with_table( "\u{130}" ) );
+		$this->assertSame( 'σ', Text::lower_with_table( 'Σ' ), 'a capital sigma alone is the small one; the final sigma is NameMatcher\'s to place' );
 	}
 
 	public function test_fold_removes_accents_with_a_locale_independent_table(): void {

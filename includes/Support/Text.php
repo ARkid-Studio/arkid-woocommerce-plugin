@@ -6,7 +6,8 @@
  * eight locales, so byte-wise `strtolower()` / `strcmp()` give wrong answers
  * for them. `mbstring` and `intl` are optional on WordPress hosts: every
  * function here uses them when present and degrades to a plainer result when
- * not, never to a fatal error.
+ * not, never to a fatal error. Lower-casing is the one that does not degrade:
+ * without mbstring a generated table gives the same answer.
  *
  * @package Arkid\CatalogueLink
  */
@@ -34,14 +35,81 @@ final class Text {
 	private static array $collators = array();
 
 	/**
-	 * Lower-case a UTF-8 string.
+	 * Whether `lower()` uses the table even where mbstring is available. Only a
+	 * test sets it, to hold the table to the results of `mb_strtolower()` and to
+	 * run the matcher on a host that has mbstring the way a host without it would.
 	 *
-	 * Falls back to ASCII-only `strtolower()` when mbstring is missing.
+	 * @var bool
+	 */
+	private static bool $table_only = false;
+
+	/**
+	 * The lower-case table as `strtr()` takes it, once it has been read.
+	 *
+	 * @var array<string, string>|null
+	 */
+	private static ?array $lower_table = null;
+
+	/**
+	 * Lower-case a UTF-8 string, by whichever way this host can.
+	 *
+	 * Without mbstring, which many WordPress hosts are, a table of every character
+	 * that JavaScript's `toLowerCase()` changes gives the same answer, so that a
+	 * name is the same words on every host. The table does not look at the
+	 * characters around a letter, and `mb_strtolower()` does so only from PHP 8.3
+	 * and only for a capital sigma that ends a word: a caller that needs the final
+	 * sigma on every host puts it there first, as `Matching\NameMatcher` does.
 	 */
 	public static function lower( string $value ): string {
-		return function_exists( 'mb_strtolower' )
+		return self::has_mbstring()
 			? mb_strtolower( $value, 'UTF-8' )
-			: strtolower( $value );
+			: self::lower_with_table( $value );
+	}
+
+	/**
+	 * Whether `lower()` lower-cases with mbstring.
+	 */
+	public static function has_mbstring(): bool {
+		return ! self::$table_only && function_exists( 'mb_strtolower' );
+	}
+
+	/**
+	 * Test seam: use the table whatever this PHP has.
+	 */
+	public static function force_lower_table( bool $only ): void {
+		self::$table_only = $only;
+	}
+
+	/**
+	 * The same result without mbstring.
+	 *
+	 * A byte that is no UTF-8 stays as it is, where `mb_strtolower()` turns it into
+	 * "?". Not `strtolower()`: before PHP 8.2 that follows the locale, and in a
+	 * single-byte one it changes the bytes of a multibyte character.
+	 */
+	public static function lower_with_table( string $value ): string {
+		// Plain ASCII needs no table: most names, and cheap.
+		if ( 1 !== preg_match( '/[^\x00-\x7F]/', $value ) ) {
+			return strtr( $value, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz' );
+		}
+
+		return strtr( $value, self::lower_table() );
+	}
+
+	/**
+	 * The generated table: each character that `toLowerCase()` changes, and what it
+	 * becomes.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function lower_table(): array {
+		if ( null === self::$lower_table ) {
+			/** @var array<string, string> $table */
+			$table             = require __DIR__ . '/lowercase-table.php';
+			self::$lower_table = $table;
+		}
+
+		return self::$lower_table;
 	}
 
 	/**

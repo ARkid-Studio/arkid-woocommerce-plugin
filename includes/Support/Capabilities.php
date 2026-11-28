@@ -28,9 +28,6 @@ final class Capabilities {
 	/** What may write, until a site says otherwise: the capability of a store manager. */
 	public const DEFAULT_WRITE = 'manage_woocommerce';
 
-	/** The filter that changes it. */
-	public const WRITE_FILTER = 'arkid_catalogue_link_write_capability';
-
 	/**
 	 * The capability that may link, replace and unlink viewers.
 	 *
@@ -46,7 +43,7 @@ final class Capabilities {
 		 *
 		 * @param string $capability The capability. Default `manage_woocommerce`.
 		 */
-		return self::usable( apply_filters( self::WRITE_FILTER, self::DEFAULT_WRITE ) );
+		return self::usable( apply_filters( 'arkid_catalogue_link_write_capability', self::DEFAULT_WRITE ) );
 	}
 
 	/**

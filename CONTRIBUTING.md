@@ -80,6 +80,20 @@ that stands in for it without `ext-intl`). Never regenerate a vector from the PH
 decomposition, so an older table stays right and only misses newer characters; a
 unit test checks it against `Normalizer` on every character of Unicode 15.
 
+`includes/Support/lowercase-table.php` is generated too, from JavaScript, because
+the matcher has to lower-case as JavaScript does: run
+`node bin/generate-lowercase-table.js > includes/Support/lowercase-table.php`
+when ARkid wants a newer Unicode. It is what `Support\Text::lower()` uses on a
+host without `mbstring`. PHPUnit needs `mbstring` itself, so no CI leg can run
+without it. The table is held to `mb_strtolower()` on every character of Unicode
+(`TextTest`), the matcher's vectors run once more with both tables forced
+(`NameMatcherTest`, through `Text::force_lower_table()` and
+`Decomposition::force_table()`), and `BareHostTest` scores them in a `php -n`
+process of its own, which has neither `mbstring` nor `intl` (it skips itself on a
+PHP that has them built in, as the official Docker images do). The table may
+lower-case a character that `mb_strtolower()` leaves alone only when the
+character is newer than the PHP's Unicode.
+
 ### Integration tests
 
 ```bash

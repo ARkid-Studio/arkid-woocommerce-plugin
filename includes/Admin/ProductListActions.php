@@ -8,9 +8,10 @@
  * both end in a POST to the plugin's REST routes with the REST nonce: nothing
  * here changes anything by being followed as a link.
  *
- * They show to whoever `Support\Capabilities` lets write the link of that
- * product, on the Products list only. The product's viewer, and the viewer its
- * name matches, are read from the account the page already reads for its column.
+ * They show to store managers whom `Support\Capabilities` lets write the link of
+ * that product, in the rows of the Products list (and of a row that Quick Edit
+ * builds again). The product's viewer, and the viewer its name matches, are read
+ * from the account the page already reads for its column.
  *
  * @package Arkid\CatalogueLink
  */
@@ -38,9 +39,9 @@ final class ProductListActions {
 	}
 
 	/**
-	 * Whether the list being built carries the row actions for this person: it
-	 * is the Products list, and they are one of the people who see its ARkid
-	 * column.
+	 * Whether the Products list being built carries the row actions, and so needs
+	 * the dialog and the script, for this person: they see the list's ARkid column
+	 * and may write.
 	 */
 	public static function is_active(): bool {
 		return ProductListFilter::is_products_list() && current_user_can( 'manage_woocommerce' ) && Capabilities::can_write();
@@ -58,7 +59,10 @@ final class ProductListActions {
 		if ( ! is_array( $actions ) || ! $post instanceof \WP_Post || PostMeta::POST_TYPE !== $post->post_type || 'trash' === $post->post_status ) {
 			return $actions;
 		}
-		if ( ! self::is_active() || ! Capabilities::can_write( $post->ID ) ) {
+		// Not tied to the screen: Quick Edit builds a product's row again in an Ajax
+		// request that has none, and the row must keep its actions. The filter is
+		// only ever applied to the rows of a list of posts.
+		if ( ! current_user_can( 'manage_woocommerce' ) || ! Capabilities::can_write( $post->ID ) ) {
 			return $actions;
 		}
 

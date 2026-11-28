@@ -179,13 +179,25 @@ final class ProductListActionsTest extends ProductListTestCase {
 		$this->assertStringContainsString( '&quot; onfocus=&quot;x', $html );
 	}
 
-	public function test_the_list_of_another_post_type_gets_no_actions(): void {
-		set_current_screen( 'edit-post' );
+	public function test_a_post_of_another_type_gets_no_actions(): void {
 		$post = (int) self::factory()->post->create( array( 'post_type' => 'post' ) );
 
 		$actions = $this->actions()->add_actions( array( 'edit' => 'x' ), get_post( $post ) );
 
 		$this->assertSame( array( 'edit' => 'x' ), $actions );
+	}
+
+	/**
+	 * Quick Edit builds the row of the product it saved again, in an Ajax request
+	 * that has no screen. The row must keep its actions, and the ARkid column.
+	 */
+	public function test_a_row_that_quick_edit_builds_again_keeps_its_actions(): void {
+		$this->stub_account( array() );
+		$id = $this->product( 'Garden hose' );
+		set_current_screen( 'front' );
+
+		$this->assertArrayHasKey( 'arkid', $this->row_actions( $id ) );
+		$this->assertFalse( ProductListActions::is_active(), 'The page itself is not the list, so it has no dialog to print.' );
 	}
 
 	public function test_a_product_in_the_trash_gets_none(): void {
@@ -199,14 +211,6 @@ final class ProductListActionsTest extends ProductListTestCase {
 		$post = (int) self::factory()->post->create( array( 'post_type' => 'post' ) );
 
 		$this->assertArrayNotHasKey( 'arkid', $this->row_actions( $post ) );
-	}
-
-	public function test_other_screens_than_the_products_list_get_none(): void {
-		$this->stub_account( array() );
-		$id = $this->product( 'Garden hose' );
-		set_current_screen( 'dashboard' );
-
-		$this->assertArrayNotHasKey( 'arkid', $this->row_actions( $id ) );
 	}
 
 	/**

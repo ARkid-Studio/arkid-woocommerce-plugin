@@ -194,6 +194,10 @@ class Assets {
 			// Where a script gets a new REST nonce once its own has expired, which
 			// WordPress's own scripts do too (`wp.apiFetch.nonceEndpoint`).
 			'nonceUrl'     => esc_url_raw( admin_url( 'admin-ajax.php?action=rest-nonce' ) ),
+			// Seconds a nonce is certain to be honoured. The script renews its own
+			// before then, so that a save made as the page is left, which cannot wait
+			// for a renewal, does not meet an expired one.
+			'nonceTtl'     => self::nonce_ttl(),
 			// Whether the person may change viewers: the dots the script draws are
 			// buttons only then. The routes check it again.
 			'canWrite'     => Capabilities::can_write(),
@@ -250,6 +254,22 @@ class Assets {
 				'showingSeries'          => __( 'Showing %s.', 'arkid-catalogue-link' ),
 			),
 		);
+	}
+
+	/**
+	 * How long a REST nonce is certain to be valid, in seconds.
+	 *
+	 * WordPress honours a nonce for between half of its `nonce_life` and the whole
+	 * of it (a day by default), because it counts in ticks of half that life and
+	 * accepts the current tick and the one before. Half is what a script can rely
+	 * on. Zero, for a filter that returns something else, tells the script to leave
+	 * the renewal to the refusal.
+	 */
+	private static function nonce_ttl(): int {
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own filter, asked what WordPress asks when it checks a `wp_rest` nonce (`wp_nonce_tick()`); the plugin does not add a hook of its own.
+		$life = apply_filters( 'nonce_life', DAY_IN_SECONDS, 'wp_rest' );
+
+		return is_numeric( $life ) ? max( 0, intdiv( (int) $life, 2 ) ) : 0;
 	}
 
 	/**

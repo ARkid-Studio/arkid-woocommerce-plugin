@@ -1,7 +1,7 @@
 /**
  * Internal dependencies
  */
-import { request } from '../rest';
+import { keepNonceFresh, request } from '../rest';
 
 function answer(status, body) {
 	return {
@@ -203,5 +203,228 @@ describe('request', () => {
 			expect(result.status).toBe(403);
 			expect(window.fetch).toHaveBeenCalledTimes(1);
 		});
+	});
+});
+
+describe('keepNonceFresh', () => {
+	const NONCE_URL =
+		'https://shop.test/wp-admin/admin-ajax.php?action=rest-nonce';
+	const HOUR = 3600 * 1000;
+	let stop;
+
+	/** Let the promises that a renewal is made of settle. */
+	async function settle() {
+		for (let turn = 0; turn < 10; turn++) {
+			// eslint-disable-next-line no-await-in-loop -- One turn of the queue at a time.
+			await Promise.resolve();
+		}
+	}
+
+	function renewals() {
+		return window.fetch.mock.calls.filter(([url]) => url === NONCE_URL);
+	}
+
+	beforeEach(() => {
+		jest.useFakeTimers({ now: new Date('2026-03-01T08:00:00Z') });
+		// Twelve hours: what WordPress is sure to honour of a day's nonce.
+		window.arkidCatalogueLinkAdmin.nonceTtl = 12 * 3600;
+		window.fetch.mockResolvedValue(answer(200, 'ff00ff00aa'));
+		stop = keepNonceFresh();
+	});
+
+	afterEach(() => {
+		stop();
+		jest.useRealTimers();
+	});
+
+	it('leaves a nonce alone while it is young', async () => {
+		jest.advanceTimersByTime(10 * HOUR);
+
+		document.body.click();
+		document.dispatchEvent(
+			new window.KeyboardEvent('keydown', { key: 'a' })
+		);
+		await settle();
+
+		expect(window.fetch).not.toHaveBeenCalled();
+	});
+
+	it('renews it on the first click after nine tenths of its life, before anything is sent with it', async () => {
+		jest.advanceTimersByTime(11 * HOUR);
+
+		document.body.click();
+		await settle();
+
+		expect(renewals()).toHaveLength(1);
+		expect(window.arkidCatalogueLinkAdmin.nonce).toBe('ff00ff00aa');
+
+		window.fetch.mockResolvedValue(answer(200, { ok: 1 }));
+		await request(URL, { method: 'POST', body: {}, keepalive: true });
+		const [, init] = window.fetch.mock.calls.at(-1);
+		expect(init.headers['X-WP-Nonce']).toBe('ff00ff00aa');
+		expect(init.keepalive).toBe(true);
+	});
+
+	it('renews it on a key press, and on a return to the tab', async () => {
+		jest.advanceTimersByTime(11 * HOUR);
+		document.dispatchEvent(
+			new window.KeyboardEvent('keydown', { key: 'Tab' })
+		);
+		await settle();
+		expect(renewals()).toHaveLength(1);
+
+		jest.advanceTimersByTime(11 * HOUR);
+		Object.defineProperty(document, 'visibilityState', {
+			configurable: true,
+			value: 'hidden',
+		});
+		document.dispatchEvent(new Event('visibilitychange'));
+		await settle();
+		expect(renewals()).toHaveLength(1);
+
+		Object.defineProperty(document, 'visibilityState', {
+			configurable: true,
+			value: 'visible',
+		});
+		document.dispatchEvent(new Event('visibilitychange'));
+		await settle();
+		expect(renewals()).toHaveLength(2);
+
+		delete document.visibilityState;
+	});
+
+	it('counts from the renewal: the next one is due nine tenths of a life later', async () => {
+		jest.advanceTimersByTime(11 * HOUR);
+		document.body.click();
+		await settle();
+		expect(renewals()).toHaveLength(1);
+
+		jest.advanceTimersByTime(10 * HOUR);
+		document.body.click();
+		await settle();
+		expect(renewals()).toHaveLength(1);
+
+		jest.advanceTimersByTime(HOUR);
+		document.body.click();
+		await settle();
+		expect(renewals()).toHaveLength(2);
+	});
+
+	it('asks once while the answer is out', async () => {
+		jest.advanceTimersByTime(11 * HOUR);
+
+		document.body.click();
+		document.body.click();
+		document.dispatchEvent(
+			new window.KeyboardEvent('keydown', { key: 'a' })
+		);
+		await settle();
+
+		expect(renewals()).toHaveLength(1);
+	});
+
+	it('shares that answer with a request that was refused meanwhile', async () => {
+		jest.advanceTimersByTime(11 * HOUR);
+		let reply;
+		window.fetch.mockImplementation((url) =>
+			url === NONCE_URL
+				? new Promise((resolve) => {
+						reply = resolve;
+					})
+				: Promise.resolve(
+						answer(403, { code: 'rest_cookie_invalid_nonce' })
+					)
+		);
+
+		document.body.click();
+		const sent = request(URL, { method: 'POST', body: {} });
+		await settle();
+		reply(answer(200, 'ff00ff00aa'));
+		window.fetch.mockImplementation((url) =>
+			Promise.resolve(
+				url === NONCE_URL
+					? answer(200, 'ff00ff00aa')
+					: answer(200, { ok: 1 })
+			)
+		);
+
+		await expect(sent).resolves.toMatchObject({ ok: true });
+		expect(renewals()).toHaveLength(1);
+	});
+
+	it('does not ask again at once after a renewal that failed, and does after a pause', async () => {
+		window.fetch.mockRejectedValue(new TypeError('offline'));
+		jest.advanceTimersByTime(11 * HOUR);
+
+		document.body.click();
+		await settle();
+		document.dispatchEvent(
+			new window.KeyboardEvent('keydown', { key: 'a' })
+		);
+		await settle();
+		expect(renewals()).toHaveLength(1);
+		expect(window.arkidCatalogueLinkAdmin.nonce).toBe('abc1234567');
+
+		jest.advanceTimersByTime(31 * 1000);
+		window.fetch.mockResolvedValue(answer(200, 'ff00ff00aa'));
+		document.body.click();
+		await settle();
+
+		expect(renewals()).toHaveLength(2);
+		expect(window.arkidCatalogueLinkAdmin.nonce).toBe('ff00ff00aa');
+	});
+
+	it('keeps the nonce when what comes back is not one', async () => {
+		window.fetch.mockResolvedValue(answer(200, '0'));
+		jest.advanceTimersByTime(11 * HOUR);
+
+		document.body.click();
+		await settle();
+
+		expect(window.arkidCatalogueLinkAdmin.nonce).toBe('abc1234567');
+	});
+
+	it('reads the time as WordPress prints it: as text', async () => {
+		window.arkidCatalogueLinkAdmin.nonceTtl = '43200';
+		jest.advanceTimersByTime(11 * HOUR);
+
+		document.body.click();
+		await settle();
+
+		expect(renewals()).toHaveLength(1);
+	});
+
+	it.each([
+		['no time to rely on', undefined],
+		['a time of zero', 0],
+		['a time that is not a number', 'a day'],
+	])('leaves it to the refusal with %s', async (_, ttl) => {
+		window.arkidCatalogueLinkAdmin.nonceTtl = ttl;
+		jest.advanceTimersByTime(48 * HOUR);
+
+		document.body.click();
+		await settle();
+
+		expect(window.fetch).not.toHaveBeenCalled();
+	});
+
+	it('is not asked for without an address to renew from', async () => {
+		delete window.arkidCatalogueLinkAdmin.nonceUrl;
+		jest.advanceTimersByTime(11 * HOUR);
+
+		document.body.click();
+		await settle();
+
+		expect(window.fetch).not.toHaveBeenCalled();
+	});
+
+	it('stops listening when it is stopped', async () => {
+		stop();
+		jest.advanceTimersByTime(11 * HOUR);
+
+		document.body.click();
+		await settle();
+
+		expect(window.fetch).not.toHaveBeenCalled();
 	});
 });

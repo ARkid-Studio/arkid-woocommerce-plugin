@@ -74,6 +74,51 @@ final class AssetsTest extends TestCase {
 		$this->assertFalse( $this->assets()->script_data()['canWrite'], 'The dots it draws are pictures then.' );
 	}
 
+	public function test_the_script_is_told_how_long_a_nonce_is_certain_to_last(): void {
+		$this->assertSame( DAY_IN_SECONDS / 2, $this->assets()->script_data()['nonceTtl'], 'Half a day by default: WordPress honours a nonce for twelve to twenty-four hours.' );
+	}
+
+	public function test_that_time_follows_the_lifespan_a_site_sets_for_nonces(): void {
+		$asked = array();
+		add_filter(
+			'nonce_life',
+			static function ( $life, $action ) use ( &$asked ) {
+				$asked[] = $action;
+
+				return HOUR_IN_SECONDS * 2;
+			},
+			10,
+			2
+		);
+
+		$this->assertSame( HOUR_IN_SECONDS, $this->assets()->script_data()['nonceTtl'] );
+		$this->assertSame( array( 'wp_rest' ), array_values( array_unique( $asked ) ), 'It asks what WordPress asks when it checks a REST nonce.' );
+	}
+
+	/**
+	 * @return array<string, array{mixed, int}>
+	 */
+	public static function nonce_lifespans(): array {
+		return array(
+			'an odd number rounds down, to be safe' => array( 3, 1 ),
+			'a number as text'                      => array( '7200', 3600 ),
+			'one second is half a second'           => array( 1, 0 ),
+			'less than none'                        => array( -86400, 0 ),
+		);
+	}
+
+	/**
+	 * @dataProvider nonce_lifespans
+	 *
+	 * @param mixed $life     What the filter returns.
+	 * @param int   $expected What the script is told; zero leaves the renewal to the refusal.
+	 */
+	public function test_a_lifespan_that_gives_no_time_to_rely_on_leaves_the_renewal_to_the_refusal( $life, int $expected ): void {
+		add_filter( 'nonce_life', static fn() => $life );
+
+		$this->assertSame( $expected, $this->assets()->script_data()['nonceTtl'] );
+	}
+
 	public function test_the_script_gets_the_words_of_the_clickable_dots(): void {
 		$i18n = $this->assets()->script_data()['i18n'];
 

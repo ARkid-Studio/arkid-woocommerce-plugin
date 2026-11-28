@@ -8,18 +8,32 @@
  * is refused with `rest_cookie_invalid_nonce`. The request is then sent again
  * with a fresh nonce from `admin-ajax.php?action=rest-nonce`, as `wp.apiFetch`
  * does, so a merchant who comes back to an old tab loses nothing.
+ *
+ * That renewal comes after a refusal, and a save sent as the page is left cannot
+ * wait for one: its renewal is a request of a page that is going. So the nonce is
+ * also renewed before it can expire (`keepNonceFresh`).
  */
+
+/**
+ * The share of its guaranteed life (`nonceTtl`) a nonce gets before it is
+ * renewed. The rest is for the time between the server making it and the script
+ * starting, and for a slow answer.
+ */
+const RENEW_AT = 0.9;
+
+/** The pause, in milliseconds, before a renewal that did not work is tried again. */
+const RETRY_AFTER = 30000;
+
+/** When the nonce the scripts hold was made, as far as this page knows. */
+let issuedAt = Date.now();
+let lastTry = 0;
+let renewing = null;
 
 function settings() {
 	return window.arkidCatalogueLinkAdmin || {};
 }
 
-/**
- * A fresh REST nonce, stored where the next request reads it.
- *
- * @return {Promise<boolean>} Whether there is one.
- */
-async function refreshNonce() {
+async function fetchNonce() {
 	const { nonceUrl } = settings();
 	if (!nonceUrl) {
 		return false;
@@ -36,10 +50,75 @@ async function refreshNonce() {
 			return false;
 		}
 		settings().nonce = nonce;
+		issuedAt = Date.now();
 		return true;
 	} catch {
 		return false;
 	}
+}
+
+/**
+ * A fresh REST nonce, stored where the next request reads it. Asked for once at a
+ * time: whoever comes while it is out waits for the same answer.
+ *
+ * @return {Promise<boolean>} Whether there is one.
+ */
+function refreshNonce() {
+	if (!renewing) {
+		lastTry = Date.now();
+		renewing = fetchNonce().finally(() => {
+			renewing = null;
+		});
+	}
+	return renewing;
+}
+
+/**
+ * Renew the nonce before it can expire, when someone next touches the page.
+ *
+ * Without it the first request after a long absence is refused and then renewed,
+ * which is fine for a save that is waiting for its answer and lost for one that
+ * is sent as the page is left (`keepalive`): the page is gone before the renewal
+ * is answered. A nonce that is older than WordPress is sure to honour (`nonceTtl`
+ * seconds: half the `nonce_life` it counts a nonce valid for) is therefore
+ * replaced on the first click, key press or return to the tab, which leaves the
+ * pause before a colour is saved for the answer.
+ *
+ * Nothing runs while nobody is there: a tab that is left alone makes no request.
+ *
+ * @return {Function} Stops it; for tests.
+ */
+export function keepNonceFresh() {
+	issuedAt = Date.now();
+	lastTry = 0;
+
+	const renewIfDue = () => {
+		const ttl = Number(settings().nonceTtl);
+		if (!(ttl > 0) || Date.now() - issuedAt < ttl * 1000 * RENEW_AT) {
+			return;
+		}
+		// Not while one is out, and not at every key press after one failed.
+		if (renewing || Date.now() - lastTry < RETRY_AFTER) {
+			return;
+		}
+		refreshNonce();
+	};
+	const onVisibility = () => {
+		if (document.visibilityState === 'visible') {
+			renewIfDue();
+		}
+	};
+	const options = { capture: true, passive: true };
+
+	document.addEventListener('click', renewIfDue, options);
+	document.addEventListener('keydown', renewIfDue, options);
+	document.addEventListener('visibilitychange', onVisibility);
+
+	return () => {
+		document.removeEventListener('click', renewIfDue, options);
+		document.removeEventListener('keydown', renewIfDue, options);
+		document.removeEventListener('visibilitychange', onVisibility);
+	};
 }
 
 /**

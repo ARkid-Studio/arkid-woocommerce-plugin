@@ -12,6 +12,8 @@
  *    and the "Edit look" button beside it (the dialog is `admin/look/`).
  *  - Link, change and unlink a viewer from the Products list.
  *  - The Overview's trend toggle and period form.
+ *  - A REST nonce that is renewed before it expires, so a save made as the page
+ *    is left does not meet an expired one.
  */
 
 /**
@@ -23,6 +25,7 @@ import { init as initDotsEditor } from './admin/dots-editor';
 import { init as initLinkDialog } from './admin/link-dialog';
 import { init as initOverview } from './admin/overview';
 import { init as initPreviewDialog } from './admin/preview-dialog';
+import { keepNonceFresh } from './admin/rest';
 import { bindBrands, initPicker } from './admin/viewer-picker';
 
 const config = window.arkidCatalogueLinkAdmin || {};
@@ -273,6 +276,7 @@ function init() {
 	initLinkDialog();
 	initDotsEditor();
 	initOverview();
+	keepNonceFresh();
 }
 
 if (document.readyState === 'loading') {

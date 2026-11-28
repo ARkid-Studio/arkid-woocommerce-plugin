@@ -268,12 +268,30 @@ are buttons, and the **Edit look** dialog. Both write through one route,
     found by `data-embed-id`, and the one that was clicked keeps its focus.
   - **Leaving the page**: what is waiting is sent when the tab is hidden and on
     `pagehide`, with `fetch(..., { keepalive: true })`. A click made while a
-    request is already out is the one case that can still be lost on the way out.
+    request is already out can still be lost on the way out, and so can one that
+    meets a nonce that could not be renewed in time (below).
   - **An expired nonce** (a tab left open for a day: WordPress counts a nonce
     valid for twelve to twenty-four hours) is answered `rest_cookie_invalid_nonce`;
     `src/admin/rest.js` fetches a new one from `admin-ajax.php?action=rest-nonce`
     (what `wp.apiFetch` does, and what its `nonceEndpoint` is) and sends the request
     again once. The Products list's link actions use the same helper.
+  - **A nonce is renewed before it can expire**, because that renewal after a
+    refusal cannot help a save sent as the page is left: its fetch is a request of
+    a page that is going and dies with it. `Assets::script_data()` gives the script
+    `nonceTtl`, the seconds a nonce is certain to be honoured: half of the filtered
+    `nonce_life` (WordPress counts in ticks of half that life and accepts the
+    current tick and the one before). Once the page is older than nine tenths of it,
+    `keepNonceFresh()` (`rest.js`) renews the nonce on the first click, key press or
+    return to the tab, which leaves the 800 ms before a colour is saved for the
+    answer. There is **no timer**: a tab that nobody touches makes no request, and
+    a renewal that fails is not tried again for 30 s. Heartbeat is not relied on,
+    since sites often switch it off and it pauses in an idle tab. What can still
+    be lost: a save sent as the page is left, when the renewal that the first click
+    on such an old tab started is not answered yet (it is a request of the
+    shop's own `admin-ajax.php`, a few tens of milliseconds, against the 800 ms
+    that the save waits), or when the renewal fails (offline, logged out). A save
+    that waits for its answer is never lost to a nonce: the renewal after a
+    refusal covers it.
   Dots built by the script (the meta box, when another viewer is picked) are
   buttons by the same rule; `arkidCatalogueLinkAdmin.canWrite` says whether the
   person may write.
@@ -329,8 +347,13 @@ are buttons, and the **Edit look** dialog. Both write through one route,
   tests of the saver (fake timers: debounce, order, rollback, last colour, leaving
   the page), the dots, the nonce renewal, the form logic and the dialog (with
   stand-ins for the `@wordpress/*` packages, which are not installed here: the
-  build marks them external), and `color-dots.spec.js` and `edit-look.spec.js` in a
-  browser against the API stub, which keeps what a `PUT` sets.
+  build marks them external), and `color-dots.spec.js`, `edit-look.spec.js` and
+  `rest-nonce.spec.js` in a browser against the API stub, which keeps what a `PUT`
+  sets. WordPress cannot be made to age its nonces, and a nonce that has expired is
+  to it one that it does not accept, so `rest-nonce.spec.js` sends one that is
+  wrong (the real `403 rest_cookie_invalid_nonce` and the real
+  `admin-ajax.php?action=rest-nonce`) and moves the browser's clock with
+  Playwright's to make the script think the page is old.
 
 ## The viewers screen
 

@@ -748,7 +748,7 @@ final class ViewersTableTest extends TestCase {
 
 		$html = $this->table_of( $embed )->column_colors( $embed );
 
-		$this->assertStringContainsString( '<span class="arkid-catalogue-link__dots" data-embed-id="embed-1" role="group" aria-label="Colours">', $html );
+		$this->assertStringContainsString( '<span class="arkid-catalogue-link__dots" data-embed-id="embed-1" role="group" aria-label="Colours of Brand 1 Product 1">', $html );
 		$this->assertStringContainsString( 'aria-pressed="true" aria-label="Copper"', $html );
 		$this->assertStringContainsString( 'aria-pressed="false" aria-label="Graphite"', $html );
 	}

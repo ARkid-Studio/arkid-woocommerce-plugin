@@ -134,7 +134,7 @@ final class ColorDotsTest extends TestCase {
 		$this->assertSame( 2, substr_count( $html, '<button type="button"' ) );
 		$this->assertSame( 2, substr_count( $html, 'data-interactive' ) );
 		$this->assertStringNotContainsString( 'role="img"', $html );
-		$this->assertStringContainsString( '<span class="arkid-catalogue-link__dots" data-embed-id="e1" role="group" aria-label="Colours">', $html );
+		$this->assertStringContainsString( '<span class="arkid-catalogue-link__dots" data-embed-id="e1" role="group" aria-label="Colours">', $html, 'A row without a name is called Colours.' );
 
 		// The name is the colour's and the state is aria-pressed, not a second name.
 		$this->assertStringContainsString( 'aria-pressed="true" aria-label="Copper Terra"', $html );
@@ -145,6 +145,22 @@ final class ColorDotsTest extends TestCase {
 		$this->assertStringContainsString( 'data-name="Moon Graphite"', $html );
 		$this->assertStringContainsString( 'data-state="hidden"', $html );
 		$this->assertSame( 1, substr_count( $html, 'is-hidden' ) );
+	}
+
+	public function test_a_row_of_buttons_is_named_after_its_viewer(): void {
+		$embed = EmbedDto::from_array(
+			array(
+				'embed_id'     => 'e1',
+				'brand_name'   => 'Felix',
+				'product_name' => 'Learning Tower',
+				'can_edit'     => true,
+				'colors'       => $this->two_colours(),
+			)
+		);
+
+		$html = ColorDots::render( $embed, true );
+
+		$this->assertStringContainsString( 'role="group" aria-label="Colours of Felix Learning Tower"', $html, 'Twenty rows on a page are twenty groups, and a name tells them apart.' );
 	}
 
 	/**

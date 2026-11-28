@@ -33,15 +33,16 @@ final class ColorDots {
 	 * @param bool     $may_write Whether the current user may change viewers (`Support\Capabilities`). The dots are buttons only if the API key may change this viewer as well.
 	 */
 	public static function render( EmbedDto $embed, bool $may_write = false ): string {
-		return self::render_colors( $embed->all_colors, $embed->embed_id, $may_write && $embed->can_edit );
+		return self::render_colors( $embed->all_colors, $embed->embed_id, $may_write && $embed->can_edit, trim( $embed->brand_name . ' ' . $embed->product_name ) );
 	}
 
 	/**
 	 * @param array<int, array{variant_id: string, name: string, rgb: string, enabled: bool}> $colors
 	 * @param string $embed_id    The viewer the dots belong to: every row of dots for it on a page changes together.
 	 * @param bool   $interactive Whether the dots are buttons. They are not without the id of the viewer and of each colour, which a save needs.
+	 * @param string $name        Names the viewer, so that the row of buttons is told apart from the others on the page.
 	 */
-	public static function render_colors( array $colors, string $embed_id = '', bool $interactive = false ): string {
+	public static function render_colors( array $colors, string $embed_id = '', bool $interactive = false, string $name = '' ): string {
 		if ( array() === $colors ) {
 			return '';
 		}
@@ -85,9 +86,20 @@ final class ColorDots {
 		return sprintf(
 			'<span class="arkid-catalogue-link__dots"%1$s%2$s>%3$s</span>',
 			'' === $embed_id ? '' : ' data-embed-id="' . esc_attr( $embed_id ) . '"',
-			$interactive ? ' role="group" aria-label="' . esc_attr( __( 'Colours', 'arkid-catalogue-link' ) ) . '"' : '',
+			$interactive ? ' role="group" aria-label="' . esc_attr( self::group_label( $name ) ) . '"' : '',
 			$dots
 		);
+	}
+
+	/**
+	 * What a row of dots that are buttons is called: "Colours of Felix Tower", or
+	 * "Colours" without a name.
+	 */
+	public static function group_label( string $name ): string {
+		return '' === $name
+			? __( 'Colours', 'arkid-catalogue-link' )
+			/* translators: %s: the name of a viewer */
+			: sprintf( __( 'Colours of %s', 'arkid-catalogue-link' ), $name );
 	}
 
 	/**

@@ -188,6 +188,25 @@ describe('buildColorDots that are buttons', () => {
 		expect(dots.getAttribute('aria-label')).toBe('Farben');
 	});
 
+	it('names the row after its viewer, so that it is told apart from the others', () => {
+		const dots = buildColorDots(
+			[COPPER],
+			{ colorsGroupNamed: 'Farben von %s' },
+			{ ...options, name: 'Felix $& Tower' }
+		);
+
+		expect(dots.getAttribute('aria-label')).toBe(
+			'Farben von Felix $& Tower'
+		);
+		expect(
+			buildColorDots(
+				[COPPER],
+				{},
+				{ ...options, name: 'Felix Tower' }
+			).getAttribute('aria-label')
+		).toBe('Colours of Felix Tower');
+	});
+
 	it('are pictures when the viewer is not known, or a colour cannot be named in a save', () => {
 		const unknown = buildColorDots([COPPER], {}, { interactive: true });
 		const noId = buildColorDots(

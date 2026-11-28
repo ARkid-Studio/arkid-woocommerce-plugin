@@ -88,6 +88,21 @@ export function setDotState(dot, name, shown, i18n = {}) {
 }
 
 /**
+ * What a row of dots that are buttons is called: "Colours of Felix Tower", or
+ * "Colours" without a name.
+ *
+ * @param {string=} name The viewer's name.
+ * @param {Object}  i18n The translated templates.
+ * @return {string} The label.
+ */
+export function groupLabel(name, i18n = {}) {
+	if (!name) {
+		return i18n.colorsGroup || 'Colours';
+	}
+	return (i18n.colorsGroupNamed || 'Colours of %s').replace('%s', () => name);
+}
+
+/**
  * The dots of a viewer, or null when its product has no colours.
  *
  * Built with the DOM, not with markup: names come from ARkid.
@@ -97,6 +112,7 @@ export function setDotState(dot, name, shown, i18n = {}) {
  * @param {Object=}  options
  * @param {string=}  options.embedId     The viewer the dots belong to: every row of dots for it on a page changes together.
  * @param {boolean=} options.interactive Whether the dots are buttons. They are not without the id of the viewer and of each colour, which a save needs.
+ * @param {string=}  options.name        Names the viewer, so that the row of buttons is told apart from the others on the page.
  * @return {HTMLElement|null} The row of dots.
  */
 export function buildColorDots(colors, i18n = {}, options = {}) {
@@ -122,7 +138,7 @@ export function buildColorDots(colors, i18n = {}, options = {}) {
 	}
 	if (interactive) {
 		wrapper.setAttribute('role', 'group');
-		wrapper.setAttribute('aria-label', i18n.colorsGroup || 'Colours');
+		wrapper.setAttribute('aria-label', groupLabel(options.name, i18n));
 	}
 
 	colors.forEach((color) => {

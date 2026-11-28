@@ -80,6 +80,7 @@ final class AssetsTest extends TestCase {
 		$this->assertIsArray( $i18n );
 		$this->assertSame( '%s: shown. Click to hide it.', $i18n['colorShownAction'] );
 		$this->assertSame( '%s: hidden. Click to show it.', $i18n['colorHiddenAction'] );
+		$this->assertSame( 'Colours of %s', $i18n['colorsGroupNamed'] );
 		foreach ( array( 'colorsGroup', 'colorsSaved', 'colorsSaveFailed', 'lastColor' ) as $key ) {
 			$this->assertNotSame( '', $i18n[ $key ] ?? '', $key );
 		}

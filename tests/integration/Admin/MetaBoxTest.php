@@ -554,7 +554,7 @@ final class MetaBoxTest extends TestCase {
 
 		$html = $this->render( fn() => $this->metabox()->render( get_post( $product_id ) ) );
 
-		$this->assertStringContainsString( 'role="group" aria-label="Colours"', $html );
+		$this->assertStringContainsString( 'role="group" aria-label="Colours of Felix Learning Tower"', $html );
 		$this->assertStringContainsString( 'data-embed-id="abc-123"', $html );
 		$this->assertMatchesRegularExpression( '/<button type="button" class="arkid-catalogue-link__dot" data-interactive data-state="shown" data-variant-id="v1"[^>]*aria-pressed="true" aria-label="Copper"/', $html );
 		$this->assertMatchesRegularExpression( '/<button type="button" class="arkid-catalogue-link__dot is-hidden" data-interactive data-state="hidden" data-variant-id="v2"[^>]*aria-pressed="false" aria-label="Graphite"/', $html );

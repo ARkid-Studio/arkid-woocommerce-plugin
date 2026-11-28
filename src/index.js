@@ -164,6 +164,7 @@ function updateColors($select, embed) {
 	const dots = buildColorDots(embed?.all_colors, config.i18n, {
 		embedId: embed?.embed_id || '',
 		interactive,
+		name: `${embed?.brand_name || ''} ${embed?.product_name || ''}`.trim(),
 	});
 	wrapper.replaceChildren(...(dots ? [dots] : []));
 	wrapper.hidden = !dots;

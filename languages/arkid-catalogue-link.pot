@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-28T19:51:12+00:00\n"
+"POT-Creation-Date: 2026-11-28T19:55:19+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: arkid-catalogue-link\n"
@@ -160,116 +160,121 @@ msgstr ""
 
 #. translators: %s: colour name
 #: includes/Admin/Assets.php:214
-#: includes/Admin/ColorDots.php:99
+#: includes/Admin/ColorDots.php:111
 #, php-format
 msgid "%s: shown"
 msgstr ""
 
 #. translators: %s: colour name
 #: includes/Admin/Assets.php:216
-#: includes/Admin/ColorDots.php:101
+#: includes/Admin/ColorDots.php:113
 #, php-format
 msgid "%s: hidden"
 msgstr ""
 
-#: includes/Admin/Assets.php:219
-#: includes/Admin/ColorDots.php:88
-#: includes/Admin/ViewersListTable.php:106
-msgid "Colours"
-msgstr ""
-
-#: includes/Admin/Assets.php:220
+#: includes/Admin/Assets.php:221
 msgid "Colours saved."
 msgstr ""
 
-#: includes/Admin/Assets.php:221
+#: includes/Admin/Assets.php:222
 msgid "The colours could not be saved, so they are back as they were."
 msgstr ""
 
-#: includes/Admin/Assets.php:222
+#: includes/Admin/Assets.php:223
 #: build/admin-look.js:1
 #: build/admin-look.js:3
 msgid "A viewer has to show at least one colour."
 msgstr ""
 
-#: includes/Admin/Assets.php:223
+#: includes/Admin/Assets.php:224
 msgid "Suggested"
 msgstr ""
 
-#: includes/Admin/Assets.php:227
+#: includes/Admin/Assets.php:228
 #: includes/Admin/ProductListActions.php:116
 msgid "Unlink viewer"
 msgstr ""
 
-#: includes/Admin/Assets.php:231
+#: includes/Admin/Assets.php:232
 #: build/admin-look.js:3
 msgid "Saving…"
 msgstr ""
 
 #. translators: %s: product name
-#: includes/Admin/Assets.php:233
+#: includes/Admin/Assets.php:234
 #, php-format
 msgid "Viewer linked to “%s”."
 msgstr ""
 
 #. translators: %s: product name
-#: includes/Admin/Assets.php:235
+#: includes/Admin/Assets.php:236
 #, php-format
 msgid "Viewer linked to “%s”, but ARkid could not be reached to check it. The product page shows it once it has synced."
 msgstr ""
 
 #. translators: %s: product name
-#: includes/Admin/Assets.php:237
+#: includes/Admin/Assets.php:238
 #, php-format
 msgid "Viewer linked to “%s”, but it no longer exists in your ARkid account, so the product page shows nothing."
 msgstr ""
 
 #. translators: %s: product name
-#: includes/Admin/Assets.php:239
+#: includes/Admin/Assets.php:240
 #, php-format
 msgid "Viewer unlinked from “%s”."
 msgstr ""
 
 #. translators: %s: product name
-#: includes/Admin/Assets.php:241
+#: includes/Admin/Assets.php:242
 #, php-format
 msgid "The change to “%s” was undone."
 msgstr ""
 
-#: includes/Admin/Assets.php:242
+#: includes/Admin/Assets.php:243
 msgid "Undo"
 msgstr ""
 
-#: includes/Admin/Assets.php:243
+#: includes/Admin/Assets.php:244
 msgid "Dismiss this notice."
 msgstr ""
 
-#: includes/Admin/Assets.php:244
+#: includes/Admin/Assets.php:245
 msgid "The viewer could not be linked."
 msgstr ""
 
-#: includes/Admin/Assets.php:245
+#: includes/Admin/Assets.php:246
 msgid "The viewer could not be unlinked."
 msgstr ""
 
-#: includes/Admin/Assets.php:246
+#: includes/Admin/Assets.php:247
 msgid "The change could not be undone."
 msgstr ""
 
 #. translators: %s: what the chart shows, for example "Interactions"
-#: includes/Admin/Assets.php:249
+#: includes/Admin/Assets.php:250
 #, php-format
 msgid "Showing %s."
 msgstr ""
 
+#: includes/Admin/ColorDots.php:100
+#: includes/Admin/ViewersListTable.php:106
+msgid "Colours"
+msgstr ""
+
+#. translators: %s: the name of a viewer
+#: includes/Admin/ColorDots.php:102
+#, php-format
+msgid "Colours of %s"
+msgstr ""
+
 #. translators: %s: colour name
-#: includes/Admin/ColorDots.php:111
+#: includes/Admin/ColorDots.php:123
 #, php-format
 msgid "%s: shown. Click to hide it."
 msgstr ""
 
 #. translators: %s: colour name
-#: includes/Admin/ColorDots.php:113
+#: includes/Admin/ColorDots.php:125
 #, php-format
 msgid "%s: hidden. Click to show it."
 msgstr ""

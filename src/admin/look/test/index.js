@@ -143,6 +143,23 @@ describe('the Edit look button', () => {
 		expect(apiFetch).toHaveBeenCalled();
 	});
 
+	it('opens even if the save of a colour that was waiting fell through', async () => {
+		document.addEventListener(
+			FLUSH_EVENT,
+			(event) =>
+				event.detail.pending.push(Promise.reject(new Error('x'))),
+			{ once: true }
+		);
+
+		await click(button);
+		expect(dialogs()).toHaveLength(1);
+
+		// And a button that was clicked then is not left locked for good.
+		await click(document.querySelector('[aria-label="Close dialog"]'));
+		await click(button);
+		expect(dialogs()).toHaveLength(1);
+	});
+
 	it('opens one dialog at a time, however often it is clicked', async () => {
 		await click(button);
 		await click(button);

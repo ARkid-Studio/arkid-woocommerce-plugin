@@ -47,7 +47,9 @@ export async function openLook(trigger) {
 	document.dispatchEvent(
 		new CustomEvent(FLUSH_EVENT, { detail: { pending } })
 	);
-	await Promise.all(pending);
+	// A save that fell through has told the person already; it must neither keep
+	// the dialog from opening nor leave `current` set, which would lock the button.
+	await Promise.allSettled(pending);
 
 	const container = document.createElement('div');
 	document.body.append(container);

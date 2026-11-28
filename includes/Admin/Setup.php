@@ -37,9 +37,12 @@ class Setup {
 		// One reading of the account per request, shared by the column, the views
 		// and the filters of the Products list.
 		$account = new AccountData( $this->api );
+		$states  = new ProductStates();
+		$matches = new ProductMatches( new ProductScan(), $account );
 		( new ProductListColumns( $account, new IframeFactory( $this->options ) ) )->register();
-		( new ProductListViews( $account, new ProductStates(), new ProductMatches( new ProductScan(), $account ) ) )->register();
+		( new ProductListViews( $account, $states, $matches ) )->register();
 		( new ProductListActions( $account ) )->register();
+		( new OverviewPage( $this->options, $account, $states, $matches ) )->register();
 
 		( new Assets( new IframeFactory( $this->options ) ) )->register();
 
@@ -58,6 +61,7 @@ class Setup {
 		$settings_url = admin_url(
 			'admin.php?page=wc-settings&tab=integration&section=' . IntegrationSettings::ID
 		);
+		$overview_url = admin_url( 'admin.php?page=' . OverviewPage::MENU_SLUG );
 		$viewers_url  = admin_url( 'admin.php?page=' . ViewersPage::MENU_SLUG );
 
 		$ours = array(
@@ -65,6 +69,11 @@ class Setup {
 				'<a href="%s">%s</a>',
 				esc_url( $settings_url ),
 				esc_html__( 'Settings', 'arkid-catalogue-link' )
+			),
+			'overview' => sprintf(
+				'<a href="%s">%s</a>',
+				esc_url( $overview_url ),
+				esc_html__( 'Overview', 'arkid-catalogue-link' )
 			),
 			'viewers'  => sprintf(
 				'<a href="%s">%s</a>',

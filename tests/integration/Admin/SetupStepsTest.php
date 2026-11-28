@@ -1,0 +1,98 @@
+<?php
+/**
+ * The checklist of the three steps, on the Overview and on the settings tab.
+ *
+ * @package Arkid\CatalogueLink
+ */
+
+declare( strict_types = 1 );
+
+namespace Arkid\CatalogueLink\Tests\Integration\Admin;
+
+use Arkid\CatalogueLink\Admin\SetupSteps;
+use Arkid\CatalogueLink\Blocks\EmbedBlock;
+use Arkid\CatalogueLink\Tests\Integration\TestCase;
+
+final class SetupStepsTest extends TestCase {
+
+	public function set_up(): void {
+		parent::set_up();
+		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+	}
+
+	public function test_the_steps_are_done_one_by_one_and_complete_when_all_are(): void {
+		$this->assertFalse( ( new SetupSteps( false, 'below_product', false, 0 ) )->is_complete() );
+		$this->assertFalse( ( new SetupSteps( true, 'below_product', false, 3 ) )->is_complete(), 'where viewers appear was never chosen' );
+		$this->assertFalse( ( new SetupSteps( true, 'below_product', true, 0 ) )->is_complete(), 'no product shows a viewer' );
+		$this->assertFalse( ( new SetupSteps( false, 'below_product', true, 3 ) )->is_complete(), 'not connected' );
+		$this->assertTrue( ( new SetupSteps( true, 'below_product', true, 1 ) )->is_complete() );
+	}
+
+	public function test_a_step_is_done_in_words_as_well_as_in_looks(): void {
+		$html = ( new SetupSteps( true, 'below_product', false, 0 ) )->render();
+
+		$this->assertSame( 1, substr_count( $html, '>Done<' ) );
+		$this->assertSame( 2, substr_count( $html, '>To do<' ) );
+		$this->assertStringContainsString( 'arkid-catalogue-link__step arkid-catalogue-link__item is-done', $html );
+	}
+
+	public function test_the_second_step_names_where_viewers_appear_now(): void {
+		$html = ( new SetupSteps( true, 'button_only', true, 0 ) )->render();
+
+		$this->assertStringContainsString( 'Viewers appear: Button only (View in 3D).', $html );
+	}
+
+	public function test_off_the_settings_tab_the_links_go_there(): void {
+		$html = html_entity_decode( ( new SetupSteps( false, 'below_product', false, 0 ) )->render(), ENT_QUOTES );
+
+		$this->assertStringContainsString( 'Add your API key in the settings.', $html );
+		$this->assertStringContainsString( 'href="' . admin_url( 'admin.php?page=wc-settings&tab=integration&section=arkid-catalogue-link' ) . '"', $html );
+		$this->assertStringContainsString( 'section=arkid-catalogue-link#woocommerce_arkid-catalogue-link_default_position', $html );
+		$this->assertStringContainsString( 'href="https://catalogue.arkid.app/settings/developer"', $html );
+	}
+
+	public function test_on_the_settings_tab_the_links_stay_on_the_page(): void {
+		$html = html_entity_decode( ( new SetupSteps( false, 'below_product', false, 0, null, false, true ) )->render(), ENT_QUOTES );
+
+		$this->assertStringContainsString( 'Enter your API key below and save.', $html );
+		$this->assertStringContainsString( 'href="#woocommerce_arkid-catalogue-link_default_position"', $html );
+		$this->assertStringNotContainsString( 'Open settings', $html );
+	}
+
+	public function test_the_third_step_counts_the_products_and_offers_the_matches(): void {
+		$none = html_entity_decode( ( new SetupSteps( true, 'below_product', true, 1 ) )->render(), ENT_QUOTES );
+		$this->assertStringContainsString( '1 product shows a viewer.', $none );
+		$this->assertStringContainsString( 'Open the products', $none );
+		$this->assertStringNotContainsString( 'may have a viewer', $none );
+
+		$some = html_entity_decode( ( new SetupSteps( true, 'below_product', true, 4, 12 ) )->render(), ENT_QUOTES );
+		$this->assertStringContainsString( '4 products show a viewer.', $some );
+		$this->assertStringContainsString( '12 more may have a viewer in your account.', $some );
+		$this->assertStringContainsString( 'edit.php?post_type=product&arkid=match', $some );
+		$this->assertStringNotContainsString( 'Open the products', $some );
+
+		$cut = html_entity_decode( ( new SetupSteps( true, 'below_product', true, 4, 2000, true ) )->render(), ENT_QUOTES );
+		$this->assertStringContainsString( '2,000+ more may have a viewer', $cut );
+	}
+
+	public function test_a_person_who_may_not_open_the_settings_gets_no_link_to_them(): void {
+		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'editor' ) ) );
+
+		$html = ( new SetupSteps( false, 'below_product', false, 0 ) )->render();
+
+		$this->assertStringNotContainsString( 'wc-settings', $html );
+		$this->assertStringContainsString( 'Get your API key', $html );
+	}
+
+	public function test_the_site_editor_is_offered_only_where_there_is_a_block_to_put_in_it(): void {
+		$registered = \WP_Block_Type_Registry::get_instance()->is_registered( EmbedBlock::NAME );
+		$expected   = $registered && wp_is_block_theme();
+
+		$html = ( new SetupSteps( true, 'below_product', true, 1 ) )->render();
+
+		$this->assertSame( $expected, str_contains( $html, 'site-editor.php' ) );
+
+		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		$this->assertStringNotContainsString( 'site-editor.php', ( new SetupSteps( true, 'below_product', true, 1 ) )->render(), 'a shop manager may not edit the theme' );
+	}
+}

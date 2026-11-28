@@ -29,7 +29,7 @@ class Notices {
 		if ( '' !== $this->options->api_key() ) {
 			return;
 		}
-		if ( $this->is_settings_screen() ) {
+		if ( $this->has_own_notice() ) {
 			return;
 		}
 
@@ -52,11 +52,24 @@ class Notices {
 		);
 	}
 
-	private function is_settings_screen(): bool {
+	/**
+	 * Whether the screen says it already: the settings are where the key is
+	 * entered, and the ARkid screens print the notice of `ApiStatus` themselves.
+	 */
+	private function has_own_notice(): bool {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
 		if ( null === $screen ) {
 			return false;
 		}
-		return 'woocommerce_page_wc-settings' === $screen->id;
+
+		return in_array(
+			$screen->id,
+			array(
+				'woocommerce_page_wc-settings',
+				'woocommerce_page_' . OverviewPage::MENU_SLUG,
+				'woocommerce_page_' . ViewersPage::MENU_SLUG,
+			),
+			true
+		);
 	}
 }

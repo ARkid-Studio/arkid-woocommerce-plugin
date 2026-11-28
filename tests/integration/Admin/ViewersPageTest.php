@@ -355,10 +355,39 @@ final class ViewersPageTest extends TestCase {
 		$this->assertCount( 0, $this->calls_to( '/api/ecom/stats' ), 'No point asking for statistics of a list that did not load.' );
 	}
 
-	public function test_a_rejected_key_says_so(): void {
+	public function test_a_rejected_key_is_the_shared_notice_with_a_way_out(): void {
 		$this->stub_http_status( '/api/ecom/embed', 403 );
 
-		$this->assertStringContainsString( 'The API key was rejected', $this->page_html() );
+		$html = $this->page_html();
+
+		$this->assertStringContainsString( 'data-status="rejected"', $html );
+		$this->assertStringContainsString( 'Check your API key', $html );
+		$this->assertStringContainsString( 'The API key was rejected', $html );
+		$this->assertStringContainsString( 'page=wc-settings', $html, 'The settings are one click away.' );
+		$this->assertStringContainsString( 'mailto:support@arkid.app', $html );
+		$this->assertStringNotContainsString( 'wp-list-table', $html );
+	}
+
+	public function test_an_unreachable_arkid_is_a_warning_with_the_reason_and_no_key_advice(): void {
+		$this->stub_http_status( '/api/ecom/embed', 503 );
+
+		$html = $this->page_html();
+
+		$this->assertStringContainsString( 'data-status="unreachable"', $html );
+		$this->assertStringContainsString( 'Could not reach the ARkid API', $html );
+		$this->assertStringNotContainsString( 'Check your API key', $html );
+		$this->assertStringNotContainsString( 'Open settings', $html );
+	}
+
+	public function test_the_page_is_one_of_two_tabs_and_keeps_its_own_address(): void {
+		$this->stub_account( array( $this->viewer( 1 ) ) );
+
+		$html = $this->page_html();
+
+		$this->assertStringContainsString( 'class="nav-tab-wrapper', $html );
+		$this->assertStringContainsString( 'page=arkid-overview" class="nav-tab"', $html );
+		$this->assertStringContainsString( 'page=arkid-viewers" class="nav-tab nav-tab-active" aria-current="page"', $html );
+		$this->assertSame( 'arkid-viewers', ViewersPage::MENU_SLUG, 'The plugin action link and the screenshots use it.' );
 	}
 
 	public function test_without_a_key_nothing_is_asked(): void {
@@ -367,7 +396,8 @@ final class ViewersPageTest extends TestCase {
 		$html = $this->page_html();
 
 		$this->assertSame( array(), $this->http_calls );
-		$this->assertStringContainsString( 'No API key configured', $html );
+		$this->assertStringContainsString( 'data-status="missing"', $html );
+		$this->assertStringContainsString( 'Connect your ARkid account', $html );
 	}
 
 	public function test_a_user_who_may_not_manage_the_shop_gets_nothing(): void {

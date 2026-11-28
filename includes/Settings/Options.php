@@ -60,6 +60,15 @@ final class Options {
 			: self::DEFAULT_POSITION;
 	}
 
+	/**
+	 * Whether a position was saved, that is whether the settings were saved at
+	 * least once, as against the default that applies until then.
+	 */
+	public function has_position(): bool {
+		$value = $this->raw( 'default_position' );
+		return is_string( $value ) && in_array( $value, self::positions(), true );
+	}
+
 	public function require_consent(): bool {
 		return 'yes' === $this->raw( 'require_consent' );
 	}

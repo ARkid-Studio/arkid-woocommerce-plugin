@@ -10,12 +10,10 @@ declare( strict_types = 1 );
 namespace Arkid\CatalogueLink\Admin;
 
 use Arkid\CatalogueLink\Api\ApiException;
-use Arkid\CatalogueLink\Api\AuthException;
 use Arkid\CatalogueLink\Api\ClientFactory;
 use Arkid\CatalogueLink\Api\EmbedSource;
 use Arkid\CatalogueLink\Frontend\IframeFactory;
 use Arkid\CatalogueLink\Links\ProductLinks;
-use Arkid\CatalogueLink\Settings\IntegrationSettings;
 use Arkid\CatalogueLink\Settings\Options;
 
 defined( 'ABSPATH' ) || exit;
@@ -121,32 +119,23 @@ class ViewersPage {
 		}
 
 		$rows         = array();
-		$error        = null;
+		$failure      = null;
 		$interactions = null;
 		$missing_key  = '' === $this->options->api_key();
-		$settings_url = admin_url(
-			'admin.php?page=wc-settings&tab=integration&section=' . IntegrationSettings::ID
-		);
 
 		$client = $missing_key ? null : $this->api->create();
 		if ( null !== $client ) {
 			try {
 				$rows = $client->list_embeds();
-			} catch ( AuthException $e ) {
-				$error = __( 'The API key was rejected. Update it in the integration settings.', 'arkid-catalogue-link' );
 			} catch ( ApiException $e ) {
-				$error = sprintf(
-					/* translators: %s: error message */
-					__( 'Could not reach the ARkid API: %s', 'arkid-catalogue-link' ),
-					$e->getMessage()
-				);
+				$failure = $e;
 			}
 
-			if ( null === $error && array() !== $rows ) {
+			if ( null === $failure && array() !== $rows ) {
 				$interactions = $this->interactions( $client );
 			}
 		}
-		$stats_failed = null === $error && array() !== $rows && null === $interactions;
+		$stats_failed = null === $failure && array() !== $rows && null === $interactions;
 		?>
 		<div class="wrap arkid-catalogue-link__viewers">
 			<h1 class="wp-heading-inline">
@@ -157,22 +146,12 @@ class ViewersPage {
 			</a>
 			<hr class="wp-header-end" />
 
+			<?php PageTabs::print( self::MENU_SLUG ); ?>
+
 			<?php if ( $missing_key ) : ?>
-				<div class="notice notice-warning">
-					<p>
-						<?php
-						printf(
-							/* translators: %s: settings page link */
-							wp_kses_post( __( 'No API key configured. %s to load your viewers.', 'arkid-catalogue-link' ) ),
-							'<a href="' . esc_url( $settings_url ) . '">' . esc_html__( 'Open settings', 'arkid-catalogue-link' ) . '</a>'
-						);
-						?>
-					</p>
-				</div>
-			<?php elseif ( null !== $error ) : ?>
-				<div class="notice notice-error">
-					<p><?php echo esc_html( $error ); ?></p>
-				</div>
+				<?php ApiStatus::print( ApiStatus::MISSING ); ?>
+			<?php elseif ( null !== $failure ) : ?>
+				<?php ApiStatus::print( ApiStatus::kind_of( $failure ), $failure->getMessage() ); ?>
 			<?php else : ?>
 				<?php if ( $stats_failed ) : ?>
 					<div class="notice notice-warning inline">

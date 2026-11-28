@@ -513,3 +513,450 @@ tr[aria-busy="true"] {
 		border-radius: 4px 4px 0 0;
 	}
 }
+
+// The notice that says the key is missing or rejected, the same on every ARkid
+// screen. The ways out sit in a row under the message.
+.arkid-catalogue-link__api-status-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+}
+
+// The product's meta box is narrow: the message is smaller and the links wrap.
+.arkid-catalogue-link__api-status--compact {
+	margin: 0 0 0.75rem;
+
+	.arkid-catalogue-link__api-status-actions,
+	.arkid-catalogue-link__api-status-text {
+		margin: 0.5em 0;
+		font-size: 12px;
+	}
+}
+
+// The state of the connection on the settings tab.
+.arkid-catalogue-link__connection {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 8px;
+}
+
+// What the Overview and the settings tab share: the lists of items, each a
+// picture or a mark, the words, and a figure or an action.
+.arkid-catalogue-link__line {
+	margin: 0 0 2px;
+}
+
+.arkid-catalogue-link__item-title {
+	margin: 0;
+	font-weight: 600;
+}
+
+.arkid-catalogue-link__grow {
+	flex: 1;
+	min-inline-size: 0;
+}
+
+.arkid-catalogue-link__ranking,
+.arkid-catalogue-link__list,
+.arkid-catalogue-link__attention,
+.arkid-catalogue-link__steps,
+.arkid-catalogue-link__models {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.arkid-catalogue-link__item {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding-block: 8px;
+	border-block-end: 1px solid #f0f0f1;
+
+	&:last-child {
+		border-block-end: 0;
+	}
+
+	&--top {
+		align-items: flex-start;
+	}
+}
+
+// The three steps.
+.arkid-catalogue-link__step-mark {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: 28px;
+	block-size: 28px;
+	border: 2px solid #646970;
+	border-radius: 50%;
+	font-weight: 600;
+}
+
+.arkid-catalogue-link__step.is-done .arkid-catalogue-link__step-mark {
+	border-color: #005c12;
+	background: #005c12;
+	color: #fff;
+}
+
+// The steps are also a row of the settings tab, where they stand without a page
+// around them.
+.form-table .arkid-catalogue-link__setup {
+	max-inline-size: 640px;
+	margin: 0;
+}
+
+// Core makes the heading of a postbox a drag handle; these do not move.
+.arkid-catalogue-link__card .hndle {
+	cursor: default;
+}
+
+.arkid-catalogue-link__avatar,
+.arkid-catalogue-link__logo,
+.arkid-catalogue-link__model-image {
+	flex: none;
+	inline-size: 40px;
+	block-size: 40px;
+	border-radius: 4px;
+	object-fit: cover;
+}
+
+.arkid-catalogue-link__logo {
+	object-fit: contain;
+}
+
+.arkid-catalogue-link__model-image {
+	inline-size: 56px;
+	block-size: 56px;
+}
+
+.arkid-catalogue-link__initials {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: 40px;
+	block-size: 40px;
+	border-radius: 50%;
+	background: #f0f0f1;
+	font-weight: 600;
+}
+
+.arkid-catalogue-link__rank {
+	inline-size: 1.5em;
+	color: #50575e;
+	font-weight: 600;
+	text-align: center;
+}
+
+.arkid-catalogue-link__bar {
+	block-size: 6px;
+	margin-block: 4px;
+	border-radius: 3px;
+	background: #f0f0f1;
+
+	span {
+		display: block;
+		block-size: 100%;
+		border-radius: 3px;
+		background: var(--wp-admin-theme-color, #2271b1);
+	}
+}
+
+.arkid-catalogue-link__figure {
+	min-inline-size: 2.5em;
+	font-size: 16px;
+	text-align: end;
+}
+
+.arkid-catalogue-link__models {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	gap: 12px;
+}
+
+.arkid-catalogue-link__model {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+// Coverage.
+.arkid-catalogue-link__meter {
+	display: block;
+	inline-size: 100%;
+	block-size: 16px;
+}
+
+.arkid-catalogue-link__legend {
+	margin: 12px 0;
+	padding: 0;
+	list-style: none;
+}
+
+.arkid-catalogue-link__legend-item {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+// The Overview. Its cards are WordPress's own `postbox`, set in a grid.
+.arkid-catalogue-link__card {
+	min-inline-size: 0;
+	margin: 0 0 16px;
+}
+
+.arkid-catalogue-link__card-link {
+	margin-inline-end: 12px;
+}
+
+.arkid-catalogue-link__card-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.arkid-catalogue-link__card-title {
+	margin: 0;
+	padding: 0;
+	font-size: 14px;
+}
+
+.arkid-catalogue-link__band-title {
+	margin: 4px 0;
+	padding: 0;
+	font-size: 24px;
+	line-height: 1.3;
+}
+
+.arkid-catalogue-link__lead {
+	margin-block-start: 0;
+	font-size: 14px;
+}
+
+.arkid-catalogue-link__period {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 16px;
+}
+
+.arkid-catalogue-link__period-apply[hidden] {
+	display: none;
+}
+
+// The figures of the period: one card each.
+.arkid-catalogue-link__kpis {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+	gap: 16px;
+	margin-block-end: 16px;
+}
+
+.arkid-catalogue-link__kpi {
+	margin: 0;
+}
+
+.arkid-catalogue-link__kpi-label,
+.arkid-catalogue-link__kpi-note {
+	margin: 0;
+	color: #50575e;
+}
+
+.arkid-catalogue-link__kpi-value {
+	margin: 4px 0;
+	font-size: 28px;
+	font-weight: 600;
+	line-height: 1.2;
+}
+
+// A change is an arrow and a number as well as a colour.
+.arkid-catalogue-link__change-up {
+	color: #005c12;
+}
+
+.arkid-catalogue-link__change-down {
+	color: #8a2424;
+}
+
+// Rows of cards: a wide one and a narrow one, or two as wide as each other. A
+// row with one card gives it the whole width.
+.arkid-catalogue-link__row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 0 16px;
+
+	@media (min-width: 960px) {
+		grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+
+		&--even {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		> :only-child {
+			grid-column: 1 / -1;
+		}
+	}
+}
+
+// The trend chart.
+.arkid-catalogue-link__trend-modes {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+
+	&[hidden] {
+		display: none;
+	}
+}
+
+.arkid-catalogue-link__trend-mode[aria-pressed="true"] {
+	border-color: var(--wp-admin-theme-color, #2271b1);
+	background: var(--wp-admin-theme-color, #2271b1);
+	color: #fff;
+}
+
+.arkid-catalogue-link__trend-panel {
+
+	&[hidden] {
+		display: none;
+	}
+
+	+ .arkid-catalogue-link__trend-panel {
+		margin-block-start: 24px;
+	}
+}
+
+.arkid-catalogue-link__trend-title {
+	margin: 12px 0 4px;
+	font-size: 13px;
+}
+
+// One series at a time: its name is the pressed button.
+.is-enhanced .arkid-catalogue-link__trend-title {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.arkid-catalogue-link__trend-legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 16px;
+	margin: 4px 0 8px;
+	color: #50575e;
+}
+
+// The two lines, as the legend shows them: solid and dashed, which tells them
+// apart where colour does not.
+.arkid-catalogue-link__trend-key {
+	display: inline-block;
+	inline-size: 24px;
+	margin-inline-end: 6px;
+	vertical-align: middle;
+	border-block-start: 2px solid var(--wp-admin-theme-color, #2271b1);
+
+	&.is-prior {
+		border-block-start: 2px dashed #646970;
+	}
+}
+
+.arkid-catalogue-link__trend-plot {
+	display: block;
+	inline-size: 100%;
+	block-size: 180px;
+	overflow: visible;
+}
+
+.arkid-catalogue-link__trend-grid {
+	stroke: #dcdcde;
+	stroke-width: 1;
+	vector-effect: non-scaling-stroke;
+}
+
+.arkid-catalogue-link__trend-line,
+.arkid-catalogue-link__trend-prior {
+	fill: none;
+	stroke-width: 2;
+	stroke-linecap: round;
+	vector-effect: non-scaling-stroke;
+}
+
+.arkid-catalogue-link__trend-line {
+	stroke: var(--wp-admin-theme-color, #2271b1);
+}
+
+.arkid-catalogue-link__trend-prior {
+	stroke: #646970;
+	stroke-dasharray: 6 4;
+}
+
+.arkid-catalogue-link__trend-area {
+	fill: var(--wp-admin-theme-color, #2271b1);
+	fill-opacity: 0.1;
+	stroke: none;
+}
+
+@media (forced-colors: active) {
+
+	.arkid-catalogue-link__trend-line {
+		stroke: Highlight;
+	}
+
+	.arkid-catalogue-link__trend-prior,
+	.arkid-catalogue-link__trend-grid {
+		stroke: GrayText;
+	}
+
+	.arkid-catalogue-link__trend-area {
+		fill: Highlight;
+	}
+}
+
+.arkid-catalogue-link__trend-axis {
+	display: flex;
+	justify-content: space-between;
+	margin-block-start: 4px;
+	color: #50575e;
+	font-size: 12px;
+}
+
+.arkid-catalogue-link__trend-figures {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+	gap: 8px 16px;
+	margin: 12px 0 0;
+}
+
+.arkid-catalogue-link__trend-figure-label {
+	color: #50575e;
+	font-size: 12px;
+}
+
+.arkid-catalogue-link__trend-figure-value {
+	margin: 0;
+	font-size: 16px;
+	font-weight: 600;
+}
+
+.arkid-catalogue-link__trend-data {
+	margin-block-start: 12px;
+}
+
+.arkid-catalogue-link__trend-data summary {
+	cursor: pointer;
+}
+
+.arkid-catalogue-link__trend-table {
+	margin-block-start: 8px;
+}

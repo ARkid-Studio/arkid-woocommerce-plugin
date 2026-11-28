@@ -153,16 +153,19 @@ class Assets {
 				'linkFailed'             => __( 'The viewer could not be linked.', 'arkid-catalogue-link' ),
 				'unlinkFailed'           => __( 'The viewer could not be unlinked.', 'arkid-catalogue-link' ),
 				'undoFailed'             => __( 'The change could not be undone.', 'arkid-catalogue-link' ),
+				// The Overview's trend chart.
+				/* translators: %s: what the chart shows, for example "Interactions" */
+				'showingSeries'          => __( 'Showing %s.', 'arkid-catalogue-link' ),
 			),
 		);
 	}
 
 	/**
-	 * The screens with a "Preview" button: the viewers list, the product edit
-	 * screen and the Products list.
+	 * The screens with a "Preview" button: the Overview, the viewers list, the
+	 * product edit screen and the Products list.
 	 */
 	private function is_preview_screen( string $hook_suffix ): bool {
-		if ( 'woocommerce_page_' . ViewersPage::MENU_SLUG === $hook_suffix ) {
+		if ( self::is_arkid_page( $hook_suffix ) ) {
 			return true;
 		}
 
@@ -177,6 +180,21 @@ class Assets {
 		}
 
 		return false;
+	}
+
+	/**
+	 * The Overview and the viewers list: both have viewers to preview and both
+	 * have a script of their own to run.
+	 */
+	private static function is_arkid_page( string $hook_suffix ): bool {
+		return in_array(
+			$hook_suffix,
+			array(
+				'woocommerce_page_' . OverviewPage::MENU_SLUG,
+				'woocommerce_page_' . ViewersPage::MENU_SLUG,
+			),
+			true
+		);
 	}
 
 	/**
@@ -202,8 +220,8 @@ class Assets {
 			}
 		}
 
-		// Viewers admin page.
-		if ( 'woocommerce_page_' . ViewersPage::MENU_SLUG === $hook_suffix ) {
+		// The Overview and the viewers list.
+		if ( self::is_arkid_page( $hook_suffix ) ) {
 			return true;
 		}
 

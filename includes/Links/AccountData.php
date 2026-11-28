@@ -1,7 +1,7 @@
 <?php
 /**
- * What the Products list needs to know about the ARkid account: its viewers and
- * the products of the catalogue.
+ * What the screens of wp-admin need to know about the ARkid account: its viewers,
+ * the products of the catalogue and its traffic.
  *
  * Read from ARkid when first asked, once per request: the viewer names of a page
  * of products, the counts of its views and the suggestions all share one list, as
@@ -21,6 +21,7 @@ use Arkid\CatalogueLink\Api\AuthException;
 use Arkid\CatalogueLink\Api\CatalogProductDto;
 use Arkid\CatalogueLink\Api\ClientFactory;
 use Arkid\CatalogueLink\Api\EmbedDto;
+use Arkid\CatalogueLink\Api\StatsDto;
 use Arkid\CatalogueLink\Matching\Candidate;
 use Arkid\CatalogueLink\Matching\Suggester;
 use Arkid\CatalogueLink\Matching\Suggestion;
@@ -28,6 +29,11 @@ use Arkid\CatalogueLink\Matching\Suggestion;
 defined( 'ABSPATH' ) || exit;
 
 class AccountData {
+
+	/** What can fail separately: `failure()` says which. */
+	public const SOURCE_EMBEDS  = 'embeds';
+	public const SOURCE_CATALOG = 'catalog';
+	public const SOURCE_STATS   = 'stats';
 
 	private bool $embeds_read = false;
 
@@ -44,6 +50,23 @@ class AccountData {
 	private ?array $catalog = null;
 
 	private ?string $error = null;
+
+	private bool $key_rejected = false;
+
+	/**
+	 * What went wrong with each source, for the screens that say so per source.
+	 *
+	 * @var array<string, \Throwable>
+	 */
+	private array $failures = array();
+
+	/**
+	 * The traffic of each period that was asked for, by days; a period ARkid could
+	 * not answer for is kept as null, so that it is not asked for twice.
+	 *
+	 * @var array<int, StatsDto|null>
+	 */
+	private array $stats = array();
 
 	private ?Suggester $suggester = null;
 
@@ -83,7 +106,7 @@ class AccountData {
 					$this->embeds = $client->list_embeds();
 				} catch ( \Throwable $e ) {
 					// Whatever goes wrong while asking must not take the Products list down.
-					$this->error = self::explain( $e );
+					$this->fail( self::SOURCE_EMBEDS, $e );
 				}
 			}
 		}
@@ -115,7 +138,7 @@ class AccountData {
 				try {
 					$this->catalog = $client->list_products();
 				} catch ( \Throwable $e ) {
-					$this->error = self::explain( $e );
+					$this->fail( self::SOURCE_CATALOG, $e );
 				}
 			}
 		}
@@ -131,10 +154,56 @@ class AccountData {
 	}
 
 	/**
+	 * The traffic of the account over the last `$days` days (7, 30 or 90), or null
+	 * when ARkid could not say, or when the viewers could not be read, which makes
+	 * another try pointless. Asked for once per period and request.
+	 */
+	public function stats( int $days ): ?StatsDto {
+		$days = StatsDto::normalize_period( $days );
+		if ( array_key_exists( $days, $this->stats ) ) {
+			return $this->stats[ $days ];
+		}
+
+		$this->stats[ $days ] = null;
+		if ( null === $this->embeds() ) {
+			return null;
+		}
+		$client = $this->api->create();
+		if ( null !== $client ) {
+			try {
+				$this->stats[ $days ] = $client->stats( $days );
+			} catch ( \Throwable $e ) {
+				// The traffic is a nicety: what the screen has without it still shows.
+				$this->fail( self::SOURCE_STATS, $e );
+			}
+		}
+
+		return $this->stats[ $days ];
+	}
+
+	/**
 	 * What went wrong, for a notice; null when nothing did, or when there is no key.
 	 */
 	public function error(): ?string {
 		return $this->error;
+	}
+
+	/**
+	 * What went wrong asking for one of the sources, or null when nothing did. The
+	 * screens that show each source on its own say which one failed.
+	 *
+	 * @param string $source One of the `SOURCE_*`.
+	 */
+	public function failure( string $source ): ?\Throwable {
+		return $this->failures[ $source ] ?? null;
+	}
+
+	/**
+	 * Whether ARkid said that the API key is not valid, which no other failure
+	 * says and which only the merchant can fix.
+	 */
+	public function key_rejected(): bool {
+		return $this->key_rejected;
 	}
 
 	/**
@@ -202,6 +271,12 @@ class AccountData {
 		}
 
 		return $this->suggestions[ $product_id ];
+	}
+
+	private function fail( string $source, \Throwable $failure ): void {
+		$this->failures[ $source ] = $failure;
+		$this->error               = self::explain( $failure );
+		$this->key_rejected        = $this->key_rejected || $failure instanceof AuthException;
 	}
 
 	/**

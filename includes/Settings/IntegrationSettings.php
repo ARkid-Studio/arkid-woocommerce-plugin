@@ -58,14 +58,23 @@ class IntegrationSettings extends \WC_Integration {
 		);
 	}
 
-	public function init_form_fields(): void {
-		$position_choices = array(
+	/**
+	 * Where a viewer can appear, by the value that is saved.
+	 *
+	 * @return array<string, string>
+	 */
+	public static function position_choices(): array {
+		return array(
 			Options::POSITION_FIRST_IMAGE   => __( 'First image (image gallery)', 'arkid-catalogue-link' ),
 			Options::POSITION_LAST_IMAGE    => __( 'Last image (image gallery, opens in modal)', 'arkid-catalogue-link' ),
 			Options::POSITION_ABOVE_PRODUCT => __( 'Above product', 'arkid-catalogue-link' ),
 			Options::POSITION_BELOW_PRODUCT => __( 'Below product', 'arkid-catalogue-link' ),
 			Options::POSITION_BUTTON_ONLY   => __( 'Button only (View in 3D)', 'arkid-catalogue-link' ),
 		);
+	}
+
+	public function init_form_fields(): void {
+		$position_choices = self::position_choices();
 
 		$this->form_fields = array(
 			'api_key'                  => array(

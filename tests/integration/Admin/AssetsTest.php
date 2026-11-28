@@ -207,4 +207,23 @@ final class AssetsTest extends TestCase {
 		$viewers = $this->enqueue_on( 'woocommerce_page_arkid-viewers', 'woocommerce_page_arkid-viewers' );
 		$this->assertStringNotContainsString( 'arkid-catalogue-link-link-dialog', $this->render( array( $viewers, 'print_preview_dialog' ) ) );
 	}
+
+	public function test_the_overview_gets_the_script_and_the_preview_dialog_but_not_the_link_dialog(): void {
+		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+
+		$assets = $this->enqueue_on( 'woocommerce_page_arkid-overview', 'woocommerce_page_arkid-overview' );
+
+		$this->assertTrue( wp_script_is( 'arkid-catalogue-link-admin', 'enqueued' ) );
+		$this->assertTrue( wp_style_is( 'arkid-catalogue-link-admin', 'enqueued' ) );
+		$html = $this->render( array( $assets, 'print_preview_dialog' ) );
+		$this->assertStringContainsString( '<dialog id="arkid-catalogue-link-preview"', $html, 'the busiest viewers open a preview' );
+		$this->assertStringNotContainsString( 'arkid-catalogue-link-link-dialog', $html );
+	}
+
+	public function test_the_script_has_the_words_the_trend_toggle_says(): void {
+		$i18n = $this->assets()->script_data()['i18n'];
+
+		$this->assertIsArray( $i18n );
+		$this->assertSame( 'Showing %s.', $i18n['showingSeries'] );
+	}
 }

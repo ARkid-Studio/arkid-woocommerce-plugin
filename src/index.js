@@ -8,6 +8,7 @@
  *    picker's results, and colour dots under the selected viewer.
  *  - The viewer preview dialog of the Viewers list and the product meta box.
  *  - Link, change and unlink a viewer from the Products list.
+ *  - The Overview's trend toggle and period form.
  */
 
 /**
@@ -16,6 +17,7 @@
 import './index.scss';
 import { buildColorDots } from './admin/color-dots';
 import { init as initLinkDialog } from './admin/link-dialog';
+import { init as initOverview } from './admin/overview';
 import { init as initPreviewDialog } from './admin/preview-dialog';
 import { bindBrands, initPicker } from './admin/viewer-picker';
 
@@ -225,6 +227,7 @@ function init() {
 	bindRemoveViewerButtons();
 	initPreviewDialog();
 	initLinkDialog();
+	initOverview();
 }
 
 if (document.readyState === 'loading') {

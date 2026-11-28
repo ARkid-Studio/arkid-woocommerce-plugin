@@ -150,6 +150,16 @@ class ProductStates {
 	}
 
 	/**
+	 * How many products show a viewer on their page: the ones that have a viewer
+	 * selected and do not need attention.
+	 *
+	 * @param array<int, string>|null $account_ids The ids of the viewers the account lists, null when that is not known.
+	 */
+	public function live_count( ?array $account_ids ): int {
+		return max( 0, $this->linked() - $this->attention_count( $account_ids ) );
+	}
+
+	/**
 	 * The products that need attention, by id.
 	 *
 	 * @param array<int, string>|null $account_ids The ids of the viewers the account lists, null when that is not known.

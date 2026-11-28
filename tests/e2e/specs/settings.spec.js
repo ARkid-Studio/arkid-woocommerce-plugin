@@ -160,6 +160,52 @@ test.describe('integration settings', () => {
 		await expect(page.getByText('products show a viewer.')).toBeVisible();
 	});
 
+	/**
+	 * Where viewers appear is the second of the three steps, and it is done once
+	 * the settings were saved with a position. A merchant is never asked for one
+	 * apart from the key: WooCommerce saves every field of the form, so the first
+	 * connect finishes the step. The settings that the suite seeds hold a key and
+	 * no position, which is the state of a shop before its first save.
+	 */
+	test.describe('a position that was never saved', () => {
+		const OPTION = 'woocommerce_arkid-catalogue-link_settings';
+		let before = '';
+
+		test.beforeEach(() => {
+			before = wp(['option', 'get', OPTION, '--format=json']);
+			wp([
+				'eval',
+				`$o = get_option( '${OPTION}', array() ); unset( $o['default_position'] ); update_option( '${OPTION}', $o );`,
+			]);
+		});
+
+		test.afterEach(() => {
+			wp(['option', 'update', OPTION, before, '--format=json']);
+		});
+
+		test('saving the key alone finishes the step of choosing it', async ({
+			page,
+		}) => {
+			await page.goto(SETTINGS_URL);
+
+			const step = page.locator('li.arkid-catalogue-link__step', {
+				hasText: 'Choose where viewers appear',
+			});
+			const badge = step.locator('.arkid-catalogue-link__badge');
+			await expect(badge).toHaveText('To do');
+			expect(getSetting('default_position')).toBeUndefined();
+
+			await saveKey(page, 'e2e-key');
+			await expect(
+				page.locator('.updated, .notice-success')
+			).toBeVisible();
+
+			await expect(badge).toHaveText('Done');
+			// The form's own default, which applied until then.
+			expect(getSetting('default_position')).toBe('below_product');
+		});
+	});
+
 	test.describe('a key that is removed and put back', () => {
 		test.afterEach(() => {
 			// Whatever the test did, the other specs need the key they were seeded with.

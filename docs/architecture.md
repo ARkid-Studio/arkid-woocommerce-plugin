@@ -370,7 +370,13 @@ place.
 - **The three steps** (`Admin\SetupSteps`) are local and static: connected, where
   viewers appear (done once the settings were saved with a position, since the
   default applies until then), and how many products show a viewer. They show on
-  the Overview until all are done, and always on the settings tab.
+  the Overview until all are done, and always on the settings tab. The second
+  step needs no choice of its own: WooCommerce saves every field of the
+  integration form, so saving the key saves the position with it (the form's
+  default, unless it was changed), and the step is done at the first connect
+  (`settings.spec.js` checks this in a browser). Only a key that reached the
+  option another way, such as WP-CLI, leaves it open, which is true: nothing was
+  saved, and one "Save changes" closes it.
 - **The key notice.** `Admin\ApiStatus` is the one place that says the key is
   missing (`MISSING`, a first step), rejected (`REJECTED`) or that ARkid could not
   be reached (`UNREACHABLE`, with ARkid's reason, and not blamed on the key).

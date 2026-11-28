@@ -12,7 +12,10 @@ on the product display page.
   API key (with a reveal toggle), default viewer position, button text, and an
   optional WP Consent API gate.
 - **Per-product viewer picker** on the product edit screen, fed live from the
-  API — you always see the current catalogue, never a cached copy.
+  API — you always see the current catalogue, never a cached copy. Results show
+  the thumbnail, number, brand, type and colours; the viewers whose names match
+  the product come first under a "Suggested" badge; a brand dropdown narrows
+  the list. The editor block's picker has a search from six viewers on.
 - **Five viewer positions** — first image, last image (opens a modal), above
   product, below product, or a standalone "View in 3D" button. A per-product
   override beats the site default.
@@ -32,11 +35,17 @@ on the product display page.
   viewer, Without viewer, Match available, Needs attention) and dropdown filters
   for the state and for one viewer. Names are compared on the server and never
   sent to ARkid.
+- **Link, change and unlink from the Products list**: row actions open a dialog
+  with the picker (started on the viewer the product's name matches) or take the
+  viewer off at once, with an Undo notice. Everything goes through
+  `Links\LinkService` and POSTs to the plugin's REST routes; who may do it is
+  one filter, `arkid_catalogue_link_write_capability`.
 - **No API calls on product pages.** Each product stores its own viewer link,
   so the storefront keeps working if ARkid is unreachable; a daily Action
   Scheduler job keeps those links current.
 - **The API key stays on the server.** The picker and the editor block go
-  through the plugin's own REST endpoints, restricted to store managers.
+  through the plugin's own REST endpoints, restricted to store managers (and,
+  for writes, to `arkid_catalogue_link_write_capability`).
 - **WP Consent API integration** (optional): the viewer loads only once the
   visitor grants `marketing` consent.
 
@@ -89,17 +98,17 @@ includes/                  PHP, PSR-4 → Arkid\CatalogueLink\
   Plugin.php               bootstrap
   PostMeta.php             per-product meta: registration, sanitisers, snapshot writes, link status
   Api/                     HTTP client (read and write), DTOs, input rules, exceptions
-  Links/                   state of a product's link (none, linked, not synced, missing), live lookup, which products show which viewer, the counts and the bounded scan behind the Products list
+  Links/                   the one writer of a product's link (LinkService), the state of a link (none, linked, not synced, missing), live lookup, which products show which viewer, the counts and the bounded scan behind the Products list
   Matching/                the port of the Shopify matcher: names, accents, candidates, classification, viewer ids
   Settings/                WooCommerce integration tab + typed options
-  Admin/                   meta box, viewer list and its page, Products list column, views and filters, colour dots, preview dialog, notices, assets
+  Admin/                   meta box, viewer list and its page, Products list column, views, filters and row actions, colour dots, preview and link dialogs, notices, assets
   Frontend/                renderer, iframe builder, modal, consent, gallery injectors
   Blocks/                  server-rendered embed block
   Cron/                    Action Scheduler refresh
   Migrations/              schema-version upgrades
-  Rest/                    /arkid-catalogue-link/v1/embeds proxy
-  Support/                 multibyte-safe text helpers (viewer search, name ordering), API timestamps, https check
-src/admin/                 colour dots and the preview dialog of wp-admin
+  Rest/                    /arkid-catalogue-link/v1: viewers, brands, link and unlink a product
+  Support/                 the write capability, multibyte-safe text helpers (viewer search, name ordering), API timestamps, https check
+src/admin/                 the viewer picker, the Products list's link dialog and notices, colour dots and the preview dialog of wp-admin
 src/shared/                the viewer address check, used by the storefront and wp-admin
 src/                       JS / SCSS sources (built with @wordpress/scripts into build/)
 languages/                 .pot and .po sources

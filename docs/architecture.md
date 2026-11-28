@@ -10,8 +10,10 @@ looks odd — most of the oddities are load-bearing.
 wp-admin                                     storefront
 ────────                                     ──────────
 product edit screen ──REST──▶ /arkid-catalogue-link/v1/embeds ──▶ ARkid API
-        │                     (manage_woocommerce only; the API key never
-        │                      leaves the server)
+Products list actions ─REST──▶ …/products/{id}/link | unlink   (no API call to
+        │                     unlink; one GET of the viewer to link)
+        │                     (manage_woocommerce, writes also the filterable
+        │                      write capability; the API key never leaves the server)
         ▼ save_post_product
 post meta snapshot  ─────────────────────────▶ Renderer / gallery injectors
   _arkid_embed_id                                (zero API calls per page view)
@@ -88,6 +90,110 @@ read the account's viewers, a link to a viewer the account does not list
   leaves everything as it is.
 - No migration: a link that was already deleted upstream before this status
   existed reads as `NotSynced` until the next daily refresh finds the 404.
+
+## Linking a viewer
+
+Three places link, change or unlink a product's viewer: the meta box on the
+product edit screen (it posts with the product form), the row actions of the
+Products list, and any script that calls the REST routes. They share one writer.
+
+- **One writer.** `Links\LinkService::link()` and `unlink()` are the only code
+  that writes `_arkid_embed_id`, the snapshot and the status. `link()` asks ARkid
+  once for the viewer (`Links\EmbedLookup`) and then does what
+  [the link states](#link-states) describe: store the viewer whole; on a 404 keep
+  the choice, drop the snapshot, set `missing` and queue a retry; when ARkid cannot
+  be asked keep the choice without a snapshot (a snapshot of another viewer must
+  never sit under a new id) and queue a retry. `unlink()` removes the link and
+  **keeps the position override**, which is the merchant's own setting. Both
+  answer with a `LinkResult`: what the product has now and what it had before,
+  which is all an undo needs. A position of `null` means "leave it", `''` "the site
+  default".
+- **Who may write.** `Support\Capabilities::write()` is `manage_woocommerce`
+  unless the `arkid_catalogue_link_write_capability` filter says otherwise, and a
+  filter that answers something that is no capability locks writing for everyone
+  (`do_not_allow`) rather than opening it. Every write also needs `edit_post` on
+  the product.
+
+  | Action | Needs |
+  | --- | --- |
+  | See the ARkid parts of the Products list, preview a viewer | `manage_woocommerce` |
+  | Read the viewers, brands and one viewer (the picker) | `manage_woocommerce`, or the write capability |
+  | Link, change, unlink, set the position (meta box, Products list, REST) | the write capability and `edit_post` on that product |
+
+  Someone who may edit the product but not write sees the meta box read-only, and
+  `MetaBox::save()` returns before it reads the form, so a forged form changes
+  nothing. A loosened filter does not show the Products list's column to people
+  without `manage_woocommerce`; it is meant for tightening.
+- **REST routes** (`Rest\Controller`, namespace `arkid-catalogue-link/v1`; the
+  browser sends the `wp_rest` nonce, and WordPress treats a request without it as
+  anonymous, which these routes answer with 401). Arguments are validated
+  (`validate_callback`), not only sanitised.
+
+  | Route | Does |
+  | --- | --- |
+  | `GET embeds` `?search=` `&brand=` `&type=` `&for_product=<id>` | The viewers, filtered; with a product the viewers whose names match it come first and carry `suggested: true`. Matched among all the account's viewers, so a filter changes what is listed and not what is suggested. |
+  | `GET brands` | The account's brands, once each, in reading order, for the brand filter. A route of its own, not `embeds/brands`, which is a viewer called "brands". |
+  | `GET embeds/{id}` | One viewer. |
+  | `POST products/{id}/link` `embed_id`, `position?` | Link; answers 200 with the state, `previous`, and the product's cell. |
+  | `POST products/{id}/unlink` `position?` | Unlink; needs no API key and asks ARkid nothing. |
+
+  A viewer that ARkid says is gone, or cannot be asked about, is still linked,
+  with `state` `missing` or `not_synced`, exactly as a save of the product would
+  leave it, and the notice says so. A viewer picked from a list that was read a
+  moment ago is deleted in that time only very rarely, and an undo has to be able
+  to put back a link that was broken already.
+- **The row actions** (`Admin\ProductListActions`) are one `post_row_actions` item
+  with two `<button type="button">`s: "Link viewer"/"Change viewer" and "Unlink
+  viewer". They are not links, so nothing a prefetch or a forged `<img>` could
+  follow changes anything, and `href`s with a nonce would be exactly that. "Unlink
+  viewer" is inside a `<span hidden>` that carries its own separator, so the
+  script shows it after a link without touching WordPress's separators between
+  actions. With no API key only "Unlink viewer" is offered.
+- **The answer carries the cell.** After a write the list shows the change in place
+  (`src/admin/link-dialog.js`, `updateRow()`): the ARkid cell, the buttons' text
+  and `aria-label`s, the unlink action. The cell is HTML built on the server with
+  every value escaped (`ProductListColumns::cell( $id, $embed, false )`), put in
+  the row the way core's Quick Edit puts the row it gets. It is built **without
+  asking ARkid again**: the viewer just linked is known, and a product without one
+  shows a dash and not a suggestion, which comes back when the page is loaded.
+- **Undo.** A notice (`list-notice.js`: after `.wp-header-end`, announced with
+  `wp.a11y.speak`, one at a time) offers "Undo" after an unlink of a viewer and after
+  a link that replaced something else. It is the `previous` of the answer sent back
+  to `link` (or to `unlink`, when there was no viewer), so it restores the position
+  too, and it asks ARkid again for the viewer like any link.
+- **The dialog** (`Admin\LinkDialog`, `src/admin/link-dialog.js`) is one `<dialog>`
+  for the screen, opened with `showModal()` (focus trap, Escape). It starts on the
+  viewer the product has, or on the one its name matches (`data-suggested-id` of
+  the button, from `AccountData::suggestion()`, which the column shares so a name is
+  matched once). The confirm button is off until the choice differs from what the
+  product has. Nothing closes it while a request is out, and focus returns to the
+  row action. Two things about the picker inside it are easy to get wrong:
+  - **A modal dialog is in the browser's top layer.** selectWoo appends its
+    dropdown to `<body>`, which then opens *under* the dialog, so the picker is
+    given `dropdownParent: dialog` (`e2e`: "picks a viewer from the dropdown inside
+    the dialog" fails without it, because Playwright will not click what another
+    element covers).
+  - **selectWoo works out `top` from the page, not from the parent.** Its
+    `_positionDropdown` subtracts the parent's offset for `left` only, so in a
+    dialog in the middle of the screen the dropdown opens far below its field.
+    `alignDropdown()` measures the dropdown after selectWoo has placed it and moves
+    it under (or, upwards, over) its field, so it is right whether or not a later
+    selectWoo fixes `top` itself.
+- **The picker** (`src/admin/viewer-picker.js`, used by the meta box and the dialog)
+  builds a result with the DOM only, since every string is ARkid's: thumbnail
+  (https only), `#row brand product`, a detail line, type, a "Suggested" badge in
+  words, colour dots. The brand dropdown is filled from `GET brands` when the page
+  (or the dialog) is opened, and stays hidden for fewer than two brands. It costs
+  one more list request when a product is opened; the picker's selected viewer is
+  shown whatever the filter says, because it is the `<option>` of the select and
+  not a result. The block's picker has a search from six viewers on that asks the
+  same `embeds` route, so the rules (every word, across fields, accents and case
+  do not matter) are the one the meta box has.
+- **What is not built.** Suggestions in the picker are the viewers whose names match
+  the product; Shopify adds the other viewers of the catalogue product that name
+  matches, which needs the catalogue (`GET product`) on every keystroke's request
+  and in practice finds the same viewers, since a viewer carries its product's
+  names. No bulk "Unlink viewer": Shopify has none.
 
 ## The viewers screen
 
@@ -191,7 +297,9 @@ the viewers screen does): a column, four views and two dropdowns.
   viewer shows, when a viewer of the account or a catalogue product matches its
   name, a "Match available" badge and a dashed "Suggested viewer: ..." chip that
   links to the product's edit screen, where the viewer is chosen; otherwise a
-  dash. Nothing is ever linked because a name matches.
+  dash. Nothing is ever linked because a name matches: the row actions
+  ([Linking a viewer](#linking-a-viewer)) start the dialog on the match, and the
+  person confirms.
 - **The views** (`Admin\ProductListViews`, after the status views) are With
   viewer, Without viewer, Match available and Needs attention, each with its count
   (`?arkid=with|without|match|attention`), and **two dropdowns** beside the

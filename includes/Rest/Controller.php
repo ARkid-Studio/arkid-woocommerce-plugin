@@ -334,7 +334,10 @@ class Controller {
 	}
 
 	/**
-	 * The position of each viewer that matches the product's name, by key.
+	 * The position of each viewer suggested for the product, by key: first the
+	 * ones whose names match it, closest first, then the other viewers of the
+	 * catalogue product that the viewer it has is made from (the viewer itself
+	 * among them), in the account's order. Those come from the viewer list alone.
 	 *
 	 * @param array<int, EmbedDto> $embeds Every viewer of the account.
 	 *
@@ -345,6 +348,13 @@ class Controller {
 		$rank      = array();
 		foreach ( $suggester->ranked_embeds( ProductScan::title( $product->post_title ), ProductScan::brand_of( $product->ID ) ) as $position => $candidate ) {
 			$rank[ ProductLinks::key( $candidate->id ) ] = $position;
+		}
+
+		foreach ( EmbedSearch::of_same_product( $embeds, PostMeta::embed_id( $product->ID ) ) as $sibling ) {
+			$key = ProductLinks::key( $sibling->embed_id );
+			if ( ! isset( $rank[ $key ] ) ) {
+				$rank[ $key ] = count( $rank );
+			}
 		}
 
 		return $rank;

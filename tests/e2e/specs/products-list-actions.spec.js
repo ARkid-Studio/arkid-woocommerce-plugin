@@ -299,6 +299,36 @@ test.describe('Link, change and unlink a viewer from the Products list', () => {
 		await expect(options.nth(1)).toContainText('ARkid');
 	});
 
+	/**
+	 * A product that has a viewer is offered the other viewers of that viewer's
+	 * catalogue product, whatever the shop calls it. Viewers 1 and 3 are made
+	 * from one catalogue product (the stub gives an even viewer a product of its
+	 * own); the lamp's name matches none of them.
+	 */
+	test("suggests the other viewers of the linked viewer's catalogue product", async ({
+		page,
+	}) => {
+		await page.goto(PRODUCTS);
+
+		const row = rowOf(page, 'E2E Linked Lamp');
+		await hover(row);
+		await row
+			.getByRole('button', { name: 'Change viewer of “E2E Linked Lamp”' })
+			.click();
+
+		const dialog = page.locator(DIALOG);
+		await dialog.locator('.select2-selection').click();
+
+		const options = dialog.locator('.select2-results__option');
+		await expect(options).toHaveCount(3);
+		await expect(options.nth(0)).toContainText('#1 ARkid E2E Viewer');
+		await expect(options.nth(0)).toContainText('Suggested');
+		await expect(options.nth(1)).toContainText('#3 ARkid E2E Viewer 3');
+		await expect(options.nth(1)).toContainText('Suggested');
+		await expect(options.nth(2)).toContainText('#2 Acme E2E Viewer 2');
+		await expect(options.nth(2)).not.toContainText('Suggested');
+	});
+
 	test('the first Escape closes the dropdown, the second the dialog, and focus goes back', async ({
 		page,
 	}) => {

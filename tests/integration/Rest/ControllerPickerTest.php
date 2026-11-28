@@ -10,6 +10,7 @@ declare( strict_types = 1 );
 
 namespace Arkid\CatalogueLink\Tests\Integration\Rest;
 
+use Arkid\CatalogueLink\PostMeta;
 use Arkid\CatalogueLink\Settings\Options;
 use Arkid\CatalogueLink\Tests\Integration\TestCase;
 
@@ -48,7 +49,7 @@ final class ControllerPickerTest extends TestCase {
 	}
 
 	/**
-	 * @param array<int, array{0: string, 1: string, 2: string}> $rows brand, product, type.
+	 * @param array<int, array{0: string, 1: string, 2: string, 3?: string}> $rows brand, product, type, and the id of the catalogue product the viewer is made from, if the test cares.
 	 */
 	private function stub_list( array $rows ): void {
 		$data = array();
@@ -58,6 +59,7 @@ final class ControllerPickerTest extends TestCase {
 			$payload['brand_name']   = $row[0];
 			$payload['product_name'] = $row[1];
 			$payload['type']         = $row[2];
+			$payload['product_id']   = $row[3] ?? '';
 			$data[]                  = $payload;
 		}
 
@@ -233,6 +235,102 @@ final class ControllerPickerTest extends TestCase {
 		wp_set_object_terms( $id, array( 'Felix' ), 'product_brand' );
 
 		$this->assertContains( 3, $this->suggested( array( 'for_product' => $id ) ) );
+	}
+
+	/**
+	 * Viewers of one catalogue product, such as a product page and an experience
+	 * of the same chair, carry the same names, so a product that matches one of
+	 * them by name matches the other. They are suggested together without a name
+	 * match only for a product that already has a viewer: its other viewers of
+	 * that catalogue product are suggested, whatever the shop calls the product.
+	 */
+	private function stub_twin_list(): void {
+		$this->stub_list(
+			array(
+				array( 'Felix', 'Highchair', 'pdp', 'prod-chair' ),
+				array( 'Müller Möbel', 'Straßenlampe', 'pdp', 'prod-lamp' ),
+				array( 'Felix', 'Learning Tower', 'exp', 'prod-tower' ),
+				array( 'Felix', 'Learning Tower Natural', 'pdp', 'prod-tower-natural' ),
+				array( 'Ørsted Design', 'Sofa', 'asm', 'prod-sofa' ),
+				array( '', 'Unbranded', 'pdp', '' ),
+				array( 'Felix', 'Learning Tower', 'pdp', 'PROD-TOWER' ),
+			)
+		);
+	}
+
+	private function product_with_viewer( string $title, string $embed_id ): int {
+		$id = $this->product( $title );
+		update_post_meta( $id, PostMeta::KEY_EMBED_ID, $embed_id );
+
+		return $id;
+	}
+
+	public function test_the_other_viewers_of_the_linked_viewers_product_are_suggested_too(): void {
+		$this->stub_twin_list();
+		$id = $this->product_with_viewer( 'Garden Hose', 'embed-3' );
+
+		$this->assertSame( array( 3, 7, 1, 2, 4, 5, 6 ), $this->rows( array( 'for_product' => $id ) ) );
+		$this->assertSame( array( 3, 7 ), $this->suggested( array( 'for_product' => $id ) ), 'The viewer the product has, and its twin of the other type.' );
+	}
+
+	public function test_a_name_match_comes_before_the_viewers_of_the_linked_product(): void {
+		$this->stub_twin_list();
+		$id = $this->product_with_viewer( 'Felix Highchair', 'embed-3' );
+
+		$this->assertSame( array( 1, 3, 7, 2, 4, 5, 6 ), $this->rows( array( 'for_product' => $id ) ) );
+		$this->assertSame( array( 1, 3, 7 ), $this->suggested( array( 'for_product' => $id ) ) );
+	}
+
+	public function test_a_viewer_that_matches_by_name_and_by_product_is_suggested_once(): void {
+		$this->stub_twin_list();
+		$id = $this->product_with_viewer( 'Felix Learning Tower', 'embed-7' );
+
+		$rows = $this->rows( array( 'for_product' => $id ) );
+
+		$this->assertSame( array( 1, 2, 3, 4, 5, 6, 7 ), $this->sorted( $rows ), 'Every viewer is listed once.' );
+		$this->assertSame( array( 3, 4, 7 ), $this->sorted( $this->suggested( array( 'for_product' => $id ) ) ) );
+		$this->assertSame( array( 3, 4, 7 ), $this->sorted( array_slice( $rows, 0, 3 ) ), 'The suggested ones come first.' );
+	}
+
+	/**
+	 * @param array<int, int> $numbers
+	 *
+	 * @return array<int, int>
+	 */
+	private function sorted( array $numbers ): array {
+		sort( $numbers );
+
+		return $numbers;
+	}
+
+	public function test_a_filter_does_not_change_which_viewers_of_the_linked_product_are_suggested(): void {
+		$this->stub_twin_list();
+		$id = $this->product_with_viewer( 'Garden Hose', 'embed-3' );
+
+		$this->assertSame( array( 3, 7, 1, 4 ), $this->rows( array( 'for_product' => $id, 'brand' => 'Felix' ) ) );
+		$this->assertSame( array( 3, 7 ), $this->suggested( array( 'for_product' => $id, 'brand' => 'Felix' ) ) );
+		$this->assertSame( array( 7, 4 ), $this->rows( array( 'for_product' => $id, 'type' => 'pdp', 'search' => 'tower' ) ) );
+		$this->assertSame( array( 7 ), $this->suggested( array( 'for_product' => $id, 'type' => 'pdp', 'search' => 'tower' ) ) );
+	}
+
+	public function test_a_linked_viewer_that_is_gone_or_has_no_product_suggests_nothing_more(): void {
+		$this->stub_twin_list();
+
+		$gone = $this->product_with_viewer( 'Garden Hose', 'embed-deleted' );
+		$this->assertSame( array(), $this->suggested( array( 'for_product' => $gone ) ) );
+
+		$bare = $this->product_with_viewer( 'Garden Hose', 'embed-6' );
+		$this->assertSame( array(), $this->suggested( array( 'for_product' => $bare ) ), 'A viewer without a product id has no twins; another viewer without one is not one.' );
+
+		$none = $this->product( 'Garden Hose' );
+		$this->assertSame( array(), $this->suggested( array( 'for_product' => $none ) ) );
+	}
+
+	public function test_the_viewer_ids_of_the_link_are_compared_without_regard_to_case(): void {
+		$this->stub_twin_list();
+		$id = $this->product_with_viewer( 'Garden Hose', 'EMBED-3' );
+
+		$this->assertSame( array( 3, 7 ), $this->suggested( array( 'for_product' => $id ) ) );
 	}
 
 	public function test_a_product_that_does_not_exist_is_refused(): void {

@@ -191,4 +191,59 @@ final class EmbedSearchTest extends TestCase {
 		$this->assertSame( array(), EmbedSearch::brands( array( $this->embed( 1, '', 'No brand' ), $this->embed( 2, '  ', 'Blank' ) ) ) );
 		$this->assertSame( array(), EmbedSearch::brands( array() ) );
 	}
+
+	/**
+	 * @param array<string, string> $fields Overrides of the payload.
+	 */
+	private function viewer( int $row, string $embed_id, string $product_id, array $fields = array() ): EmbedDto {
+		return EmbedDto::from_array(
+			array_merge(
+				array(
+					'embed_id'     => $embed_id,
+					'row_number'   => $row,
+					'brand_name'   => 'Felix',
+					'product_name' => 'Tower ' . $product_id,
+					'product_id'   => $product_id,
+				),
+				$fields
+			)
+		);
+	}
+
+	/**
+	 * @return array<int, EmbedDto>
+	 */
+	private function viewers_of_products(): array {
+		return array(
+			$this->viewer( 1, 'aaa', 'prod-1' ),
+			$this->viewer( 2, 'bbb', 'prod-2' ),
+			$this->viewer( 3, 'ccc', 'prod-1' ),
+			$this->viewer( 4, 'ddd', '' ),
+			$this->viewer( 5, 'eee', 'PROD-1' ),
+		);
+	}
+
+	public function test_the_viewers_of_one_catalogue_product_are_found_from_one_of_them(): void {
+		$embeds = $this->viewers_of_products();
+
+		$this->assertSame( array( 1, 3, 5 ), $this->rows( EmbedSearch::of_same_product( $embeds, 'aaa' ) ), 'The viewer itself is among them, in the list\'s order, whichever it is asked from.' );
+		$this->assertSame( array( 1, 3, 5 ), $this->rows( EmbedSearch::of_same_product( $embeds, 'ccc' ) ) );
+		$this->assertSame( array( 2 ), $this->rows( EmbedSearch::of_same_product( $embeds, 'bbb' ) ) );
+	}
+
+	public function test_a_viewer_id_and_a_product_id_are_compared_without_regard_to_case(): void {
+		$embeds = $this->viewers_of_products();
+
+		$this->assertSame( array( 1, 3, 5 ), $this->rows( EmbedSearch::of_same_product( $embeds, 'AAA' ) ) );
+		$this->assertSame( array( 1, 3, 5 ), $this->rows( EmbedSearch::of_same_product( $embeds, 'EEE' ) ), 'PROD-1 is prod-1.' );
+	}
+
+	public function test_a_viewer_that_is_not_listed_or_has_no_product_has_no_such_viewers(): void {
+		$embeds = $this->viewers_of_products();
+
+		$this->assertSame( array(), EmbedSearch::of_same_product( $embeds, 'zzz' ) );
+		$this->assertSame( array(), EmbedSearch::of_same_product( $embeds, '' ) );
+		$this->assertSame( array(), EmbedSearch::of_same_product( $embeds, 'ddd' ), 'No product id is not a product the other viewers without one share.' );
+		$this->assertSame( array(), EmbedSearch::of_same_product( array(), 'aaa' ) );
+	}
 }

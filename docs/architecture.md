@@ -131,7 +131,7 @@ Products list, and any script that calls the REST routes. They share one writer.
 
   | Route | Does |
   | --- | --- |
-  | `GET embeds` `?search=` `&brand=` `&type=` `&for_product=<id>` | The viewers, filtered; with a product the viewers whose names match it come first and carry `suggested: true`. Matched among all the account's viewers, so a filter changes what is listed and not what is suggested. |
+  | `GET embeds` `?search=` `&brand=` `&type=` `&for_product=<id>` | The viewers, filtered; with a product the viewers whose names match it come first and carry `suggested: true`, closest first, followed by the other viewers made from the catalogue product of the viewer the product has (that viewer among them), in the account's order. Matched among all the account's viewers, so a filter changes what is listed and not what is suggested. |
   | `GET brands` | The account's brands, once each, in reading order, for the brand filter. A route of its own, not `embeds/brands`, which is a viewer called "brands". |
   | `GET embeds/{id}` | One viewer. |
   | `POST products/{id}/link` `embed_id`, `position?` | Link; answers 200 with the state, `previous`, and the product's cell. |
@@ -189,11 +189,23 @@ Products list, and any script that calls the REST routes. They share one writer.
   not a result. The block's picker has a search from six viewers on that asks the
   same `embeds` route, so the rules (every word, across fields, accents and case
   do not matter) are the one the meta box has.
-- **What is not built.** Suggestions in the picker are the viewers whose names match
-  the product; Shopify adds the other viewers of the catalogue product that name
-  matches, which needs the catalogue (`GET product`) on every keystroke's request
-  and in practice finds the same viewers, since a viewer carries its product's
-  names. No bulk "Unlink viewer": Shopify has none.
+- **What is suggested.** The viewers whose names match the product (the rules of
+  the matcher, closest first), then the other viewers of the catalogue product
+  that the viewer the product has is made from, the viewer itself among them
+  (`Support\EmbedSearch::of_same_product()`, `Rest\Controller::rank()`). Shopify
+  does the same (`AddEmbedModal`: `byName`, then `ofProduct`). It needs only the
+  viewer list, which says each viewer's `product_id`, so it costs no request for
+  the catalogue and applies to a product that has a viewer, whatever it is called.
+  For a product *without* a viewer Shopify takes the catalogue product its name
+  matches and adds that product's viewers. That is left out because it adds
+  nothing, there as here: ARkid's API gives a viewer the `brand_name` and
+  `product_name` of the very catalogue product it is made from, so the viewers of
+  the product that matched have the same names, score the same and are name
+  matches already.
+- **What is not built.** A bulk "Unlink viewer" on the Products list. Shopify has
+  none: its Products table has row actions only (the word "bulk" appears in its
+  merchant documentation, not in its code). In WordPress it would be a bulk action
+  (`bulk_actions-edit-product`).
 
 ## The viewers screen
 

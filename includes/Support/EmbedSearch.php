@@ -104,6 +104,46 @@ final class EmbedSearch {
 	}
 
 	/**
+	 * The viewers made from the same catalogue product as one viewer of the list,
+	 * that viewer among them, in the order of the list.
+	 *
+	 * An account can have several viewers of one product (other colours, an
+	 * experience next to a product page). They carry the same `product_id`, and
+	 * the list says it, so this needs no request for ARkid's catalogue. The id is
+	 * compared without regard to case, as viewer ids are. A viewer that is not in
+	 * the list, or has no product id, has no such viewers.
+	 *
+	 * @param array<int, EmbedDto> $embeds   The account's viewers.
+	 * @param string               $embed_id The viewer whose product is wanted.
+	 *
+	 * @return array<int, EmbedDto>
+	 */
+	public static function of_same_product( array $embeds, string $embed_id ): array {
+		$wanted = strtolower( $embed_id );
+		if ( '' === $wanted ) {
+			return array();
+		}
+
+		$product_id = '';
+		foreach ( $embeds as $embed ) {
+			if ( strtolower( $embed->embed_id ) === $wanted ) {
+				$product_id = strtolower( $embed->product_id );
+				break;
+			}
+		}
+		if ( '' === $product_id ) {
+			return array();
+		}
+
+		return array_values(
+			array_filter(
+				$embeds,
+				static fn( EmbedDto $embed ): bool => strtolower( $embed->product_id ) === $product_id
+			)
+		);
+	}
+
+	/**
 	 * The brands of the embeds, each once, in the order a person reads them.
 	 * Two spellings that differ only in case, accents or spacing are one brand;
 	 * the first one found is the one shown.

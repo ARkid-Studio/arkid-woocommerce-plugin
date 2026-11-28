@@ -14,8 +14,8 @@ on the product display page.
 - **Per-product viewer picker** on the product edit screen, fed live from the
   API — you always see the current catalogue, never a cached copy. Results show
   the thumbnail, number, brand, type and colours; the viewers whose names match
-  the product come first under a "Suggested" badge; a brand dropdown narrows
-  the list. The editor block's picker has a search from six viewers on.
+  the product, and the other viewers of the one it has, come first under a
+  "Suggested" badge; a brand dropdown narrows the list. The editor block's picker has a search from six viewers on.
 - **Five viewer positions** — first image, last image (opens a modal), above
   product, below product, or a standalone "View in 3D" button. A per-product
   override beats the site default.

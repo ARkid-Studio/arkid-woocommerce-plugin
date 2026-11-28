@@ -145,6 +145,9 @@ add_filter(
 					$row = $embed( 1 === $i ? 'e2e-viewer' : 'e2e-viewer-' . $i );
 					if ( $i > 1 ) {
 						$row['row_number']   = $i;
+						// Odd viewers are made from one catalogue product, like a product
+						// page and its twin; each even one has a product of its own.
+						$row['product_id']   = 0 === $i % 2 ? sprintf( '761023ba-4d2e-11f1-fc62-%012x', $i ) : $row['product_id'];
 						$row['product_name'] = 'E2E Viewer ' . $i;
 						$row['brand_name']   = 0 === $i % 2 ? 'Acme' : 'ARkid';
 						$row['type']         = 0 === $i % 2 ? 'exp' : 'pdp';

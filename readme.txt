@@ -26,7 +26,7 @@ ARkid Catalogue Link puts interactive 3D and augmented-reality (AR) viewers from
 
 = What you get as a merchant =
 
-* **Pick from your live catalogue** on every product. The picker is searchable, shows each viewer's thumbnail, number, brand, type and colours, lists the viewers whose names match the product first under "Suggested", can be narrowed to one brand, and always reads the current catalogue, never a cached copy.
+* **Pick from your live catalogue** on every product. The picker is searchable, shows each viewer's thumbnail, number, brand, type and colours, lists the viewers whose names match the product, and the other viewers of the one it has, first under "Suggested", can be narrowed to one brand, and always reads the current catalogue, never a cached copy.
 * **Five positions**: first image, last image (opens in a modal), above the product, below the product, or a standalone button (labelled "See in 3D & AR" unless you change it). Set a site default and override it per product.
 * **Both product galleries**: the classic FlexSlider gallery and WooCommerce's new block-based product gallery, on classic and block themes alike.
 * **A block** for embedding any viewer on any page or post.
@@ -196,7 +196,7 @@ For the plugin, use the support forum on WordPress.org. For questions about your
 
 = Unreleased =
 * New: "Link viewer", "Change viewer" and "Unlink viewer" in the row actions of Products → All Products. A dialog with the viewer picker opens, started on the viewer the product has or, for a product without one, the viewer its name matches. Unlinking needs no confirmation and keeps the product's position override. A notice after each change is announced to screen readers and has an Undo that links what was there before.
-* New: The viewer picker shows each viewer's thumbnail, number, brand, type and colours, lists the viewers whose names match the product first under a "Suggested" badge, and has a brand filter. The picker of the ARkid block has a search from six viewers on.
+* New: The viewer picker shows each viewer's thumbnail, number, brand, type and colours, lists the viewers whose names match the product, and the other viewers of the catalogue product of the viewer it has, first under a "Suggested" badge, and has a brand filter. The picker of the ARkid block has a search from six viewers on.
 * New: The `arkid_catalogue_link_write_capability` filter (default `manage_woocommerce`) says who may link, change and unlink viewers, in the product edit screen, the Products list and the plugin's REST routes.
 * Tweak: Someone who may edit a product but not write its viewer link (without `manage_woocommerce`, or without the capability the filter chose) now sees the product's viewer read-only in the product edit screen, and saving the product leaves it as it is. Before, saving the product could change it.
 * Tweak: The product edit screen asks ARkid for the brands of your viewers when it is opened, for the picker's brand filter.

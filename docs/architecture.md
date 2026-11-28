@@ -581,6 +581,14 @@ next/previous.
 
 ## Known limitations
 
+- **The link dialog's dropdown leans on a private method of selectWoo.**
+  `alignDropdown()` (`src/admin/viewer-picker.js`) wraps `_positionDropdown` of
+  the select2 instance that WooCommerce bundles, to correct a `top` that selectWoo
+  works out from the page. It measures instead of assuming, so a selectWoo that
+  fixes `top` itself leaves the dropdown where it is, and one that has no such
+  method leaves the dropdown as selectWoo placed it (under the field of a dialog
+  only by luck). The browser spec "picks a viewer from the dropdown inside the
+  dialog" is what tells.
 - **Variation switching on the block gallery drops the viewer slide.**
   WooCommerce rebuilds `imageData` from the variation's images. This is not
   fixable from outside: WooCommerce's `isValidImageId` is

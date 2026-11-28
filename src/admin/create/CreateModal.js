@@ -242,7 +242,12 @@ export function CreateModal({
 		api.getViewer(id).then(
 			(embed) => {
 				if (!cancelled) {
-					setKept({ id, label: viewerName(embed) || id, embed });
+					setKept({
+						id,
+						label: viewerName(embed) || id,
+						name: viewerName(embed) || id,
+						embed,
+					});
 					setPhase('unlinked');
 				}
 			},
@@ -257,7 +262,7 @@ export function CreateModal({
 					return;
 				}
 				// ARkid could not say. The viewer may well be there: offer to link it.
-				setKept({ id, label: id, embed: null });
+				setKept({ id, label: id, name: id, embed: null });
 				setPhase('unlinked');
 			}
 		);
@@ -514,11 +519,14 @@ export function CreateModal({
 			}
 
 			const embed = answer?.embed || {};
+			const label =
+				(typeof answer?.label === 'string' && answer.label) ||
+				viewerName(embed);
 			const viewer = {
 				id: String(embed.embed_id || ''),
-				label:
-					(typeof answer?.label === 'string' && answer.label) ||
-					viewerName(embed),
+				// How the picker names it; a sentence says "Brand Model".
+				label,
+				name: viewerName(embed) || label,
 				embed,
 			};
 			setMade(viewer);
@@ -596,7 +604,7 @@ export function CreateModal({
 						)}
 				</Notice>
 				<p className="arkid-catalogue-link__create-viewer-name">
-					<strong>{kept.label}</strong>
+					<strong>{kept.name}</strong>
 				</p>
 				{mode === 'metabox' ? (
 					<p className="description">
@@ -647,7 +655,7 @@ export function CreateModal({
 					{sprintf(
 						/* translators: %s: the name of the viewer, brand and model */
 						__('Created the viewer “%s”.', 'arkid-catalogue-link'),
-						made?.label || ''
+						made?.name || ''
 					)}
 				</Notice>
 				<p>{whereItWent(mode)}</p>

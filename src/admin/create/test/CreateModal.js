@@ -606,7 +606,7 @@ describe('creating', () => {
 
 		expect($('h2').textContent).toBe('The viewer was created');
 		expect(container.textContent).toContain(
-			'Created the viewer “#9 Maxi-Cosi Fame”.'
+			'Created the viewer “Maxi-Cosi Fame”.'
 		);
 		expect(container.textContent).toContain(
 			'It is not linked to a product yet.'
@@ -759,7 +759,7 @@ describe('a viewer for a product of the Products list', () => {
 		expect(container.textContent).toContain(
 			'The viewer exists, but it could not be linked to “Fame stroller”: The session ran out.'
 		);
-		expect(container.textContent).toContain('#9 Maxi-Cosi Fame');
+		expect(container.textContent).toContain('Maxi-Cosi Fame');
 		expect(recallCreated(12)).toBe('new-viewer');
 
 		fail = false;

@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-28T15:07:43+00:00\n"
+"POT-Creation-Date: 2026-11-28T16:22:28+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: arkid-catalogue-link\n"
@@ -18,8 +18,8 @@ msgstr ""
 #: arkid-catalogue-link.php
 #: includes/Admin/MetaBox.php:53
 #: includes/Admin/Notices.php:42
-#: includes/Admin/ProductListViews.php:349
-#: includes/Settings/IntegrationSettings.php:38
+#: includes/Admin/ProductListViews.php:356
+#: includes/Settings/IntegrationSettings.php:56
 #: build/blocks/embed/index.js:1
 msgid "ARkid Catalogue Link"
 msgstr ""
@@ -58,14 +58,70 @@ msgstr ""
 msgid "ARkid Catalogue Link requires %s to be installed and active."
 msgstr ""
 
+#: includes/Admin/ApiStatus.php:81
+#: includes/Admin/SetupSteps.php:61
+msgid "Connect your ARkid account"
+msgstr ""
+
+#: includes/Admin/ApiStatus.php:82
+msgid "No API key is saved yet, so ARkid cannot be asked for your viewers."
+msgstr ""
+
+#: includes/Admin/ApiStatus.php:85
+msgid "Check your API key"
+msgstr ""
+
+#: includes/Admin/ApiStatus.php:86
+#: includes/Links/AccountData.php:287
+msgid "The API key was rejected. Update it in the integration settings."
+msgstr ""
+
+#: includes/Admin/ApiStatus.php:89
+msgid "ARkid could not be reached"
+msgstr ""
+
+#: includes/Admin/ApiStatus.php:91
+msgid "ARkid did not answer. Reload the page to try again."
+msgstr ""
+
+#. translators: %s: error message
+#: includes/Admin/ApiStatus.php:94
+#: includes/Links/AccountData.php:292
+#: includes/Settings/IntegrationSettings.php:238
+#, php-format
+msgid "Could not reach the ARkid API: %s"
+msgstr ""
+
+#: includes/Admin/ApiStatus.php:142
+#: includes/Admin/SetupSteps.php:97
+msgid "Open settings"
+msgstr ""
+
+#: includes/Admin/ApiStatus.php:147
+#: includes/Admin/SetupSteps.php:102
+#: includes/Settings/IntegrationSettings.php:262
+msgid "Get your API key"
+msgstr ""
+
+#: includes/Admin/ApiStatus.php:148
+#: includes/Admin/SetupSteps.php:103
+#: includes/Admin/SetupSteps.php:145
+#: includes/Settings/IntegrationSettings.php:262
+msgid "(opens in a new tab)"
+msgstr ""
+
+#: includes/Admin/ApiStatus.php:154
+msgid "Contact ARkid support"
+msgstr ""
+
 #: includes/Admin/Assets.php:119
 #: includes/Admin/LinkDialog.php:53
-#: includes/Admin/MetaBox.php:108
+#: includes/Admin/MetaBox.php:110
 msgid "Search viewers…"
 msgstr ""
 
 #: includes/Admin/Assets.php:120
-#: includes/Settings/IntegrationSettings.php:145
+#: includes/Settings/IntegrationSettings.php:195
 msgid "Reveal"
 msgstr ""
 
@@ -177,26 +233,32 @@ msgstr ""
 msgid "The change could not be undone."
 msgstr ""
 
+#. translators: %s: what the chart shows, for example "Interactions"
+#: includes/Admin/Assets.php:158
+#, php-format
+msgid "Showing %s."
+msgstr ""
+
 #: includes/Admin/LinkDialog.php:38
 #: includes/Admin/PreviewDialog.php:43
 msgid "Close"
 msgstr ""
 
 #: includes/Admin/LinkDialog.php:43
-#: includes/Admin/MetaBox.php:94
+#: includes/Admin/MetaBox.php:96
 #: includes/Admin/ViewersListTable.php:101
 msgid "Brand"
 msgstr ""
 
 #: includes/Admin/LinkDialog.php:45
-#: includes/Admin/MetaBox.php:97
+#: includes/Admin/MetaBox.php:99
 #: includes/Admin/ViewersListTable.php:428
 msgid "All brands"
 msgstr ""
 
 #: includes/Admin/LinkDialog.php:49
-#: includes/Admin/MetaBox.php:102
-#: includes/Admin/MetaBox.php:191
+#: includes/Admin/MetaBox.php:104
+#: includes/Admin/MetaBox.php:194
 #: build/blocks/embed/index.js:1
 msgid "Viewer"
 msgstr ""
@@ -205,72 +267,72 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
-#: includes/Admin/MetaBox.php:116
-#: includes/Admin/MetaBox.php:192
+#: includes/Admin/MetaBox.php:118
+#: includes/Admin/MetaBox.php:195
 msgid "— No viewer —"
 msgstr ""
 
-#: includes/Admin/MetaBox.php:129
-#: includes/Admin/MetaBox.php:195
+#: includes/Admin/MetaBox.php:131
+#: includes/Admin/MetaBox.php:198
 #: includes/Admin/ViewersListTable.php:98
 #: includes/Admin/ViewersListTable.php:654
 msgid "Preview"
 msgstr ""
 
-#: includes/Admin/MetaBox.php:137
+#: includes/Admin/MetaBox.php:139
 msgid "Remove viewer"
 msgstr ""
 
-#: includes/Admin/MetaBox.php:156
-#: includes/Admin/MetaBox.php:203
+#: includes/Admin/MetaBox.php:158
+#: includes/Admin/MetaBox.php:206
 msgid "Position override"
 msgstr ""
 
 #. translators: %s: site default position label
-#: includes/Admin/MetaBox.php:170
+#: includes/Admin/MetaBox.php:172
 #, php-format
 msgid "Site default: %s"
 msgstr ""
 
-#: includes/Admin/MetaBox.php:206
+#: includes/Admin/MetaBox.php:209
 msgid "You can see this viewer, but you do not have permission to change it."
 msgstr ""
 
-#: includes/Admin/MetaBox.php:257
+#: includes/Admin/MetaBox.php:282
 msgid "This viewer no longer exists in your ARkid account. Pick another viewer or remove it."
 msgstr ""
 
-#: includes/Admin/MetaBox.php:260
+#: includes/Admin/MetaBox.php:285
 msgid "This viewer has not been synced from ARkid yet, so it is not shown on the product page. It will appear once the connection succeeds."
 msgstr ""
 
-#: includes/Admin/MetaBox.php:263
-msgid "ARkid could not be reached, or it did not accept the API key, so this viewer could not be checked just now. The product page keeps showing the last synced viewer."
+#: includes/Admin/MetaBox.php:288
+msgid "ARkid could not be reached, so this viewer could not be checked just now. The product page keeps showing the last synced viewer."
 msgstr ""
 
-#: includes/Admin/MetaBox.php:279
+#: includes/Admin/MetaBox.php:304
 msgid "Use site default"
 msgstr ""
 
-#: includes/Admin/MetaBox.php:280
+#: includes/Admin/MetaBox.php:305
 msgid "First image (gallery)"
 msgstr ""
 
-#: includes/Admin/MetaBox.php:281
+#: includes/Admin/MetaBox.php:306
 msgid "Last image (gallery, modal)"
 msgstr ""
 
-#: includes/Admin/MetaBox.php:282
-#: includes/Settings/IntegrationSettings.php:65
+#: includes/Admin/MetaBox.php:307
+#: includes/Settings/IntegrationSettings.php:103
 msgid "Above product"
 msgstr ""
 
-#: includes/Admin/MetaBox.php:283
-#: includes/Settings/IntegrationSettings.php:66
+#: includes/Admin/MetaBox.php:308
+#: includes/Settings/IntegrationSettings.php:104
 msgid "Below product"
 msgstr ""
 
-#: includes/Admin/MetaBox.php:284
+#: includes/Admin/MetaBox.php:309
 msgid "Button only"
 msgstr ""
 
@@ -282,6 +344,377 @@ msgstr ""
 
 #: includes/Admin/Notices.php:48
 msgid "Enter your API key"
+msgstr ""
+
+#. translators: %s: a number of minutes
+#: includes/Admin/Overview/Format.php:35
+#, php-format
+msgctxt "a duration in minutes"
+msgid "%s min"
+msgstr ""
+
+#. translators: %s: a number of seconds
+#: includes/Admin/Overview/Format.php:45
+#, php-format
+msgctxt "a duration in seconds"
+msgid "%s s"
+msgstr ""
+
+#. translators: %s: a number of days
+#: includes/Admin/Overview/Format.php:73
+#, php-format
+msgid "Last %s day"
+msgid_plural "Last %s days"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: a number of days
+#: includes/Admin/Overview/Format.php:84
+#, php-format
+msgid "vs the previous %s day"
+msgid_plural "vs the previous %s days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Admin/Overview/HealthCards.php:46
+msgid "None of your products has a 3D model in ARkid yet."
+msgstr ""
+
+#. translators: 1: how many products show a viewer, 2: how many products have or may have one
+#: includes/Admin/Overview/HealthCards.php:49
+#, php-format
+msgid "%1$s of %2$s products with a 3D model show a viewer."
+msgstr ""
+
+#. translators: %s: how many products may have a viewer, for example "12" or "2,000+"
+#: includes/Admin/Overview/HealthCards.php:62
+#: includes/Admin/OverviewPage.php:201
+#, php-format
+msgid "Review %s match"
+msgid_plural "Review %s matches"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Admin/Overview/HealthCards.php:71
+msgid "Coverage"
+msgstr ""
+
+#: includes/Admin/Overview/HealthCards.php:75
+msgid "Products with a viewer, of the products that have a 3D model"
+msgstr ""
+
+#: includes/Admin/Overview/HealthCards.php:76
+msgid "Live on a product page"
+msgstr ""
+
+#: includes/Admin/Overview/HealthCards.php:78
+msgid "Possible matches to review"
+msgstr ""
+
+#. translators: %s: how many products
+#: includes/Admin/Overview/HealthCards.php:100
+#, php-format
+msgid "%s product has a viewer that its page cannot show."
+msgid_plural "%s products have a viewer that their pages cannot show."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Admin/Overview/HealthCards.php:104
+msgid "Review these products"
+msgstr ""
+
+#. translators: %s: how many viewers
+#: includes/Admin/Overview/HealthCards.php:114
+#, php-format
+msgid "%s viewer had no interactions in the last 30 days."
+msgid_plural "%s viewers had no interactions in the last 30 days."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Admin/Overview/HealthCards.php:118
+msgid "See these viewers"
+msgstr ""
+
+#. translators: %s: how many viewers
+#: includes/Admin/Overview/HealthCards.php:128
+#, php-format
+msgid "%s viewer is not shown on any product."
+msgid_plural "%s viewers are not shown on any product."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Admin/Overview/HealthCards.php:132
+msgid "Link these viewers"
+msgstr ""
+
+#: includes/Admin/Overview/HealthCards.php:140
+msgid "Nothing needs your attention."
+msgstr ""
+
+#: includes/Admin/Overview/HealthCards.php:156
+#: includes/Admin/ProductListViews.php:164
+msgid "Needs attention"
+msgstr ""
+
+#: includes/Admin/Overview/StatsCards.php:99
+msgid "Average interaction time"
+msgstr ""
+
+#: includes/Admin/Overview/StatsCards.php:101
+msgid "per shopper who interacts"
+msgstr ""
+
+#: includes/Admin/Overview/StatsCards.php:106
+msgid "Average AR session"
+msgstr ""
+
+#: includes/Admin/Overview/StatsCards.php:108
+msgid "per AR session"
+msgstr ""
+
+#: includes/Admin/Overview/StatsCards.php:136
+msgid "No data for the period before"
+msgstr ""
+
+#: includes/Admin/Overview/StatsCards.php:148
+msgid "Up"
+msgstr ""
+
+#: includes/Admin/Overview/StatsCards.php:148
+msgid "Down"
+msgstr ""
+
+#: includes/Admin/Overview/StatsCards.php:163
+msgid "Top viewers"
+msgstr ""
+
+#: includes/Admin/Overview/StatsCards.php:165
+#: includes/Admin/OverviewPage.php:208
+msgid "All viewers"
+msgstr ""
+
+#: includes/Admin/Overview/StatsCards.php:169
+msgid "No viewer has had an interaction in this period yet."
+msgstr ""
+
+#. translators: %s: a number of days
+#: includes/Admin/Overview/StatsCards.php:181
+#, php-format
+msgid "Interactions in the last %s day."
+msgid_plural "Interactions in the last %s days."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: product name
+#: includes/Admin/Overview/StatsCards.php:201
+#: includes/Admin/ProductListColumns.php:256
+#: includes/Admin/ViewersListTable.php:698
+#, php-format
+msgid "Preview %s"
+msgstr ""
+
+#: includes/Admin/Overview/StatsCards.php:209
+msgid "Not shown on a product"
+msgstr ""
+
+#. translators: %s: how many products show the viewer
+#: includes/Admin/Overview/StatsCards.php:218
+#, php-format
+msgid "Shown on %s product"
+msgid_plural "Shown on %s products"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Admin/Overview/StatsCards.php:242
+msgid "Brands without a viewer"
+msgstr ""
+
+#: includes/Admin/Overview/StatsCards.php:243
+msgid "Brands in the ARkid catalogue with 3D models of products you may sell."
+msgstr ""
+
+#: includes/Admin/Overview/StatsCards.php:246
+msgid "Every brand you can use has a viewer already."
+msgstr ""
+
+#. translators: %s: a number of 3D models
+#: includes/Admin/Overview/StatsCards.php:264
+#, php-format
+msgid "%s model"
+msgid_plural "%s models"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: a brand name
+#: includes/Admin/Overview/StatsCards.php:272
+#, php-format
+msgid "Find products of %s"
+msgstr ""
+
+#: includes/Admin/Overview/StatsCards.php:276
+msgid "Find products"
+msgstr ""
+
+#: includes/Admin/Overview/StatsCards.php:299
+msgid "Viewer created"
+msgstr ""
+
+#: includes/Admin/Overview/StatsCards.php:312
+msgid "Latest products in the catalogue"
+msgstr ""
+
+#: includes/Admin/Overview/TrendChart.php:44
+msgid "Interactions"
+msgstr ""
+
+#: includes/Admin/Overview/TrendChart.php:45
+msgid "AR sessions"
+msgstr ""
+
+#: includes/Admin/Overview/TrendChart.php:46
+msgid "Impressions"
+msgstr ""
+
+#: includes/Admin/Overview/TrendChart.php:141
+msgid "Daily average"
+msgstr ""
+
+#: includes/Admin/Overview/TrendChart.php:146
+msgid "vs previous period"
+msgstr ""
+
+#: includes/Admin/Overview/TrendChart.php:151
+msgid "Interaction rate"
+msgstr ""
+
+#: includes/Admin/Overview/TrendChart.php:156
+msgid "Peak day"
+msgstr ""
+
+#. translators: 1: the number of events on the busiest day, 2: that day, for example "Mar 3"
+#: includes/Admin/Overview/TrendChart.php:160
+#, php-format
+msgid "%1$s on %2$s"
+msgstr ""
+
+#: includes/Admin/Overview/TrendChart.php:206
+msgctxt "a day on the axis of the trend chart, in PHP date format"
+msgid "M j"
+msgstr ""
+
+#: includes/Admin/Overview/TrendChart.php:235
+msgid "Trend"
+msgstr ""
+
+#: includes/Admin/Overview/TrendChart.php:236
+msgid "Series to show"
+msgstr ""
+
+#. translators: 1: what is counted, for example "Impressions", 2: the total, 3: the period, for example "Last 30 days"
+#: includes/Admin/Overview/TrendChart.php:253
+#, php-format
+msgid "%1$s: %2$s. %3$s."
+msgstr ""
+
+#. translators: %s: a number of days
+#: includes/Admin/Overview/TrendChart.php:303
+#, php-format
+msgid "The %s day before"
+msgid_plural "The %s days before"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Admin/Overview/TrendChart.php:315
+msgid "Show the numbers as a table"
+msgstr ""
+
+#: includes/Admin/Overview/TrendChart.php:357
+msgid "Day"
+msgstr ""
+
+#: includes/Admin/Overview/TrendChart.php:359
+msgid "Previous period"
+msgstr ""
+
+#: includes/Admin/OverviewPage.php:61
+#: includes/Admin/OverviewPage.php:62
+#: includes/Admin/OverviewPage.php:98
+msgid "ARkid Overview"
+msgstr ""
+
+#: includes/Admin/OverviewPage.php:100
+#: includes/Admin/ViewersPage.php:145
+msgid "Refresh"
+msgstr ""
+
+#: includes/Admin/OverviewPage.php:168
+#: includes/Settings/IntegrationSettings.php:244
+msgid "Not connected"
+msgstr ""
+
+#: includes/Admin/OverviewPage.php:171
+#: includes/Settings/IntegrationSettings.php:230
+msgid "API key rejected"
+msgstr ""
+
+#: includes/Admin/OverviewPage.php:171
+#: includes/Settings/IntegrationSettings.php:235
+msgid "Not reachable"
+msgstr ""
+
+#: includes/Admin/OverviewPage.php:173
+#: includes/Settings/IntegrationSettings.php:221
+msgid "Connected"
+msgstr ""
+
+#: includes/Admin/OverviewPage.php:177
+msgid "No product shows a viewer yet"
+msgstr ""
+
+#. translators: %s: how many products show a viewer
+#: includes/Admin/OverviewPage.php:180
+#, php-format
+msgid "%s product shows a 3D viewer"
+msgid_plural "%s products show a 3D viewer"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: how many viewers the ARkid account has
+#: includes/Admin/OverviewPage.php:188
+#, php-format
+msgid "%s viewer in your ARkid account"
+msgid_plural "%s viewers in your ARkid account"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Admin/OverviewPage.php:258
+msgid "Period"
+msgstr ""
+
+#: includes/Admin/OverviewPage.php:261
+msgid "Apply"
+msgstr ""
+
+#: includes/Admin/OverviewPage.php:279
+msgid "ARkid could not give your statistics right now, so the figures, the trend and the lists of brands and products are left out. The rest of this page does not depend on them. Reload the page to try again."
+msgstr ""
+
+#: includes/Admin/OverviewPage.php:287
+msgid "ARkid could not give its catalogue right now, so the products that may have a viewer are not counted. Reload the page to try again."
+msgstr ""
+
+#: includes/Admin/PageTabs.php:25
+#: includes/Admin/Setup.php:76
+msgid "Overview"
+msgstr ""
+
+#: includes/Admin/PageTabs.php:26
+#: includes/Admin/Setup.php:81
+msgid "Viewers"
+msgstr ""
+
+#: includes/Admin/PageTabs.php:42
+msgid "ARkid screens"
 msgstr ""
 
 #: includes/Admin/PreviewDialog.php:33
@@ -372,13 +805,6 @@ msgstr ""
 msgid "Viewer missing"
 msgstr ""
 
-#. translators: %s: product name
-#: includes/Admin/ProductListColumns.php:256
-#: includes/Admin/ViewersListTable.php:698
-#, php-format
-msgid "Preview %s"
-msgstr ""
-
 #: includes/Admin/ProductListFilter.php:94
 msgid "Showing only the products that show one ARkid viewer."
 msgstr ""
@@ -393,10 +819,6 @@ msgstr ""
 
 #: includes/Admin/ProductListViews.php:162
 msgid "Without viewer"
-msgstr ""
-
-#: includes/Admin/ProductListViews.php:164
-msgid "Needs attention"
 msgstr ""
 
 #: includes/Admin/ProductListViews.php:184
@@ -429,26 +851,98 @@ msgstr[1] ""
 msgid "ARkid: %s"
 msgstr ""
 
-#: includes/Admin/ProductListViews.php:353
+#: includes/Admin/ProductListViews.php:348
 msgid "The ARkid column shows what is stored for each product, and the \"Match available\" view and the suggestions are left out."
 msgstr ""
 
-#: includes/Admin/ProductListViews.php:354
+#: includes/Admin/ProductListViews.php:349
 msgid "The \"Match available\" view is left out, and suggestions only use your viewers."
 msgstr ""
 
 #. translators: %s: a number of products
-#: includes/Admin/ProductListViews.php:366
+#: includes/Admin/ProductListViews.php:370
 #, php-format
 msgid "Only the first %s products without a viewer, in the order of their IDs, were compared with ARkid, so more products may have a match."
 msgstr ""
 
-#: includes/Admin/Setup.php:67
+#: includes/Admin/Setup.php:71
 msgid "Settings"
 msgstr ""
 
-#: includes/Admin/Setup.php:72
-msgid "Viewers"
+#: includes/Admin/SetupSteps.php:62
+msgid "Choose where viewers appear"
+msgstr ""
+
+#: includes/Admin/SetupSteps.php:63
+msgid "Link products to viewers"
+msgstr ""
+
+#: includes/Admin/SetupSteps.php:74
+msgid "Done"
+msgstr ""
+
+#: includes/Admin/SetupSteps.php:74
+msgid "To do"
+msgstr ""
+
+#: includes/Admin/SetupSteps.php:81
+msgid "Set up ARkid"
+msgstr ""
+
+#: includes/Admin/SetupSteps.php:88
+msgid "Your ARkid account is connected."
+msgstr ""
+
+#: includes/Admin/SetupSteps.php:92
+msgid "Enter your API key below and save."
+msgstr ""
+
+#: includes/Admin/SetupSteps.php:93
+msgid "Add your API key in the settings."
+msgstr ""
+
+#. translators: %s: where viewers appear, for example "Below product"
+#: includes/Admin/SetupSteps.php:114
+#, php-format
+msgid "Viewers appear: %s."
+msgstr ""
+
+#: includes/Admin/SetupSteps.php:124
+msgid "Change where viewers appear"
+msgstr ""
+
+#: includes/Admin/SetupSteps.php:131
+msgid "Add the ARkid block in the Site Editor"
+msgstr ""
+
+#: includes/Admin/SetupSteps.php:141
+msgid "Your ARkid account has no viewers yet. Create one in ARkid, then link it to a product."
+msgstr ""
+
+#: includes/Admin/SetupSteps.php:144
+msgid "Open ARkid"
+msgstr ""
+
+#. translators: %s: how many products show a viewer
+#: includes/Admin/SetupSteps.php:152
+#, php-format
+msgid "%s product shows a viewer."
+msgid_plural "%s products show a viewer."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: how many products may have a viewer, for example "12" or "2,000+"
+#: includes/Admin/SetupSteps.php:163
+#, php-format
+msgid "%s more may have a viewer in your account."
+msgstr ""
+
+#: includes/Admin/SetupSteps.php:169
+msgid "Review the matches"
+msgstr ""
+
+#: includes/Admin/SetupSteps.php:175
+msgid "Open the products"
 msgstr ""
 
 #: includes/Admin/ViewersListTable.php:99
@@ -562,47 +1056,21 @@ msgstr ""
 msgid "Clear the filters"
 msgstr ""
 
-#: includes/Admin/ViewersPage.php:56
-#: includes/Admin/ViewersPage.php:57
-#: includes/Admin/ViewersPage.php:153
+#: includes/Admin/ViewersPage.php:54
+#: includes/Admin/ViewersPage.php:55
+#: includes/Admin/ViewersPage.php:142
 msgid "ARkid Viewers"
 msgstr ""
 
-#: includes/Admin/ViewersPage.php:81
+#: includes/Admin/ViewersPage.php:79
 msgid "Viewers per page"
 msgstr ""
 
-#: includes/Admin/ViewersPage.php:136
-#: includes/Links/AccountData.php:212
-msgid "The API key was rejected. Update it in the integration settings."
-msgstr ""
-
-#. translators: %s: error message
-#: includes/Admin/ViewersPage.php:140
-#: includes/Links/AccountData.php:217
-#, php-format
-msgid "Could not reach the ARkid API: %s"
-msgstr ""
-
-#: includes/Admin/ViewersPage.php:156
-msgid "Refresh"
-msgstr ""
-
-#. translators: %s: settings page link
-#: includes/Admin/ViewersPage.php:166
-#, php-format
-msgid "No API key configured. %s to load your viewers."
-msgstr ""
-
-#: includes/Admin/ViewersPage.php:167
-msgid "Open settings"
-msgstr ""
-
-#: includes/Admin/ViewersPage.php:180
+#: includes/Admin/ViewersPage.php:159
 msgid "The interactions of the last 30 days could not be loaded from ARkid, so the interactions column and the \"No interactions\" view are left out. Refresh to try again."
 msgstr ""
 
-#: includes/Admin/ViewersPage.php:213
+#: includes/Admin/ViewersPage.php:192
 #: build/blocks/embed/index.js:1
 msgid "Search viewers"
 msgstr ""
@@ -630,7 +1098,7 @@ msgstr ""
 msgid "Open the 3D viewer for %s in a new window"
 msgstr ""
 
-#: includes/Links/AccountData.php:222
+#: includes/Links/AccountData.php:297
 msgid "ARkid could not be asked for its viewers."
 msgstr ""
 
@@ -650,68 +1118,92 @@ msgstr ""
 msgid "No ARkid API key configured. Set one under WooCommerce → Settings → Integration → ARkid Catalogue Link."
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:39
+#: includes/Settings/IntegrationSettings.php:57
 msgid "Connect this store to your ARkid catalogue. The 3D / AR viewer you pick on each product is rendered on the product display page."
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:63
+#: includes/Settings/IntegrationSettings.php:101
 msgid "First image (image gallery)"
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:64
+#: includes/Settings/IntegrationSettings.php:102
 msgid "Last image (image gallery, opens in modal)"
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:67
+#: includes/Settings/IntegrationSettings.php:105
 msgid "Button only (View in 3D)"
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:72
+#: includes/Settings/IntegrationSettings.php:114
+msgid "Connection"
+msgstr ""
+
+#: includes/Settings/IntegrationSettings.php:118
+msgid "Setup"
+msgstr ""
+
+#: includes/Settings/IntegrationSettings.php:122
 msgid "API key"
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:74
+#: includes/Settings/IntegrationSettings.php:124
 msgid "API key from your ARkid catalogue account. Used as the HTTP Basic auth password (the username is always <code>woocommerce</code>)."
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:79
+#: includes/Settings/IntegrationSettings.php:129
 msgid "Default viewer position"
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:83
+#: includes/Settings/IntegrationSettings.php:133
 msgid "Where the viewer is rendered on the product display page when no per-product override is set."
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:87
+#: includes/Settings/IntegrationSettings.php:137
 msgid "Button text"
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:91
+#: includes/Settings/IntegrationSettings.php:141
 msgid "Label of the standalone \"Button only\" trigger. Leave empty to use the localized default for each visitor."
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:95
+#: includes/Settings/IntegrationSettings.php:145
 msgid "Require visitor consent"
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:97
+#: includes/Settings/IntegrationSettings.php:147
 msgid "Only load the viewer when the visitor has granted marketing consent (requires the WP Consent API plugin)."
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:99
+#: includes/Settings/IntegrationSettings.php:149
 msgid "When enabled and consent is missing, the viewer area is left empty."
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:182
+#: includes/Settings/IntegrationSettings.php:231
+msgid "ARkid did not accept this key. Check that you copied all of it."
+msgstr ""
+
+#: includes/Settings/IntegrationSettings.php:245
+msgid "Enter your API key below and save to load your viewers."
+msgstr ""
+
+#: includes/Settings/IntegrationSettings.php:338
+msgid "the answer could not be read"
+msgstr ""
+
+#: includes/Settings/IntegrationSettings.php:367
+msgid "ARkid Catalogue Link: the API key was removed. Your viewers cannot be loaded from ARkid until you enter a key. Product pages keep showing the viewers that were synced before."
+msgstr ""
+
+#: includes/Settings/IntegrationSettings.php:379
 msgid "ARkid Catalogue Link: connected successfully."
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:186
+#: includes/Settings/IntegrationSettings.php:383
 msgid "ARkid Catalogue Link: the API key was rejected. Double-check the key."
 msgstr ""
 
 #. translators: %s: error message
-#: includes/Settings/IntegrationSettings.php:193
+#: includes/Settings/IntegrationSettings.php:390
 #, php-format
 msgid "ARkid Catalogue Link: could not reach the API (%s). The key was saved anyway."
 msgstr ""

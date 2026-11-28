@@ -30,10 +30,10 @@ post meta snapshot  ────────────────────
 
 - **Product pages never call the API.** Each product stores a snapshot of its
   viewer's URL and thumbnail, so the storefront keeps working when ARkid is
-  unreachable. Admin screens (the picker, the viewer list, the Products list)
-  always read live — there is no cache to go stale. (See
-  [The viewers screen](#the-viewers-screen) and
-  [The Products list](#the-products-list).)
+  unreachable. Admin screens (the picker, the viewer list, the Overview, the
+  Products list, the settings tab) always read live — there is no cache to go
+  stale. (See [The viewers screen](#the-viewers-screen),
+  [The Overview](#the-overview) and [The Products list](#the-products-list).)
 - **The block does the same.** `arkid-catalogue-link/embed` persists `embedUrl`
   in its attributes, so front-end rendering never needs the API either. The
   editor matches a block to its viewer by `embedId` alone, never by comparing
@@ -295,6 +295,94 @@ call is made once per request.
 - **Links, thumbnails and previews from API data must be https**
   (`Support\Url::https()`): `esc_url()` alone also lets `http:` and `ftp:`
   through.
+
+## The Overview
+
+WooCommerce → ARkid Overview (`Admin\OverviewPage`, with its cards in
+`Admin\Overview\`) is the start page. It has a page of its own
+(`arkid-overview`) and does not share the slug of the viewers list: the plugin
+row's "Viewers" link, the store screenshots and anything bookmarked keep the
+address `admin.php?page=arkid-viewers` and the page it always had. Both pages
+print the same tabs (`Admin\PageTabs`, a `nav-tab-wrapper`), so they read as one
+place.
+
+- **What it asks ARkid, and when.** All of it through `Links\AccountData`, once
+  per request and never kept: the viewers (`GET embed`), the statistics of the
+  period (`GET stats?days=N`, N one of 7, 30 or 90, from `?days=`; ARkid answers
+  any other value as 30, and so does `StatsDto::normalize_period()`), and, for
+  the matches, the catalogue's products (`GET product`). When the period is not
+  30 days it asks the statistics once more for 30 days, because the "quiet
+  viewers" of "Needs attention" link to the viewers list's "No interactions, 30
+  days" view and must count the same viewers. The page blocks while it waits
+  (5 s for the viewers, 10 s for the others, in sequence); there is no cache and
+  no background request, by design. It never asks for ARkid's banner or intro, and
+  nothing ARkid sends is written as HTML: names and numbers are text, pictures are
+  `<img>` with an https address, and the only links from remote data go into
+  wp-admin.
+- **The change from the period before** needs no second request. The statistics
+  carry `before`, the total of the period of equal length before, and
+  `before_series` for the chart. `StatsSeries::percent_change()` rounds half up,
+  as JavaScript's `Math.round` does in the Shopify app, and is null when the base
+  is 0 ("No data for the period before"; a percentage of nothing says nothing).
+- **`stats.embeds` is every viewer that was viewed in the period**, not a top
+  few (ARkid's `EcomStatsEmbedResult` query has no `LIMIT`), so a viewer it does
+  not list had no interactions. The "top viewers" are that list joined to the
+  account's own viewers by lower-case id; a row for a viewer the account no
+  longer has, and a viewer without interactions, are left out
+  (`StatsCards::rank()`). Brand logos and the pictures of the newest products
+  come from `cloud.arkid.app`, as the viewers' thumbnails do, so the third kind
+  of request in `readme.txt` stays true.
+- **Each source fails on its own.** The viewers failing leaves the shop's own
+  counts, the steps and the notice; the statistics failing leaves everything but
+  the figures, the trend and the two lists; the catalogue failing leaves out the
+  coverage and the matches only. A failure of the statistics is not asked again
+  in the same request, and when the viewers could not be read nothing else is
+  asked.
+- **The trend** (`Overview\TrendChart`) is inline SVG drawn on the server, with
+  the curve of the Shopify app's `TrendChart` (a test compares it with that
+  function's own output). All three series are in the page, each with a
+  `<title>` for the drawing, its figures and a `<details>` table; the script
+  (`src/admin/overview.js`) only reveals the toggle group and shows one panel at
+  a time, so the page is complete without it. The previous period is dashed, so
+  the two lines differ by more than colour. Numbers in path data are written
+  with `%.2F`, never with the locale's decimal comma.
+- **Coverage** is `live` over `live + possible matches`. `live` is the products
+  that have a viewer selected minus the ones that need attention (one grouped
+  SQL count each, `ProductStates`), which is what the Products list's views
+  count, so the two agree. The matches are `Links\ProductMatches`, the bounded
+  scan of the Products list (a `+` after the count when the shop has more than
+  2,000 products without a viewer). A match is a name that looks alike and is
+  called a possible match; it is never counted as live. The matching result is
+  not cached: it is CPU work on at most 2,000 products, the same the Products
+  list does on each load.
+- **"Needs attention"** counts the products whose page cannot show their viewer,
+  the viewers with no interactions in 30 days, and the viewers no product shows
+  (from `ProductStates::by_viewer()`, the same predicate as the viewers list's
+  "Not linked"), each linking to the list that shows it
+  (`edit.php?post_type=product&arkid=attention`, `admin.php?page=arkid-viewers&show=quiet`
+  or `show=unlinked`). A count that could not be made is left out and not shown
+  as zero.
+- **The three steps** (`Admin\SetupSteps`) are local and static: connected, where
+  viewers appear (done once the settings were saved with a position, since the
+  default applies until then), and how many products show a viewer. They show on
+  the Overview until all are done, and always on the settings tab.
+- **The key notice.** `Admin\ApiStatus` is the one place that says the key is
+  missing (`MISSING`, a first step), rejected (`REJECTED`) or that ARkid could not
+  be reached (`UNREACHABLE`, with ARkid's reason, and not blamed on the key).
+  The viewers list, the Overview, the Products list (`ProductListViews::notice`)
+  and the product meta box (`Links\Lookup::$key_rejected`) all print it, with the
+  settings, `catalogue.arkid.app/settings/developer` and `support@arkid.app` as
+  ways out for whoever may open the settings. Notices WordPress moves to the top
+  of `.wrap` are kept where they are with `inline`; the Products list prints it
+  on `admin_notices`, where WordPress places it. `Admin\Notices`, the missing-key
+  notice of every admin screen, is not printed on the screens that have their own.
+- **The settings tab** has two rows that only show something (`arkid_status`
+  and `arkid_steps`, custom field types of the `WC_Integration`). WooCommerce
+  saves every field that is not a heading, so `woocommerce_settings_api_sanitized_fields_arkid-catalogue-link`
+  drops them from what is stored. The status asks `GET embed` for the saved key
+  once per request. A key that was just saved is probed with the same request
+  (`on_settings_saved()` keeps the answer), so a save is one request and the page
+  after it reuses it.
 
 ## The Products list
 

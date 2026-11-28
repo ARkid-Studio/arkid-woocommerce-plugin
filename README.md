@@ -23,6 +23,17 @@ on the product display page.
   block-based `woocommerce/product-gallery`, on classic and block themes alike.
 - **A general-purpose block** (`arkid-catalogue-link/embed`) for embedding any
   viewer on any page or post.
+- **Overview** at WooCommerce → ARkid Overview: the statistics of the last 7, 30
+  or 90 days with their change from the period before, a trend as inline SVG (no
+  chart library) with a text alternative, the busiest viewers, brands without a
+  viewer and the newest catalogue products, the coverage of the shop (live
+  against possible matches), what needs attention, and the three setup steps.
+  Each source fails on its own. It shows data and plugin text only, never HTML
+  from ARkid.
+- **One notice for the API key**: missing or rejected, in the same words and
+  with the same ways out (settings, where to find the key, ARkid's support) on
+  the settings, the Overview, the viewer list, the Products list and the
+  product screen. The settings tab shows whether the key is connected.
 - **Viewer list** at WooCommerce → ARkid Viewers, a `WP_List_Table`: the
   products that show each viewer, its colours, interactions of the last 30
   days and last update; views (All, Live on a product, Not linked, No
@@ -101,14 +112,14 @@ includes/                  PHP, PSR-4 → Arkid\CatalogueLink\
   Links/                   the one writer of a product's link (LinkService), the state of a link (none, linked, not synced, missing), live lookup, which products show which viewer, the counts and the bounded scan behind the Products list
   Matching/                the port of the Shopify matcher: names, accents, candidates, classification, viewer ids
   Settings/                WooCommerce integration tab + typed options
-  Admin/                   meta box, viewer list and its page, Products list column, views, filters and row actions, colour dots, preview and link dialogs, notices, assets
+  Admin/                   meta box, viewer list and its page, the Overview (and Overview/: statistics cards, trend chart, coverage), Products list column, views, filters and row actions, colour dots, preview and link dialogs, the API-key notice, the setup steps, assets
   Frontend/                renderer, iframe builder, modal, consent, gallery injectors
   Blocks/                  server-rendered embed block
   Cron/                    Action Scheduler refresh
   Migrations/              schema-version upgrades
   Rest/                    /arkid-catalogue-link/v1: viewers, brands, link and unlink a product
   Support/                 the write capability, multibyte-safe text helpers (viewer search, name ordering), API timestamps, https check
-src/admin/                 the viewer picker, the Products list's link dialog and notices, colour dots and the preview dialog of wp-admin
+src/admin/                 the viewer picker, the Products list's link dialog and notices, colour dots, the preview dialog and the Overview's trend toggle
 src/shared/                the viewer address check, used by the storefront and wp-admin
 src/                       JS / SCSS sources (built with @wordpress/scripts into build/)
 languages/                 .pot and .po sources

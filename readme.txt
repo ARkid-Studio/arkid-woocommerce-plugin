@@ -30,10 +30,12 @@ ARkid Catalogue Link puts interactive 3D and augmented-reality (AR) viewers from
 * **Five positions**: first image, last image (opens in a modal), above the product, below the product, or a standalone button (labelled "See in 3D & AR" unless you change it). Set a site default and override it per product.
 * **Both product galleries**: the classic FlexSlider gallery and WooCommerce's new block-based product gallery, on classic and block themes alike.
 * **A block** for embedding any viewer on any page or post.
+* **An Overview** under WooCommerce → ARkid Overview: how your viewers were used in the last 7, 30 or 90 days (impressions, interactions and AR sessions, each with its change from the period before, and how long shoppers spend with a viewer and in AR), a trend you can switch between the three, your busiest viewers, brands and new products of the ARkid catalogue you have no viewer of yet, how many of your products show a viewer and how many more may, and what needs a look. It also lists the three steps from install to a viewer on a product page.
 * **A viewer list** under WooCommerce → ARkid Viewers: which of your products show each viewer, its colours (the ones it hides are struck through), the interactions it had in the last 30 days, and who changed it last. Filter it (live on a product, not linked, no interactions), search it, sort it, page through it, and preview a viewer without leaving wp-admin. Each viewer links to edit it or see its analytics in ARkid.
 * **ARkid on your Products list**: a column that shows each product's viewer (thumbnail, name, colours, a preview and the state of the link: linked, not synced yet, missing, or a viewer your account does not list) and, for a product without a viewer, the viewer or catalogue product whose name matches it. Views with counts, next to Published and Drafts, narrow the list to products with a viewer, without one, with a match available, or that need attention, and two dropdowns filter by that or by one viewer. The comparison of names happens on your server.
 * **Link, change and unlink a viewer from the Products list**: "Link viewer", "Change viewer" and "Unlink viewer" in each product's row actions, without opening the product. A dialog starts on the viewer the product's name matches, and a notice after each change has an Undo.
 * **Product pages make no API calls.** Each product stores its own viewer link, so your shop keeps working even if ARkid is unreachable. A daily background job keeps those links in step with your catalogue.
+* **One clear message when something is wrong with your API key**, the same on the settings, the Overview, the viewer list, the Products list and the product edit screen: what is wrong, a link to the settings, where to find your key and ARkid's support address. The settings also show whether the key is connected.
 * **Your API key is never sent to your visitors.** It is stored on your server and shown only to store managers on the settings screen, and viewers are browsed and linked in wp-admin through the plugin's own REST endpoints, restricted to store managers (and, for linking, to whoever the `arkid_catalogue_link_write_capability` filter allows).
 * **Optional WP Consent API support**: with "Require visitor consent" on, the viewer is left out of the page for visitors who have not granted marketing consent. Consent is checked when the page is built, so see the FAQ if your site uses page caching.
 
@@ -53,9 +55,9 @@ This plugin connects to ARkid Catalogue, a service operated by ARkid Technologie
 
 **1. The ARkid Catalogue API, from your server (catalogue.arkid.app)**
 
-Used to fetch the viewers in your ARkid account and the products of ARkid's catalogue that a viewer can be made of, and, on WooCommerce → ARkid Viewers, your viewing statistics for the last 30 days (how often each viewer was interacted with). A request is made when you open a product (which asks for the product's viewer, if it has one, and for the viewers of your account, to fill the picker's brand filter), open or search the viewer picker, open WooCommerce → ARkid Viewers (which asks for the viewers and for the statistics), open Products → All Products (which asks for the viewers and for the products of the catalogue, to show the viewer of each product and to find the names that match), open the link dialog there (which asks for the brands of your viewers, and for the viewers as you search them), link or change a viewer there (which asks for that viewer), open a post or page that contains the ARkid block in the editor (which asks for the viewers, and again when you search them), save a product that has a viewer, or save a changed API key (the plugin then tests the key and re-syncs your products), and once a day in the background for each product that has a viewer. Unlinking a viewer asks ARkid nothing.
+Used to fetch the viewers in your ARkid account and the products of ARkid's catalogue that a viewer can be made of, and your viewing statistics: on WooCommerce → ARkid Overview for the last 7, 30 or 90 days (impressions, interactions and AR sessions, how long viewers were used, how often each viewer was interacted with, and the brands and newest products of ARkid's catalogue), and on WooCommerce → ARkid Viewers for the last 30 days (how often each viewer was interacted with). A request is made when you open WooCommerce → ARkid Overview (which asks for the viewers, for the statistics of the period you chose, again for the last 30 days if you chose another period, and for the products of the catalogue, to count the products that may have a viewer), open WooCommerce → Settings → Integration → ARkid Catalogue Link with an API key saved (which asks for the viewers, to say whether the key is connected), open a product (which asks for the product's viewer, if it has one, and for the viewers of your account, to fill the picker's brand filter), open or search the viewer picker, open WooCommerce → ARkid Viewers (which asks for the viewers and for the statistics), open Products → All Products (which asks for the viewers and for the products of the catalogue, to show the viewer of each product and to find the names that match), open the link dialog there (which asks for the brands of your viewers, and for the viewers as you search them), link or change a viewer there (which asks for that viewer), open a post or page that contains the ARkid block in the editor (which asks for the viewers, and again when you search them), save a product that has a viewer, or save a changed API key (the plugin then tests the key and re-syncs your products), and once a day in the background for each product that has a viewer. Unlinking a viewer asks ARkid nothing.
 
-Sent: your API key (as the password of an HTTP Basic login whose user name is `woocommerce`), the ID of the viewer being requested, `source=woocommerce`, for the statistics the number of days (`days=30`), and a User-Agent naming the plugin and its version. As with any request, your server's IP address is visible to ARkid. No customer data, order data or product data is sent, and neither is your site's address. The names of your products are compared with the viewers and the catalogue on your own server, and are not sent to ARkid.
+Sent: your API key (as the password of an HTTP Basic login whose user name is `woocommerce`), the ID of the viewer being requested, `source=woocommerce`, for the statistics the number of days (`days=7`, `30` or `90`), and a User-Agent naming the plugin and its version. As with any request, your server's IP address is visible to ARkid. No customer data, order data or product data is sent, and neither is your site's address. The names of your products are compared with the viewers and the catalogue on your own server, and are not sent to ARkid.
 
 **2. The ARkid viewer, from your visitors' browsers (catalogue.arkid.app)**
 
@@ -69,7 +71,7 @@ If you need a visitor's consent before this happens, turn on "Require visitor co
 
 **3. Preview images (cloud.arkid.app)**
 
-Each viewer has a preview image served from ARkid's content delivery network at cloud.arkid.app, which also serves the viewer's 3D model files (see 2 above). The preview image is shown in wp-admin (the picker, the viewer list, the product edit screen and the Products list) and on product pages where a viewer sits in the gallery. Requesting it discloses the requester's IP address, browser and the address of your site to ARkid, as any image request does.
+Each viewer has a preview image served from ARkid's content delivery network at cloud.arkid.app, which also serves the viewer's 3D model files (see 2 above). The preview image is shown in wp-admin (the picker, the viewer list, the Overview, the product edit screen and the Products list) and on product pages where a viewer sits in the gallery. The Overview also shows the logos of brands and the pictures of products of ARkid's catalogue, which ARkid serves from the same address; they are shown as pictures and nothing more, and a picture that is not served over https is not loaded. Requesting it discloses the requester's IP address, browser and the address of your site to ARkid, as any image request does.
 
 * Terms of use: [arkid.app/terms](https://arkid.app/terms/). This covers ARkid's website; your use of ARkid Catalogue itself is governed by the agreement between you and ARkid Technologies GmbH.
 * Privacy policy: [arkid.app/privacy](https://arkid.app/privacy/)
@@ -89,8 +91,8 @@ You need an ARkid Catalogue account first; the Description tab explains how to g
 
 1. Install the plugin from Plugins → Add New (search for "ARkid Catalogue Link"), or upload the zip via Plugins → Add New → Upload Plugin, or extract it into `/wp-content/plugins/arkid-catalogue-link/`.
 2. Activate the plugin via the WordPress Plugins screen. WooCommerce must be active.
-3. Enter your API key, from your [ARkid developer settings](https://catalogue.arkid.app/settings/developer), under WooCommerce → Settings → Integration → ARkid Catalogue Link.
-4. Edit any product and pick a viewer from the "ARkid Catalogue Link" meta box.
+3. Enter your API key, from your [ARkid developer settings](https://catalogue.arkid.app/settings/developer), under WooCommerce → Settings → Integration → ARkid Catalogue Link. The page says whether the key is connected.
+4. Edit any product and pick a viewer from the "ARkid Catalogue Link" meta box, or open WooCommerce → ARkid Overview to see which products may have a viewer.
 
 == Frequently Asked Questions ==
 
@@ -105,6 +107,18 @@ The plugin is free. ARkid Catalogue has a free plan (currently up to 10,000 view
 = Where do I find my API key? =
 
 Sign in to ARkid Catalogue and open your developer settings at [catalogue.arkid.app/settings/developer](https://catalogue.arkid.app/settings/developer). If you cannot find it there, write to support@arkid.app.
+
+= What does the Overview show? =
+
+Under WooCommerce → ARkid Overview: the number of times your viewers were shown (impressions), interacted with (turned or zoomed) and opened in AR in the last 7, 30 or 90 days, each with its change from the period of the same length before it ("No data for the period before" when there was nothing to compare with), and the average time a shopper spends with a viewer and in an AR session. The trend draws one of the three at a time, with the period before as a dashed line, and has the same numbers as a table. "Top viewers" are the viewers of your account with the most interactions. "Brands without a viewer" are brands of ARkid's catalogue that you have no viewer of: "Find products" searches your Products list for the brand. "Latest products" are the newest products of the catalogue, and whether you have made a viewer of them.
+
+"Coverage" counts the products of your shop that show a viewer on their page, and how many more have a name that matches a viewer or a product of ARkid's catalogue ("possible matches": nothing is linked until you do it, see "What do the ARkid column and views on the Products list mean?"). "Needs attention" lists the products whose viewer their page cannot show, the viewers that had no interactions in the last 30 days, and the viewers that no product shows, each with the list that shows them.
+
+The figures come from ARkid when you open the page, nothing is kept between visits, and a failure is left out and said so: if ARkid cannot give the statistics the page still shows what your own shop knows. Only your own account's data is shown, and none of it is a link: the names, numbers and pictures from ARkid are text and images.
+
+= What does "Check your API key" mean? =
+
+ARkid did not accept the API key saved in the plugin: it is wrong, or it was changed or revoked. Copy it again from your [ARkid developer settings](https://catalogue.arkid.app/settings/developer) into WooCommerce → Settings → Integration → ARkid Catalogue Link, and save. The notice says the same on every ARkid screen and has the links to do it. If the key is right, write to support@arkid.app. Product pages keep showing the viewers that were synced before, because they never ask ARkid.
 
 = What do the filters of the viewer list mean? =
 
@@ -136,7 +150,8 @@ The "ARkid Catalogue Link" box on the product edit screen says what is wrong wit
 
 * "This viewer no longer exists in your ARkid account" — ARkid does not have it (it was deleted, or your API key belongs to another account). It will not come back by itself unless you restore it in ARkid. Pick another viewer or remove it.
 * "This viewer has not been synced from ARkid yet" — the plugin has a viewer selected but has not been able to fetch its details, usually a wrong API key or a temporary connection problem. The plugin retries in the background, and the viewer appears once the connection succeeds.
-* "ARkid could not be reached, or it did not accept the API key, so this viewer could not be checked just now" — the product page keeps showing the last synced viewer. Check the API key under WooCommerce → Settings → Integration → ARkid Catalogue Link if it keeps happening.
+* "Check your API key" — ARkid did not accept the saved key, so the viewer could not be checked just now. The notice links to the settings and to where the key is found. The product page keeps showing the last synced viewer.
+* "ARkid could not be reached, so this viewer could not be checked just now" — the product page keeps showing the last synced viewer. It is a connection problem or an outage on ARkid's side; try again later.
 
 = Can I use this on a block theme? =
 
@@ -195,6 +210,16 @@ For the plugin, use the support forum on WordPress.org. For questions about your
 == Changelog ==
 
 = Unreleased =
+* New: WooCommerce → ARkid Overview, next to the viewers list: your impressions, interactions and AR sessions for the last 7, 30 or 90 days with their change from the period before, the average interaction and AR time, a trend you can switch between the three (drawn without a chart library, with a text summary and the numbers as a table), your busiest viewers, the brands without a viewer (with a link into the Products list search) and the newest products of the ARkid catalogue.
+* New: The Overview shows how far your shop is: how many products show a viewer against how many more may have one (a possible match is never counted as live), and what needs attention (products whose viewer the page cannot show, viewers without interactions in 30 days, viewers no product shows), each linking to the list that shows it.
+* New: The three steps from install to a viewer on a product page, as a checklist on the Overview and on the settings tab.
+* New: The settings tab says whether the API key is connected (with the number of viewers), rejected or not reachable, and links to where the key is found and to ARkid's support.
+* New: One notice for a missing or rejected API key ("Check your API key", with Open settings, Get your API key and Contact ARkid support) on the Overview, the viewers list, the Products list and the product edit screen, in place of the hand-written messages of each.
+* New: The plugin's row on the Plugins screen links to the Overview as well as to the settings and the viewers list. The viewers list keeps its address (`admin.php?page=arkid-viewers`).
+* Tweak: Clearing the API key now says that the viewers can no longer be loaded and that product pages keep what was synced, instead of saving silently.
+* Tweak: The product edit screen tells a rejected API key from ARkid being unreachable; before, one message said "could not be reached, or it did not accept the API key".
+* Tweak: The settings tab asks ARkid for the viewers of the saved key when it is opened, and a changed key is checked with the same request.
+* Tweak: The Overview asks ARkid for the viewers, the statistics and the catalogue's products when it is opened. Product pages still never do.
 * New: "Link viewer", "Change viewer" and "Unlink viewer" in the row actions of Products → All Products. A dialog with the viewer picker opens, started on the viewer the product has or, for a product without one, the viewer its name matches. Unlinking needs no confirmation and keeps the product's position override. A notice after each change is announced to screen readers and has an Undo that links what was there before.
 * New: The viewer picker shows each viewer's thumbnail, number, brand, type and colours, lists the viewers whose names match the product, and the other viewers of the catalogue product of the viewer it has, first under a "Suggested" badge, and has a brand filter. The picker of the ARkid block has a search from six viewers on.
 * New: The `arkid_catalogue_link_write_capability` filter (default `manage_woocommerce`) says who may link, change and unlink viewers, in the product edit screen, the Products list and the plugin's REST routes.

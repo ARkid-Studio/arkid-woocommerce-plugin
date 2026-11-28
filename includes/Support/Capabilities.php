@@ -4,8 +4,9 @@
  *
  * One place for the capability of every write the plugin makes: to a product's
  * link (the product edit screen, the Products list and the REST routes they
- * use) and to the look of a viewer, which is shared by every product that shows
- * it and so is not a write to any one product. A site that wants stricter
+ * use), to the look of a viewer, which is shared by every product that shows
+ * it and so is not a write to any one product, and to the account itself: a new
+ * viewer can count against its plan. A site that wants stricter
  * control (only administrators may link, say) changes it with one filter
  * instead of one per screen.
  *
@@ -16,6 +17,7 @@
  * | Preview a viewer                     | `manage_woocommerce`                               |
  * | Link, replace, unlink, set position  | the write capability, and `edit_post` on the product |
  * | Change a viewer's colours, background colours or environment | the write capability       |
+ * | Create a viewer from the ARkid catalogue (it can count against the plan) | the write capability |
  *
  * @package Arkid\CatalogueLink
  */
@@ -42,7 +44,8 @@ final class Capabilities {
 	public static function write(): string {
 		/**
 		 * Filters the capability that may link, replace and unlink ARkid viewers,
-		 * and change their colours, background colours and environment.
+		 * change their colours, background colours and environment, and create new
+		 * ones from the ARkid catalogue.
 		 *
 		 * To link a viewer the person also needs permission to edit the product
 		 * itself.

@@ -22,6 +22,7 @@ use Arkid\CatalogueLink\Links\AccountData;
 use Arkid\CatalogueLink\Links\LinkService;
 use Arkid\CatalogueLink\Migrations\Migrator;
 use Arkid\CatalogueLink\Rest\Controller as RestController;
+use Arkid\CatalogueLink\Rest\CreateRoutes;
 use Arkid\CatalogueLink\Rest\LookRoutes;
 use Arkid\CatalogueLink\Settings\IntegrationSettings;
 use Arkid\CatalogueLink\Settings\Options;
@@ -83,6 +84,7 @@ final class Plugin {
 			static fn( int $product_id, ?EmbedDto $embed ): string => ( new ProductListColumns( new AccountData( $api ), new IframeFactory( $options ) ) )->cell( $product_id, $embed, false )
 		) )->register();
 		( new LookRoutes( $api ) )->register();
+		( new CreateRoutes( $api ) )->register();
 		( new RefreshEmbeds( $api ) )->register();
 
 		( new EmbedBlock(

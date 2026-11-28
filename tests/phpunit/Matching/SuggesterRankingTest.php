@@ -48,6 +48,23 @@ final class SuggesterRankingTest extends TestCase {
 		$this->assertSame( array(), $this->suggester()->ranked_embeds( 'Garden Hose', '' ) );
 	}
 
+	public function test_the_closest_catalogue_product_comes_first_and_the_viewers_do_not_count(): void {
+		$suggester = new Suggester(
+			array( new Candidate( 'e-tower', 'Felix', 'Learning Tower' ) ),
+			array(
+				new Candidate( 'p-lamp', 'Lumina', 'Floor Lamp' ),
+				new Candidate( 'p-tower-2', 'Felix', 'Learning Tower Natural' ),
+				new Candidate( 'p-tower', 'Felix', 'Learning Tower' ),
+			)
+		);
+
+		$ranked = $suggester->ranked_catalog( 'Learning Tower', 'Felix' );
+
+		$this->assertSame( 'p-tower', $ranked[0]->id );
+		$this->assertSame( array( 'p-tower', 'p-tower-2' ), $this->ids( $ranked ) );
+		$this->assertSame( array(), $suggester->ranked_catalog( 'Garden Hose', '' ) );
+	}
+
 	public function test_the_ranking_ignores_the_catalogue(): void {
 		$only_catalogue = new Suggester( array(), array( new Candidate( 'p-tower', 'Felix', 'Learning Tower' ) ) );
 

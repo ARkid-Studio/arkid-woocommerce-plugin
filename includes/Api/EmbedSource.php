@@ -75,6 +75,16 @@ interface EmbedSource {
 	public function list_products(): array;
 
 	/**
+	 * One product of the catalogue, with its colours and the look a new viewer of
+	 * it starts with.
+	 *
+	 * @throws NotFoundException When the catalogue has no such product for the account.
+	 * @throws AuthException
+	 * @throws TransportException
+	 */
+	public function get_product( string $product_id ): CatalogProductDto;
+
+	/**
 	 * The environments a viewer can be set to, named in `$lang` where ARkid has
 	 * the language, else in the language of the API key's user.
 	 *

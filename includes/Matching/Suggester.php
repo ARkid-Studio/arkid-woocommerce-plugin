@@ -50,6 +50,17 @@ final class Suggester {
 	}
 
 	/**
+	 * The catalogue products that match the title (with the brand, where the shop
+	 * has one), the closest first: what the dialog that creates a viewer offers
+	 * first.
+	 *
+	 * @return array<int, Candidate>
+	 */
+	public function ranked_catalog( string $title, string $vendor ): array {
+		return $this->catalog->ranked( $title, $vendor );
+	}
+
+	/**
 	 * Whether a viewer or a catalogue product matches, which is whether `suggest()`
 	 * has anything: for counting, so it does not look for the closest, nor at the
 	 * catalogue when a viewer already matches.

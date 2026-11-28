@@ -690,6 +690,47 @@ final class ClientTest extends TestCase {
 		$this->assertCount( 11, $products[4]->variants );
 	}
 
+	public function test_one_catalogue_product_is_read_by_its_id_with_the_long_timeout(): void {
+		$list = ApiFixture::load( 'product-list' );
+		$seen = $this->capture( $this->ok_response( $list['data'][1] ) );
+
+		$product = ( new Client( 'k' ) )->get_product( '761023ba-4d2e-11f1-fc62-e0c83dd5547a' );
+
+		$this->assertSame( 'GET', $seen->requests[0]['method'] );
+		$this->assertSame(
+			'https://catalogue.arkid.app/api/ecom/product/761023ba-4d2e-11f1-fc62-e0c83dd5547a?source=woocommerce',
+			$seen->requests[0]['url']
+		);
+		$this->assertSame( 10, $seen->requests[0]['args']['timeout'] );
+		$this->assertSame( 'Fame - New Generation', $product->name );
+		$this->assertCount( 6, $product->variants );
+	}
+
+	public function test_a_product_the_catalogue_does_not_have_is_not_found(): void {
+		$this->capture( $this->error_response( 404, array( 'errors' => array( 'product_id' => 'Not found.' ) ) ) );
+
+		$this->expectException( NotFoundException::class );
+		( new Client( 'k' ) )->get_product( self::PRODUCT );
+	}
+
+	/**
+	 * An id is one path segment: it cannot reach another route of the API.
+	 */
+	public function test_a_product_id_that_is_not_one_path_segment_asks_nothing(): void {
+		$seen = $this->capture( $this->ok_response( array() ) );
+
+		foreach ( array( '', '../embed', 'a/b', 'a b', str_repeat( 'a', 65 ) ) as $id ) {
+			try {
+				( new Client( 'k' ) )->get_product( $id );
+				$this->fail( 'A NotFoundException was expected for ' . $id );
+			} catch ( NotFoundException $e ) {
+				$this->assertSame( 404, $e->status() );
+			}
+		}
+
+		$this->assertSame( array(), $seen->requests );
+	}
+
 	public function test_the_environments_are_listed_in_the_order_of_the_api(): void {
 		$this->capture( $this->ok_response( ApiFixture::load( 'environment-list' ) ) );
 

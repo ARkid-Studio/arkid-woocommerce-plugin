@@ -82,6 +82,17 @@ final class Client implements EmbedSource {
 		return $out;
 	}
 
+	public function get_product( string $product_id ): CatalogProductDto {
+		$id = self::path_id( $product_id );
+		if ( null === $id ) {
+			throw new NotFoundException( 'Product not found: not a product id.', 404 );
+		}
+
+		return CatalogProductDto::from_array(
+			$this->request( 'GET', self::PATH_PRODUCT . '/' . $id, array(), null, 'Product', self::TIMEOUT_LONG )
+		);
+	}
+
 	public function list_environments( string $locale = '' ): array {
 		$query = array();
 		$lang  = self::api_language( $locale );

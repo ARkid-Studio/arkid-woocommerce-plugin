@@ -531,4 +531,40 @@ test.describe('Link, change and unlink a viewer from the Products list', () => {
 			.click();
 		await expect(page.locator(NOTICE)).toHaveCount(0);
 	});
+
+	/**
+	 * Quick Edit saves a product and builds its row again in an Ajax request that
+	 * has no current screen. The row must keep its actions, which still work.
+	 */
+	test('keeps the actions on a row that Quick Edit builds again', async ({
+		page,
+	}) => {
+		await page.goto(PRODUCTS);
+
+		const row = rowOf(page, 'E2E Linked Lamp');
+		await hover(row);
+		await row.getByRole('button', { name: /^Quick edit/i }).click();
+
+		const editor = page.locator(`#edit-${ids.linked}`);
+		await expect(editor).toBeVisible();
+		await editor.getByRole('button', { name: 'Update' }).click();
+		await expect(editor).toBeHidden();
+
+		const again = rowOf(page, 'E2E Linked Lamp');
+		await expect(again.locator('.column-arkid')).toContainText('Linked');
+		await hover(again);
+		const unlink = again.getByRole('button', {
+			name: 'Unlink the viewer from “E2E Linked Lamp”',
+		});
+		await expect(unlink).toBeVisible();
+		await expect(
+			again.getByRole('button', {
+				name: 'Change the viewer of “E2E Linked Lamp”',
+			})
+		).toBeVisible();
+
+		await unlink.click();
+		await expect(page.locator(NOTICE)).toContainText('unlinked');
+		expect(linkMeta(ids.linked)._arkid_embed_id).toBeUndefined();
+	});
 });

@@ -8,7 +8,8 @@
  * The picker is the same selectWoo picker the product edit screen has; its
  * dropdown is kept inside the dialog, because a dialog opened with `showModal()`
  * is in the browser's top layer and would hide a dropdown that sits on the page
- * under it.
+ * under it. "Create new viewer" closes it and opens the dialog that creates a
+ * viewer (`src/admin/create/`) for the same product, for the same reason.
  *
  * @package Arkid\CatalogueLink
  */
@@ -54,6 +55,11 @@ final class LinkDialog {
 							data-rest-url="<?php echo esc_attr( rest_url( 'arkid-catalogue-link/v1/embeds' ) ); ?>"
 							data-rest-nonce="<?php echo esc_attr( wp_create_nonce( 'wp_rest' ) ); ?>"
 						></select>
+					</p>
+					<?php // The viewer is not in the list: make one. The dialog that does it takes this one's place. ?>
+					<p class="arkid-catalogue-link__link-create description">
+						<?php esc_html_e( 'Not in the list?', 'arkid-catalogue-link' ); ?>
+						<button type="button" class="button-link" aria-haspopup="dialog" data-role="create"><?php esc_html_e( 'Create new viewer', 'arkid-catalogue-link' ); ?></button>
 					</p>
 					<?php // Announced as it changes: "Saving…" while the request runs. ?>
 					<p class="arkid-catalogue-link__link-status" data-role="status" role="status" aria-live="polite"></p>

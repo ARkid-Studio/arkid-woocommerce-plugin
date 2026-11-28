@@ -11,6 +11,8 @@
  *  - The viewer preview dialog of the Viewers list and the product meta box,
  *    and the "Edit look" button beside it (the dialog is `admin/look/`).
  *  - Link, change and unlink a viewer from the Products list.
+ *  - The viewer that the "Create new viewer" dialog made for the product edit
+ *    screen is chosen in the picker.
  *  - The Overview's trend toggle and period form.
  *  - A REST nonce that is renewed before it expires, so a save made as the page
  *    is left does not meet an expired one.
@@ -21,6 +23,8 @@
  */
 import './index.scss';
 import { buildColorDots } from './admin/color-dots';
+import { forgetIfLinked } from './admin/created-memory';
+import { CREATED_EVENT } from './admin/events';
 import { init as initDotsEditor } from './admin/dots-editor';
 import { init as initLinkDialog } from './admin/link-dialog';
 import { init as initOverview } from './admin/overview';
@@ -268,10 +272,70 @@ function toggleRemoveButton($select, visible) {
 	}
 }
 
+/**
+ * Choose the viewer that the "Create new viewer" dialog made, as if it had been
+ * picked from the list: the picker, the picture, the colours, the buttons. It is
+ * linked when the product is saved, like any other choice.
+ *
+ * @param {Object} detail What the dialog announced: the product, the viewer and its name.
+ */
+function chooseCreated(detail) {
+	const $ = window.jQuery;
+	const embed = detail?.embed;
+	const id = typeof embed?.embed_id === 'string' ? embed.embed_id : '';
+	const select = document.querySelector(
+		'.arkid-catalogue-link__metabox .arkid-catalogue-link__embed-picker'
+	);
+	if (!$ || !select || !id) {
+		return;
+	}
+
+	const $select = $(select);
+	const text =
+		typeof detail.label === 'string' && detail.label ? detail.label : id;
+	if (
+		!$select.find('option').filter((_, option) => option.value === id)
+			.length
+	) {
+		$select.append(new window.Option(text, id, true, true));
+	}
+	$select.val(id).trigger('change');
+	// What a pick from the list triggers, with the same payload, for the
+	// handlers of `bindEmbedPicker()`.
+	$select.trigger({
+		type: 'select2:select',
+		params: { data: { id, text, embed } },
+	});
+}
+
+/**
+ * The product edit screen forgets a viewer that was made for it once the
+ * product has been saved with it.
+ */
+function forgetLinkedCreation() {
+	document
+		.querySelectorAll(
+			'.arkid-catalogue-link__metabox .arkid-catalogue-link__create-viewer[data-product-id]'
+		)
+		.forEach((button) => {
+			const select = document.getElementById(
+				'arkid_catalogue_link_embed_id'
+			);
+			forgetIfLinked(
+				button.dataset.productId,
+				select?.dataset.savedId || ''
+			);
+		});
+}
+
 function init() {
 	bindRevealToggles();
 	bindEmbedPicker();
 	bindRemoveViewerButtons();
+	document.addEventListener(CREATED_EVENT, (event) =>
+		chooseCreated(event.detail)
+	);
+	forgetLinkedCreation();
 	initPreviewDialog();
 	initLinkDialog();
 	initDotsEditor();

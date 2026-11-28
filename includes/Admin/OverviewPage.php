@@ -96,6 +96,9 @@ class OverviewPage {
 		?>
 		<div class="wrap arkid-catalogue-link__overview">
 			<h1 class="wp-heading-inline"><?php esc_html_e( 'ARkid Overview', 'arkid-catalogue-link' ); ?></h1>
+			<?php if ( null !== $embeds ) : ?>
+				<?php echo CreateButton::button( __( 'Add viewer', 'arkid-catalogue-link' ), CreateButton::MODE_NONE, 'page-title-action' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped attribute by attribute in CreateButton. ?>
+			<?php endif; ?>
 			<a href="<?php echo esc_url( $this->url( $days ) ); ?>" class="page-title-action">
 				<?php esc_html_e( 'Refresh', 'arkid-catalogue-link' ); ?>
 			</a>

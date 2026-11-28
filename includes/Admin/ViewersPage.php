@@ -141,6 +141,9 @@ class ViewersPage {
 			<h1 class="wp-heading-inline">
 				<?php esc_html_e( 'ARkid Viewers', 'arkid-catalogue-link' ); ?>
 			</h1>
+			<?php if ( ! $missing_key && null === $failure ) : ?>
+				<?php echo CreateButton::button( __( 'Add viewer', 'arkid-catalogue-link' ), CreateButton::MODE_NONE, 'page-title-action' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped attribute by attribute in CreateButton. ?>
+			<?php endif; ?>
 			<a href="<?php echo esc_url( admin_url( 'admin.php?page=' . self::MENU_SLUG ) ); ?>" class="page-title-action">
 				<?php esc_html_e( 'Refresh', 'arkid-catalogue-link' ); ?>
 			</a>

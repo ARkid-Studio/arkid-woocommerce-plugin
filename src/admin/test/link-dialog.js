@@ -1,6 +1,7 @@
 /**
  * Internal dependencies
  */
+import { LINKED_EVENT } from '../events';
 import {
 	init,
 	isUndoable,
@@ -15,6 +16,7 @@ const I18N = {
 	linkTitle: 'Link viewer to “%s”',
 	changeTitle: 'Change viewer of “%s”',
 	linked: 'Viewer linked to “%s”.',
+	createdLinked: 'Viewer created and linked to “%s”.',
 	linkedNotSynced: 'Linked “%s”, not synced.',
 	linkedMissing: 'Linked “%s”, missing.',
 	unlinked: 'Viewer unlinked from “%s”.',
@@ -353,5 +355,65 @@ describe('"Unlink viewer"', () => {
 		expect(
 			document.querySelector('.arkid-catalogue-link__list-notice .arkid-catalogue-link__undo')
 		).toBeNull();
+	});
+});
+
+describe('a viewer that the dialog that creates one has linked', () => {
+	function announce(detail) {
+		document.dispatchEvent(new CustomEvent(LINKED_EVENT, { detail }));
+	}
+
+	it('shows the product as linked and says that the viewer was made and linked, with an undo', () => {
+		page(false);
+
+		announce({ productId: 12, name: 'Fame stroller', data: LINKED });
+
+		const link = document.querySelector('.arkid-catalogue-link__link-action');
+		expect(link.textContent).toBe('Change viewer');
+		expect(document.querySelector('td.column-arkid').textContent).toBe('#7 ARkid New Linked');
+		expect(document.querySelector('.arkid-catalogue-link__unlink-wrap').hidden).toBe(false);
+		const notice = document.querySelector('.arkid-catalogue-link__list-notice');
+		expect(notice.className).toContain('notice-success');
+		expect(notice.textContent).toContain('Viewer created and linked to “Fame stroller”.');
+		expect(notice.querySelector('.arkid-catalogue-link__undo')).not.toBeNull();
+		expect(window.wp.a11y.speak).toHaveBeenCalledWith(
+			'Viewer created and linked to “Fame stroller”.',
+			'polite'
+		);
+	});
+
+	it('keeps the warning of a link that is not in order, whoever made the viewer', () => {
+		page(false);
+
+		announce({
+			productId: 12,
+			name: 'Fame stroller',
+			data: { ...LINKED, state: 'not_synced' },
+		});
+
+		const notice = document.querySelector('.arkid-catalogue-link__list-notice');
+		expect(notice.className).toContain('notice-warning');
+		expect(notice.textContent).toContain('Linked “Fame stroller”, not synced.');
+	});
+
+	it('undoes the link, which leaves the viewer in the account', async () => {
+		page(false);
+		announce({ productId: 12, name: 'Fame stroller', data: LINKED });
+		window.fetch.mockResolvedValue(answer(200, UNLINKED));
+
+		document.querySelector('.arkid-catalogue-link__undo').click();
+		await flush();
+
+		const [url] = window.fetch.mock.calls[0];
+		expect(url).toMatch(/\/products\/12\/unlink$/);
+	});
+
+	it('shows nothing for an announcement without an answer', () => {
+		page(false);
+
+		announce({ productId: 12, name: 'Fame stroller' });
+		announce(undefined);
+
+		expect(document.querySelector('.arkid-catalogue-link__list-notice')).toBeNull();
 	});
 });

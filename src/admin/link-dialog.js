@@ -18,6 +18,7 @@
 /**
  * Internal dependencies
  */
+import { CREATE_EVENT, LINKED_EVENT } from './events';
 import { bindBrands, initPicker } from './viewer-picker';
 import { linkProduct, restoreProduct, unlinkProduct } from './link-api';
 import { fill, showNotice } from './list-notice';
@@ -181,14 +182,21 @@ async function undo(productId, title, previous) {
 /**
  * Show what a write did, in the row and in a notice.
  *
- * @param {number} productId The product.
- * @param {string} title     Its name.
- * @param {Object} data      The answer of the route.
+ * @param {number}   productId The product.
+ * @param {string}   title     Its name.
+ * @param {Object}   data      The answer of the route.
+ * @param {boolean=} created   Whether the viewer was made for the product just now.
  */
-function report(productId, title, data) {
+function report(productId, title, data, created = false) {
 	updateRow(rowOf(productId), data);
 
 	const notice = noticeFor(data, title);
+	if (created && notice.type === 'success' && data.linked) {
+		notice.message = fill(
+			strings().createdLinked || 'Viewer created and linked to “%s”.',
+			title
+		);
+	}
 	showNotice({
 		...notice,
 		onUndo: isUndoable(data)
@@ -265,6 +273,7 @@ function bindDialog(dialog) {
 	);
 	const cancel = dialog.querySelector('[data-role="cancel"]');
 	const dismiss = dialog.querySelector('[data-role="dismiss"]');
+	const create = dialog.querySelector('[data-role="create"]');
 	const status = dialog.querySelector('[data-role="status"]');
 	const error = dialog.querySelector('[data-role="error"]');
 	const title = dialog.querySelector('[data-role="title"]');
@@ -291,6 +300,9 @@ function bindDialog(dialog) {
 		form.setAttribute('aria-busy', String(on));
 		cancel.disabled = on;
 		dismiss.disabled = on;
+		if (create) {
+			create.disabled = on;
+		}
 		status.textContent = on ? strings().saving || 'Saving…' : '';
 		syncConfirm();
 	}
@@ -395,9 +407,32 @@ function bindDialog(dialog) {
 		report(productId, name, result.data);
 	}
 
+	/**
+	 * "Create new viewer": this dialog goes, and the one that creates takes its
+	 * place for the same product. It cannot stay open under it: a dialog that was
+	 * shown with `showModal()` is in the top layer, which nothing else is above.
+	 */
+	function createInstead() {
+		if (busy || !opener) {
+			return;
+		}
+		const trigger = opener;
+		dialog.close();
+		document.dispatchEvent(
+			new CustomEvent(CREATE_EVENT, {
+				detail: {
+					productId: trigger.dataset.productId,
+					name: trigger.dataset.productTitle || '',
+					trigger,
+				},
+			})
+		);
+	}
+
 	form.addEventListener('submit', submit);
 	cancel.addEventListener('click', close);
 	dismiss.addEventListener('click', close);
+	create?.addEventListener('click', createInstead);
 
 	// Escape closes the dialog, but not while a request is out: the answer
 	// would arrive for a dialog that is gone.
@@ -444,6 +479,14 @@ export function init() {
 	if (dialog) {
 		bindDialog(dialog);
 	}
+
+	// A viewer that the dialog that creates one made and linked to a product.
+	document.addEventListener(LINKED_EVENT, (event) => {
+		const { productId, name, data } = event.detail || {};
+		if (data && typeof data === 'object') {
+			report(productId, typeof name === 'string' ? name : '', data, true);
+		}
+	});
 
 	document.addEventListener('click', (event) => {
 		const button = event.target.closest(UNLINK_SELECTOR);

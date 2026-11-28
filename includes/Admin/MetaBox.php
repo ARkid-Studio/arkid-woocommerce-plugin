@@ -16,6 +16,7 @@ use Arkid\CatalogueLink\Links\EmbedLookup;
 use Arkid\CatalogueLink\Links\LinkService;
 use Arkid\CatalogueLink\Links\LinkState;
 use Arkid\CatalogueLink\Links\Lookup;
+use Arkid\CatalogueLink\Links\ProductScan;
 use Arkid\CatalogueLink\PostMeta;
 use Arkid\CatalogueLink\Settings\Options;
 use Arkid\CatalogueLink\Support\Capabilities;
@@ -148,6 +149,15 @@ class MetaBox {
 					<?php esc_html_e( 'Remove viewer', 'arkid-catalogue-link' ); ?>
 				</button>
 			</p>
+
+			<?php // A new product is not saved yet: nothing to remember a viewer for, and "Auto Draft" is not its name. ?>
+			<?php $is_draft = 'auto-draft' === $post->post_status; ?>
+			<?php if ( '' === $problem && '' !== $this->options->api_key() ) : ?>
+				<p class="arkid-catalogue-link__create-row description">
+					<?php esc_html_e( 'Not in the list?', 'arkid-catalogue-link' ); ?>
+					<?php echo CreateButton::button( __( 'Create new viewer', 'arkid-catalogue-link' ), CreateButton::MODE_METABOX, 'button-link', $is_draft ? 0 : $post->ID, $is_draft ? '' : ProductScan::title( $post->post_title ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped attribute by attribute in CreateButton. ?>
+				</p>
+			<?php endif; ?>
 
 			<p class="arkid-catalogue-link__embed-preview" <?php echo '' !== $current_image ? '' : 'hidden'; ?>>
 				<img

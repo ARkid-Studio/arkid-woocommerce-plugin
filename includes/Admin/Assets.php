@@ -107,13 +107,13 @@ class Assets {
 	}
 
 	/**
-	 * The dialog that edits a viewer's look: a React script of its own, with the
-	 * stylesheet of the components it is made of.
+	 * The dialogs that edit a viewer's look and create a viewer: a React script of
+	 * its own, with the stylesheet of the components it is made of.
 	 *
-	 * Only on the screens that have an "Edit look" button, and only for someone who
-	 * may change viewers. Every other screen of wp-admin, and the Overview and the
-	 * settings of the plugin itself, carry nothing of it. The dialog is not mounted
-	 * until a button is clicked, so the page only pays for the files.
+	 * Only on the screens that have an "Edit look" or a "Create new viewer" button,
+	 * and only for someone who may change viewers. Every other screen of wp-admin,
+	 * and the settings of the plugin itself, carry nothing of it. The dialogs are
+	 * not mounted until a button is clicked, so the page only pays for the files.
 	 */
 	private function enqueue_look( string $hook_suffix ): void {
 		if ( ! $this->has_look_button( $hook_suffix ) || ! Capabilities::can_write() ) {
@@ -158,11 +158,11 @@ class Assets {
 	}
 
 	/**
-	 * The screens with an "Edit look" button: the viewers list, the Products list
-	 * and the product edit screen.
+	 * The screens with an "Edit look" or a "Create new viewer" button: the viewers
+	 * list, the Overview, the Products list and the product edit screen.
 	 */
 	private function has_look_button( string $hook_suffix ): bool {
-		if ( 'woocommerce_page_' . ViewersPage::MENU_SLUG === $hook_suffix ) {
+		if ( 'woocommerce_page_' . ViewersPage::MENU_SLUG === $hook_suffix || 'woocommerce_page_' . OverviewPage::MENU_SLUG === $hook_suffix ) {
 			return true;
 		}
 
@@ -246,6 +246,8 @@ class Assets {
 				'undone'                 => __( 'The change to “%s” was undone.', 'arkid-catalogue-link' ),
 				'undo'                   => __( 'Undo', 'arkid-catalogue-link' ),
 				'dismissNotice'          => __( 'Dismiss this notice.', 'arkid-catalogue-link' ),
+				/* translators: %s: product name */
+				'createdLinked'          => __( 'Viewer created and linked to “%s”.', 'arkid-catalogue-link' ),
 				'linkFailed'             => __( 'The viewer could not be linked.', 'arkid-catalogue-link' ),
 				'unlinkFailed'           => __( 'The viewer could not be unlinked.', 'arkid-catalogue-link' ),
 				'undoFailed'             => __( 'The change could not be undone.', 'arkid-catalogue-link' ),

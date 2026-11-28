@@ -213,7 +213,7 @@ final class AssetsTest extends TestCase {
 		$this->assertSame( 'Change viewer of “%s”', $i18n['changeTitle'] );
 		$this->assertSame( 'Undo', $i18n['undo'] );
 
-		foreach ( array( 'linked', 'linkedNotSynced', 'linkedMissing', 'unlinked', 'undone', 'linkTitle', 'changeTitle', 'unlinkTitle' ) as $key ) {
+		foreach ( array( 'linked', 'createdLinked', 'linkedNotSynced', 'linkedMissing', 'unlinked', 'undone', 'linkTitle', 'changeTitle', 'unlinkTitle' ) as $key ) {
 			$this->assertStringContainsString( '%s', $i18n[ $key ], $key . ' has a place for the product\'s name.' );
 		}
 		foreach ( array( 'saving', 'dismissNotice', 'linkFailed', 'unlinkFailed', 'undoFailed', 'unlinkViewer' ) as $key ) {
@@ -306,6 +306,7 @@ final class AssetsTest extends TestCase {
 	public static function screens_with_the_look_button(): array {
 		return array(
 			'the viewers list'      => array( 'woocommerce_page_arkid-viewers', 'woocommerce_page_arkid-viewers' ),
+			'the Overview'          => array( 'woocommerce_page_arkid-overview', 'woocommerce_page_arkid-overview' ),
 			'the Products list'     => array( 'edit-product', 'edit.php' ),
 			'the product edit screen' => array( 'product', 'post.php' ),
 			'a new product'         => array( 'product', 'post-new.php' ),
@@ -331,12 +332,15 @@ final class AssetsTest extends TestCase {
 		$this->assertSame( 'replace', wp_styles()->get_data( 'arkid-catalogue-link-look', 'rtl' ) );
 	}
 
-	public function test_the_overview_and_the_settings_carry_nothing_of_the_look_dialog(): void {
+	public function test_the_settings_carry_nothing_of_the_look_and_create_dialogs(): void {
 		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$_GET['tab']     = 'integration';
+		$_GET['section'] = 'arkid-catalogue-link';
 
-		$this->enqueue_on( 'woocommerce_page_arkid-overview', 'woocommerce_page_arkid-overview' );
+		$this->enqueue_on( 'woocommerce_page_wc-settings', 'woocommerce_page_wc-settings' );
+		unset( $_GET['tab'], $_GET['section'] );
 
-		$this->assertTrue( wp_script_is( 'arkid-catalogue-link-admin', 'enqueued' ) );
+		$this->assertTrue( wp_script_is( 'arkid-catalogue-link-admin', 'enqueued' ), 'The reveal toggle of the key.' );
 		$this->assertFalse( wp_script_is( 'arkid-catalogue-link-look', 'enqueued' ) );
 		$this->assertFalse( wp_style_is( 'wp-components', 'enqueued' ) );
 	}

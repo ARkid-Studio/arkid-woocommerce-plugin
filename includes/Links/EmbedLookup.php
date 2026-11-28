@@ -17,6 +17,7 @@ declare( strict_types = 1 );
 namespace Arkid\CatalogueLink\Links;
 
 use Arkid\CatalogueLink\Api\ApiException;
+use Arkid\CatalogueLink\Api\AuthException;
 use Arkid\CatalogueLink\Api\ClientFactory;
 use Arkid\CatalogueLink\Api\NotFoundException;
 
@@ -36,6 +37,8 @@ class EmbedLookup {
 			return Lookup::found( $client->get_embed( $embed_id ) );
 		} catch ( NotFoundException $e ) {
 			return Lookup::not_found();
+		} catch ( AuthException $e ) {
+			return Lookup::unavailable( true );
 		} catch ( ApiException $e ) {
 			return Lookup::unavailable();
 		} catch ( \Throwable $e ) {

@@ -64,6 +64,53 @@ final class EmbedLookupTest extends TestCase {
 	}
 
 	/**
+	 * @dataProvider key_rejections
+	 */
+	public function test_a_rejected_key_is_unavailable_and_says_it_was_the_key( int $status ): void {
+		$this->stub_http_status( '/api/ecom/embed/', $status );
+
+		$result = $this->lookup()->find( 'abc-123' );
+
+		$this->assertTrue( $result->is_unavailable() );
+		$this->assertTrue( $result->key_rejected );
+	}
+
+	/**
+	 * @return array<string, array{int}>
+	 */
+	public static function key_rejections(): array {
+		return array(
+			'401' => array( 401 ),
+			'403' => array( 403 ),
+		);
+	}
+
+	/**
+	 * @dataProvider answers_that_are_not_about_the_key
+	 */
+	public function test_nothing_else_is_blamed_on_the_key( int $status ): void {
+		$this->stub_http_status( '/api/ecom/embed/', $status );
+
+		$result = $this->lookup()->find( 'abc-123' );
+
+		$this->assertTrue( $result->is_unavailable() );
+		$this->assertFalse( $result->key_rejected );
+	}
+
+	/**
+	 * @return array<string, array{int}>
+	 */
+	public static function answers_that_are_not_about_the_key(): array {
+		return array(
+			'402' => array( 402 ),
+			'422' => array( 422 ),
+			'429' => array( 429 ),
+			'500' => array( 500 ),
+			'503' => array( 503 ),
+		);
+	}
+
+	/**
 	 * @return array<string, array{int}>
 	 */
 	public static function answers_that_say_nothing_about_the_viewer(): array {

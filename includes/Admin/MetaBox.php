@@ -78,16 +78,18 @@ class MetaBox {
 		$position_options = $this->position_choices();
 		$embed            = null !== $lookup ? $lookup->embed : null;
 		$preview          = $this->preview_attributes( $post->ID, $embed );
+		$problem          = $this->key_problem( $lookup );
 
 		if ( ! Capabilities::can_write( $post->ID ) ) {
-			$this->render_read_only( $post, $state, $current_label, $preview, $embed );
+			$this->render_read_only( $post, $state, $current_label, $preview, $embed, $problem );
 			return;
 		}
 
 		wp_nonce_field( self::NONCE_ACTION, self::NONCE_NAME );
 		?>
 		<div class="arkid-catalogue-link__metabox">
-			<?php $this->render_link_notice( $state, null !== $lookup && $lookup->is_unavailable() ); ?>
+			<?php $this->render_key_problem( $problem ); ?>
+			<?php $this->render_link_notice( $state, null !== $lookup && $lookup->is_unavailable() && '' === $problem ); ?>
 			<?php // Filled and shown by the script once the account's brands are known; a filter of one brand would filter nothing. ?>
 			<p class="arkid-catalogue-link__brand-filter" hidden>
 				<label for="arkid_catalogue_link_brand">
@@ -181,11 +183,12 @@ class MetaBox {
 	 * `Support\Capabilities`): what is linked, and nothing to change it with. No
 	 * nonce field is printed, and `save()` leaves the link alone.
 	 */
-	private function render_read_only( \WP_Post $post, LinkState $state, string $label, string $preview, ?EmbedDto $embed ): void {
+	private function render_read_only( \WP_Post $post, LinkState $state, string $label, string $preview, ?EmbedDto $embed, string $problem ): void {
 		$position = PostMeta::position( $post->ID );
 		$dots     = null !== $embed ? ColorDots::render( $embed ) : '';
 		?>
 		<div class="arkid-catalogue-link__metabox arkid-catalogue-link__metabox--read-only">
+			<?php $this->render_key_problem( $problem ); ?>
 			<?php $this->render_link_notice( $state, false ); ?>
 			<p>
 				<strong><?php esc_html_e( 'Viewer', 'arkid-catalogue-link' ); ?></strong><br />
@@ -246,6 +249,28 @@ class MetaBox {
 	}
 
 	/**
+	 * What is wrong with the API key, as `ApiStatus` names it, or '' when nothing
+	 * is known to be: only a question that was asked can find out, so a product
+	 * with no viewer says nothing.
+	 */
+	private function key_problem( ?Lookup $lookup ): string {
+		if ( null === $lookup || ! $lookup->is_unavailable() ) {
+			return '';
+		}
+		if ( '' === $this->options->api_key() ) {
+			return ApiStatus::MISSING;
+		}
+
+		return $lookup->key_rejected ? ApiStatus::REJECTED : '';
+	}
+
+	private function render_key_problem( string $problem ): void {
+		if ( '' !== $problem ) {
+			ApiStatus::print( $problem, '', ApiStatus::COMPACT );
+		}
+	}
+
+	/**
 	 * Say what is wrong with the link, if anything. Each message names its own
 	 * problem; none of them relies on colour alone.
 	 *
@@ -260,7 +285,7 @@ class MetaBox {
 			$message = __( 'This viewer has not been synced from ARkid yet, so it is not shown on the product page. It will appear once the connection succeeds.', 'arkid-catalogue-link' );
 		} elseif ( LinkState::Linked === $state && $unverified ) {
 			$class   = 'notice-warning';
-			$message = __( 'ARkid could not be reached, or it did not accept the API key, so this viewer could not be checked just now. The product page keeps showing the last synced viewer.', 'arkid-catalogue-link' );
+			$message = __( 'ARkid could not be reached, so this viewer could not be checked just now. The product page keeps showing the last synced viewer.', 'arkid-catalogue-link' );
 		} else {
 			return;
 		}

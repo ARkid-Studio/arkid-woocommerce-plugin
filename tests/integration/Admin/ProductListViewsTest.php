@@ -158,11 +158,27 @@ final class ProductListViewsTest extends ProductListTestCase {
 		$this->assertStringContainsString( 'the "Match available" view and the suggestions are left out', html_entity_decode( $notice ) );
 	}
 
-	public function test_a_rejected_key_is_named(): void {
+	public function test_a_rejected_key_is_the_shared_notice_with_what_the_list_leaves_out(): void {
 		$this->stub_http_status( '/api/ecom/embed', 403 );
 		$views = $this->views();
 
-		$this->assertStringContainsString( 'The API key was rejected', $this->render( array( $views, 'notice' ) ) );
+		$notice = html_entity_decode( $this->render( array( $views, 'notice' ) ) );
+
+		$this->assertStringContainsString( 'data-status="rejected"', $notice );
+		$this->assertStringContainsString( 'The API key was rejected', $notice );
+		$this->assertStringContainsString( 'the "Match available" view and the suggestions are left out', $notice );
+		$this->assertStringContainsString( 'mailto:support@arkid.app', $notice );
+		$this->assertStringNotContainsString( ' inline ', $notice, 'It is an admin notice: WordPress places it, and the page does not hold it.' );
+	}
+
+	public function test_a_key_that_is_not_the_problem_keeps_the_plain_warning(): void {
+		$this->stub_http_status( '/api/ecom/embed', 503 );
+		$views = $this->views();
+
+		$notice = $this->render( array( $views, 'notice' ) );
+
+		$this->assertStringNotContainsString( 'arkid-catalogue-link__api-status', $notice );
+		$this->assertStringContainsString( 'notice-warning', $notice );
 	}
 
 	public function test_when_only_the_catalogue_fails_the_viewers_still_count_and_the_match_view_is_left_out(): void {

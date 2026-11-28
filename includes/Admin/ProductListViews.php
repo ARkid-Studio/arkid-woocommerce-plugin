@@ -344,16 +344,20 @@ final class ProductListViews {
 
 		$error = $this->account->is_configured() ? $this->account_error() : null;
 		if ( null !== $error ) {
-			printf(
-				'<div class="notice notice-warning"><p><strong>%1$s</strong> %2$s %3$s</p></div>',
-				esc_html__( 'ARkid Catalogue Link', 'arkid-catalogue-link' ),
-				esc_html( $error ),
-				esc_html(
-					! $this->account->has_embeds()
-						? __( 'The ARkid column shows what is stored for each product, and the "Match available" view and the suggestions are left out.', 'arkid-catalogue-link' )
-						: __( 'The "Match available" view is left out, and suggestions only use your viewers.', 'arkid-catalogue-link' )
-				)
-			);
+			$left_out = ! $this->account->has_embeds()
+				? __( 'The ARkid column shows what is stored for each product, and the "Match available" view and the suggestions are left out.', 'arkid-catalogue-link' )
+				: __( 'The "Match available" view is left out, and suggestions only use your viewers.', 'arkid-catalogue-link' );
+
+			if ( $this->account->key_rejected() ) {
+				ApiStatus::print( ApiStatus::REJECTED, $left_out, ApiStatus::ADMIN_NOTICES );
+			} else {
+				printf(
+					'<div class="notice notice-warning"><p><strong>%1$s</strong> %2$s %3$s</p></div>',
+					esc_html__( 'ARkid Catalogue Link', 'arkid-catalogue-link' ),
+					esc_html( $error ),
+					esc_html( $left_out )
+				);
+			}
 		}
 
 		$matches = self::STATE_MATCH === self::requested_state() ? $this->matches->result() : null;

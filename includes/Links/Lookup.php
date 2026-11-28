@@ -29,7 +29,8 @@ final class Lookup {
 
 	private function __construct(
 		public readonly string $outcome,
-		public readonly ?EmbedDto $embed
+		public readonly ?EmbedDto $embed,
+		public readonly bool $key_rejected = false
 	) {}
 
 	public static function found( EmbedDto $embed ): self {
@@ -40,8 +41,11 @@ final class Lookup {
 		return new self( self::NOT_FOUND, null );
 	}
 
-	public static function unavailable(): self {
-		return new self( self::UNAVAILABLE, null );
+	/**
+	 * @param bool $key_rejected Whether ARkid said that the API key is not valid, which the merchant can fix; every other reason for not knowing cannot be told from here.
+	 */
+	public static function unavailable( bool $key_rejected = false ): self {
+		return new self( self::UNAVAILABLE, null, $key_rejected );
 	}
 
 	public function is_found(): bool {

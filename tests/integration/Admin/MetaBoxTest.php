@@ -254,14 +254,64 @@ final class MetaBoxTest extends TestCase {
 		$this->assertStringContainsString( '>abc-123<', preg_replace( '/\s+/', '', $html ) ?? '' );
 	}
 
-	public function test_a_rejected_api_key_reads_as_could_not_be_checked_not_as_a_deleted_viewer(): void {
+	/**
+	 * @dataProvider key_rejections
+	 */
+	public function test_a_rejected_api_key_is_the_shared_key_notice_and_not_a_deleted_viewer( int $status ): void {
 		$product_id = $this->make_product_with_embed( 'abc-123' );
-		$this->stub_http_status( '/api/ecom/embed/', 401 );
+		$this->stub_http_status( '/api/ecom/embed/', $status );
 
 		$html = $this->render( fn() => $this->metabox()->render( get_post( $product_id ) ) );
 
-		$this->assertStringContainsString( 'could not be checked', $html );
+		$this->assertStringContainsString( 'data-status="rejected"', $html );
+		$this->assertStringContainsString( 'Check your API key', $html );
+		$this->assertStringContainsString( 'arkid-catalogue-link__api-status--compact', $html, 'The meta box is narrow.' );
+		$this->assertStringContainsString( 'page=wc-settings&#038;tab=integration&#038;section=arkid-catalogue-link', $html, 'A way to the settings.' );
+		$this->assertStringContainsString( 'mailto:support@arkid.app', $html );
 		$this->assertStringNotContainsString( 'no longer exists', $html );
+		$this->assertStringNotContainsString( 'could not be checked', $html, 'It was the key, not a failure to reach ARkid.' );
+		$this->assertStringContainsString( '>abc-123<', preg_replace( '/\s+/', '', $html ) ?? '', 'The viewer that is attached stays visible.' );
+	}
+
+	/**
+	 * @return array<string, array{int}>
+	 */
+	public static function key_rejections(): array {
+		return array(
+			'401' => array( 401 ),
+			'403' => array( 403 ),
+		);
+	}
+
+	public function test_a_linked_viewer_without_a_key_is_the_shared_missing_key_notice(): void {
+		update_option( Options::OPTION_KEY, array( 'api_key' => '' ) );
+		$product_id = $this->make_product_with_embed( 'abc-123' );
+
+		$html = $this->render( fn() => $this->metabox()->render( get_post( $product_id ) ) );
+
+		$this->assertStringContainsString( 'data-status="missing"', $html );
+		$this->assertStringNotContainsString( 'could not be checked', $html );
+		$this->assertSame( array(), $this->http_calls );
+	}
+
+	public function test_an_unreachable_arkid_is_not_told_as_a_key_problem(): void {
+		$product_id = $this->make_product_with_embed( 'abc-123' );
+		$this->stub_http_status( '/api/ecom/embed/', 503 );
+
+		$html = $this->render( fn() => $this->metabox()->render( get_post( $product_id ) ) );
+
+		$this->assertStringNotContainsString( 'arkid-catalogue-link__api-status', $html );
+	}
+
+	public function test_the_read_only_box_says_that_the_key_is_rejected_too(): void {
+		add_filter( 'arkid_catalogue_link_write_capability', static fn(): string => 'do_not_allow' );
+		$product_id = $this->make_product_with_embed( 'abc-123' );
+		$this->stub_http_status( '/api/ecom/embed/', 403 );
+
+		$html = $this->render( fn() => $this->metabox()->render( get_post( $product_id ) ) );
+
+		$this->assertStringContainsString( 'metabox--read-only', $html );
+		$this->assertStringContainsString( 'data-status="rejected"', $html );
 	}
 
 	public function test_a_healthy_viewer_shows_no_link_notice_at_all(): void {

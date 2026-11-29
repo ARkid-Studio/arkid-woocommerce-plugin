@@ -44,13 +44,21 @@ jobs:
           header=$(grep -m1 '^ \* Version:' arkid-catalogue-link.php | awk '{print $3}')
           const=$(grep -m1 "ARKID_CATALOGUE_LINK_VERSION  =" arkid-catalogue-link.php | sed "s/.*'\(.*\)'.*/\1/")
           pkg=$(node -p "require('./package.json').version")
-          block=$(node -p "require('./src/blocks/embed/block.json').version")
           stable=$(grep -m1 '^Stable tag:' readme.txt | awk '{print $3}')
-          echo "header=$header const=$const package=$pkg block=$block stable=$stable"
+          echo "header=$header const=$const package=$pkg stable=$stable"
           # Stable tag must equal Version: WordPress.org serves whatever Stable
           # tag points at, so a mismatch ships the wrong code.
-          for v in "$const" "$pkg" "$block" "$stable"; do
+          for v in "$const" "$pkg" "$stable"; do
             [ "$v" = "$header" ] || { echo "::error::version mismatch: $v != $header"; exit 1; }
+          done
+          # Every block, not only the first one there was: a block added at another
+          # version would be what a release ships wrongly.
+          blocks=$(ls src/blocks/*/block.json)
+          [ -n "$blocks" ] || { echo "::error::no block.json found under src/blocks"; exit 1; }
+          for file in $blocks; do
+            v=$(node -p "require('./$file').version")
+            echo "$file=$v"
+            [ "$v" = "$header" ] || { echo "::error::version mismatch: $file is $v, not $header"; exit 1; }
           done
 
   unit:

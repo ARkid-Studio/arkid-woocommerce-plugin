@@ -304,10 +304,12 @@ path.
 
 ## Releasing
 
-1. Bump the version in all five places: the `Version:` header and
+1. Bump the version everywhere it is written: the `Version:` header and
    `ARKID_CATALOGUE_LINK_VERSION` in `arkid-catalogue-link.php`,
-   `package.json`, `src/blocks/embed/block.json`, and `Stable tag:` in
-   `readme.txt`. CI fails if they disagree.
+   `package.json`, the `block.json` of every block under `src/blocks/` (there
+   are two: `embed` and `product-viewer`), and `Stable tag:` in `readme.txt`.
+   CI fails if they disagree, and so does `PluginVersionTest`, which finds the
+   blocks by looking, so a block that is added later is held to it as well.
 2. Add a changelog entry (and an upgrade notice if it matters) to `readme.txt`.
 3. Tag `vX.Y.Z` on `main` and push the tag. The **Release** workflow reruns
    the gates, checks the tag matches the plugin version, builds the zip with

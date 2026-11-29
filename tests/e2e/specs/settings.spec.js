@@ -9,6 +9,7 @@ const FIELD = {
 	apiKey: '#woocommerce_arkid-catalogue-link_api_key',
 	position: '#woocommerce_arkid-catalogue-link_default_position',
 	buttonText: '#woocommerce_arkid-catalogue-link_button_text',
+	buttonStyle: '#woocommerce_arkid-catalogue-link_button_style',
 	consent: '#woocommerce_arkid-catalogue-link_require_consent',
 	pageAddress: '#woocommerce_arkid-catalogue-link_fill_embedder_url',
 };
@@ -57,6 +58,7 @@ test.describe('integration settings', () => {
 		await expect(page.locator(FIELD.apiKey)).toBeVisible();
 		await expect(page.locator(FIELD.position)).toBeVisible();
 		await expect(page.locator(FIELD.buttonText)).toBeVisible();
+		await expect(page.locator(FIELD.buttonStyle)).toBeVisible();
 		await expect(page.locator(FIELD.consent)).toBeVisible();
 		await expect(page.locator(FIELD.pageAddress)).toBeVisible();
 	});
@@ -148,6 +150,42 @@ test.describe('integration settings', () => {
 		// echo back what was typed without WooCommerce having stored it.
 		expect(getSetting('default_position')).toBe('above_product');
 		expect(getSetting('button_text')).toBe('View in 3D please');
+	});
+
+	/**
+	 * "None" shows nothing by itself, for a store that places its viewers with the
+	 * block or the shortcode, and the button style is an outline until the theme's
+	 * is chosen.
+	 */
+	test('persists the position None and the theme button style', async ({
+		page,
+	}) => {
+		const OPTION = 'woocommerce_arkid-catalogue-link_settings';
+		const before = wp(['option', 'get', OPTION, '--format=json']);
+
+		try {
+			await page.goto(SETTINGS_URL);
+
+			await expect(page.locator(FIELD.buttonStyle)).toHaveValue(
+				'outline'
+			);
+			await expect(
+				page.locator(`${FIELD.position} option[value="none"]`)
+			).toHaveText('None (use the block or shortcode)');
+
+			await page.selectOption(FIELD.position, 'none');
+			await page.selectOption(FIELD.buttonStyle, 'theme');
+			await page.click('button[name="save"], .woocommerce-save-button');
+			await expect(
+				page.locator('.updated, .notice-success')
+			).toBeVisible();
+
+			expect(getSetting('default_position')).toBe('none');
+			expect(getSetting('button_style')).toBe('theme');
+			await expect(page.locator(FIELD.buttonStyle)).toHaveValue('theme');
+		} finally {
+			wp(['option', 'update', OPTION, before, '--format=json']);
+		}
 	});
 
 	test('a saved position drives what the product page renders', async ({

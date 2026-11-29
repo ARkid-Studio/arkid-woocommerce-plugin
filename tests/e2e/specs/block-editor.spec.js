@@ -81,7 +81,11 @@ test.describe('embed block', () => {
 			.first();
 		await search.fill('ARkid');
 
-		const results = page.locator('.block-editor-block-types-list__item');
+		// By title: the plugin has a second block, "ARkid product viewer", that the
+		// search finds as well.
+		const results = page
+			.locator('.block-editor-block-types-list__item')
+			.filter({ hasText: /^ARkid Catalogue Link$/ });
 		await expect(results).toHaveCount(1);
 		await expect(results.first()).toContainText('ARkid Catalogue Link');
 		await results.first().click();
@@ -124,9 +128,9 @@ test.describe('embed block', () => {
 
 			// Wait for the search to narrow the list: until it has, the first item
 			// is another block's, and a click on it inserts that one instead.
-			const results = page.locator(
-				'.block-editor-block-types-list__item'
-			);
+			const results = page
+				.locator('.block-editor-block-types-list__item')
+				.filter({ hasText: /^ARkid Catalogue Link$/ });
 			await expect(results).toHaveCount(1);
 			await results.first().click();
 

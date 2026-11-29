@@ -50,6 +50,7 @@ final class PostMetaSanitizersTest extends TestCase {
 			'above_product' => array( Options::POSITION_ABOVE_PRODUCT, Options::POSITION_ABOVE_PRODUCT ),
 			'below_product' => array( Options::POSITION_BELOW_PRODUCT, Options::POSITION_BELOW_PRODUCT ),
 			'button_only'   => array( Options::POSITION_BUTTON_ONLY, Options::POSITION_BUTTON_ONLY ),
+			'none'          => array( Options::POSITION_NONE, Options::POSITION_NONE ),
 			'unknown value' => array( 'sidebar', '' ),
 			'empty'         => array( '', '' ),
 			'non-string'    => array( 42, '' ),

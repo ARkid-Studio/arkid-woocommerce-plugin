@@ -176,6 +176,22 @@ final class MetaBoxTest extends TestCase {
 		$this->assertSame( '', PostMeta::position( $product_id ) );
 	}
 
+	/**
+	 * "None" is a position like the others: the product shows its viewer where the
+	 * block or the shortcode is put, and the choice is kept.
+	 */
+	public function test_a_position_of_none_is_offered_and_kept(): void {
+		$product_id = $this->make_product_with_embed( 'abc-123', 'above_product' );
+
+		$html = $this->render( fn() => $this->metabox()->render( get_post( $product_id ) ) );
+		$this->assertMatchesRegularExpression( '/<option value="none"[^>]*>\s*None \(use the block or shortcode\)\s*<\/option>/', $html );
+
+		$this->stub_http( '/api/ecom/embed/', $this->embed_payload( 'abc-123' ) );
+		$this->post_a_save( $product_id, 'abc-123', 'none' );
+
+		$this->assertSame( 'none', PostMeta::position( $product_id ) );
+	}
+
 	public function test_a_save_without_a_valid_nonce_is_ignored(): void {
 		$product_id = $this->make_product_with_embed( 'abc-123' );
 

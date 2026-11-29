@@ -42,6 +42,13 @@ final class SetupStepsTest extends TestCase {
 		$this->assertStringContainsString( 'Viewers appear: Button only (View in 3D).', $html );
 	}
 
+	public function test_the_second_step_says_where_to_place_the_viewers_when_none_is_a_position(): void {
+		$html = ( new SetupSteps( true, 'none', true, 0 ) )->render();
+
+		$this->assertStringContainsString( 'Viewers appear where you place the ARkid product viewer block or the [arkid_viewer] shortcode.', $html );
+		$this->assertStringNotContainsString( 'Viewers appear: None', $html );
+	}
+
 	public function test_off_the_settings_tab_the_links_go_there(): void {
 		$html = html_entity_decode( ( new SetupSteps( false, 'below_product', false, 0 ) )->render(), ENT_QUOTES );
 

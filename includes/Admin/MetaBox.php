@@ -330,6 +330,7 @@ class MetaBox {
 			Options::POSITION_ABOVE_PRODUCT => __( 'Above product', 'arkid-catalogue-link' ),
 			Options::POSITION_BELOW_PRODUCT => __( 'Below product', 'arkid-catalogue-link' ),
 			Options::POSITION_BUTTON_ONLY   => __( 'Button only', 'arkid-catalogue-link' ),
+			Options::POSITION_NONE          => __( 'None (use the block or shortcode)', 'arkid-catalogue-link' ),
 		);
 	}
 

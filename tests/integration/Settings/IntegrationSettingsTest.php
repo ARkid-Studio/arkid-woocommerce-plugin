@@ -74,4 +74,58 @@ final class IntegrationSettingsTest extends TestCase {
 
 		$this->assertMatchesRegularExpression( '/<input[^>]*type="checkbox"[^>]*name="woocommerce_arkid-catalogue-link_fill_embedder_url"/', $html );
 	}
+
+	// ---- Where a viewer appears, and how the button looks ----------------------
+
+	public function test_none_is_a_position_to_choose_and_says_what_it_leaves_to(): void {
+		$fields = ( new IntegrationSettings() )->get_form_fields();
+		$field  = $fields['default_position'];
+
+		$this->assertIsArray( $field );
+		$this->assertSame( 'None (use the block or shortcode)', $field['options'][ Options::POSITION_NONE ] );
+		$this->assertStringContainsString( 'ARkid product viewer block', (string) $field['description'] );
+		$this->assertStringContainsString( '[arkid_viewer]', (string) $field['description'] );
+		$this->assertSame( array_keys( IntegrationSettings::position_choices() ), Options::positions(), 'Every position can be chosen, and every choice is one.' );
+	}
+
+	public function test_the_site_default_can_be_none(): void {
+		$_POST = array( 'woocommerce_arkid-catalogue-link_default_position' => 'none' );
+		( new IntegrationSettings() )->process_admin_options();
+
+		$this->assertSame( Options::POSITION_NONE, ( new Options() )->default_position() );
+	}
+
+	public function test_the_button_style_is_an_outline_until_the_theme_button_is_chosen(): void {
+		$settings = new IntegrationSettings();
+		$field    = $settings->get_form_fields()['button_style'];
+
+		$this->assertIsArray( $field );
+		$this->assertSame( 'select', $field['type'] );
+		$this->assertSame( Options::BUTTON_STYLE_OUTLINE, $field['default'] );
+		$this->assertSame( array( 'outline', 'theme' ), array_keys( $field['options'] ) );
+		$this->assertSame( Options::BUTTON_STYLE_OUTLINE, ( new Options() )->button_style() );
+
+		$_POST = array( 'woocommerce_arkid-catalogue-link_button_style' => 'theme' );
+		( new IntegrationSettings() )->process_admin_options();
+
+		$this->assertSame( Options::BUTTON_STYLE_THEME, ( new Options() )->button_style() );
+	}
+
+	public function test_a_button_style_that_is_not_one_is_the_outline(): void {
+		$_POST = array( 'woocommerce_arkid-catalogue-link_button_style' => 'neon' );
+		( new IntegrationSettings() )->process_admin_options();
+
+		$this->assertSame( Options::BUTTON_STYLE_OUTLINE, ( new Options() )->button_style() );
+	}
+
+	public function test_the_button_style_is_on_the_settings_screen_after_the_button_text(): void {
+		$html = $this->render( array( new IntegrationSettings(), 'generate_settings_html' ) );
+
+		$text  = (int) strpos( $html, 'name="woocommerce_arkid-catalogue-link_button_text"' );
+		$style = (int) strpos( $html, 'name="woocommerce_arkid-catalogue-link_button_style"' );
+
+		$this->assertGreaterThan( 0, $text );
+		$this->assertGreaterThan( $text, $style );
+		$this->assertStringContainsString( 'Theme button', $html );
+	}
 }

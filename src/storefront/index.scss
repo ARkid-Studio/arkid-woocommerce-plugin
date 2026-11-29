@@ -12,6 +12,8 @@
  * The viewer always fills the available container width; min-height keeps it
  * usable on narrow viewports where 16/9 would collapse below 550px.
  */
+@use "button";
+
 .arkid-catalogue-link__viewer {
 	display: block;
 	width: 100%;
@@ -40,7 +42,9 @@
 	position: relative;
 }
 
-.arkid-catalogue-link__trigger {
+.arkid-catalogue-link__trigger:where(
+:not(.arkid-catalogue-link__trigger--standalone)
+) {
 	display: block;
 	position: relative;
 	width: 100%;
@@ -59,41 +63,6 @@
 	// is intentional. We don't set a colour anywhere here, so overriding
 	// would just inherit `currentcolor` from the surrounding text (e.g.
 	// Storefront's accent purple), which the merchant didn't ask for.
-}
-
-.arkid-catalogue-link__trigger--standalone {
-	display: inline-flex;
-	align-items: center;
-	gap: 0.5em;
-	width: auto;
-	padding: 0.625em 1em;
-	border: 1px solid currentcolor;
-	border-radius: 4px;
-	font: inherit;
-	line-height: 1.2;
-	margin-block-start: 0.75em;
-	color: inherit;
-}
-
-.arkid-catalogue-link__trigger-label {
-	white-space: nowrap;
-}
-
-.arkid-catalogue-link__brand-icon {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 1.4em;
-	height: 1.4em;
-	flex-shrink: 0;
-	color: inherit;
-
-	svg {
-		display: block;
-		width: 100%;
-		height: 100%;
-		fill: currentcolor;
-	}
 }
 
 .arkid-catalogue-link__play-icon {

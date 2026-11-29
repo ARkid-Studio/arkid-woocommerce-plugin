@@ -103,6 +103,19 @@ class IntegrationSettings extends \WC_Integration {
 			Options::POSITION_ABOVE_PRODUCT => __( 'Above product', 'arkid-catalogue-link' ),
 			Options::POSITION_BELOW_PRODUCT => __( 'Below product', 'arkid-catalogue-link' ),
 			Options::POSITION_BUTTON_ONLY   => __( 'Button only (View in 3D)', 'arkid-catalogue-link' ),
+			Options::POSITION_NONE          => __( 'None (use the block or shortcode)', 'arkid-catalogue-link' ),
+		);
+	}
+
+	/**
+	 * How the standalone button looks, by the value that is saved.
+	 *
+	 * @return array<string, string>
+	 */
+	public static function button_style_choices(): array {
+		return array(
+			Options::BUTTON_STYLE_OUTLINE => __( 'Outline', 'arkid-catalogue-link' ),
+			Options::BUTTON_STYLE_THEME   => __( 'Theme button', 'arkid-catalogue-link' ),
 		);
 	}
 
@@ -130,16 +143,24 @@ class IntegrationSettings extends \WC_Integration {
 				'type'        => 'select',
 				'options'     => $position_choices,
 				'default'     => Options::DEFAULT_POSITION,
-				'description' => __( 'Where the viewer is rendered on the product display page when no per-product override is set.', 'arkid-catalogue-link' ),
-				'desc_tip'    => true,
+				'description' => __( 'Where the viewer is rendered on the product display page when no per-product override is set. "None" shows nothing by itself: place the ARkid product viewer block, or the [arkid_viewer] shortcode, where you want it. A viewer that the block or the shortcode already shows on a product page is not shown a second time at a position.', 'arkid-catalogue-link' ),
+				'desc_tip'    => false,
 			),
 			'button_text'              => array(
 				'title'       => __( 'Button text', 'arkid-catalogue-link' ),
 				'type'        => 'text',
 				'default'     => '',
 				'placeholder' => Options::default_button_text(),
-				'description' => __( 'Label of the standalone "Button only" trigger. Leave empty to use the localized default for each visitor.', 'arkid-catalogue-link' ),
+				'description' => __( 'Label of the standalone button: the "Button only" trigger, and the button of the ARkid product viewer block and shortcode. Leave empty to use the localized default for each visitor.', 'arkid-catalogue-link' ),
 				'desc_tip'    => true,
+			),
+			'button_style'             => array(
+				'title'       => __( 'Button style', 'arkid-catalogue-link' ),
+				'type'        => 'select',
+				'options'     => self::button_style_choices(),
+				'default'     => Options::DEFAULT_BUTTON_STYLE,
+				'description' => __( 'How the "Button only" trigger, and the button of the ARkid product viewer block and shortcode, look. "Outline" is the plugin\'s own thin outline. "Theme button" uses your theme\'s button style, like the Add to cart button. The block can also be given its own colours, border, spacing and text size in the editor.', 'arkid-catalogue-link' ),
+				'desc_tip'    => false,
 			),
 			'fill_embedder_url'        => array(
 				'title'       => __( 'Product page address', 'arkid-catalogue-link' ),

@@ -151,25 +151,103 @@ class IframeFactory {
 	}
 
 	/**
-	 * Text-based modal trigger — standalone button with configurable label
-	 * + the ARkid logo (same icon used by the Shopify and Magento plugins).
-	 * No thumbnail. Used for the `button_only` position.
+	 * Text-based modal trigger: a standalone button with the configurable label
+	 * and the ARkid logo (the same icon the Shopify and Magento plugins use). No
+	 * thumbnail. Used for the `button_only` position and the shortcode.
+	 *
+	 * @param string $label The text of the button; empty for the one in the settings.
 	 */
-	public function build_text_trigger( string $embed_url, string $product_name ): string {
-		$src = $this->viewer_url( $embed_url );
-		if ( '' === $src ) {
+	public function build_text_trigger( string $embed_url, string $product_name, string $label = '' ): string {
+		$attributes = $this->text_trigger_attributes( $embed_url, $product_name );
+		if ( null === $attributes ) {
 			return '';
 		}
 
-		$button_text = $this->options->button_text();
+		return '<button ' . self::attribute_string( $attributes ) . '>' . $this->trigger_content( $label ) . '</button>';
+	}
+
+	/**
+	 * The attributes of the standalone button that opens the modal, or null when the
+	 * address may not be shown.
+	 *
+	 * Split from `build_text_trigger()` so that a block can hand them to
+	 * `get_block_wrapper_attributes()`, which merges its own classes and styles into
+	 * the same tag. The values are not escaped: whoever prints them does that.
+	 *
+	 * @return array<string, string>|null
+	 */
+	public function text_trigger_attributes( string $embed_url, string $product_name ): ?array {
+		$src = $this->viewer_url( $embed_url );
+		if ( '' === $src ) {
+			return null;
+		}
+
+		return array(
+			'type'              => 'button',
+			'class'             => 'arkid-catalogue-link__trigger arkid-catalogue-link__trigger--standalone' . $this->theme_classes(),
+			'aria-haspopup'     => 'dialog',
+			'aria-expanded'     => 'false',
+			'aria-controls'     => 'arkid-catalogue-link__dialog',
+			'data-embed-url'    => $src,
+			'data-product-name' => $product_name,
+		);
+	}
+
+	/**
+	 * The attributes of the button that scrolls to the next viewer on the page.
+	 *
+	 * It is `hidden` until the storefront script has found a viewer to scroll to, so
+	 * that a page without one (or without JavaScript) shows no button that does
+	 * nothing.
+	 *
+	 * @return array<string, string>
+	 */
+	public function scroll_trigger_attributes(): array {
+		return array(
+			'type'   => 'button',
+			'class'  => 'arkid-catalogue-link__scroll' . $this->theme_classes(),
+			'hidden' => 'hidden',
+		);
+	}
+
+	/**
+	 * What is inside a standalone button: the logo, then the label.
+	 *
+	 * @param string $label The text of the button; empty for the one in the settings.
+	 */
+	public function trigger_content( string $label = '' ): string {
+		$label = '' !== trim( $label ) ? trim( $label ) : $this->options->button_text();
 
 		return sprintf(
-			'<button type="button" class="arkid-catalogue-link__trigger arkid-catalogue-link__trigger--standalone" aria-haspopup="dialog" aria-expanded="false" aria-controls="arkid-catalogue-link__dialog" data-embed-url="%1$s" data-product-name="%2$s"><span class="arkid-catalogue-link__brand-icon" aria-hidden="true">%3$s</span><span class="arkid-catalogue-link__trigger-label">%4$s</span></button>',
-			esc_url( $src ),
-			esc_attr( $product_name ),
+			'<span class="arkid-catalogue-link__brand-icon" aria-hidden="true">%1$s</span><span class="arkid-catalogue-link__trigger-label">%2$s</span>',
 			self::brand_icon_svg(), // Pre-trusted: bundled SVG asset shipped with the plugin.
-			esc_html( $button_text )
+			esc_html( $label )
 		);
+	}
+
+	/**
+	 * The classes that make the standalone button the theme's own, or none for the
+	 * outline. `button alt` is what WooCommerce styles (as it does the Add to cart
+	 * button) and `wp-element-button` is what a block theme's `theme.json` styles.
+	 */
+	private function theme_classes(): string {
+		return Options::BUTTON_STYLE_THEME === $this->options->button_style()
+			? ' button alt wp-element-button'
+			: '';
+	}
+
+	/**
+	 * Attributes as the markup of a tag, each value escaped.
+	 *
+	 * @param array<string, string> $attributes
+	 */
+	public static function attribute_string( array $attributes ): string {
+		$parts = array();
+		foreach ( $attributes as $name => $value ) {
+			$parts[] = $name . '="' . esc_attr( $value ) . '"';
+		}
+
+		return implode( ' ', $parts );
 	}
 
 	/**

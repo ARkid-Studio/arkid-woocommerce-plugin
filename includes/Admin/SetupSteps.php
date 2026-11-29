@@ -17,6 +17,7 @@ namespace Arkid\CatalogueLink\Admin;
 use Arkid\CatalogueLink\Blocks\EmbedBlock;
 use Arkid\CatalogueLink\PostMeta;
 use Arkid\CatalogueLink\Settings\IntegrationSettings;
+use Arkid\CatalogueLink\Settings\Options;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -108,13 +109,15 @@ final class SetupSteps {
 
 	private function position_text(): string {
 		$choices = IntegrationSettings::position_choices();
-		$text    = esc_html(
-			sprintf(
-				/* translators: %s: where viewers appear, for example "Below product" */
-				__( 'Viewers appear: %s.', 'arkid-catalogue-link' ),
-				$choices[ $this->position ] ?? $this->position
-			)
-		);
+		$text    = Options::POSITION_NONE === $this->position
+			? esc_html__( 'Viewers appear where you place the ARkid product viewer block or the [arkid_viewer] shortcode.', 'arkid-catalogue-link' )
+			: esc_html(
+				sprintf(
+					/* translators: %s: where viewers appear, for example "Below product" */
+					__( 'Viewers appear: %s.', 'arkid-catalogue-link' ),
+					$choices[ $this->position ] ?? $this->position
+				)
+			);
 
 		$links = array();
 		if ( current_user_can( 'manage_woocommerce' ) ) {

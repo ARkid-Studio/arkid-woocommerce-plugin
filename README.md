@@ -9,20 +9,40 @@ on the product display page.
 ## Features
 
 - **Settings** at WooCommerce → Settings → Integration → ARkid Catalogue Link:
-  API key (with a reveal toggle), default viewer position, button text, and an
-  optional WP Consent API gate.
+  API key (with a reveal toggle), default viewer position, button text, button
+  style, and an optional WP Consent API gate.
 - **Per-product viewer picker** on the product edit screen, fed live from the
   API — you always see the current catalogue, never a cached copy. Results show
   the thumbnail, number, brand, type and colours; the viewers whose names match
   the product, and the other viewers of the one it has, come first under a
   "Suggested" badge; a brand dropdown narrows the list. The editor block's picker has a search from six viewers on.
-- **Five viewer positions** — first image, last image (opens a modal), above
-  product, below product, or a standalone "View in 3D" button. A per-product
-  override beats the site default.
+- **Six viewer positions** — first image, last image (opens a modal), above
+  product, below product, a standalone "View in 3D" button, or none. A
+  per-product override beats the site default. "None" shows nothing by itself,
+  for a store that places viewers with the block or the shortcode below.
+- **Button style** (`button_style`): the standalone button is an outline by
+  default, which follows the text colour; "Theme button" adds
+  `button alt wp-element-button`, so the theme styles it like its Add to cart
+  button. The outline's radius and padding are the custom properties
+  `--arkid-catalogue-link-button-radius` (default `4px`) and
+  `--arkid-catalogue-link-button-padding` (default `0.625em 1em`), which a theme
+  can set; they do not apply to the theme button.
+- **The product viewer block and shortcode.** `arkid-catalogue-link/product-viewer`
+  and `[arkid_viewer]` show the viewer of the product being displayed wherever a
+  template, a template part, a product loop, a description or a widget puts them:
+  the viewer (`inline`), a button that opens it in the modal (`button`) or a button
+  that scrolls to the next viewer on the page (`scroll`, shown by the storefront
+  script once there is one). The block's supports (colour, typography, spacing,
+  border, alignment, anchor) style the button, which is the block's root element.
+  The shortcode takes `product`, `mode` and `label`. Both render from the product's
+  snapshot (no API call), ask `Consent::may_render()` like the positions, load the
+  storefront script as they render (a template is on no page `has_block()` sees)
+  and make a position stand down for the products they show a viewer for.
+  [How](./docs/architecture.md#placing-a-viewer-by-hand-the-block-and-the-shortcode).
 - **Both product galleries**: the classic FlexSlider gallery and the
   block-based `woocommerce/product-gallery`, on classic and block themes alike.
 - **A general-purpose block** (`arkid-catalogue-link/embed`) for embedding any
-  viewer on any page or post.
+  one viewer, picked from the account, on any page or post.
 - **Overview** at WooCommerce → ARkid Overview: the statistics of the last 7, 30
   or 90 days with their change from the period before, a trend as inline SVG (no
   chart library) with a text alternative, the busiest viewers, brands without a
@@ -140,8 +160,8 @@ includes/                  PHP, PSR-4 → Arkid\CatalogueLink\
   Matching/                the port of the Shopify matcher: names, accents, candidates, classification, viewer ids
   Settings/                WooCommerce integration tab + typed options
   Admin/                   meta box, viewer list and its page, the Overview (and Overview/: statistics cards, trend chart, coverage), Products list column, views, filters and row actions, colour dots and the Edit look and Create new viewer buttons, preview and link dialogs, the API-key notice, the setup steps, assets
-  Frontend/                renderer, iframe builder, modal, consent, gallery injectors
-  Blocks/                  server-rendered embed block
+  Frontend/                renderer, iframe builder, modal, consent, gallery injectors, the product viewer (block and shortcode renderer) with the record of what was placed by hand
+  Blocks/                  server-rendered blocks: embed (any viewer) and product-viewer (the product's)
   Cron/                    Action Scheduler: the daily refresh, and the page address of a product sent to ARkid (opt-in)
   Migrations/              schema-version upgrades
   Rest/                    /arkid-catalogue-link/v1: viewers, brands, link and unlink a product, change a viewer's look, the environments, the catalogue and creating a viewer
@@ -149,6 +169,7 @@ includes/                  PHP, PSR-4 → Arkid\CatalogueLink\
 src/admin/                 the viewer picker, the Products list's link dialog and notices, colour dots (clickable, autosaved), the preview dialog and the Overview's trend toggle
 src/admin/look/            the Edit look dialog: React, @wordpress/components, a script of its own (build/admin-look.js)
 src/admin/create/          the dialog that creates a viewer, in the same script: the choice of model, the confirmation, the memory of a viewer that was made and not linked
+src/blocks/                the two blocks' editor scripts and styles; product-viewer has a static placeholder and shares the button's styles (src/storefront/_button.scss)
 src/shared/                the viewer address check, used by the storefront and wp-admin
 src/                       JS / SCSS sources (built with @wordpress/scripts into build/)
 languages/                 .pot and .po sources

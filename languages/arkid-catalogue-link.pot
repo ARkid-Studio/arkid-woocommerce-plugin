@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-28T23:24:44+00:00\n"
+"POT-Creation-Date: 2026-11-29T01:05:22+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: arkid-catalogue-link\n"
@@ -59,7 +59,7 @@ msgid "ARkid Catalogue Link requires %s to be installed and active."
 msgstr ""
 
 #: includes/Admin/ApiStatus.php:81
-#: includes/Admin/SetupSteps.php:61
+#: includes/Admin/SetupSteps.php:62
 msgid "Connect your ARkid account"
 msgstr ""
 
@@ -87,26 +87,26 @@ msgstr ""
 #. translators: %s: error message
 #: includes/Admin/ApiStatus.php:94
 #: includes/Links/AccountData.php:297
-#: includes/Settings/IntegrationSettings.php:245
+#: includes/Settings/IntegrationSettings.php:266
 #, php-format
 msgid "Could not reach the ARkid API: %s"
 msgstr ""
 
 #: includes/Admin/ApiStatus.php:142
-#: includes/Admin/SetupSteps.php:97
+#: includes/Admin/SetupSteps.php:98
 msgid "Open settings"
 msgstr ""
 
 #: includes/Admin/ApiStatus.php:147
-#: includes/Admin/SetupSteps.php:102
-#: includes/Settings/IntegrationSettings.php:269
+#: includes/Admin/SetupSteps.php:103
+#: includes/Settings/IntegrationSettings.php:290
 msgid "Get your API key"
 msgstr ""
 
 #: includes/Admin/ApiStatus.php:148
-#: includes/Admin/SetupSteps.php:103
-#: includes/Admin/SetupSteps.php:145
-#: includes/Settings/IntegrationSettings.php:269
+#: includes/Admin/SetupSteps.php:104
+#: includes/Admin/SetupSteps.php:148
+#: includes/Settings/IntegrationSettings.php:290
 msgid "(opens in a new tab)"
 msgstr ""
 
@@ -121,7 +121,7 @@ msgid "Search viewers…"
 msgstr ""
 
 #: includes/Admin/Assets.php:209
-#: includes/Settings/IntegrationSettings.php:202
+#: includes/Settings/IntegrationSettings.php:223
 msgid "Reveal"
 msgstr ""
 
@@ -153,7 +153,7 @@ msgid "%s 3D viewer"
 msgstr ""
 
 #: includes/Admin/Assets.php:216
-#: includes/Frontend/Assets.php:76
+#: includes/Frontend/Assets.php:104
 #: build/admin-look.js:12
 msgid "3D viewer"
 msgstr ""
@@ -312,6 +312,7 @@ msgstr ""
 #: includes/Admin/MetaBox.php:106
 #: includes/Admin/MetaBox.php:217
 #: build/blocks/embed/index.js:1
+#: build/blocks/product-viewer/index.js:1
 msgid "Viewer"
 msgstr ""
 
@@ -414,6 +415,11 @@ msgstr ""
 
 #: includes/Admin/MetaBox.php:332
 msgid "Button only"
+msgstr ""
+
+#: includes/Admin/MetaBox.php:333
+#: includes/Settings/IntegrationSettings.php:106
+msgid "None (use the block or shortcode)"
 msgstr ""
 
 #. translators: %s: settings page link
@@ -733,22 +739,22 @@ msgid "Refresh"
 msgstr ""
 
 #: includes/Admin/OverviewPage.php:171
-#: includes/Settings/IntegrationSettings.php:251
+#: includes/Settings/IntegrationSettings.php:272
 msgid "Not connected"
 msgstr ""
 
 #: includes/Admin/OverviewPage.php:174
-#: includes/Settings/IntegrationSettings.php:237
+#: includes/Settings/IntegrationSettings.php:258
 msgid "API key rejected"
 msgstr ""
 
 #: includes/Admin/OverviewPage.php:174
-#: includes/Settings/IntegrationSettings.php:242
+#: includes/Settings/IntegrationSettings.php:263
 msgid "Not reachable"
 msgstr ""
 
 #: includes/Admin/OverviewPage.php:176
-#: includes/Settings/IntegrationSettings.php:228
+#: includes/Settings/IntegrationSettings.php:249
 msgid "Connected"
 msgstr ""
 
@@ -957,62 +963,66 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#: includes/Admin/SetupSteps.php:62
+#: includes/Admin/SetupSteps.php:63
 msgid "Choose where viewers appear"
 msgstr ""
 
-#: includes/Admin/SetupSteps.php:63
+#: includes/Admin/SetupSteps.php:64
 msgid "Link products to viewers"
 msgstr ""
 
-#: includes/Admin/SetupSteps.php:74
+#: includes/Admin/SetupSteps.php:75
 msgid "Done"
 msgstr ""
 
-#: includes/Admin/SetupSteps.php:74
+#: includes/Admin/SetupSteps.php:75
 msgid "To do"
 msgstr ""
 
-#: includes/Admin/SetupSteps.php:81
+#: includes/Admin/SetupSteps.php:82
 msgid "Set up ARkid"
 msgstr ""
 
-#: includes/Admin/SetupSteps.php:88
+#: includes/Admin/SetupSteps.php:89
 msgid "Your ARkid account is connected."
 msgstr ""
 
-#: includes/Admin/SetupSteps.php:92
+#: includes/Admin/SetupSteps.php:93
 msgid "Enter your API key below and save."
 msgstr ""
 
-#: includes/Admin/SetupSteps.php:93
+#: includes/Admin/SetupSteps.php:94
 msgid "Add your API key in the settings."
 msgstr ""
 
+#: includes/Admin/SetupSteps.php:113
+msgid "Viewers appear where you place the ARkid product viewer block or the [arkid_viewer] shortcode."
+msgstr ""
+
 #. translators: %s: where viewers appear, for example "Below product"
-#: includes/Admin/SetupSteps.php:114
+#: includes/Admin/SetupSteps.php:117
 #, php-format
 msgid "Viewers appear: %s."
 msgstr ""
 
-#: includes/Admin/SetupSteps.php:124
+#: includes/Admin/SetupSteps.php:127
 msgid "Change where viewers appear"
 msgstr ""
 
-#: includes/Admin/SetupSteps.php:131
+#: includes/Admin/SetupSteps.php:134
 msgid "Add the ARkid block in the Site Editor"
 msgstr ""
 
-#: includes/Admin/SetupSteps.php:141
+#: includes/Admin/SetupSteps.php:144
 msgid "Your ARkid account has no viewers yet. Create one in ARkid, then link it to a product."
 msgstr ""
 
-#: includes/Admin/SetupSteps.php:144
+#: includes/Admin/SetupSteps.php:147
 msgid "Open ARkid"
 msgstr ""
 
 #. translators: %s: how many products show a viewer
-#: includes/Admin/SetupSteps.php:152
+#: includes/Admin/SetupSteps.php:155
 #, php-format
 msgid "%s product shows a viewer."
 msgid_plural "%s products show a viewer."
@@ -1020,16 +1030,16 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: how many products may have a viewer, for example "12" or "2,000+"
-#: includes/Admin/SetupSteps.php:163
+#: includes/Admin/SetupSteps.php:166
 #, php-format
 msgid "%s more may have a viewer in your account."
 msgstr ""
 
-#: includes/Admin/SetupSteps.php:169
+#: includes/Admin/SetupSteps.php:172
 msgid "Review the matches"
 msgstr ""
 
-#: includes/Admin/SetupSteps.php:175
+#: includes/Admin/SetupSteps.php:178
 msgid "Open the products"
 msgstr ""
 
@@ -1161,13 +1171,13 @@ msgstr ""
 msgid "Search viewers"
 msgstr ""
 
-#: includes/Frontend/Assets.php:73
+#: includes/Frontend/Assets.php:101
 #: includes/Frontend/Modal.php:31
 msgid "Close 3D viewer"
 msgstr ""
 
 #. translators: %s: product name. Accessible name of the 3D viewer in the modal.
-#: includes/Frontend/Assets.php:75
+#: includes/Frontend/Assets.php:103
 #, php-format
 msgid "%s — 3D viewer"
 msgstr ""
@@ -1179,7 +1189,7 @@ msgid "Open 3D viewer for %s"
 msgstr ""
 
 #. translators: %s: product name
-#: includes/Frontend/IframeFactory.php:213
+#: includes/Frontend/IframeFactory.php:291
 #, php-format
 msgid "Open the 3D viewer for %s in a new window"
 msgstr ""
@@ -1333,93 +1343,111 @@ msgstr ""
 msgid "Button only (View in 3D)"
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:114
-msgid "Connection"
+#: includes/Settings/IntegrationSettings.php:117
+msgid "Outline"
 msgstr ""
 
 #: includes/Settings/IntegrationSettings.php:118
+msgid "Theme button"
+msgstr ""
+
+#: includes/Settings/IntegrationSettings.php:127
+msgid "Connection"
+msgstr ""
+
+#: includes/Settings/IntegrationSettings.php:131
 msgid "Setup"
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:122
+#: includes/Settings/IntegrationSettings.php:135
 msgid "API key"
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:124
+#: includes/Settings/IntegrationSettings.php:137
 msgid "API key from your ARkid catalogue account. Used as the HTTP Basic auth password (the username is always <code>woocommerce</code>)."
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:129
+#: includes/Settings/IntegrationSettings.php:142
 msgid "Default viewer position"
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:133
-msgid "Where the viewer is rendered on the product display page when no per-product override is set."
+#: includes/Settings/IntegrationSettings.php:146
+msgid "Where the viewer is rendered on the product display page when no per-product override is set. \"None\" shows nothing by itself: place the ARkid product viewer block, or the [arkid_viewer] shortcode, where you want it. A viewer that the block or the shortcode already shows on a product page is not shown a second time at a position."
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:137
+#: includes/Settings/IntegrationSettings.php:150
+#: build/blocks/product-viewer/index.js:1
 msgid "Button text"
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:141
-msgid "Label of the standalone \"Button only\" trigger. Leave empty to use the localized default for each visitor."
+#: includes/Settings/IntegrationSettings.php:154
+msgid "Label of the standalone button: the \"Button only\" trigger, and the button of the ARkid product viewer block and shortcode. Leave empty to use the localized default for each visitor."
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:145
+#: includes/Settings/IntegrationSettings.php:158
+msgid "Button style"
+msgstr ""
+
+#: includes/Settings/IntegrationSettings.php:162
+msgid "How the \"Button only\" trigger, and the button of the ARkid product viewer block and shortcode, look. \"Outline\" is the plugin's own thin outline. \"Theme button\" uses your theme's button style, like the Add to cart button. The block can also be given its own colours, border, spacing and text size in the editor."
+msgstr ""
+
+#: includes/Settings/IntegrationSettings.php:166
 msgid "Product page address"
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:147
+#: includes/Settings/IntegrationSettings.php:168
 msgid "Tell ARkid which product page shows a viewer."
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:149
+#: includes/Settings/IntegrationSettings.php:170
 msgid "When on, the address of a product page is sent to ARkid, once, for a viewer that has no page address yet. ARkid keeps the first address it gets and uses it, for example, to open that page from the viewer's QR code. This is the only thing that sends the address of your site to ARkid. Nothing is sent from a site that is not set up as a production site (see WP_ENVIRONMENT_TYPE), and nothing for a product that is not published or has a password."
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:152
+#: includes/Settings/IntegrationSettings.php:173
 msgid "Require visitor consent"
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:154
+#: includes/Settings/IntegrationSettings.php:175
 msgid "Only load the viewer when the visitor has granted marketing consent (requires the WP Consent API plugin)."
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:156
+#: includes/Settings/IntegrationSettings.php:177
 msgid "When enabled and consent is missing, the viewer area is left empty."
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:238
+#: includes/Settings/IntegrationSettings.php:259
 msgid "ARkid did not accept this key. Check that you copied all of it."
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:252
+#: includes/Settings/IntegrationSettings.php:273
 msgid "Enter your API key below and save to load your viewers."
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:347
+#: includes/Settings/IntegrationSettings.php:368
 msgid "the answer could not be read"
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:376
+#: includes/Settings/IntegrationSettings.php:397
 msgid "ARkid Catalogue Link: the API key was removed. Your viewers cannot be loaded from ARkid until you enter a key. Product pages keep showing the viewers that were synced before."
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:388
+#: includes/Settings/IntegrationSettings.php:409
 msgid "ARkid Catalogue Link: connected successfully."
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:392
+#: includes/Settings/IntegrationSettings.php:413
 msgid "ARkid Catalogue Link: the API key was rejected. Double-check the key."
 msgstr ""
 
 #. translators: %s: error message
-#: includes/Settings/IntegrationSettings.php:399
+#: includes/Settings/IntegrationSettings.php:420
 #, php-format
 msgid "ARkid Catalogue Link: could not reach the API (%s). The key was saved anyway."
 msgstr ""
 
-#: includes/Settings/Options.php:35
+#: includes/Settings/Options.php:50
+#: build/blocks/product-viewer/index.js:1
 msgid "See in 3D & AR"
 msgstr ""
 
@@ -1728,6 +1756,42 @@ msgstr ""
 msgid "No viewers available. Check your API key."
 msgstr ""
 
+#: build/blocks/product-viewer/index.js:1
+msgid "Show as"
+msgstr ""
+
+#: build/blocks/product-viewer/index.js:1
+msgid "The viewer, on the page"
+msgstr ""
+
+#: build/blocks/product-viewer/index.js:1
+msgid "A button that opens the viewer"
+msgstr ""
+
+#: build/blocks/product-viewer/index.js:1
+msgid "A button that scrolls to the next viewer"
+msgstr ""
+
+#: build/blocks/product-viewer/index.js:1
+msgid "The button is shown only when there is another viewer on the page to scroll to."
+msgstr ""
+
+#: build/blocks/product-viewer/index.js:1
+msgid "The viewer of the product that the page is about. A product without a viewer shows nothing."
+msgstr ""
+
+#: build/blocks/product-viewer/index.js:1
+msgid "Leave empty to use the button text of the settings."
+msgstr ""
+
+#: build/blocks/product-viewer/index.js:1
+msgid "ARkid product viewer"
+msgstr ""
+
+#: build/blocks/product-viewer/index.js:1
+msgid "The 3D / AR viewer of the product is shown here on the page. A product without a viewer shows nothing."
+msgstr ""
+
 #: build/blocks/embed/block.json
 msgctxt "block title"
 msgid "ARkid Catalogue Link"
@@ -1739,21 +1803,25 @@ msgid "Embed an ARkid 3D / AR viewer from your catalogue."
 msgstr ""
 
 #: build/blocks/embed/block.json
+#: build/blocks/product-viewer/block.json
 msgctxt "block keyword"
 msgid "arkid"
 msgstr ""
 
 #: build/blocks/embed/block.json
+#: build/blocks/product-viewer/block.json
 msgctxt "block keyword"
 msgid "3d"
 msgstr ""
 
 #: build/blocks/embed/block.json
+#: build/blocks/product-viewer/block.json
 msgctxt "block keyword"
 msgid "ar"
 msgstr ""
 
 #: build/blocks/embed/block.json
+#: build/blocks/product-viewer/block.json
 msgctxt "block keyword"
 msgid "viewer"
 msgstr ""
@@ -1761,4 +1829,24 @@ msgstr ""
 #: build/blocks/embed/block.json
 msgctxt "block keyword"
 msgid "catalogue"
+msgstr ""
+
+#: build/blocks/product-viewer/block.json
+msgctxt "block title"
+msgid "ARkid product viewer"
+msgstr ""
+
+#: build/blocks/product-viewer/block.json
+msgctxt "block description"
+msgid "Show the 3D / AR viewer linked to the product on display: the viewer itself, or a button that opens it or scrolls to it."
+msgstr ""
+
+#: build/blocks/product-viewer/block.json
+msgctxt "block keyword"
+msgid "product"
+msgstr ""
+
+#: build/blocks/product-viewer/block.json
+msgctxt "block keyword"
+msgid "button"
 msgstr ""

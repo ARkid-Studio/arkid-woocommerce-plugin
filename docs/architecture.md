@@ -41,8 +41,9 @@ post meta snapshot  ────────────────────
   Products list, the settings tab) always read live — there is no cache to go
   stale. (See [The viewers screen](#the-viewers-screen),
   [The Overview](#the-overview) and [The Products list](#the-products-list).)
-- **The block does the same.** `arkid-catalogue-link/embed` persists `embedUrl`
-  in its attributes, so front-end rendering never needs the API either. The
+- **The blocks do the same.** `arkid-catalogue-link/embed` persists `embedUrl`
+  in its attributes, and `arkid-catalogue-link/product-viewer` (and the shortcode)
+  reads the product's snapshot, so front-end rendering never needs the API either. The
   editor matches a block to its viewer by `embedId` alone, never by comparing
   URLs: ARkid derives the URL from the ID and keeps URLs in its older ID format
   working, so a saved `embedUrl` that differs from the API's is not out of date.
@@ -815,6 +816,75 @@ in, so this check is what keeps an arbitrary iframe off the product page.
   list.** The allow-list governs iframe sources, not images; applying it to
   thumbnails would blank every one of them. A test pins this.
 
+## Placing a viewer by hand: the block and the shortcode
+
+The `arkid-catalogue-link/product-viewer` block and the `[arkid_viewer]` shortcode
+show the viewer of a product wherever the merchant puts them, and a position
+(`Renderer`) shows it where its own hook fires. They share one renderer,
+`Frontend\ProductViewer`, and four rules.
+
+- **Consent first.** `ProductViewer::render()` asks `Consent::may_render()` before
+  it looks at the product. `EmbedResolver` does not ask, and a renderer that went
+  straight to it loaded the viewer, its thumbnails and the modal for a visitor who
+  had said no. `ProductViewerTest`, `ViewerShortcodeTest`, `ProductViewerBlockTest`
+  and the browser spec test it for each mode.
+- **No API call, ever.** The renderer reads the product's snapshot through
+  `EmbedResolver`. A product that is not published (and that the visitor may not
+  read), or that is behind a password they have not given, shows nothing: a
+  shortcode can name any product by ID.
+- **The assets load as it renders**, through `Assets::load()` (once, with the list
+  of allowed hosts localised). `Assets::enqueue()` on `wp_enqueue_scripts` cannot
+  know about a block in a template or a template part (`has_block()` reads the
+  current post's content only) or in a product loop on an archive page, and for a
+  block theme the template renders before `wp_head`, so enqueuing from the render
+  callback still lands in the head. Without `allowedHosts` the script refuses every
+  address (`isAllowedEmbedUrl` fails closed), and a button there would do nothing.
+  `has_block()` and `has_shortcode()` on the post's content still enqueue early, for
+  the stylesheet to be in the head on a classic theme.
+- **A position stands down.** Every position asks `Renderer::context_for_position()`
+  for its context, and that returns nothing when `ExplicitPlacements::covers()` says
+  the product's viewer was placed by hand. It says so in three cases, in the order
+  they can be known: the block theme's template holds the block (`$_wp_current_template_content`,
+  followed through `core/template-part`, `core/pattern` and `core/block` references,
+  six deep, each reference once, because two template parts can include each other);
+  the product's description or short description holds the block or the shortcode
+  (a `product="…"` of another product does not count); the block or shortcode has
+  already rendered for the product (`note()`). The first two are what catch a
+  position that fires **before** the block, as "Above product" and the gallery
+  positions do, which a record of what rendered cannot. What none of the three can
+  see (a shortcode printed by a theme file, a widget) is why "None" is a position.
+  A button that scrolls to the next viewer is no viewer, so it never counts.
+
+The block's button is the block's **root element**, so that WordPress's supports
+(`get_block_wrapper_attributes()`: colour, typography, spacing, border, alignment,
+anchor) style it. `IframeFactory::text_trigger_attributes()` hands over the
+attributes unescaped and the block merges them into its own, so the tag has one
+`class`. The border support is the **experimental key**: WordPress 7.0 and 7.1
+read `__experimentalBorder` and ignore a stable `border`, which is why the block
+does not use one. In the editor the block is a `div` with the button inside, and a
+static placeholder instead of a viewer: a template has no product, and the editor
+must not load anything from ARkid.
+
+The three modes are `ProductViewer::MODE_*`: `inline` (the iframe), `button` (the
+modal trigger, which also asks for the dialog once: `Modal` is shared by the
+positions, the block and the shortcode, or the page would have the dialog's `id`
+twice) and `scroll`. A scroll button is printed `hidden`; the storefront script
+shows it when there is an `iframe.arkid-catalogue-link__viewer` after it (or, from
+the last one on, before it) that is not in the modal, scrolls to it with
+`prefers-reduced-motion` respected, and moves focus to it. It does **not** carry
+`arkid-catalogue-link__trigger`, which the same script opens the modal for.
+
+### The button's look
+
+`.arkid-catalogue-link__trigger--standalone` and `__scroll` share `src/storefront/_button.scss`
+(also used by the block editor). Unless the classes of the theme are on the button,
+`:not(.wp-element-button)`, it is an outline whose radius and padding are custom
+properties. With "Theme button" it carries `button alt wp-element-button` and the
+stylesheet leaves everything but the layout to the theme. The base rules of the
+gallery trigger (`padding: 0; border: 0; background: transparent`) no longer apply
+to the standalone button: they would beat a theme's `.wp-element-button`, which has
+the same specificity, depending on which stylesheet came last.
+
 ## Where it hooks into WooCommerce
 
 - **Bootstrap** waits for `plugins_loaded`, and bails with an admin notice if
@@ -833,6 +903,12 @@ in, so this check is what keeps an arbitrary iframe off the product page.
   `woocommerce_single_product_summary` @ 35. Block themes reach these through
   WooCommerce's template compatibility layer, which is right for "above" and
   the button but wrong for "below" — see [below](#below-product-placement).
+- **Block and shortcode**: the `arkid-catalogue-link/product-viewer` block is
+  registered on `init` from `build/blocks/product-viewer` with a render callback,
+  and `[arkid_viewer]` with `add_shortcode()`; both are registered in every request
+  (the editor needs the block), and render through the services `Plugin::boot()`
+  shares with `Frontend\Setup` (the dialog, the assets, the record of what was
+  placed by hand). See [placing a viewer by hand](#placing-a-viewer-by-hand-the-block-and-the-shortcode).
 - **Settings** are a `WC_Integration`, so they live on WooCommerce's
   Integration tab.
 

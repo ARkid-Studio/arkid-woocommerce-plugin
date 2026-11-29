@@ -113,6 +113,34 @@ final class ExplicitPlacementsTest extends TestCase {
 		$this->assertTrue( ( new ExplicitPlacements() )->covers( $product_id ) );
 	}
 
+	/**
+	 * A loop (the related products of a single product page, a Product Collection)
+	 * shows the block once for each of its own products, so the block in it is
+	 * not a viewer for the product on display, and that product keeps its position.
+	 */
+	public function test_the_block_in_a_product_loop_does_not_cover_the_product_on_display(): void {
+		$product_id = $this->product();
+
+		$this->template( '<!-- wp:woocommerce/related-products --><!-- wp:woocommerce/product-template -->' . self::BLOCK_BUTTON . '<!-- /wp:woocommerce/product-template --><!-- /wp:woocommerce/related-products -->' );
+		$this->assertFalse( ( new ExplicitPlacements() )->covers( $product_id ), 'Product Collection loop.' );
+
+		$this->template( '<!-- wp:query --><!-- wp:post-template --><!-- wp:group -->' . self::BLOCK . '<!-- /wp:group --><!-- /wp:post-template --><!-- /wp:query -->' );
+		$this->assertFalse( ( new ExplicitPlacements() )->covers( $product_id ), 'Query Loop, with the block in a group.' );
+	}
+
+	public function test_the_block_beside_a_product_loop_covers_the_product_on_display(): void {
+		$this->template( '<!-- wp:woocommerce/product-template -->' . self::BLOCK_BUTTON . '<!-- /wp:woocommerce/product-template -->' . self::BLOCK );
+
+		$this->assertTrue( ( new ExplicitPlacements() )->covers( $this->product() ) );
+	}
+
+	public function test_a_product_loop_in_a_template_part_is_not_a_viewer_of_the_product_on_display_either(): void {
+		$this->template_part( 'related', '<!-- wp:woocommerce/product-template -->' . self::BLOCK_BUTTON . '<!-- /wp:woocommerce/product-template -->' );
+		$this->template( '<!-- wp:template-part {"slug":"related"} /-->' );
+
+		$this->assertFalse( ( new ExplicitPlacements() )->covers( $this->product() ) );
+	}
+
 	public function test_a_template_without_the_block_covers_nothing(): void {
 		$this->template( '<!-- wp:post-title /-->' );
 

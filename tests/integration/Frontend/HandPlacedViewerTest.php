@@ -92,6 +92,21 @@ final class HandPlacedViewerTest extends ProductViewerTestCase {
 	}
 
 	/**
+	 * The related products of a single product page may each have a button, and the
+	 * product on display then still has the viewer that its position shows.
+	 *
+	 * @dataProvider provide_positions
+	 */
+	public function test_a_block_in_a_product_loop_of_the_template_leaves_the_position_of_the_product_on_display( string $position ): void {
+		$this->display( $this->make_product_with_embed( 'abc-123', $position ) );
+		$GLOBALS['_wp_current_template_content'] = '<!-- wp:woocommerce/related-products --><!-- wp:woocommerce/product-template -->'
+			. '<!-- wp:arkid-catalogue-link/product-viewer {"mode":"button"} /-->'
+			. '<!-- /wp:woocommerce/product-template --><!-- /wp:woocommerce/related-products -->';
+
+		$this->assertNotSame( '', $this->position_shows( $position ) );
+	}
+
+	/**
 	 * @dataProvider provide_positions
 	 */
 	public function test_a_position_stands_down_for_the_shortcode_in_the_description( string $position ): void {

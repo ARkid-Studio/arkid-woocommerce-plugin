@@ -39,6 +39,14 @@ final class ExplicitPlacements {
 	private const MAX_DEPTH = 6;
 
 	/**
+	 * The blocks that repeat what is inside them for each post of a loop: the Query
+	 * Loop's and the Product Collection's. Their block renders for the products of
+	 * the loop, not for the one on display, so it takes nothing from that product's
+	 * position.
+	 */
+	private const LOOP_BLOCKS = array( 'core/post-template', 'woocommerce/product-template' );
+
+	/**
 	 * Products the block or the shortcode has rendered a viewer for.
 	 *
 	 * @var array<int, true>
@@ -151,7 +159,7 @@ final class ExplicitPlacements {
 
 	/**
 	 * Whether any of the blocks, or what they pull in, is the block in a mode that
-	 * shows a viewer.
+	 * shows a viewer. What a loop repeats is left out: see `LOOP_BLOCKS`.
 	 *
 	 * @param array<mixed>        $blocks The parsed blocks.
 	 * @param int                 $depth  How many references deep this is.
@@ -170,7 +178,7 @@ final class ExplicitPlacements {
 				return true;
 			}
 
-			$inner = isset( $block['innerBlocks'] ) && is_array( $block['innerBlocks'] ) ? $block['innerBlocks'] : array();
+			$inner = isset( $block['innerBlocks'] ) && is_array( $block['innerBlocks'] ) && ! in_array( $name, self::LOOP_BLOCKS, true ) ? $block['innerBlocks'] : array();
 			if ( array() !== $inner && $this->blocks_hold_one( $inner, $depth, $seen ) ) {
 				return true;
 			}

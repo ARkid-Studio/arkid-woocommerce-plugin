@@ -846,7 +846,11 @@ show the viewer of a product wherever the merchant puts them, and a position
   the product's viewer was placed by hand. It says so in three cases, in the order
   they can be known: the block theme's template holds the block (`$_wp_current_template_content`,
   followed through `core/template-part`, `core/pattern` and `core/block` references,
-  six deep, each reference once, because two template parts can include each other);
+  six deep, each reference once, because two template parts can include each other,
+  and not into `core/post-template` or `woocommerce/product-template`: a block in a
+  loop renders for the loop's products, such as the related products of a product
+  page, so it is no viewer of the product on display and that product keeps its
+  position);
   the product's description or short description holds the block or the shortcode
   (a `product="…"` of another product does not count); the block or shortcode has
   already rendered for the product (`note()`). The first two are what catch a

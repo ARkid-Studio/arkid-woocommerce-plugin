@@ -1,0 +1,66 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "arkid-catalogue-link/product-viewer",
+	"version": "1.0.0",
+	"title": "ARkid product viewer",
+	"category": "media",
+	"description": "Show the 3D / AR viewer linked to the product on display: the viewer itself, or a button that opens it or scrolls to it.",
+	"keywords": ["arkid", "3d", "ar", "viewer", "product", "button"],
+	"textdomain": "arkid-catalogue-link",
+	"usesContext": ["postId"],
+	"attributes": {
+		"mode": {
+			"type": "string",
+			"enum": ["inline", "button", "scroll"],
+			"default": "inline"
+		},
+		"buttonText": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"html": false,
+		"anchor": true,
+		"align": ["left", "center", "right", "wide", "full"],
+		"color": {
+			"background": true,
+			"text": true,
+			"link": false,
+			"__experimentalDefaultControls": {
+				"background": true,
+				"text": true
+			}
+		},
+		"typography": {
+			"fontSize": true,
+			"lineHeight": true,
+			"__experimentalFontFamily": true,
+			"__experimentalFontWeight": true,
+			"__experimentalLetterSpacing": true,
+			"__experimentalTextTransform": true,
+			"__experimentalDefaultControls": {
+				"fontSize": true
+			}
+		},
+		"spacing": {
+			"margin": true,
+			"padding": true,
+			"__experimentalDefaultControls": {
+				"padding": true
+			}
+		},
+		"__experimentalBorder": {
+			"color": true,
+			"radius": true,
+			"style": true,
+			"width": true,
+			"__experimentalDefaultControls": {
+				"radius": true
+			}
+		}
+	},
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css"
+}

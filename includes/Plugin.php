@@ -14,11 +14,18 @@ use Arkid\CatalogueLink\Admin\Setup as AdminSetup;
 use Arkid\CatalogueLink\Api\ClientFactory;
 use Arkid\CatalogueLink\Api\EmbedDto;
 use Arkid\CatalogueLink\Blocks\EmbedBlock;
+use Arkid\CatalogueLink\Blocks\ProductViewerBlock;
 use Arkid\CatalogueLink\Cron\FillEmbedderUrl;
 use Arkid\CatalogueLink\Cron\RefreshEmbeds;
+use Arkid\CatalogueLink\Frontend\Assets as FrontendAssets;
 use Arkid\CatalogueLink\Frontend\Consent;
+use Arkid\CatalogueLink\Frontend\EmbedResolver;
+use Arkid\CatalogueLink\Frontend\ExplicitPlacements;
 use Arkid\CatalogueLink\Frontend\IframeFactory;
+use Arkid\CatalogueLink\Frontend\Modal;
+use Arkid\CatalogueLink\Frontend\ProductViewer;
 use Arkid\CatalogueLink\Frontend\Setup as FrontendSetup;
+use Arkid\CatalogueLink\Frontend\ViewerShortcode;
 use Arkid\CatalogueLink\Links\AccountData;
 use Arkid\CatalogueLink\Links\LinkService;
 use Arkid\CatalogueLink\Migrations\Migrator;
@@ -94,10 +101,27 @@ final class Plugin {
 			new Consent( $this->options )
 		) )->register();
 
+		// What the positions, the block and the shortcode share: one dialog on the page,
+		// one loading of the script, and one record of what was placed by hand.
+		$iframe     = new IframeFactory( $this->options );
+		$modal      = new Modal();
+		$assets     = new FrontendAssets( $this->options, $iframe );
+		$placements = new ExplicitPlacements();
+		$viewer     = new ProductViewer(
+			$iframe,
+			new Consent( $this->options ),
+			$modal,
+			new EmbedResolver( $this->options ),
+			$assets,
+			$placements
+		);
+		( new ProductViewerBlock( $viewer, $this->options ) )->register();
+		( new ViewerShortcode( $viewer ) )->register();
+
 		if ( is_admin() ) {
 			( new AdminSetup( $this->options, $api ) )->register();
 		} else {
-			( new FrontendSetup( $this->options ) )->register();
+			( new FrontendSetup( $this->options, $modal, $assets, $placements ) )->register();
 		}
 	}
 }

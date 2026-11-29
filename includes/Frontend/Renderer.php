@@ -4,7 +4,9 @@
  *
  * Wires the four "non-gallery" positions (above_product, below_product,
  * button_only) plus delegates to the gallery injectors for first_image /
- * last_image. Per-product position override beats the site default.
+ * last_image. Per-product position override beats the site default. The position
+ * `none` has no hook: it is the one that leaves the product to the block and the
+ * shortcode.
  *
  * @package Arkid\CatalogueLink
  */
@@ -47,7 +49,8 @@ class Renderer {
 		private readonly IframeFactory $iframe,
 		private readonly Consent $consent,
 		private readonly Modal $modal,
-		private readonly EmbedResolver $resolver
+		private readonly EmbedResolver $resolver,
+		private readonly ExplicitPlacements $placements
 	) {}
 
 	public function register(): void {
@@ -172,7 +175,9 @@ class Renderer {
 	}
 
 	/**
-	 * Return the active embed context if its position matches `$expected`.
+	 * Return the active embed context if its position matches `$expected` and the
+	 * viewer has not been placed by hand for the product (the block or the
+	 * shortcode): every position asks here, so none of them can show it twice.
 	 */
 	public function context_for_position( string $expected ): ?EmbedContext {
 		if ( ! $this->consent->may_render() ) {
@@ -185,11 +190,11 @@ class Renderer {
 		}
 
 		$context = $this->resolver->resolve( $product );
-		if ( null === $context ) {
+		if ( null === $context || $context->position !== $expected ) {
 			return null;
 		}
 
-		return $context->position === $expected ? $context : null;
+		return $this->placements->covers( $context->product_id ) ? null : $context;
 	}
 
 	private function maybe_render_inline_position( string $position, string $modifier ): void {

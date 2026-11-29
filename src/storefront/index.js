@@ -5,6 +5,9 @@
  *   `<dialog>` and lazily mount the iframe.
  * - Closes on Esc, backdrop click, and the close button. Restores focus.
  * - Toggles `aria-expanded` on the trigger.
+ * - Scrolls to the next viewer on the page for `.arkid-catalogue-link__scroll`
+ *   buttons (the product viewer block's and shortcode's "scroll" mode), which the
+ *   server prints `hidden` and this script shows once there is one to go to.
  *
  * Consent: when `arkidCatalogueLinkStorefront.requireConsent` is true, the
  * server already declined to render the embed if consent is missing — the
@@ -20,8 +23,11 @@ import { isAllowedEmbedUrl as isAllowedHostUrl } from '../shared/viewer-url';
 /* eslint-disable @typescript-eslint/no-use-before-define -- Function declarations are hoisted; ordering reflects call flow. */
 export const DIALOG_ID = 'arkid-catalogue-link__dialog';
 export const TRIGGER_SELECTOR = '.arkid-catalogue-link__trigger';
+export const SCROLL_SELECTOR = '.arkid-catalogue-link__scroll';
+const VIEWER_SELECTOR = 'iframe.arkid-catalogue-link__viewer';
 
 let lastTrigger = null;
+let clickHandler = null;
 
 /**
  * Whether `url` may be loaded as a viewer: an absolute https URL on a host the
@@ -81,17 +87,94 @@ export function resetState() {
 	lastTrigger = null;
 }
 
+/**
+ * The viewer a scroll button goes to: the first one after it in the document, or,
+ * from the last one on, the first of the page. The viewer in the modal is not one:
+ * it does not exist until it is opened, and is on top of the page when it does.
+ *
+ * @param {Element}                   origin The button.
+ * @param {Document|DocumentFragment} root   The page.
+ * @return {Element|null} The viewer's iframe, or null when the page has none.
+ */
+export function nextViewer(origin, root = document) {
+	const viewers = Array.from(root.querySelectorAll(VIEWER_SELECTOR)).filter(
+		(viewer) => !viewer.closest('dialog')
+	);
+
+	return (
+		viewers.find(
+			(viewer) =>
+				// eslint-disable-next-line no-bitwise -- compareDocumentPosition answers in bit flags.
+				origin.compareDocumentPosition(viewer) &
+				window.Node.DOCUMENT_POSITION_FOLLOWING
+		) ||
+		viewers[0] ||
+		null
+	);
+}
+
+/**
+ * Show the scroll buttons that have a viewer to go to, and keep the others hidden:
+ * a button that does nothing is worse than none.
+ *
+ * @param {Document|DocumentFragment} root The page.
+ */
+export function revealScrollButtons(root = document) {
+	root.querySelectorAll(SCROLL_SELECTOR).forEach((button) => {
+		button.hidden = !nextViewer(button, root);
+	});
+}
+
+/**
+ * Scroll to the viewer after a button, and move focus to it, so that a keyboard
+ * or screen reader user lands where the page now shows.
+ *
+ * @param {Element}                   button The scroll button.
+ * @param {Document|DocumentFragment} root   The page.
+ */
+export function scrollToNextViewer(button, root = document) {
+	const target = nextViewer(button, root);
+	if (!target) {
+		return;
+	}
+
+	const reduceMotion =
+		typeof window.matchMedia === 'function' &&
+		window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	target.scrollIntoView({
+		behavior: reduceMotion ? 'auto' : 'smooth',
+		block: 'center',
+	});
+	target.focus({ preventScroll: true });
+}
+
 export function init() {
 	const dialog = document.getElementById(DIALOG_ID);
 
-	document.addEventListener('click', (event) => {
+	revealScrollButtons();
+
+	// One listener, however often this runs: the same click must not open the
+	// dialog, or scroll the page, twice.
+	if (clickHandler) {
+		document.removeEventListener('click', clickHandler);
+	}
+	clickHandler = (event) => {
+		const scroll = event.target.closest(SCROLL_SELECTOR);
+		if (scroll) {
+			event.preventDefault();
+			scrollToNextViewer(scroll);
+			return;
+		}
+
 		const trigger = event.target.closest(TRIGGER_SELECTOR);
 		if (!trigger) {
 			return;
 		}
 		event.preventDefault();
 		openDialog(dialog, trigger);
-	});
+	};
+	document.addEventListener('click', clickHandler);
 
 	if (!dialog) {
 		return;

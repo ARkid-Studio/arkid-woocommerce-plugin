@@ -10,6 +10,7 @@ module.exports = {
 		'admin-look': './src/admin/look/index.js',
 		storefront: './src/storefront/boot.js',
 		'blocks/embed/index': './src/blocks/embed/index.js',
+		'blocks/product-viewer/index': './src/blocks/product-viewer/index.js',
 	},
 	plugins: [
 		...defaultConfig.plugins.filter(

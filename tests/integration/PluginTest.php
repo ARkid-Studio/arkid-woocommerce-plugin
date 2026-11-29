@@ -36,6 +36,29 @@ final class PluginTest extends TestCase {
 		$this->assertContains( '/arkid-catalogue-link/v1/products/(?P<id>[0-9]{1,20})/unlink', $routes );
 	}
 
+	public function test_the_viewer_of_a_product_can_be_placed_with_a_shortcode(): void {
+		Plugin::instance();
+
+		$this->assertTrue( shortcode_exists( 'arkid_viewer' ) );
+	}
+
+	/**
+	 * The block type comes from `build/`, which a checkout without `npm run build`
+	 * does not have; where it does, it has to be registered, with the context it
+	 * needs to know the product of a template.
+	 */
+	public function test_the_product_viewer_block_is_registered_when_the_plugin_is_built(): void {
+		if ( ! file_exists( ARKID_CATALOGUE_LINK_PATH . 'build/blocks/product-viewer/block.json' ) ) {
+			$this->markTestSkipped( 'The plugin has not been built (npm run build).' );
+		}
+
+		$type = \WP_Block_Type_Registry::get_instance()->get_registered( 'arkid-catalogue-link/product-viewer' );
+
+		$this->assertInstanceOf( \WP_Block_Type::class, $type );
+		$this->assertContains( 'postId', $type->uses_context );
+		$this->assertIsCallable( $type->render_callback );
+	}
+
 	public function test_the_woocommerce_integration_is_registered(): void {
 		$this->assertContains(
 			IntegrationSettings::class,

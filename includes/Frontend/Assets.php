@@ -9,6 +9,7 @@ declare( strict_types = 1 );
 
 namespace Arkid\CatalogueLink\Frontend;
 
+use Arkid\CatalogueLink\Blocks\ProductViewerBlock;
 use Arkid\CatalogueLink\Settings\Options;
 
 defined( 'ABSPATH' ) || exit;
@@ -16,6 +17,13 @@ defined( 'ABSPATH' ) || exit;
 class Assets {
 
 	private const HANDLE = 'arkid-catalogue-link-storefront';
+
+	/**
+	 * Whether the script and style are enqueued, so that every caller may ask.
+	 *
+	 * @var bool
+	 */
+	private bool $loaded = false;
 
 	public function __construct(
 		private readonly Options $options,
@@ -26,8 +34,27 @@ class Assets {
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue' ) );
 	}
 
+	/**
+	 * `wp_enqueue_scripts`: load the assets for a page that is known to need them
+	 * before its content renders.
+	 */
 	public function enqueue(): void {
-		if ( ! $this->should_enqueue() ) {
+		if ( $this->should_enqueue() ) {
+			$this->load();
+		}
+	}
+
+	/**
+	 * Load the script and the style, once, and tell the script what it may open.
+	 *
+	 * A block or shortcode calls it as it renders, because `should_enqueue()` cannot
+	 * see them where they matter most: a block in a block theme's template or
+	 * template part is in no post's content, and a product loop on an archive page
+	 * is not a product page. Without the localised list of hosts the script refuses
+	 * every address, so a button there would do nothing.
+	 */
+	public function load(): void {
+		if ( $this->loaded ) {
 			return;
 		}
 
@@ -38,6 +65,7 @@ class Assets {
 		if ( ! file_exists( $asset_path ) ) {
 			return;
 		}
+		$this->loaded = true;
 
 		/** @var array{dependencies: array<int, non-empty-string>, version: string} $asset */
 		$asset = require $asset_path;
@@ -83,9 +111,13 @@ class Assets {
 		if ( function_exists( 'is_product' ) && is_product() ) {
 			return true;
 		}
-		if ( function_exists( 'has_block' ) && has_block( 'arkid-catalogue-link/embed' ) ) {
+		if ( function_exists( 'has_block' ) && ( has_block( 'arkid-catalogue-link/embed' ) || has_block( ProductViewerBlock::NAME ) ) ) {
 			return true;
 		}
-		return false;
+
+		// Early, for the page whose own content has the shortcode, so that the style
+		// is in the head. A shortcode anywhere else loads it as it renders.
+		$post = get_post();
+		return $post instanceof \WP_Post && has_shortcode( $post->post_content, ViewerShortcode::TAG );
 	}
 }

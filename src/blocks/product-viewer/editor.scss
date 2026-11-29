@@ -1,0 +1,21 @@
+// Editor-only styles for the ARkid product viewer block. The button is the
+// storefront's own, so the placeholder looks like the page.
+@use "../../storefront/button";
+
+.wp-block-arkid-catalogue-link-product-viewer {
+	min-height: 1em;
+
+	&.aligncenter {
+		text-align: center;
+	}
+
+	&.alignright {
+		text-align: right;
+	}
+
+	// Placeholder of the viewer. It asks nobody for anything, so the editor
+	// makes no request to ARkid for it.
+	.arkid-catalogue-link__placeholder.components-placeholder {
+		min-height: 220px;
+	}
+}

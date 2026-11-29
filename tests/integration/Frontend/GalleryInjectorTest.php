@@ -11,6 +11,7 @@ use Arkid\CatalogueLink\Frontend\BlockGalleryInjector;
 use Arkid\CatalogueLink\Frontend\ClassicGalleryInjector;
 use Arkid\CatalogueLink\Frontend\Consent;
 use Arkid\CatalogueLink\Frontend\EmbedResolver;
+use Arkid\CatalogueLink\Frontend\ExplicitPlacements;
 use Arkid\CatalogueLink\Frontend\IframeFactory;
 use Arkid\CatalogueLink\Frontend\Modal;
 use Arkid\CatalogueLink\Frontend\Renderer;
@@ -26,7 +27,8 @@ final class GalleryInjectorTest extends TestCase {
 			new IframeFactory( $options ),
 			new Consent( $options ),
 			new Modal(),
-			new EmbedResolver( $options )
+			new EmbedResolver( $options ),
+			new ExplicitPlacements()
 		);
 	}
 

@@ -14,7 +14,13 @@ module.exports = defineConfig({
 	forbidOnly: Boolean(process.env.CI),
 	retries: process.env.CI ? 1 : 0,
 	reporter: process.env.CI
-		? [['github'], ['html', { outputFolder: 'tests/_output/e2e-report', open: 'never' }]]
+		? [
+				['github'],
+				[
+					'html',
+					{ outputFolder: 'tests/_output/e2e-report', open: 'never' },
+				],
+			]
 		: [['list']],
 	use: {
 		// Apache serves 8080 and 8888 inside the container, and WordPress stores
@@ -51,7 +57,7 @@ module.exports = defineConfig({
 			// Only the front-end specs are worth running twice. The admin screens
 			// and the editor don't change with the storefront theme, so running
 			// them again would double their cost for no coverage.
-			testMatch: /pdp-embed\.spec\.js/,
+			testMatch: /(pdp-embed|product-viewer)\.spec\.js/,
 		},
 	],
 	// No webServer: Apache is already the container's CMD.

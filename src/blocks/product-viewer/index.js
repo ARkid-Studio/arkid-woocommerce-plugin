@@ -37,6 +37,7 @@ import {
 	buttonLabel,
 	readConfig,
 	sanitizeMode,
+	wrapperClassName,
 } from './preview';
 import './editor.scss';
 
@@ -146,7 +147,11 @@ function ProductViewerEdit({ attributes, setAttributes }) {
 	return (
 		<>
 			{controls}
-			<div {...blockProps} style={undefined}>
+			<div
+				{...blockProps}
+				className={wrapperClassName(className)}
+				style={undefined}
+			>
 				<button
 					type="button"
 					className={buttonClassName(config.buttonStyle, className)}

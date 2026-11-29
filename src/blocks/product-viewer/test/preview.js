@@ -6,6 +6,7 @@ import {
 	buttonLabel,
 	readConfig,
 	sanitizeMode,
+	wrapperClassName,
 } from '../preview';
 
 describe('product viewer block, editor preview', () => {
@@ -86,6 +87,22 @@ describe('product viewer block, editor preview', () => {
 			expect(classes).not.toContain('is-selected');
 			expect(classes).not.toContain('aligncenter');
 			expect(classes).not.toContain('block-editor');
+		});
+	});
+
+	describe('wrapperClassName', () => {
+		it('keeps the editor and the alignment, and leaves the colours to the button', () => {
+			expect(
+				wrapperClassName(
+					'block-editor-block-list__block wp-block is-selected has-vivid-red-background-color has-background aligncenter wp-block-arkid-catalogue-link-product-viewer'
+				)
+			).toBe(
+				'block-editor-block-list__block wp-block is-selected aligncenter wp-block-arkid-catalogue-link-product-viewer'
+			);
+		});
+
+		it('is empty for no classes', () => {
+			expect(wrapperClassName()).toBe('');
 		});
 	});
 });

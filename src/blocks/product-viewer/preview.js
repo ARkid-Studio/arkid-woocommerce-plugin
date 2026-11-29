@@ -58,23 +58,44 @@ export function buttonLabel(blockText, siteText, defaultText) {
 }
 
 /**
+ * The classes that the block's colour and font size settings add, `has-*`.
+ *
+ * @param {string} blockClasses The classes `useBlockProps` returned.
+ * @return {string[]} Those that style the content.
+ */
+function supportClasses(blockClasses) {
+	return blockClasses.split(/\s+/).filter((name) => name.startsWith('has-'));
+}
+
+/**
  * The classes of the placeholder button: those the storefront button has, and, of
  * what the block's supports put on its wrapper, the colour and font size ones,
  * since in the editor the wrapper is a `div` and the button sits inside it.
  *
- * @param {string} buttonStyle    `outline` or `theme`.
- * @param {string} wrapperClasses The classes `useBlockProps` returned.
+ * @param {string} buttonStyle  `outline` or `theme`.
+ * @param {string} blockClasses The classes `useBlockProps` returned.
  * @return {string} The classes of the button.
  */
-export function buttonClassName(buttonStyle, wrapperClasses = '') {
-	const fromSupports = wrapperClasses
-		.split(/\s+/)
-		.filter((name) => name.startsWith('has-'));
-
+export function buttonClassName(buttonStyle, blockClasses = '') {
 	return [
 		'arkid-catalogue-link__trigger',
 		'arkid-catalogue-link__trigger--standalone',
 		...(buttonStyle === 'theme' ? [THEME_BUTTON_CLASSES] : []),
-		...fromSupports,
+		...supportClasses(blockClasses),
 	].join(' ');
+}
+
+/**
+ * The classes that stay on the wrapper when the button has the colours: the
+ * editor's own and the alignment, but not `has-background`, which would paint the
+ * whole row.
+ *
+ * @param {string} blockClasses The classes `useBlockProps` returned.
+ * @return {string} The classes of the wrapper.
+ */
+export function wrapperClassName(blockClasses = '') {
+	return blockClasses
+		.split(/\s+/)
+		.filter((name) => name && !name.startsWith('has-'))
+		.join(' ');
 }

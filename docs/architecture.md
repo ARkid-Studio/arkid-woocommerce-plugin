@@ -1127,6 +1127,16 @@ next/previous.
 
 ## Known limitations
 
+- **The host of a picture is not checked.** ARkid's pictures are on `cloud.arkid.app`,
+  and "External services" says so, but ARkid's backend (`EcomProduct::imageUrl()` for
+  the catalogue's products, `EcomEmbed::finalize()` for a viewer's preview) passes a
+  row that already holds a full address through unchanged. The pictures of wp-admin go
+  through `Support\Url::https()`, which checks the scheme only, and the thumbnail on a
+  product page is only escaped. A picture can therefore come from another host, and
+  the section says so ("unless ARkid has stored a full address"). Which hosts such rows
+  hold is for ARkid to say. If they are all its own, limit pictures to them (in
+  `Url::https()`, and where the storefront builds its thumbnail) and drop that sentence,
+  its assertion in `ExternalServicesTest` and `UrlTest::test_the_host_is_not_checked()`.
 - **The privacy policy text is in English only.** The words of a legal text are
   not for a machine translation. A translation needs the approval of ARkid's data
   protection contact, and then it is `__()` and a `.po` entry like any other string.

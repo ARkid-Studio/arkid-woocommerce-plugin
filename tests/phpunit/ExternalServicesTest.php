@@ -343,6 +343,7 @@ final class ExternalServicesTest extends TestCase {
 			$this->assertStringContainsString( $host, self::section(), $host . ' is named in ' . implode( ', ', array_unique( $files ) ) . ' but not in the External services section of readme.txt.' );
 		}
 		$this->assertStringContainsString( 'cloud.arkid.app', self::section(), 'Preview images come from cloud.arkid.app.' );
+		$this->assertStringContainsString( 'unless ARkid has stored a full address', self::section(), 'Url::https() does not check the host of a picture (UrlTest), so the section must say that one can come from another host.' );
 	}
 
 	/**

@@ -264,9 +264,9 @@ One warning is expected: `load_plugin_textdomain` (see below).
 A second one means that the Description tab of `readme.txt` has grown too long
 ("The Description section is too long and was truncated"). WordPress.org's parser
 counts **words**, at most 2,500, and folds every section it does not know into the
-Description: **External services** and **Source code** count with it (about 2,460
-today). Put new explanations in the FAQ, whose limit is 5,000 words, and keep the
-External services text to what is sent and when.
+Description: **External services** and **Source code** count with it (about 2,490
+today, which leaves little room). Put new explanations in the FAQ, whose limit is
+5,000 words, and keep the External services text to what is sent and when.
 
 ## WordPress.org listing assets
 
@@ -349,7 +349,9 @@ path.
 2. Add a changelog entry (and an upgrade notice if it matters) to `readme.txt`.
    Read **External services** and the privacy text again against what the release
    sends (see "The disclosure gate"), and look at the screenshots if a screen
-   changed.
+   changed. Before the first release, ARkid's data protection contact approves the
+   wording of the privacy text (`Admin\PrivacyPolicy`, English only), and a
+   translation of it before one is added.
    If the release changes what the plugin stores (post meta, an option, a
    schedule), add a step to `Migrations\Migrator::STEPS` and a case in
    `run_step()`. A site runs the steps whose version is higher than the one it
@@ -358,7 +360,12 @@ path.
    queue the sweep with `Cron\RefreshEmbeds::schedule_full_resync()`: the `1.1.0`
    step does that to give the products linked before it a link status. It is in the
    list already, so it runs on the release that bumps the version, whichever number
-   that gets.
+   that gets. Renaming `= Unreleased =` is where that number is chosen. The `1.1.0`
+   step is for a site that stored `1.0.0` from a build of this tree before the release.
+   If the first release is `1.0.0` itself, no site has such data, and the `1.0.0` step
+   already queues the same sweep for a site with older data: delete the `1.1.0` step
+   (its entry in `STEPS`, its case in `run_step()`, `backfill_link_status()`, its tests
+   and its row in `docs/architecture.md`), or leave it, which is harmless.
 3. Tag `vX.Y.Z` on `main` and push the tag. The **Release** workflow reruns
    the gates, checks the tag matches the plugin version, builds the zip with
    `bin/build-plugin-zip.sh` and publishes it with a checksum to GitHub

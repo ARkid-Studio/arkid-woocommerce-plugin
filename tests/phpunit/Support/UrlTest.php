@@ -34,6 +34,17 @@ final class UrlTest extends TestCase {
 	}
 
 	/**
+	 * ARkid's API gives a picture as an address on cloud.arkid.app, but its backend
+	 * passes a catalogue row that already holds a full address through unchanged,
+	 * so the host of a picture is not known. The External services section of
+	 * readme.txt says so ("unless ARkid has stored a full address"); if this ever
+	 * limits the host, that sentence and its test can go.
+	 */
+	public function test_the_host_is_not_checked(): void {
+		$this->assertSame( 'https://cdn.example/a.webp', Url::https( 'https://cdn.example/a.webp' ) );
+	}
+
+	/**
 	 * @return array<string, array{0: string}>
 	 */
 	public static function not_https(): array {

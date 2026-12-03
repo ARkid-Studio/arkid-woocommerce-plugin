@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ARkid Catalogue Link 1.0.0\n"
 "Report-Msgid-Bugs-To: support@arkid.app\n"
-"PO-Revision-Date: 2026-12-03 13:13+0000\n"
+"PO-Revision-Date: 2026-12-03 16:10+0000\n"
 "Last-Translator: ARkid <support@arkid.app>\n"
 "Language-Team: Chinese (Traditional, HK)\n"
 "Language: zh_HK\n"
@@ -52,18 +52,18 @@ msgstr "ARkid"
 msgid "ARkid Catalogue Link requires PHP %1$s or later. You are running PHP %2$s."
 msgstr "ARkid Catalogue Link 需要 PHP %1$s 或更新版本。您正在執行 PHP %2$s。"
 
-#: arkid-catalogue-link.php:119
+#: arkid-catalogue-link.php:120
 msgid "ARkid Catalogue Link is missing its Composer autoloader. Run `composer install` inside the plugin directory."
 msgstr "ARkid Catalogue Link 缺少 Composer 自動載入器。請於外掛目錄中執行 `composer install`。"
 
 #. translators: %s: WooCommerce link
-#: arkid-catalogue-link.php:136
+#: arkid-catalogue-link.php:137
 #, php-format
 msgid "ARkid Catalogue Link requires %s to be installed and active."
 msgstr "ARkid Catalogue Link 需要已安裝並啟用 %s。"
 
 #: includes/Admin/ApiStatus.php:81
-#: includes/Admin/SetupSteps.php:62
+#: includes/Admin/SetupSteps.php:63
 msgid "Connect your ARkid account"
 msgstr "連接您的 ARkid 帳戶"
 
@@ -97,19 +97,19 @@ msgid "Could not reach the ARkid API: %s"
 msgstr "無法連線到 ARkid API：%s"
 
 #: includes/Admin/ApiStatus.php:142
-#: includes/Admin/SetupSteps.php:98
+#: includes/Admin/SetupSteps.php:99
 msgid "Open settings"
 msgstr "開啟設定"
 
 #: includes/Admin/ApiStatus.php:147
-#: includes/Admin/SetupSteps.php:103
+#: includes/Admin/SetupSteps.php:104
 #: includes/Settings/IntegrationSettings.php:291
 msgid "Get your API key"
 msgstr "取得您的 API 金鑰"
 
 #: includes/Admin/ApiStatus.php:148
-#: includes/Admin/SetupSteps.php:104
-#: includes/Admin/SetupSteps.php:148
+#: includes/Admin/SetupSteps.php:105
+#: includes/Admin/SetupSteps.php:157
 #: includes/Settings/IntegrationSettings.php:291
 msgid "(opens in a new tab)"
 msgstr "（在新分頁中開啟）"
@@ -118,152 +118,152 @@ msgstr "（在新分頁中開啟）"
 msgid "Contact ARkid support"
 msgstr "聯絡 ARkid 支援團隊"
 
-#: includes/Admin/Assets.php:208
+#: includes/Admin/Assets.php:214
 #: includes/Admin/LinkDialog.php:54
 #: includes/Admin/MetaBox.php:112
 msgid "Search viewers…"
 msgstr "搜尋檢視器…"
 
-#: includes/Admin/Assets.php:209
+#: includes/Admin/Assets.php:215
 #: includes/Settings/IntegrationSettings.php:223
 msgid "Reveal"
 msgstr "顯示"
 
-#: includes/Admin/Assets.php:210
+#: includes/Admin/Assets.php:216
 msgid "Hide"
 msgstr "隱藏"
 
-#: includes/Admin/Assets.php:211
+#: includes/Admin/Assets.php:217
 msgid "No viewers found."
 msgstr "找不到檢視器。"
 
-#: includes/Admin/Assets.php:212
+#: includes/Admin/Assets.php:218
 msgid "Searching…"
 msgstr "搜尋中…"
 
-#: includes/Admin/Assets.php:213
+#: includes/Admin/Assets.php:219
 #: build/blocks/embed/index.js:1
 msgid "Could not load viewers."
 msgstr "無法載入檢視器。"
 
 #. translators: %s: product name
-#: includes/Admin/Assets.php:215
+#: includes/Admin/Assets.php:221
 #: includes/Frontend/ClassicGalleryInjector.php:92
 #: includes/Frontend/ClassicGalleryInjector.php:109
-#: includes/Frontend/IframeFactory.php:107
+#: includes/Frontend/IframeFactory.php:118
 #: build/admin-look.js:12
 #, php-format,js-format
 msgid "%s 3D viewer"
 msgstr "%s 3D 檢視器"
 
-#: includes/Admin/Assets.php:216
+#: includes/Admin/Assets.php:222
 #: includes/Frontend/Assets.php:104
 #: build/admin-look.js:12
 msgid "3D viewer"
 msgstr "3D 檢視器"
 
 #. translators: %s: colour name
-#: includes/Admin/Assets.php:218
+#: includes/Admin/Assets.php:224
 #: includes/Admin/ColorDots.php:113
 #, php-format
 msgid "%s: shown"
 msgstr "%s：顯示中"
 
 #. translators: %s: colour name
-#: includes/Admin/Assets.php:220
+#: includes/Admin/Assets.php:226
 #: includes/Admin/ColorDots.php:117
 #, php-format
 msgid "%s: hidden"
 msgstr "%s：已隱藏"
 
-#: includes/Admin/Assets.php:225
+#: includes/Admin/Assets.php:231
 msgid "Colours saved."
 msgstr "顏色已儲存。"
 
-#: includes/Admin/Assets.php:226
+#: includes/Admin/Assets.php:232
 msgid "The colours could not be saved, so they are back as they were."
 msgstr "無法儲存顏色，已恢復為原來的狀態。"
 
-#: includes/Admin/Assets.php:227
+#: includes/Admin/Assets.php:233
 #: build/admin-look.js:1
 #: build/admin-look.js:4
 #: build/admin-look.js:13
 msgid "A viewer has to show at least one colour."
 msgstr "檢視器至少要顯示一種顏色。"
 
-#: includes/Admin/Assets.php:228
+#: includes/Admin/Assets.php:234
 #: build/admin-look.js:11
 msgid "Suggested"
 msgstr "建議"
 
-#: includes/Admin/Assets.php:232
+#: includes/Admin/Assets.php:238
 #: includes/Admin/ProductListActions.php:116
 msgid "Unlink viewer"
 msgstr "取消連結檢視器"
 
-#: includes/Admin/Assets.php:236
+#: includes/Admin/Assets.php:242
 #: build/admin-look.js:13
 msgid "Saving…"
 msgstr "儲存中…"
 
 #. translators: %s: product name
-#: includes/Admin/Assets.php:238
+#: includes/Admin/Assets.php:244
 #, php-format
 msgid "Viewer linked to “%s”."
 msgstr "已將檢視器連結至「%s」。"
 
 #. translators: %s: product name
-#: includes/Admin/Assets.php:240
+#: includes/Admin/Assets.php:246
 #, php-format
 msgid "Viewer linked to “%s”, but ARkid could not be reached to check it. The product page shows it once it has synced."
 msgstr "已將檢視器連結至「%s」，但無法連線到 ARkid 進行檢查。同步完成後，產品頁面就會顯示它。"
 
 #. translators: %s: product name
-#: includes/Admin/Assets.php:242
+#: includes/Admin/Assets.php:248
 #, php-format
 msgid "Viewer linked to “%s”, but it no longer exists in your ARkid account, so the product page shows nothing."
 msgstr "已將檢視器連結至「%s」，但它在您的 ARkid 帳戶中已不存在，因此產品頁面不會顯示任何內容。"
 
 #. translators: %s: product name
-#: includes/Admin/Assets.php:244
+#: includes/Admin/Assets.php:250
 #, php-format
 msgid "Viewer unlinked from “%s”."
 msgstr "已取消檢視器與「%s」的連結。"
 
 #. translators: %s: product name
-#: includes/Admin/Assets.php:246
+#: includes/Admin/Assets.php:252
 #, php-format
 msgid "The change to “%s” was undone."
 msgstr "已復原對「%s」的變更。"
 
-#: includes/Admin/Assets.php:247
+#: includes/Admin/Assets.php:253
 msgid "Undo"
 msgstr "復原"
 
-#: includes/Admin/Assets.php:248
+#: includes/Admin/Assets.php:254
 msgid "Dismiss this notice."
 msgstr "關閉此通知。"
 
 #. translators: %s: product name
-#: includes/Admin/Assets.php:250
+#: includes/Admin/Assets.php:256
 #, php-format
 msgid "Viewer created and linked to “%s”."
 msgstr "已建立檢視器並連結至「%s」。"
 
-#: includes/Admin/Assets.php:251
+#: includes/Admin/Assets.php:257
 msgid "The viewer could not be linked."
 msgstr "無法連結檢視器。"
 
-#: includes/Admin/Assets.php:252
+#: includes/Admin/Assets.php:258
 msgid "The viewer could not be unlinked."
 msgstr "無法取消檢視器的連結。"
 
-#: includes/Admin/Assets.php:253
+#: includes/Admin/Assets.php:259
 msgid "The change could not be undone."
 msgstr "無法復原變更。"
 
 #. translators: %s: what the chart shows, for example "Interactions"
-#: includes/Admin/Assets.php:256
+#: includes/Admin/Assets.php:262
 #, php-format
 msgid "Showing %s."
 msgstr "目前顯示：%s。"
@@ -590,7 +590,7 @@ msgstr[0] "最近 %s 天內的互動。"
 
 #. translators: %s: product name
 #: includes/Admin/Overview/StatsCards.php:201
-#: includes/Admin/ProductListColumns.php:264
+#: includes/Admin/ProductListColumns.php:272
 #: includes/Admin/ViewersListTable.php:703
 #, php-format
 msgid "Preview %s"
@@ -723,12 +723,12 @@ msgid "ARkid Overview"
 msgstr "ARkid 總覽"
 
 #: includes/Admin/OverviewPage.php:100
-#: includes/Admin/ViewersPage.php:145
+#: includes/Admin/ViewersPage.php:132
 msgid "Add viewer"
 msgstr "新增檢視器"
 
 #: includes/Admin/OverviewPage.php:103
-#: includes/Admin/ViewersPage.php:148
+#: includes/Admin/ViewersPage.php:135
 msgid "Refresh"
 msgstr "重新整理"
 
@@ -866,28 +866,32 @@ msgstr "建議的檢視器：%s"
 msgid "Suggested from the ARkid catalogue: %s"
 msgstr "來自 ARkid 目錄的建議：%s"
 
-#: includes/Admin/ProductListColumns.php:211
+#: includes/Admin/ProductListColumns.php:212
+msgid "Choose a viewer for this product"
+msgstr "為此產品選擇檢視器"
+
+#: includes/Admin/ProductListColumns.php:219
 msgid "Open the product to choose a viewer"
 msgstr "開啟產品以選擇檢視器"
 
-#: includes/Admin/ProductListColumns.php:228
+#: includes/Admin/ProductListColumns.php:236
 #: includes/Admin/ProductListViews.php:163
 msgid "Match available"
 msgstr "有可用的相符項目"
 
-#: includes/Admin/ProductListColumns.php:231
+#: includes/Admin/ProductListColumns.php:239
 msgid "Unknown viewer"
 msgstr "未知檢視器"
 
-#: includes/Admin/ProductListColumns.php:234
+#: includes/Admin/ProductListColumns.php:242
 msgid "Linked"
 msgstr "已連結"
 
-#: includes/Admin/ProductListColumns.php:235
+#: includes/Admin/ProductListColumns.php:243
 msgid "Not synced yet"
 msgstr "尚未同步"
 
-#: includes/Admin/ProductListColumns.php:236
+#: includes/Admin/ProductListColumns.php:244
 msgid "Viewer missing"
 msgstr "檢視器遺失"
 
@@ -954,82 +958,90 @@ msgstr "只將沒有檢視器的產品中依 ID 順序的前 %s 個與 ARkid 進
 msgid "Settings"
 msgstr "設定"
 
-#: includes/Admin/SetupSteps.php:63
+#: includes/Admin/SetupSteps.php:64
 msgid "Choose where viewers appear"
 msgstr "選擇檢視器的顯示位置"
 
-#: includes/Admin/SetupSteps.php:64
+#: includes/Admin/SetupSteps.php:65
 msgid "Link products to viewers"
 msgstr "將產品連結至檢視器"
 
-#: includes/Admin/SetupSteps.php:75
+#: includes/Admin/SetupSteps.php:76
 msgid "Done"
 msgstr "已完成"
 
-#: includes/Admin/SetupSteps.php:75
+#: includes/Admin/SetupSteps.php:76
 msgid "To do"
 msgstr "待辦"
 
-#: includes/Admin/SetupSteps.php:82
+#: includes/Admin/SetupSteps.php:83
 msgid "Set up ARkid"
 msgstr "設定 ARkid"
 
-#: includes/Admin/SetupSteps.php:89
+#: includes/Admin/SetupSteps.php:90
 msgid "Your ARkid account is connected."
 msgstr "您的 ARkid 帳戶已連接。"
 
-#: includes/Admin/SetupSteps.php:93
+#: includes/Admin/SetupSteps.php:94
 msgid "Enter your API key below and save."
 msgstr "在下方輸入您的 API 金鑰並儲存。"
 
-#: includes/Admin/SetupSteps.php:94
+#: includes/Admin/SetupSteps.php:95
 msgid "Add your API key in the settings."
 msgstr "在設定中新增您的 API 金鑰。"
 
-#: includes/Admin/SetupSteps.php:113
+#: includes/Admin/SetupSteps.php:114
 msgid "Viewers appear where you place the ARkid product viewer block or the [arkid_viewer] shortcode."
 msgstr "檢視器會顯示在您放置「ARkid 產品檢視器」區塊或 [arkid_viewer] 短代碼的位置。"
 
 #. translators: %s: where viewers appear, for example "Below product"
-#: includes/Admin/SetupSteps.php:117
+#: includes/Admin/SetupSteps.php:118
 #, php-format
 msgid "Viewers appear: %s."
 msgstr "檢視器顯示位置：%s。"
 
-#: includes/Admin/SetupSteps.php:127
+#: includes/Admin/SetupSteps.php:128
 msgid "Change where viewers appear"
 msgstr "變更檢視器的顯示位置"
 
-#: includes/Admin/SetupSteps.php:134
+#: includes/Admin/SetupSteps.php:135
 msgid "Add the ARkid block in the Site Editor"
 msgstr "在網站編輯器中新增 ARkid 區塊"
 
-#: includes/Admin/SetupSteps.php:144
+#: includes/Admin/SetupSteps.php:146
+msgid "Your ARkid account has no viewers yet. Add one, then link it to a product."
+msgstr "您的 ARkid 帳戶中還沒有檢視器。請新增一個，然後將其連結至產品。"
+
+#: includes/Admin/SetupSteps.php:149
+msgid "Add a viewer"
+msgstr "新增檢視器"
+
+#: includes/Admin/SetupSteps.php:153
 msgid "Your ARkid account has no viewers yet. Create one in ARkid, then link it to a product."
 msgstr "您的 ARkid 帳戶中還沒有檢視器。請先在 ARkid 中建立一個，然後將其連結至產品。"
 
-#: includes/Admin/SetupSteps.php:147
+#: includes/Admin/SetupSteps.php:156
 msgid "Open ARkid"
 msgstr "開啟 ARkid"
 
 #. translators: %s: how many products show a viewer
-#: includes/Admin/SetupSteps.php:155
+#: includes/Admin/SetupSteps.php:164
 #, php-format
 msgid "%s product shows a viewer."
 msgid_plural "%s products show a viewer."
 msgstr[0] "%s 個產品顯示了檢視器。"
 
 #. translators: %s: how many products may have a viewer, for example "12" or "2,000+"
-#: includes/Admin/SetupSteps.php:166
+#: includes/Admin/SetupSteps.php:175
 #, php-format
 msgid "%s more may have a viewer in your account."
 msgstr "另有 %s 個產品可能在您的帳戶中有對應的檢視器。"
 
-#: includes/Admin/SetupSteps.php:172
+#: includes/Admin/SetupSteps.php:181
 msgid "Review the matches"
 msgstr "檢視相符項目"
 
-#: includes/Admin/SetupSteps.php:178
+#: includes/Admin/SetupSteps.php:187
 msgid "Open the products"
 msgstr "開啟產品"
 
@@ -1129,36 +1141,108 @@ msgstr "%s前"
 msgid "Edit"
 msgstr "編輯"
 
-#: includes/Admin/ViewersListTable.php:710
-msgid "No viewers found. Add a viewer in the ARkid Catalogue or check your API key."
-msgstr "找不到檢視器。請在 ARkid 目錄中加入檢視器，或檢查 API 金鑰。"
+#: includes/Admin/ViewersListTable.php:713
+msgid "Your ARkid account has no viewers yet. Choose \"Add viewer\" to make one."
+msgstr "您的 ARkid 帳戶中還沒有檢視器。請選擇「新增檢視器」來建立。"
 
-#: includes/Admin/ViewersListTable.php:714
+#: includes/Admin/ViewersListTable.php:715
+msgid "Your ARkid account has no viewers yet."
+msgstr "您的 ARkid 帳戶中還沒有檢視器。"
+
+#: includes/Admin/ViewersListTable.php:720
 msgid "No viewers match these filters."
 msgstr "沒有符合這些篩選條件的檢視器。"
 
-#: includes/Admin/ViewersListTable.php:718
+#: includes/Admin/ViewersListTable.php:724
 msgid "Clear the filters"
 msgstr "清除篩選"
 
-#: includes/Admin/ViewersPage.php:54
-#: includes/Admin/ViewersPage.php:55
-#: includes/Admin/ViewersPage.php:142
+#: includes/Admin/ViewersPage.php:52
+#: includes/Admin/ViewersPage.php:53
+#: includes/Admin/ViewersPage.php:129
 msgid "ARkid Viewers"
 msgstr "ARkid 檢視器"
 
-#: includes/Admin/ViewersPage.php:79
+#: includes/Admin/ViewersPage.php:77
 msgid "Viewers per page"
 msgstr "每頁檢視器數"
 
-#: includes/Admin/ViewersPage.php:162
+#: includes/Admin/ViewersPage.php:149
 msgid "The interactions of the last 30 days could not be loaded from ARkid, so the interactions column and the \"No interactions\" view are left out. Refresh to try again."
 msgstr "無法從 ARkid 載入過去 30 天的互動資料，因此互動欄和「無互動」檢視已省略。請重新整理後再試。"
 
-#: includes/Admin/ViewersPage.php:195
+#: includes/Admin/ViewersPage.php:182
 #: build/blocks/embed/index.js:1
 msgid "Search viewers"
 msgstr "搜尋檢視器"
+
+#: includes/Api/Client.php:201
+msgid "Missing API key."
+msgstr "缺少 API 金鑰。"
+
+#: includes/Api/Client.php:222
+msgid "Could not encode the request body."
+msgstr "無法對請求內容進行編碼。"
+
+#: includes/Api/Client.php:241
+msgid "ARkid API returned a non-JSON body."
+msgstr "ARkid API 傳回的內容不是 JSON。"
+
+#. translators: %d: the HTTP status ARkid answered with
+#: includes/Api/Client.php:271
+#, php-format
+msgid "ARkid API rejected the request (HTTP %d)."
+msgstr "ARkid API 拒絕了該請求（HTTP %d）。"
+
+#. translators: %d: the HTTP status ARkid answered with
+#: includes/Api/Client.php:289
+#, php-format
+msgid "ARkid refused the request (HTTP %d)."
+msgstr "ARkid 拒絕了該請求（HTTP %d）。"
+
+#. translators: %d: the HTTP status ARkid answered with
+#: includes/Api/Client.php:301
+#, php-format
+msgid "Unexpected ARkid API status %d."
+msgstr "ARkid API 傳回了非預期的狀態：%d。"
+
+#: includes/Api/Client.php:316
+msgid "Viewer not found (HTTP 404)."
+msgstr "找不到檢視器（HTTP 404）。"
+
+#: includes/Api/Client.php:317
+msgid "Viewers not found (HTTP 404)."
+msgstr "找不到檢視器（HTTP 404）。"
+
+#: includes/Api/Client.php:318
+msgid "Product not found (HTTP 404)."
+msgstr "找不到產品（HTTP 404）。"
+
+#: includes/Api/Client.php:319
+msgid "Products not found (HTTP 404)."
+msgstr "找不到產品（HTTP 404）。"
+
+#: includes/Api/Client.php:320
+msgid "Environments not found (HTTP 404)."
+msgstr "找不到環境（HTTP 404）。"
+
+#: includes/Api/Client.php:321
+msgid "Statistics not found (HTTP 404)."
+msgstr "找不到統計資料（HTTP 404）。"
+
+#: includes/Api/Client.php:333
+msgid "Viewer not found: not a viewer id."
+msgstr "找不到檢視器：不是檢視器 ID。"
+
+#: includes/Api/Client.php:334
+msgid "Product not found: not a product id."
+msgstr "找不到產品：不是產品 ID。"
+
+#. translators: %d: the HTTP status ARkid answered with
+#: includes/Api/ValidationException.php:27
+#, php-format
+msgid "ARkid rejected the viewer data (HTTP %d)."
+msgstr "ARkid 拒絕了檢視器資料（HTTP %d）。"
 
 #: includes/Frontend/Assets.php:101
 #: includes/Frontend/Modal.php:31
@@ -1172,13 +1256,13 @@ msgid "%s — 3D viewer"
 msgstr "%s — 3D 檢視器"
 
 #. translators: %s: product name
-#: includes/Frontend/IframeFactory.php:132
+#: includes/Frontend/IframeFactory.php:143
 #, php-format
 msgid "Open 3D viewer for %s"
 msgstr "開啟 %s 的 3D 檢視器"
 
 #. translators: %s: product name
-#: includes/Frontend/IframeFactory.php:291
+#: includes/Frontend/IframeFactory.php:302
 #, php-format
 msgid "Open the 3D viewer for %s in a new window"
 msgstr "於新視窗開啟 %s 的 3D 檢視器"
@@ -1187,132 +1271,132 @@ msgstr "於新視窗開啟 %s 的 3D 檢視器"
 msgid "ARkid could not be asked for its viewers."
 msgstr "無法向 ARkid 取得檢視器。"
 
-#: includes/Rest/Controller.php:221
+#: includes/Rest/Controller.php:224
 msgid "That is not the id of an ARkid viewer."
 msgstr "這不是 ARkid 檢視器的 ID。"
 
-#: includes/Rest/Controller.php:253
+#: includes/Rest/Controller.php:256
 msgid "You do not have permission to access the ARkid Catalogue Link API."
 msgstr "您無權存取 ARkid Catalogue Link API。"
 
-#: includes/Rest/Controller.php:377
-#: includes/Rest/CreateRoutes.php:405
+#: includes/Rest/Controller.php:380
+#: includes/Rest/CreateRoutes.php:403
 msgid "That product does not exist."
 msgstr "該產品不存在。"
 
-#: includes/Rest/Controller.php:491
-#: includes/Rest/CreateRoutes.php:539
-#: includes/Rest/LookRoutes.php:429
+#: includes/Rest/Controller.php:494
+#: includes/Rest/CreateRoutes.php:526
+#: includes/Rest/LookRoutes.php:434
 msgid "No ARkid API key configured. Set one under WooCommerce → Settings → Integration → ARkid Catalogue Link."
 msgstr "未設定 ARkid API 金鑰。請在 WooCommerce → 設定 → 整合 → ARkid Catalogue Link 中設定。"
 
-#: includes/Rest/CreateRoutes.php:157
-#: includes/Rest/CreateRoutes.php:412
+#: includes/Rest/CreateRoutes.php:155
+#: includes/Rest/CreateRoutes.php:410
 msgid "You do not have permission to create ARkid viewers."
 msgstr "您無權建立 ARkid 檢視器。"
 
-#: includes/Rest/CreateRoutes.php:174
+#: includes/Rest/CreateRoutes.php:172
 msgid "That is not the id of a product of the ARkid catalogue."
 msgstr "這不是 ARkid 目錄中產品的 ID。"
 
-#: includes/Rest/CreateRoutes.php:344
+#: includes/Rest/CreateRoutes.php:342
 msgid "This product has no colours to show, so a viewer cannot be made of it."
 msgstr "該產品沒有可顯示的顏色，因此無法為其建立檢視器。"
 
-#: includes/Rest/CreateRoutes.php:346
+#: includes/Rest/CreateRoutes.php:344
 msgid "That is not a colour of this product."
 msgstr "這不是該產品的顏色。"
 
-#: includes/Rest/CreateRoutes.php:355
-#: includes/Rest/CreateRoutes.php:363
-#: includes/Rest/LookRoutes.php:332
-#: includes/Rest/LookRoutes.php:339
+#: includes/Rest/CreateRoutes.php:353
+#: includes/Rest/CreateRoutes.php:361
+#: includes/Rest/LookRoutes.php:333
+#: includes/Rest/LookRoutes.php:340
 #: build/admin-look.js:1
 msgid "Set by the design of the viewer."
 msgstr "由檢視器的設計決定。"
 
-#: includes/Rest/CreateRoutes.php:370
-#: includes/Rest/LookRoutes.php:346
+#: includes/Rest/CreateRoutes.php:368
+#: includes/Rest/LookRoutes.php:347
 msgid "That is not an environment ARkid offers."
 msgstr "這不是 ARkid 提供的環境。"
 
-#: includes/Rest/CreateRoutes.php:441
+#: includes/Rest/CreateRoutes.php:428
 msgid "ARkid did not accept the viewer."
 msgstr "ARkid 未接受該檢視器。"
 
-#: includes/Rest/CreateRoutes.php:462
-#: includes/Rest/LookRoutes.php:386
+#: includes/Rest/CreateRoutes.php:449
+#: includes/Rest/LookRoutes.php:390
 msgid "ARkid did not accept the API key. Check it in the plugin settings."
 msgstr "ARkid 未接受該 API 金鑰。請在外掛設定中檢查。"
 
-#: includes/Rest/CreateRoutes.php:469
+#: includes/Rest/CreateRoutes.php:456
 msgid "That product is not in your ARkid catalogue."
 msgstr "該產品不在您的 ARkid 目錄中。"
 
-#: includes/Rest/CreateRoutes.php:476
-#: includes/Rest/LookRoutes.php:400
+#: includes/Rest/CreateRoutes.php:463
+#: includes/Rest/LookRoutes.php:404
 msgid "ARkid could not be reached. Try again in a moment."
 msgstr "無法連線到 ARkid。請稍後再試。"
 
-#: includes/Rest/CreateRoutes.php:490
+#: includes/Rest/CreateRoutes.php:477
 msgid "ARkid did not confirm the viewer, so it may have been created. Check WooCommerce → ARkid Viewers before you try again: a second try can make a second viewer."
 msgstr "ARkid 沒有確認該檢視器，因此它可能已經建立。重試之前請先查看 WooCommerce → ARkid 檢視器：再次嘗試可能會建立出第二個檢視器。"
 
-#: includes/Rest/CreateRoutes.php:505
-#: includes/Rest/LookRoutes.php:409
+#: includes/Rest/CreateRoutes.php:492
+#: includes/Rest/LookRoutes.php:414
 msgid "ARkid is receiving too many requests. Try again in a moment."
 msgstr "ARkid 收到的請求過多。請稍後再試。"
 
-#: includes/Rest/CreateRoutes.php:507
+#: includes/Rest/CreateRoutes.php:494
 msgid "Your ARkid plan does not allow another viewer. Check your plan in ARkid, or remove a viewer you no longer use."
 msgstr "您的 ARkid 方案不允許再建立檢視器。請在 ARkid 中查看您的方案，或移除不再使用的檢視器。"
 
-#: includes/Rest/CreateRoutes.php:509
+#: includes/Rest/CreateRoutes.php:496
 msgid "ARkid does not let this API key create viewers. The key needs the permission to write."
 msgstr "ARkid 不允許此 API 金鑰建立檢視器。該金鑰需要寫入權限。"
 
-#: includes/Rest/CreateRoutes.php:511
+#: includes/Rest/CreateRoutes.php:498
 msgid "ARkid did not create the viewer."
 msgstr "ARkid 沒有建立該檢視器。"
 
 #. translators: %s: what ARkid said, as plain text
-#: includes/Rest/CreateRoutes.php:518
+#: includes/Rest/CreateRoutes.php:505
 #, php-format
 msgid "ARkid says: %s"
 msgstr "ARkid 提示：%s"
 
-#: includes/Rest/LookRoutes.php:114
+#: includes/Rest/LookRoutes.php:115
 msgid "You do not have permission to change ARkid viewers."
 msgstr "您無權修改 ARkid 檢視器。"
 
 #. translators: 1: the name of a field of the request, 2: what is wrong with it
-#: includes/Rest/LookRoutes.php:142
+#: includes/Rest/LookRoutes.php:143
 #, php-format
 msgid "%1$s is not valid: %2$s"
 msgstr "%1$s 無效：%2$s"
 
-#: includes/Rest/LookRoutes.php:196
+#: includes/Rest/LookRoutes.php:197
 msgid "Send the colours to show, a background colour or an environment."
 msgstr "請提供要顯示的顏色、背景顏色或環境。"
 
-#: includes/Rest/LookRoutes.php:206
+#: includes/Rest/LookRoutes.php:207
 #: build/admin-look.js:13
 msgid "ARkid does not let this API key change this viewer. You can still link it to products."
 msgstr "ARkid 不允許此 API 金鑰修改該檢視器。您仍然可以將其連結至產品。"
 
-#: includes/Rest/LookRoutes.php:325
+#: includes/Rest/LookRoutes.php:326
 msgid "That is not a colour of this viewer."
 msgstr "這不是該檢視器的顏色。"
 
-#: includes/Rest/LookRoutes.php:362
+#: includes/Rest/LookRoutes.php:365
 msgid "ARkid did not accept the changes."
 msgstr "ARkid 未接受這些變更。"
 
-#: includes/Rest/LookRoutes.php:393
+#: includes/Rest/LookRoutes.php:397
 msgid "That viewer does not exist in your ARkid account."
 msgstr "該檢視器在您的 ARkid 帳戶中不存在。"
 
-#: includes/Rest/LookRoutes.php:410
+#: includes/Rest/LookRoutes.php:415
 msgid "ARkid does not allow this."
 msgstr "ARkid 不允許此操作。"
 

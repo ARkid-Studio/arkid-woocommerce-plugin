@@ -204,7 +204,15 @@ final class ProductListColumns {
 
 		$chip = esc_html( sprintf( $text, null === $match ? '' : $match->label() ) );
 		$edit = get_edit_post_link( $product_id, 'raw' );
-		if ( is_string( $edit ) && '' !== $edit ) {
+		if ( current_user_can( 'manage_woocommerce' ) && Capabilities::can_write( $product_id ) ) {
+			// For whoever has the row's "Link viewer" action: the chip opens the same
+			// dialog, which starts on the viewer that matches.
+			$chip = sprintf(
+				'<button type="button" class="button-link arkid-catalogue-link__chip-action" aria-haspopup="dialog" title="%1$s">%2$s</button>',
+				esc_attr__( 'Choose a viewer for this product', 'arkid-catalogue-link' ),
+				$chip
+			);
+		} elseif ( is_string( $edit ) && '' !== $edit ) {
 			$chip = sprintf(
 				'<a href="%1$s" title="%2$s">%3$s</a>',
 				esc_url( $edit . '#arkid-catalogue-link-metabox' ),

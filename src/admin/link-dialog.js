@@ -26,6 +26,8 @@ import { fill, showNotice } from './list-notice';
 export const DIALOG_ID = 'arkid-catalogue-link-link-dialog';
 export const LINK_SELECTOR = '.arkid-catalogue-link__link-action';
 export const UNLINK_SELECTOR = '.arkid-catalogue-link__unlink-action';
+/** The suggestion of an unlinked product's cell, which opens the dialog of its row's "Link viewer". */
+export const CHIP_SELECTOR = '.arkid-catalogue-link__chip-action';
 
 const UNLINK_WRAP_SELECTOR = '.arkid-catalogue-link__unlink-wrap';
 
@@ -493,6 +495,17 @@ export function init() {
 		if (button) {
 			event.preventDefault();
 			unlink(button);
+		}
+	});
+
+	// The suggestion in the ARkid column says what the row's "Link viewer" would
+	// start on, so it opens that: the same dialog, the same request.
+	document.addEventListener('click', (event) => {
+		const chip = event.target.closest(CHIP_SELECTOR);
+		const link = chip?.closest('tr')?.querySelector(LINK_SELECTOR);
+		if (link) {
+			event.preventDefault();
+			link.click();
 		}
 	});
 }

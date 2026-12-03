@@ -225,8 +225,25 @@ final class ProductListColumnsTest extends ProductListTestCase {
 
 		$this->assertStringContainsString( 'arkid-catalogue-link__badge--info">Match available</span>', $html );
 		$this->assertStringContainsString( 'Suggested viewer: Maxi-Cosi Fame - New Generation', $html );
-		$this->assertStringContainsString( 'href="' . esc_url( (string) get_edit_post_link( $id, 'raw' ) ) . '#arkid-catalogue-link-metabox"', $html, 'a way to the product, where the viewer is chosen' );
+		$this->assertStringContainsString( 'class="button-link arkid-catalogue-link__chip-action" aria-haspopup="dialog"', $html, 'whoever may link has the row\'s dialog, which starts on this viewer' );
+		$this->assertStringNotContainsString( 'href=', $html );
 		$this->assertStringNotContainsString( 'data-embed-url', $html );
+	}
+
+	public function test_the_suggestion_is_a_way_to_the_product_for_whoever_may_not_link_from_the_list(): void {
+		$this->stub_account(
+			array( $this->viewer( 'viewer-a', 'Maxi-Cosi', 'Fame - New Generation', 3 ) ),
+			array( $this->catalog_product( 'p1', 'Maxi-Cosi', 'Fame - New Generation' ) )
+		);
+		$id = $this->product( 'Maxi-Cosi Fame New Generation' );
+		add_filter( 'arkid_catalogue_link_write_capability', static fn(): string => 'a_capability_nobody_has' );
+
+		$html = $this->column()->cell( $id );
+
+		remove_all_filters( 'arkid_catalogue_link_write_capability' );
+		$this->assertStringContainsString( 'Suggested viewer: Maxi-Cosi Fame - New Generation', $html );
+		$this->assertStringContainsString( 'href="' . esc_url( (string) get_edit_post_link( $id, 'raw' ) ) . '#arkid-catalogue-link-metabox"', $html, 'a way to the product, where the viewer is shown' );
+		$this->assertStringNotContainsString( 'chip-action', $html );
 	}
 
 	public function test_it_suggests_a_catalogue_product_when_no_viewer_matches(): void {

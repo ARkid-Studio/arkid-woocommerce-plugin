@@ -18,6 +18,7 @@ use Arkid\CatalogueLink\Blocks\EmbedBlock;
 use Arkid\CatalogueLink\PostMeta;
 use Arkid\CatalogueLink\Settings\IntegrationSettings;
 use Arkid\CatalogueLink\Settings\Options;
+use Arkid\CatalogueLink\Support\Capabilities;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -139,7 +140,15 @@ final class SetupSteps {
 	}
 
 	private function link_text(): string {
-		// With nothing to link, the first thing to do is in ARkid.
+		// With nothing to link, the first thing to do is to make a viewer: here, for
+		// whoever may, and else in ARkid.
+		if ( 0 === $this->viewers && 0 === $this->live && Capabilities::can_write() ) {
+			return esc_html__( 'Your ARkid account has no viewers yet. Add one, then link it to a product.', 'arkid-catalogue-link' ) . sprintf(
+				' <a href="%1$s">%2$s</a>',
+				esc_url( admin_url( 'admin.php?page=' . ViewersPage::MENU_SLUG ) ),
+				esc_html__( 'Add a viewer', 'arkid-catalogue-link' )
+			);
+		}
 		if ( 0 === $this->viewers && 0 === $this->live ) {
 			return esc_html__( 'Your ARkid account has no viewers yet. Create one in ARkid, then link it to a product.', 'arkid-catalogue-link' ) . sprintf(
 				' <a href="%1$s" target="_blank" rel="noopener">%2$s<span class="screen-reader-text"> %3$s</span></a>',

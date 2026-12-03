@@ -82,8 +82,19 @@ final class SetupStepsTest extends TestCase {
 		$this->assertStringContainsString( '2,000+ more may have a viewer', $cut );
 	}
 
-	public function test_an_account_without_viewers_is_told_where_to_make_one(): void {
+	public function test_an_account_without_viewers_is_told_to_add_one_here_by_whoever_may(): void {
 		$html = html_entity_decode( ( new SetupSteps( true, 'below_product', true, 0, null, false, false, 0 ) )->render(), ENT_QUOTES );
+
+		$this->assertStringContainsString( 'Your ARkid account has no viewers yet. Add one, then link it to a product.', $html );
+		$this->assertStringContainsString( 'href="' . admin_url( 'admin.php?page=arkid-viewers' ) . '">Add a viewer</a>', $html );
+		$this->assertStringNotContainsString( 'Create one in ARkid', $html );
+		$this->assertStringNotContainsString( 'Open the products', $html );
+	}
+
+	public function test_an_account_without_viewers_is_sent_to_ARkid_by_whoever_may_not_add_one(): void {
+		add_filter( 'arkid_catalogue_link_write_capability', static fn(): string => 'a_capability_nobody_has' );
+		$html = html_entity_decode( ( new SetupSteps( true, 'below_product', true, 0, null, false, false, 0 ) )->render(), ENT_QUOTES );
+		remove_all_filters( 'arkid_catalogue_link_write_capability' );
 
 		$this->assertStringContainsString( 'Your ARkid account has no viewers yet. Create one in ARkid, then link it to a product.', $html );
 		$this->assertStringContainsString( 'href="https://catalogue.arkid.app/"', $html );

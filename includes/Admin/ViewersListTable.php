@@ -706,8 +706,14 @@ class ViewersListTable extends \WP_List_Table {
 	}
 
 	public function no_items(): void {
+		// The list is only built once ARkid has answered, so a key that does not work
+		// is told by the notice above it, and what is empty here is the account.
 		if ( array() === $this->rows ) {
-			esc_html_e( 'No viewers found. Add a viewer in the ARkid Catalogue or check your API key.', 'arkid-catalogue-link' );
+			if ( Capabilities::can_write() ) {
+				esc_html_e( 'Your ARkid account has no viewers yet. Choose "Add viewer" to make one.', 'arkid-catalogue-link' );
+			} else {
+				esc_html_e( 'Your ARkid account has no viewers yet.', 'arkid-catalogue-link' );
+			}
 			return;
 		}
 

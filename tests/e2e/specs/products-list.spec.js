@@ -141,11 +141,19 @@ test.describe('ARkid on the Products list', () => {
 
 		const viewer = rowOf(page, 'ARkid E2E Viewer').locator('.column-arkid');
 		await expect(viewer).toContainText('Match available');
+		// For whoever may link, the suggestion opens the dialog of the row's
+		// "Link viewer", which starts on that viewer.
+		const suggestion = viewer.getByRole('button', {
+			name: 'Suggested viewer: ARkid E2E Viewer',
+		});
+		await expect(suggestion).toBeVisible();
+		await suggestion.click();
 		await expect(
-			viewer.getByRole('link', {
-				name: 'Suggested viewer: ARkid E2E Viewer',
+			page.getByRole('dialog', {
+				name: 'Link viewer to “ARkid E2E Viewer”',
 			})
 		).toBeVisible();
+		await page.keyboard.press('Escape');
 
 		await expect(
 			rowOf(page, 'ARkid E2E Product').locator('.column-arkid')

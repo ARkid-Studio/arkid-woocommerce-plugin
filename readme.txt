@@ -151,7 +151,7 @@ Under WooCommerce → ARkid Viewers, "Live on a product" lists the viewers that 
 
 Under Products → All Products, the "ARkid" column shows the viewer a product has: its thumbnail, number, brand and name (click it to preview), its colours, and in words whether the link is in order. "Linked" means the product page shows the viewer. "Not synced yet" means it shows nothing yet, and "Unknown viewer" (or "Viewer missing", which is what it says while ARkid cannot be asked) means your ARkid account does not have the viewer any more: it was deleted, or your API key belongs to another account. The next question has the details.
 
-A product without a viewer is compared with the viewers of your account and with ARkid's catalogue by its title (and its brand, if you use WooCommerce's brands). If one matches closely, the column says "Match available" and suggests it. The plugin never links a viewer by itself: open the product and choose it.
+A product without a viewer is compared with the viewers of your account and with ARkid's catalogue by its title (and its brand, if you use WooCommerce's brands). If one matches closely, the column says "Match available" and suggests it. The plugin never links a viewer by itself: choose "Link viewer" in the row's actions (or click the suggestion, which opens the same dialog), or open the product and choose it there. If your account may not link viewers, the suggestion opens the product instead.
 
 The views next to Published and Drafts are "With viewer", "Without viewer", "Match available" and "Needs attention" (links that show nothing, or to a viewer your account does not list). The dropdowns above the list filter by the same, and by one viewer. The first three counts are exact. "Match available" compares the first 2,000 products without a viewer, in the order of their IDs, and shows a plus after the count when your shop has more. If ARkid cannot be reached, the list is shown as usual with a notice, the column shows what is stored for each product, and "Match available" is left out. Names are matched with the same rules as in ARkid's Shopify app: accents and capitals do not matter, and a word counts as the same as a longer word that starts with it.
 
@@ -325,7 +325,15 @@ For the plugin, use the support forum on WordPress.org. For questions about your
 * New: The Products list has views with counts (With viewer, Without viewer, Match available, Needs attention) and dropdowns that filter by them and by one viewer. If ARkid cannot be reached the list is shown as usual, with a notice.
 * Tweak: The Products list asks ARkid for the viewers and for the catalogue's products when it is opened. Product pages still never do.
 * Tweak: The links, thumbnails and previews of the viewers list only use https addresses from ARkid.
-* Tweak: The connection to ARkid can now also create and change viewers, and read the catalogue's products, the available environments and your viewing statistics. Of these only the viewing statistics are asked for yet, by the viewers list; the rest is the groundwork for managing viewers from WordPress.
+* Tweak: The connection to ARkid creates and changes viewers ("Add viewer", "Edit look" and the colour dots), and reads the catalogue's products, the available environments and your viewing statistics.
+* Tweak: The suggestion in the ARkid column of the Products list is a button that opens the row's "Link viewer" dialog, for whoever may link viewers.
+* Tweak: The notice that no API key is set shows on the Plugins and Products lists only, instead of on every admin screen. The plugin's own screens and the product edit screen say it themselves.
+* Tweak: Thumbnails of viewers are only used from https addresses, when they are read from the plugin's own storage as well as when they are fetched.
+* Tweak: Messages about what ARkid answered are translated and, where ARkid gave its own words, they are shown as plain text.
+* Tweak: The plugin no longer follows redirects of ARkid's API, so that the API key is only ever sent to the address it was set for.
+* Tweak: A viewer's address is checked once more when the viewer is shown: a link with a user name or a host that is not ARkid's is not used.
+* Fix: Deactivating the plugin also cancels the background tasks that fill in a linked viewer's address.
+* Fix: The viewers list says that your ARkid account has no viewers, and where to make one, instead of telling you to add one in ARkid's own catalogue.
 * New: Suggested text for your privacy policy under Settings → Privacy → Policy Guide: what the viewer sends to ARkid when a visitor sees it, who is responsible, AR, consent and the plugin's connection to ARkid. It is in English only.
 * Tweak: The External services section lists every request the plugin makes to ARkid, with what it sends and when. Tests compare it with the code, so a release that sends more fails until the section says so.
 * Tweak: After the update, the products that already have a viewer are checked against ARkid once, in the background, so that a viewer ARkid no longer has is flagged in the Products list and the Overview at once, not at the next daily check.

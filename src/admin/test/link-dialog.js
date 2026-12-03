@@ -358,6 +358,32 @@ describe('"Unlink viewer"', () => {
 	});
 });
 
+describe('the suggestion in the ARkid column', () => {
+	const CHIP =
+		'<span class="arkid-catalogue-link__chip"><button type="button" class="button-link arkid-catalogue-link__chip-action">Suggested viewer: Sug</button></span>';
+
+	it('opens the dialog of the "Link viewer" of its own row', () => {
+		page(false);
+		document.querySelector('td.column-arkid').innerHTML = CHIP;
+		const opened = jest.fn();
+		document
+			.querySelector('.arkid-catalogue-link__link-action')
+			.addEventListener('click', opened);
+
+		document.querySelector('.arkid-catalogue-link__chip-action').click();
+
+		expect(opened).toHaveBeenCalledTimes(1);
+	});
+
+	it('does nothing in a row that has no such action', () => {
+		document.body.innerHTML = `<table><tbody><tr id="post-13"><td class="column-arkid">${CHIP}</td></tr></tbody></table>`;
+
+		expect(() =>
+			document.querySelector('.arkid-catalogue-link__chip-action').click()
+		).not.toThrow();
+	});
+});
+
 describe('a viewer that the dialog that creates one has linked', () => {
 	function announce(detail) {
 		document.dispatchEvent(new CustomEvent(LINKED_EVENT, { detail }));

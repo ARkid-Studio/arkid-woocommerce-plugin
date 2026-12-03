@@ -298,7 +298,9 @@ button.arkid-catalogue-link__dot {
 	border-radius: 999px;
 	font-style: italic;
 
-	a {
+	a,
+	.arkid-catalogue-link__chip-action {
+		font-style: inherit;
 		text-decoration: none;
 	}
 }

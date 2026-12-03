@@ -703,7 +703,8 @@ final class ViewersTableTest extends TestCase {
 
 	public function test_an_account_without_viewers_and_a_filter_without_matches_say_different_things(): void {
 		$empty = $this->html( $this->table( array() ) );
-		$this->assertStringContainsString( 'No viewers found. Add a viewer in the ARkid Catalogue', $empty );
+		$this->assertStringContainsString( 'Your ARkid account has no viewers yet. Choose &quot;Add viewer&quot; to make one.', $empty );
+		$this->assertStringNotContainsString( 'check your API key', $empty );
 		$this->assertStringNotContainsString( 'Clear the filters', $empty );
 
 		$this->request( array( 's' => 'zzz' ) );

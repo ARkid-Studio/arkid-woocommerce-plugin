@@ -12,11 +12,13 @@ use WP_UnitTestCase;
 
 /**
  * Calls the REAL ARkid API and checks it still matches the recorded fixtures.
+ * It only reads. What the plugin writes is checked in LiveApiWritesTest and
+ * LiveRestWritesTest, with the public fixture test key alone.
  *
- * This is the only thing in the suite that touches the network, so it is opt-in
- * twice over: it carries `@group live-api`, which phpunit-integration.xml.dist
- * excludes by default, AND it skips itself unless ARKID_API_KEY is set. CI and
- * QIT therefore never run it, and no key is ever committed.
+ * With them, this is all that touches the network, so it is opt-in twice over:
+ * it carries `@group live-api`, which phpunit-integration.xml.dist excludes by
+ * default, AND it skips itself unless ARKID_API_KEY is set. CI and QIT therefore
+ * never run it, and no key is ever committed.
  *
  *     ARKID_API_KEY=… composer test:contract
  *

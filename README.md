@@ -191,7 +191,7 @@ languages/                 .pot and the .po files of the eight languages (the .m
 tests/
   phpunit/                 unit tests (Brain Monkey)
   integration/             real WordPress + WooCommerce
-  e2e/                     Playwright
+  e2e/                     Playwright, against an API stub; e2e/live/ writes to the live ARkid API with its public test key (not run in CI)
   fixtures/api/            ARkid API responses: recorded (viewers) and modelled (products, environments, stats)
   fixtures/matching/       what the Shopify matcher gave: the vectors the port must reproduce
   store-assets/            the WordPress.org screenshots, icon and banner, with an API stub of their own

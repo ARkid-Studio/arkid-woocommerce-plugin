@@ -367,8 +367,10 @@ are buttons, and the **Edit look** dialog. Both write through one route,
   stand-ins for the `@wordpress/*` packages, which are not installed here: the
   build marks them external), and `color-dots.spec.js`, `edit-look.spec.js` and
   `rest-nonce.spec.js` in a browser against the API stub, which keeps what a `PUT`
-  sets. WordPress cannot be made to age its nonces, and a nonce that has expired is
-  to it one that it does not accept, so `rest-nonce.spec.js` sends one that is
+  sets. Against ARkid itself, `tests/e2e/live/live-writes.spec.js` runs the dots
+  and the dialog with the public fixture key (see "What has been checked against
+  the live API"). WordPress cannot be made to age its nonces, and a nonce that
+  has expired is to it one that it does not accept, so `rest-nonce.spec.js` sends one that is
   wrong (the real `403 rest_cookie_invalid_nonce` and the real
   `admin-ajax.php?action=rest-nonce`) and moves the browser's clock with
   Playwright's to make the script think the page is old.
@@ -465,7 +467,8 @@ list's link dialog. All of them are for whoever may write
   design fixes, plain text, who may), `tests/integration/Admin/CreateButtonTest.php`,
   the Jest tests of the dialog (`src/admin/create/test/`, with the same stand-ins
   for `@wordpress/*` as the look dialog), and `create-viewer.spec.js` in a browser
-  against the API stub, which keeps what a `POST` makes.
+  against the API stub, which keeps what a `POST` makes. The same dialog runs
+  against ARkid itself in `tests/e2e/live/live-writes.spec.js`.
 
 ## Sending the page of a product
 
@@ -981,6 +984,8 @@ background job: a request to a storefront page calls none of them.
   `days` is whitelisted, and `lang` is reduced to the two or three letters of a
   WordPress locale (`de_DE` gives `de`) or left out, so a locale can never add
   a parameter. A test pins that `de&source=magento` sends no `lang` at all.
+  WordPress's two Norwegians (`nb`, `nn`) are sent as `no`, the one ARkid has:
+  ARkid answers a language it does not know in English, without an error.
 - **Ids in a path** are 1 to 64 characters of `A-Za-z0-9_-` (a UUID, or the
   22-character form of viewer URLs) and are `rawurlencode`d. Anything else
   throws `NotFoundException` without a request. `product_id` and variant ids in
@@ -1019,7 +1024,41 @@ background job: a request to a storefront page calls none of them.
   waited on.
 
 How the contract is tested — the offline schema test against recorded fixtures,
-and the opt-in live check — is in [CONTRIBUTING.md](../CONTRIBUTING.md#the-arkid-api-contract).
+the opt-in live reads and the opt-in live writes — is in
+[CONTRIBUTING.md](../CONTRIBUTING.md#the-arkid-api-contract).
+
+### What has been checked against the live API
+
+On 2026-12-03 the plugin's own write code (the `Client`, the REST routes, the job
+that sends the page address, and the admin screens in a browser) was run against
+`catalogue.arkid.app` with ARkid's public fixture test key. For that key ARkid
+answers from fixtures and stores nothing, so a **write is answered but cannot be
+read afterwards**: what was checked is that ARkid accepts what the plugin sends
+and that the plugin reads what ARkid answers, not that a change is kept.
+
+- **Taken as sent**: `POST embed` (a viewer from a catalogue product, 201),
+  `PUT embed/{id}` of the look (`color_a`, `color_b`, `environment`, `variants`)
+  and of `embedder_url`, `{}` as a no-op, and a page address that a viewer has is
+  kept. A write must be JSON: anything else is a 415, which the client reads as a
+  failure. Every form of viewer id that the plugin lets through, in a path, is one
+  that ARkid reads.
+- **Refused as the client reads it**: 422 by field (`color_a`, `color_b`,
+  `environment` with the list of valid ones, `variants`, `embedder_url`, an
+  unknown field, `product_id`), 404 for an id that is unknown or not a UUID.
+- **The plugin's own check and ARkid's agree.** 108 values were sent to ARkid and
+  to `EmbedInput`: colours, environments, page addresses (scheme, space, 510 and
+  511 characters, with multibyte ones), names (255 and 256), lists of colours and
+  products. Where one refuses, the other does, except where only ARkid can know
+  (an environment that does not exist, a colour that is not the product's); the
+  routes check those against ARkid's own lists before they write.
+- **One difference was found and fixed**: `lang=nb` and `lang=nn`, which ARkid
+  answers in English.
+- **Not checked**: 403 "may not do this", 402, 429 and a skin that fixes a look
+  (nothing in the fixtures provokes them), a rejected key (the proxy of the
+  sandbox signs every request with the fixture key), and that a write is stored.
+  The plugin's reading of these answers is tested against stubs only.
+
+The tests are described in [CONTRIBUTING.md](../CONTRIBUTING.md#writes-against-the-live-api).
 
 ## What the plugin says it sends
 

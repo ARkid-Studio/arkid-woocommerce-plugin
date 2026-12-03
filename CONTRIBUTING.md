@@ -116,12 +116,14 @@ whenever `Tested up to` in `readme.txt` moves.
 
 ### The ARkid API contract
 
-Two halves:
+Four layers:
 
 | Test | Runs | Guards |
 | --- | --- | --- |
 | `EmbedSchemaTest` | always, offline | that *our parser* still reads a real payload |
-| `LiveApiContractTest` | opt-in | that *ARkid still sends* one |
+| `LiveApiContractTest` | opt-in, any key | that *ARkid still sends* one (reads only) |
+| `LiveApiWritesTest`, `LiveRestWritesTest` | opt-in, the fixture key only | that what the plugin *writes* is what ARkid accepts, and what ARkid answers is what the plugin reads |
+| `npm run test:e2e:live` | opt-in, the fixture key only | the same through the admin screens in a browser, with no API stub |
 
 `tests/fixtures/api/embed-*.json` are verbatim recorded responses, so the offline
 half runs in CI and under QIT's network isolation with no key. `product-list.json`,
@@ -140,6 +142,86 @@ npm run test:contract       # dotenvx supplies ARKID_API_KEY from .env
 It fails loudly on drift in either direction — a field changing type, or the API
 growing one the fixtures don't know ("The API grew field(s): …. Re-record the
 fixtures.").
+
+#### Writes against the live API
+
+A write changes the account the key belongs to, so the write checks send one
+only with ARkid's **public fixture test key** (`EcomEmbed::TEST_API_KEY` in
+ARkid's backend; it is meant for CI and is not a secret). ARkid answers a
+request that carries it from fixtures and stores nothing. The tests do not
+contain the key, only its SHA-256: with any other key they skip, and
+`tests/e2e/live/global-setup.js` refuses to start. Neither runs in CI.
+
+```bash
+ARKID_API_KEY=<the fixture key> composer test:contract     # the reads and the write checks
+ARKID_API_KEY=<the fixture key> npm run test:e2e:live      # the same through the admin screens
+```
+
+The second needs what `npm run test:e2e` needs (the built assets, the e2e
+WordPress site) and installs no API stub: the plugin's own requests go out. A
+recorder (`tests/e2e/live/mu-plugins/arkid-live-recorder.php`) writes down each
+request and the answer without changing either, and the specs assert on that
+record. They were last run on 2026-12-03, in a sandbox whose proxy signs every
+request to ARkid with the fixture key.
+
+What they check:
+
+- `LiveApiWritesTest` (the plugin's `Client`): a look is written and the answer
+  parses (colours in lower case, which colours the viewer shows, `can_edit`);
+  a page address is trimmed, and one the viewer already has is kept; `{}` is a
+  no-op; a viewer is created from a catalogue product (`201`, with the id). ARkid's
+  404 and 422 come back as the plugin's exceptions, with the field ARkid names,
+  and a 415 (a body that is not JSON) is a transport failure, not a refusal.
+  Then 108 values are sent to ARkid and checked with the plugin's own
+  `EmbedInput`: 92 field values (colours, environments, page addresses, names),
+  10 lists of colours and 6 products of a create. The test fails when the two
+  disagree, in either direction. ARkid takes `#rrggbb` only, a page address of at
+  most 510 characters that starts with `http://` or `https://` and has no
+  space, a name of at most 255 characters, an environment of the list it offers,
+  and a list of colours of the product, at least one, without repeats. The plugin
+  cannot know an environment or a colour that does not exist, so for those only
+  ARkid refuses, and the routes close the gap before they ask (next item).
+  None of the 108 is one that the plugin refuses and ARkid takes.
+- `LiveRestWritesTest` (the routes the screens call, through `rest_do_request`):
+  create a viewer, change its look, one colour dot, link and replace a viewer,
+  the background job that sends the page address, and the daily refresh. Each
+  test says what went out and what came back, that ARkid is not asked when a
+  route refuses first, and that a refusal of ARkid reaches the dialog per field.
+- `tests/e2e/live/live-writes.spec.js` (a browser): the colour dots, Edit look,
+  the dialog that creates a viewer (from the viewers list and from the Products
+  list), link and replace (Products list and meta box) with the page address sent
+  when Action Scheduler runs the job, and three refusals as the browser meets
+  them (a viewer that ARkid does not have, an environment ARkid does not offer, a
+  colour of three digits).
+- `LiveApiContractTest` also asks for the environments in the language of the
+  eight locales the plugin is translated into and of `nb_NO` and `nn_NO`, and
+  fails when ARkid answers in English: it found that `nb` and `nn` were sent as
+  they are, and ARkid's Norwegian is `no`.
+
+What they cannot show, and so are not claimed:
+
+- **That a write is stored.** For this key ARkid stores nothing, so the answer to
+  a write is all there is to compare, and a later read shows the viewer as it was
+  (`test_a_write_is_answered_but_never_readable_afterwards`). A viewer that is
+  created has an id that ARkid does not know a moment later, so linking it ends
+  in the "missing" state, which the e2e spec asserts so that nobody expects
+  otherwise.
+- **The answers 403 (a viewer the key may not change), 402 (the plan has no room)
+  and 429 (too many requests).** Every fixture viewer may be changed and the key
+  may create, so ARkid does not say them. A colour or an environment that a skin
+  fixes ("Set by the product's skin.") is not provoked either. The plugin's
+  reading of these answers is tested with stubs only.
+- **A key that ARkid rejects.** The proxy of the sandbox signs every request, so
+  a bad key is answered as the fixture key. Behind such a proxy
+  `test_a_bad_key_is_still_rejected_as_auth_not_transport` fails (the list of
+  viewers comes back with 200), and it fails nowhere else.
+- **A `415`** (a body that is not JSON) cannot come from the plugin's code, which
+  always sends JSON. The test changes the request on its way out. ARkid has no
+  `DELETE` (405) and the plugin sends none.
+- **How fast ARkid is.** Calls took between 1 and 21 seconds in the sandbox, and
+  the client's limits are 5 seconds to read and 10 to write. The tests that use
+  the `Client` have its limits, so one can fail with a timeout when ARkid is
+  slow, and they say nothing about whether the limits are enough.
 
 ### The disclosure gate
 
@@ -185,6 +267,9 @@ npm run test:e2e
   inserter. A new *post* does not.
 - To exercise the block-based product gallery, install the template in
   [`tests/e2e/fixtures/`](tests/e2e/fixtures/README.md).
+- **These specs stub ARkid, so they cannot say that ARkid takes what the plugin
+  sends.** `tests/e2e/live/` does (see "Writes against the live API"); it has a
+  config of its own, `playwright.live.config.js`, and the main config never runs it.
 - **The API stub answers by method and path** (`arkid-e2e-api-stub.php`), as ARkid
   does: `GET` and `POST` `embed`, `GET`/`PUT` `embed/{id}`, `GET` `product`,
   `environment` and `stats`, and a 405 with an `Allow` header for anything else.

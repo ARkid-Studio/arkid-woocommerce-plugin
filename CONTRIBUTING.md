@@ -114,6 +114,13 @@ CI runs the suite across a WordPress/WooCommerce/PHP matrix (including the
 declared WordPress and PHP minimums, and a multisite leg); bump its 7.x legs
 whenever `Tested up to` in `readme.txt` moves.
 
+The tests of how the admin scripts are enqueued and how the block is registered
+read what `npm run build` makes. Where there is no build they skip, so the suite
+runs on a checkout that has not built. CI builds in every leg and sets
+`ARKID_REQUIRE_BUILD=1`, which makes a missing file fail the test instead; set it
+to run the suite the way CI does. A test of yours that needs the build calls
+`require_build()` of `tests/integration/TestCase.php`, not `markTestSkipped()`.
+
 ### The ARkid API contract
 
 Four layers:

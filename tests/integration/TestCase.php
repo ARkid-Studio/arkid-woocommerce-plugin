@@ -95,6 +95,31 @@ abstract class TestCase extends WP_UnitTestCase {
 	}
 
 	/**
+	 * For a test that needs what `npm run build` makes: skips where the plugin was
+	 * not built, and fails where the run says it must have been.
+	 *
+	 * A checkout that has not built is a reason to skip. CI builds, and sets
+	 * ARKID_REQUIRE_BUILD to say so: a build step that stops working would
+	 * otherwise turn these tests into skips that nobody reads, and what they
+	 * check would go unchecked while the run stays green.
+	 *
+	 * @param string ...$files Paths from the plugin directory, such as `build/index.asset.php`.
+	 */
+	protected function require_build( string ...$files ): void {
+		foreach ( $files as $file ) {
+			if ( file_exists( ARKID_CATALOGUE_LINK_PATH . $file ) ) {
+				continue;
+			}
+
+			$message = sprintf( '%s is missing: run `npm run build`.', $file );
+			if ( '1' === getenv( 'ARKID_REQUIRE_BUILD' ) ) {
+				$this->fail( $message );
+			}
+			$this->markTestSkipped( $message );
+		}
+	}
+
+	/**
 	 * Capture output from the many render methods that echo rather than return.
 	 *
 	 * phpunit.xml sets beStrictAboutOutputDuringTests, so any test that calls one

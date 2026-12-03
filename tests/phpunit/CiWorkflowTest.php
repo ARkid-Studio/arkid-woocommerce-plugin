@@ -1,12 +1,12 @@
 <?php
 /**
- * The shell steps of the CI workflow, run for real.
+ * The CI workflow, held to what the rest of the repository relies on it for.
  *
  * A step that is a script cannot be tried on a developer's machine, so a mistake
- * in it shows when CI runs it first. These take the script out of ci.yml, so the
- * file that is tested is the file that runs, and run it on a small tree of its own.
- * They need bash and node, as the runners have, and skip themselves where either
- * is missing.
+ * in it shows when CI runs it first. The tests of the version step take the
+ * script out of ci.yml, so the file that is tested is the file that runs, and run
+ * it on a small tree of its own. They need bash and node, as the runners have, and
+ * skip themselves where either is missing. The others read the file.
  *
  * @package Arkid\CatalogueLink
  */
@@ -74,6 +74,33 @@ final class CiWorkflowTest extends TestCase {
 
 		$this->assertSame( 1, $result['status'], $result['output'] );
 		$this->assertStringContainsString( '::error::no block.json found under src/blocks', $result['output'] );
+	}
+
+	/**
+	 * 17 integration tests read what `npm run build` makes (how the admin scripts
+	 * are enqueued, how the block is registered) and skip where there is none. A
+	 * job that never built them skipped all 17 in every leg and said so only as
+	 * "Skipped: 17" in a log. The job builds first, and says that the build is
+	 * required, which makes the tests fail instead of skip when it is missing.
+	 */
+	public function test_every_integration_leg_builds_the_plugin_and_requires_the_build(): void {
+		$job = $this->job( 'integration' );
+
+		$this->assertStringContainsString( "ARKID_REQUIRE_BUILD: '1'", $job, 'Without it a missing build skips the tests that need it.' );
+
+		$this->assertSame( 1, preg_match( '/^      - run: npm run build$/m', $job, $build, PREG_OFFSET_CAPTURE ), 'Every leg builds: the step has no condition.' );
+		$tests = strpos( $job, 'run: composer test:integration' );
+		$this->assertNotFalse( $tests );
+		$this->assertLessThan( $tests, $build[0][1], 'The build is made before the tests that read it.' );
+	}
+
+	/**
+	 * The text of one job of ci.yml, from its key to the next job.
+	 */
+	private function job( string $id ): string {
+		$this->assertSame( 1, preg_match( '/^  ' . preg_quote( $id, '/' ) . ':\R(.*?)(?=^  [\w-]+:\R|\z)/ms', $this->workflow(), $found ), "ci.yml has no job $id." );
+
+		return $found[1];
 	}
 
 	/**

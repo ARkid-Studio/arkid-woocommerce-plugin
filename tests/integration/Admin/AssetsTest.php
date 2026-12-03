@@ -150,12 +150,10 @@ final class AssetsTest extends TestCase {
 
 	/**
 	 * The scripts and styles are built by `npm run build`; the screens that load
-	 * them are only checked where that has been done.
+	 * them are checked where that has been done, and CI has to have done it.
 	 */
 	private function enqueue_on( string $screen, string $hook_suffix ): Assets {
-		if ( ! file_exists( ARKID_CATALOGUE_LINK_PATH . 'build/index.asset.php' ) || ! file_exists( ARKID_CATALOGUE_LINK_PATH . 'build/admin-look.asset.php' ) ) {
-			$this->markTestSkipped( 'The admin scripts are not built (npm run build).' );
-		}
+		$this->require_build( 'build/index.asset.php', 'build/admin-look.asset.php' );
 		set_current_screen( $screen );
 		$GLOBALS['hook_suffix'] = $hook_suffix;
 

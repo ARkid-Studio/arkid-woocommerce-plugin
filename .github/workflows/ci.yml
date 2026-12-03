@@ -114,6 +114,12 @@ jobs:
     name: Integration (WP ${{ matrix.wp }} / WC ${{ matrix.wc }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      # The tests of how the admin scripts are enqueued and the block is
+      # registered read what `npm run build` makes. They skip where there is no
+      # build; this makes them fail there instead (tests/integration/TestCase.php),
+      # so a build step that stops working cannot turn 17 tests into skips.
+      ARKID_REQUIRE_BUILD: '1'
     strategy:
       fail-fast: false
       matrix:
@@ -160,6 +166,30 @@ jobs:
           tools: composer:v2, wp-cli
 
       - run: composer install --prefer-dist --no-progress
+
+      # Built on every leg: the enqueue is checked against each WordPress, which
+      # is what the grid is for. node_modules is cached as in the `js` job, under
+      # the same key, so with the cache it is about ten seconds a leg, and
+      # MariaDB starts while it runs.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        id: node
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Restore node_modules
+        id: node-modules
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ runner.arch }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json') }}
+      - if: steps.node-modules.outputs.cache-hit != 'true'
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - if: steps.node-modules.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules
+          key: ${{ steps.node-modules.outputs.cache-primary-key }}
+      - run: npm run build
 
       - name: Wait for MariaDB
         run: bash bin/wait-for-mariadb.sh mariadb
@@ -220,8 +250,8 @@ jobs:
       # Node version is in the key so a Node upgrade starts from a fresh
       # install rather than one made by the previous Node. Saved straight
       # after the install, before the build or tests can write into it, so
-      # every job that restores it gets the same clean tree. The Translations
-      # and e2e jobs and Store gates' Plugin Check share this key.
+      # every job that restores it gets the same clean tree. The Translations,
+      # integration and e2e jobs and Store gates' Plugin Check share this key.
       - name: Restore node_modules
         id: node-modules
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

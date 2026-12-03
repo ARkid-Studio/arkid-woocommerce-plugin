@@ -48,9 +48,7 @@ final class PluginTest extends TestCase {
 	 * needs to know the product of a template.
 	 */
 	public function test_the_product_viewer_block_is_registered_when_the_plugin_is_built(): void {
-		if ( ! file_exists( ARKID_CATALOGUE_LINK_PATH . 'build/blocks/product-viewer/block.json' ) ) {
-			$this->markTestSkipped( 'The plugin has not been built (npm run build).' );
-		}
+		$this->require_build( 'build/blocks/product-viewer/block.json' );
 
 		$type = \WP_Block_Type_Registry::get_instance()->get_registered( 'arkid-catalogue-link/product-viewer' );
 

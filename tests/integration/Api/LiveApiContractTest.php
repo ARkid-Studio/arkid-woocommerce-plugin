@@ -162,6 +162,37 @@ final class LiveApiContractTest extends WP_UnitTestCase {
 		}
 	}
 
+	/**
+	 * ARkid does not refuse a `lang` it does not know, it answers in English. So a
+	 * code the plugin sends that ARkid has no language for would not fail, it would
+	 * show the merchant the environments in the wrong language: this finds it.
+	 * The request is made here with a long timeout (the API can take seconds),
+	 * with the code the plugin's client gives for each locale: the eight the
+	 * plugin is translated into, and the two Norwegians of WordPress.
+	 */
+	public function test_the_environments_come_in_the_language_of_every_locale_the_plugin_asks_for(): void {
+		$names = function ( string $locale ): string {
+			$response = wp_remote_get(
+				'https://catalogue.arkid.app/api/ecom/environment?source=woocommerce&lang=' . rawurlencode( Client::api_language( $locale ) ),
+				array(
+					'timeout' => 30,
+					'headers' => array(
+						'Accept'        => 'application/json',
+						'Authorization' => 'Basic ' . base64_encode( 'woocommerce:' . $this->api_key ), // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
+					),
+				)
+			);
+			$this->assertNotWPError( $response );
+
+			return wp_remote_retrieve_body( $response );
+		};
+		$english = $names( 'en_US' );
+
+		foreach ( array( 'de_DE', 'es_ES', 'it_IT', 'ja', 'ko_KR', 'nl_NL', 'zh_CN', 'zh_HK', 'nb_NO', 'nn_NO' ) as $locale ) {
+			$this->assertNotSame( $english, $names( $locale ), "ARkid answered in English for {$locale}." );
+		}
+	}
+
 	public function test_the_live_statistics_still_carry_the_recorded_keys(): void {
 		$response = wp_remote_get(
 			'https://catalogue.arkid.app/api/ecom/stats?source=woocommerce&days=7',

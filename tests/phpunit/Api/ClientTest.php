@@ -266,6 +266,17 @@ final class ClientTest extends TestCase {
 	}
 
 	/**
+	 * ARkid's `lang` takes `no`. It does not refuse `nb` or `nn`, it answers in
+	 * English, which is how a Norwegian shop got its environments in English.
+	 */
+	public function test_both_written_forms_of_norwegian_are_the_one_language_the_api_has(): void {
+		$this->assertSame( 'no', Client::api_language( 'nb_NO' ) );
+		$this->assertSame( 'no', Client::api_language( 'nn_NO' ) );
+		$this->assertSame( 'no', Client::api_language( 'no' ) );
+		$this->assertSame( 'no', Client::api_language( 'NB' ) );
+	}
+
+	/**
 	 * @dataProvider unsafe_ids
 	 */
 	public function test_an_id_that_cannot_be_a_path_segment_never_reaches_the_network( string $id ): void {

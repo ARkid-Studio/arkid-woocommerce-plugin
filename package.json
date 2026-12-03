@@ -33,6 +33,7 @@
 		"test:php:integration": "composer test:integration",
 		"test:e2e": "dotenvx run --quiet -- playwright test",
 		"test:e2e:ui": "dotenvx run --quiet -- playwright test --ui",
+		"test:e2e:live": "playwright test -c playwright.live.config.js",
 		"e2e:install": "playwright install chromium",
 		"assets": "npm run assets:brand && npm run assets:screenshots",
 		"assets:brand": "node tests/store-assets/render-brand-assets.js",

@@ -38,6 +38,14 @@ jobs:
       - name: PHPStan (level 9)
         run: composer phpstan
 
+      # What readme.txt says the plugin sends to ARkid, against what the client
+      # sends, and the screenshot captions against the shots. `composer test`
+      # runs them as well; here they fail first and under a name that says what
+      # to fix. The other half, which compares when requests are made, needs
+      # WordPress and runs in the integration job.
+      - name: Disclosure gate (readme.txt against the code)
+        run: vendor/bin/phpunit --filter 'ExternalServicesTest|StoreAssetsTest'
+
       - name: Version consistency
         run: |
           set -euo pipefail

@@ -389,4 +389,40 @@ final class ExternalServicesTest extends TestCase {
 			}
 		}
 	}
+
+	/**
+	 * WordPress.org shows the Description tab from the Description and from every
+	 * section it has no tab for, and cuts it at 2,500 words; the Plugin Check of
+	 * the Store gates warns about it. External services is one of those sections,
+	 * so it competes with the description for the room. The changelog and the FAQ
+	 * have 5,000 words each.
+	 */
+	public function test_the_readme_fits_what_wordpress_org_shows_of_it(): void {
+		$shown = self::words( 'Description' ) + self::words( 'External services' ) + self::words( 'Source code' );
+
+		$this->assertLessThanOrEqual( 2500, $shown, 'The Description tab is cut at 2,500 words: shorten it, or move a text to the FAQ.' );
+		$this->assertLessThanOrEqual( 5000, self::words( 'Changelog' ), 'The Changelog tab is cut at 5,000 words.' );
+		$this->assertLessThanOrEqual( 5000, self::words( 'Frequently Asked Questions' ), 'The FAQ tab is cut at 5,000 words.' );
+	}
+
+	/**
+	 * The words of a section of readme.txt, counted the way the WordPress.org
+	 * parser does: pieces between white space.
+	 */
+	private static function words( string $name ): int {
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- The plugin's own readme.
+		$readme = file_get_contents( dirname( __DIR__, 2 ) . '/readme.txt' );
+		self::assertIsString( $readme );
+
+		$parts = preg_split( '/^==\s*(.+?)\s*==\s*$/m', $readme, -1, PREG_SPLIT_DELIM_CAPTURE );
+		self::assertIsArray( $parts );
+		$last = count( $parts ) - 1;
+		for ( $i = 1; $i < $last; $i += 2 ) {
+			if ( $name === $parts[ $i ] ) {
+				return count( (array) preg_split( '/\s+/', trim( $parts[ $i + 1 ] ), -1, PREG_SPLIT_NO_EMPTY ) );
+			}
+		}
+
+		self::fail( "readme.txt has no \"$name\" section." );
+	}
 }

@@ -333,6 +333,10 @@ are buttons, and the **Edit look** dialog. Both write through one route,
     is what `wp i18n make-json` writes when a .po file cites the string there. The
     .pot is therefore made after `npm run build` (the strings are in the built
     file), and moving the entry breaks the name: `AssetsTest` pins the path.
+    `bin/compile-translations.sh` fails when a script the .pot cites gets no
+    JSON file for a language, and the Translations job of CI runs it on every
+    pull request, together with `bin/i18n.js check`, which holds each .po file to
+    the .pot (see "Translations" in CONTRIBUTING.md).
   - **What the dialog does.** It reads the viewer and the environments (the second
     with `?_locale=user`, which `wp.apiFetch` adds, so that the names are in the
     user's language and `GET environment?lang=` gets its first segment), shows the
@@ -1139,7 +1143,10 @@ next/previous.
   its assertion in `ExternalServicesTest` and `UrlTest::test_the_host_is_not_checked()`.
 - **The privacy policy text is in English only.** The words of a legal text are
   not for a machine translation. A translation needs the approval of ARkid's data
-  protection contact, and then it is `__()` and a `.po` entry like any other string.
+  protection contact, and then it is `__()` and a `.po` entry like any other string
+  (`bin/i18n.js` lets a string cited only from that file stay empty until then).
+  The other strings added in December 2026 are machine translations that no native
+  speaker has read; the header of each .po file says so.
 - **A viewer is created in ARkid with no idempotency key.** The dialog never
   creates twice when the link fails, and a press is one request, but an answer that
   does not arrive (the browser or the network goes away just after ARkid has

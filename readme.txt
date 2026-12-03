@@ -329,6 +329,7 @@ For the plugin, use the support forum on WordPress.org. For questions about your
 * New: Suggested text for your privacy policy under Settings → Privacy → Policy Guide: what the viewer sends to ARkid when a visitor sees it, who is responsible, AR, consent and the plugin's connection to ARkid. It is in English only.
 * Tweak: The External services section lists every request the plugin makes to ARkid, with what it sends and when. Tests compare it with the code, so a release that sends more fails until the section says so.
 * Tweak: After the update, the products that already have a viewer are checked against ARkid once, in the background, so that a viewer ARkid no longer has is flagged in the Products list and the Overview at once, not at the next daily check.
+* Tweak: The strings added since the plugin's first translations are now translated into the eight languages it ships in: German, Spanish, Italian, Japanese, Korean, Dutch and Chinese (simplified and traditional, each written for its readers). They are machine translations that no native speaker has read yet. The suggested privacy text stays in English.
 
 = 1.0.0 =
 * Initial release.

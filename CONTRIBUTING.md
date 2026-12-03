@@ -45,8 +45,9 @@ pushing.
 | `npm run lint:js` | ESLint. Fails on any warning, including unresolved imports. |
 | `npm run lint:css` | Stylelint. |
 | `npm run test:js` | Jest + jsdom. |
+| `npm run i18n:check` | Every language has every string of the `.pot`, translated. See [Translations](#translations). |
 | `npm run test:e2e` | Playwright, against both theme families. See below. |
-| `npm run check` | PHPStan, PHPCS, unit, integration, ESLint and Stylelint in one go. |
+| `npm run check` | PHPStan, PHPCS, unit, integration, ESLint, Stylelint and the translations check in one go. |
 
 `npm run format` applies Prettier to JS.
 
@@ -320,23 +321,108 @@ numbers; `StoreAssetsTest` fails when they do not.
 
 ## Translations
 
-`languages/*.pot` and `*.po` are the committed sources. Regenerate the template
-with `npm run makepot`; the `.mo` and `.json` files are compiled at release time
-by `bin/build-plugin-zip.sh` and are gitignored. Strings only the JS uses ship
-in the `.json` files and are left out of the `.mo`, since PHP never looks them
-up. The script compiles from a scratch copy of the `.po` files so that it gives
-the same result on every wp-cli version (`wp i18n` changed how it splits them
-in i18n-command 2.7); don't add version-specific flags such as `--no-purge`.
+Eight languages ship in `languages/`: German (`de_DE`), Spanish (`es_ES`),
+Italian (`it_IT`), Japanese (`ja`), Korean (`ko_KR`), Dutch (`nl_NL`) and Chinese
+twice, simplified for the mainland (`zh_CN`) and traditional for Hong Kong
+(`zh_HK`). `languages/*.pot` and `*.po` are the committed sources. The `.mo` and
+`.json` files are compiled at release time and are gitignored.
 
-**React bundles and their translations.** The `.pot` is made from the PHP files
-and from the *built* scripts, so run `npm run build` before `npm run makepot`. A
-script that WordPress loads gets its strings from
-`<domain>-<locale>-<md5 of its path in the plugin>.json`, and `wp i18n make-json`
-names the file after the path a string is cited at in the `.po` file. The Edit look
-dialog is `build/admin-look.js` (the webpack entry `admin-look`), registered with
-`wp_set_script_translations()` against `languages/`; renaming or moving the entry
-makes every translation silently disappear, which is why `AssetsTest` checks the
-path.
+### When you add or change a string
+
+1. `npm run build`, then `npm run makepot`. The template is made from the PHP
+   files and from the *built* scripts, so a string of the JS only gets into it
+   after a build.
+2. `npm run i18n:sync`. It brings every `.po` file to the template: a new string
+   comes in with an empty translation, a string the code dropped goes out, and
+   the comments and references follow the template. A `fuzzy` mark stays, so
+   that the sync never approves a translation.
+3. Translate what is empty, in all eight files. Any `.po` editor does it, and so
+   does the script: `node bin/i18n.js todo de_DE` prints what `de_DE` lacks as
+   JSON (the key is the string, with its context and a `\u0004` before it when it
+   has one; the value has the note for the translator and, for a plural, the
+   plural form). Fill in the answers, a string or a list of forms per key, and
+   write them back with `node bin/i18n.js fill de_DE answers.json`. It keeps a
+   translation that is there unless you add `--overwrite`.
+4. `npm run i18n:check`. It reports every file and string it objects to.
+
+Keep the words of the strings already in the file: a term (viewer, for one) is
+translated the same way each time, and ARkid stays ARkid. Keep the placeholders
+(`%s`, `%1$d`) and the tags of a string; the `translators:` comment above it
+says what a placeholder is.
+
+### What CI checks
+
+The **Translations** job builds the plugin, makes a template from the build and
+one from `src/`, and fails on any of these:
+
+- the committed `.pot` is not what a fresh build gives (run step 1 and commit it),
+  or a string of `src/` is not in the build, so not in the `.pot`: that means the
+  code has a string that no language can translate;
+- a language lacks a string, still has one the code dropped, leaves one empty or
+  `fuzzy`, has the wrong number of plural forms for its language, or has other
+  placeholders or tags than the English;
+- `msgfmt --check` of GNU gettext does not accept a file;
+- `bin/compile-translations.sh` does not compile, or a script the `.pot` cites
+  gets no `.json` for a language.
+
+The Jest suite holds the committed files to the same rules (`bin/test/i18n.js`),
+so `npm run test:js` and the gates of the release fail on them too. The tests
+name the eight languages: adding a ninth means adding its `.po` file (copy the
+`.pot`, add the `Language` and `Plural-Forms` headers to it, and run steps 2 to 4)
+and its code to the list there.
+
+### The compiled files
+
+`bin/compile-translations.sh [dir]` writes the `.mo` and `.json` files that
+`bin/build-plugin-zip.sh` ships (into `languages/`) and that CI compiles into a
+scratch directory. Strings only the JS uses ship in the `.json` files and are
+left out of the `.mo`, since PHP never looks them up. The script compiles from a
+scratch copy of the `.po` files so that it gives the same result on every wp-cli
+version (`wp i18n` changed how it splits them in i18n-command 2.7); don't add
+version-specific flags such as `--no-purge`.
+
+**React bundles and their translations.** A script that WordPress loads gets its
+strings from `<domain>-<locale>-<md5 of its path in the plugin>.json`, and
+`wp i18n make-json` names the file after the path a string is cited at in the
+`.po` file. The Edit look dialog is `build/admin-look.js` (the webpack entry
+`admin-look`), registered with `wp_set_script_translations()` against
+`languages/`; renaming or moving the entry makes every translation silently
+disappear, which is why `AssetsTest` checks the path, and why the compile script
+checks that every script the `.pot` cites has a `.json` in every language.
+
+### Who wrote the translations
+
+The strings added in December 2026 (314 of the 384) were translated by a
+model, and no native speaker has read them. The `.po` files say so in a comment
+under the licence lines: remove that line from a language when someone who
+speaks it has read the file and fixed what needs it. Corrections are welcome as
+a pull request on the `.po` file.
+
+The two Chinese files are written separately, not converted from one another.
+`zh_CN` is simplified with the words of mainland China, `zh_HK` is traditional
+with the words of Hong Kong, and they differ in more than the script:
+
+| | `zh_CN` | `zh_HK` |
+| --- | --- | --- |
+| Script | Simplified | Traditional |
+| viewer | 查看器 | 檢視器 |
+| key (API key) | 密钥 | 金鑰 |
+| plugin | 插件 | 外掛 |
+| theme | 主题 | 佈景主題 |
+| site | 站点 | 網站 |
+
+A fix to one of them is not a fix to the other, and a conversion of one into
+the other is not a translation.
+
+### Text that stays English
+
+The suggested privacy text (`Admin\PrivacyPolicy`) is a statement of law, and is
+in English only until ARkid's data protection contact has approved a
+translation. Its sentences are not wrapped in `__()`, so they are not in the
+`.pot` and no `.po` file has them: WordPress shows the English. When they are
+wrapped, a string cited only from a file in `ENGLISH_ONLY_FILES` (`bin/i18n.js`)
+may keep an empty translation, and the check lets it through. Do not put a
+translation of it in a `.po` file before it has been approved.
 
 ## Releasing
 

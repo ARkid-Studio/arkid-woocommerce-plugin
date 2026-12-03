@@ -187,7 +187,7 @@ src/admin/create/          the dialog that creates a viewer, in the same script:
 src/blocks/                the two blocks' editor scripts and styles; product-viewer has a static placeholder and shares the button's styles (src/storefront/_button.scss)
 src/shared/                the viewer address check, used by the storefront and wp-admin
 src/                       JS / SCSS sources (built with @wordpress/scripts into build/)
-languages/                 .pot and .po sources
+languages/                 .pot and the .po files of the eight languages (the .mo and .json are made at release)
 tests/
   phpunit/                 unit tests (Brain Monkey)
   integration/             real WordPress + WooCommerce
@@ -195,7 +195,7 @@ tests/
   fixtures/api/            ARkid API responses: recorded (viewers) and modelled (products, environments, stats)
   fixtures/matching/       what the Shopify matcher gave: the vectors the port must reproduce
   store-assets/            the WordPress.org screenshots, icon and banner, with an API stub of their own
-bin/                       release zip, test provisioning, dev-stack wrapper, the generator of the accent table
+bin/                       release zip, test provisioning, dev-stack wrapper, the generator of the accent table, the translations tool (i18n.js) and compile step
 docs/                      architecture notes
 readme.txt                 the WordPress.org plugin readme
 ```

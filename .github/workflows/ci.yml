@@ -96,16 +96,16 @@ jobs:
           - { wp: '7.0', wc: '10.9', php: '8.1' }
           - { wp: 'nightly', wc: 'latest', php: '8.4', experimental: true }
     continue-on-error: ${{ matrix.experimental || false }}
-    services:
-      mariadb:
-        image: mariadb:11.4
-        env:
-          MARIADB_ROOT_PASSWORD: wordpress
-        ports: ['3306:3306']
-        options: >-
-          --health-cmd="healthcheck.sh --connect --innodb_initialized"
-          --health-interval=10s --health-timeout=5s --health-retries=10
     steps:
+      # Started here rather than as a `services:` container: the runner holds a
+      # service container's job until its health check passes, ~15s spent idle
+      # before checkout. Started first and waited on just before provisioning,
+      # MariaDB initialises while the steps that don't need it run.
+      - name: Start MariaDB
+        run: >-
+          docker run -d --name mariadb -p 3306:3306
+          -e MARIADB_ROOT_PASSWORD=wordpress mariadb:11.4
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -120,6 +120,9 @@ jobs:
           tools: composer:v2, wp-cli
 
       - run: composer install --prefer-dist --no-progress
+
+      - name: Wait for MariaDB
+        run: bash bin/wait-for-mariadb.sh mariadb
 
       - name: Provision WordPress ${{ matrix.wp }} + WooCommerce ${{ matrix.wc }}
         env:
@@ -163,12 +166,39 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        id: node
         with:
           node-version: '24'
-          cache: npm
+          # node_modules itself is cached below instead. setup-node's cache only
+          # holds npm's download cache, and with it restored `npm ci` still took
+          # ~55s: the time goes on unpacking and linking ~1,550 packages, not
+          # on downloading them.
+          package-manager-cache: false
+
+      # Exact key only, no restore-keys: `npm ci` is skipped on a hit, so a
+      # node_modules from a different lockfile must never be restored. The
+      # Node version is in the key so a Node upgrade starts from a fresh
+      # install rather than one made by the previous Node. Saved straight
+      # after the install, before the build or tests can write into it, so
+      # every job that restores it gets the same clean tree. The e2e job and
+      # Store gates' Plugin Check share this key.
+      - name: Restore node_modules
+        id: node-modules
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ runner.arch }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json') }}
       # --ignore-scripts: `postinstall` runs composer install, which this job
-      # has no PHP for.
-      - run: npm ci --ignore-scripts
+      # has no PHP for. --no-audit --no-fund: registry round trips whose
+      # reports nothing in CI reads.
+      - if: steps.node-modules.outputs.cache-hit != 'true'
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - if: steps.node-modules.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules
+          key: ${{ steps.node-modules.outputs.cache-primary-key }}
+
       - run: npm run lint:js
       - run: npm run lint:css
       - run: npm run test:js -- --ci
@@ -186,23 +216,23 @@ jobs:
     env:
       WP_PATH: /tmp/wp-e2e
       WP_BASE_URL: http://localhost:8888
-    services:
-      mariadb:
-        image: mariadb:11.4
-        env:
-          MARIADB_ROOT_PASSWORD: wordpress
-        ports: ['3306:3306']
-        options: >-
-          --health-cmd="healthcheck.sh --connect --innodb_initialized"
-          --health-interval=10s --health-timeout=5s --health-retries=10
     steps:
+      # Not a `services:` container, for the reason given in the integration
+      # job: MariaDB initialises while the install and build steps run.
+      - name: Start MariaDB
+        run: >-
+          docker run -d --name mariadb -p 3306:3306
+          -e MARIADB_ROOT_PASSWORD=wordpress mariadb:11.4
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # node_modules is cached as in the `js` job, under the same key.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        id: node
         with:
           node-version: '24'
-          cache: npm
+          package-manager-cache: false
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.4'
@@ -216,12 +246,28 @@ jobs:
           # The suite gains nothing from opcache.
           ini-values: opcache.enable=0
 
-      - run: npm ci --ignore-scripts
+      - name: Restore node_modules
+        id: node-modules
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ runner.arch }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json') }}
+      - if: steps.node-modules.outputs.cache-hit != 'true'
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - if: steps.node-modules.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules
+          key: ${{ steps.node-modules.outputs.cache-primary-key }}
+
       # --no-dev, and built before provisioning: bin/install-e2e-site.sh copies
       # the plugin directory wholesale, so vendor/ and build/ have to be the
       # ones a merchant would receive by the time it runs.
       - run: composer install --no-dev --optimize-autoloader --no-progress
       - run: npm run build
+
+      - name: Wait for MariaDB
+        run: bash bin/wait-for-mariadb.sh mariadb
 
       - name: Provision WordPress + WooCommerce
         run: bash bin/install-e2e-site.sh
@@ -256,7 +302,9 @@ jobs:
           exit 1
 
       # GitHub runners have sudo, unlike the devcontainer, so --with-deps works.
-      - run: npx playwright install --with-deps chromium
+      # --only-shell: the suite runs headless, which is the headless shell, so
+      # the full Chrome for Testing build was a download nothing launched.
+      - run: npx playwright install --with-deps --only-shell chromium
 
       # `npm run test:e2e` goes through dotenvx, which cannot decrypt
       # ARKID_API_KEY without .env.keys and says so loudly. That warning is

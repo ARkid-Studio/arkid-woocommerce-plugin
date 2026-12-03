@@ -38,10 +38,27 @@ jobs:
           coverage: none
           tools: composer:v2
 
+      # node_modules is cached as in ci.yml's `js` job, under the same key, so
+      # whichever of the three jobs installs first saves it for the others.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        id: node
         with:
           node-version: '24'
-          cache: npm
+          package-manager-cache: false
+
+      - name: Restore node_modules
+        id: node-modules
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ runner.arch }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json') }}
+      - if: steps.node-modules.outputs.cache-hit != 'true'
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - if: steps.node-modules.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules
+          key: ${{ steps.node-modules.outputs.cache-primary-key }}
 
       # The payload directory has to be named for the plugin slug, the way
       # bin/build-plugin-zip.sh stages it and the way WordPress.org installs it.
@@ -51,7 +68,6 @@ jobs:
       # errors that do not exist in the shipped artifact.
       - name: Stage the release payload
         run: |
-          npm ci --ignore-scripts
           npm run build
           composer install --no-dev --optimize-autoloader --no-progress
           payload=build-plugin/arkid-catalogue-link

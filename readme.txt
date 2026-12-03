@@ -237,6 +237,10 @@ Product pages make no API calls: each product stores its own viewer link. The vi
 
 ARkid states that the viewer sets no cookies and stores no identifiers on the visitor's device. It does load from ARkid's servers, so the visitor's IP address reaches ARkid; the "External services" part of the Description tab lists what is sent. If you need consent first, enable "Require visitor consent" in the settings (needs the WP Consent API plugin). It applies to the positions, the blocks and the shortcode. Consent is checked when the page is built, so if a caching plugin serves your product pages, make it vary on the consent cookie (`wp_consent_marketing`) or exclude those pages.
 
+= Where is the privacy text for the viewer? =
+
+Under Settings → Privacy → Policy Guide, WordPress lists what each plugin suggests you say. This plugin adds a section about the 3D and AR viewer: what ARkid receives when a visitor sees it, who is responsible, AR, consent, and the plugin's own connection to ARkid. Check it against your shop and have the person responsible for data protection on your site approve it. It is in English only, for now, because it is a legal text: a translation should be read by ARkid's data protection contact before it is shown.
+
 = Does the viewer show ARkid branding? =
 
 Yes. The viewer shows a small "3D by ARkid" credit that links to arkid.app. It is part of the viewer, which ARkid serves; the plugin has no setting for it.
@@ -322,6 +326,9 @@ For the plugin, use the support forum on WordPress.org. For questions about your
 * Tweak: The Products list asks ARkid for the viewers and for the catalogue's products when it is opened. Product pages still never do.
 * Tweak: The links, thumbnails and previews of the viewers list only use https addresses from ARkid.
 * Tweak: The connection to ARkid can now also create and change viewers, and read the catalogue's products, the available environments and your viewing statistics. Of these only the viewing statistics are asked for yet, by the viewers list; the rest is the groundwork for managing viewers from WordPress.
+* New: Suggested text for your privacy policy under Settings → Privacy → Policy Guide: what the viewer sends to ARkid when a visitor sees it, who is responsible, AR, consent and the plugin's connection to ARkid. It is in English only.
+* Tweak: The External services section lists every request the plugin makes to ARkid, with what it sends and when. Tests compare it with the code, so a release that sends more fails until the section says so.
+* Tweak: After the update, the products that already have a viewer are checked against ARkid once, in the background, so that a viewer ARkid no longer has is flagged in the Products list and the Overview at once, not at the next daily check.
 
 = 1.0.0 =
 * Initial release.

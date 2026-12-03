@@ -30,7 +30,8 @@ post meta snapshot  ────────────────────
         └── Action Scheduler: a daily sweep fans out one async task per linked
             product (`arkid_catalogue_link_refresh_interval` filters the period).
             Changing the API key queues a full re-sync, because a new key can
-            belong to a different ARkid account. With "Product page address" on,
+            belong to a different ARkid account, and so does an upgrade that
+            needs every snapshot looked at (see [Upgrades](#upgrades)). With "Product page address" on,
             a link (or the sweep) also queues the page of a product to be sent
             to a viewer that has none (see [below](#sending-the-page-of-a-product)).
 ```
@@ -96,8 +97,11 @@ read the account's viewers, a link to a viewer the account does not list
   answer 404 for the new key (verified in ARkid's source: an id of another
   organisation is a 404, not a 403), so they become `Missing`; a rejected key
   leaves everything as it is.
-- No migration: a link that was already deleted upstream before this status
-  existed reads as `NotSynced` until the next daily refresh finds the 404.
+- **A site that had links before this status existed** has some that were already
+  deleted upstream, and nothing says so: they read as `NotSynced` until a refresh
+  finds the 404. The `1.1.0` step of the [migrator](#upgrades) queues one sweep
+  when the site first loads the new code, so they are found in the background at
+  once and not at the next daily run.
 
 ## Linking a viewer
 
@@ -959,8 +963,10 @@ of it**; product pages render from the stored snapshot.
 | `list_environments( $locale )` | `GET environment?lang=`, named in the language asked for |
 | `stats( $days )` | `GET stats?days=`; 7, 30 or 90, anything else is read as 30 |
 
-`create_embed` and `update_embed` exist for the viewer forms that follow; no
-screen calls them yet, so no write request leaves the site today.
+`create_embed` and `update_embed` are called by the colour dots and the "Edit
+look" dialog (`PUT`), by the "Create a viewer" dialog (`POST`) and, for the page
+address, by `Cron\FillEmbedderUrl` (`PUT`), always from a REST route or a
+background job: a request to a storefront page calls none of them.
 
 - **Query strings are encoded here, not by `add_query_arg()`**, which encodes
   only the query string it is handed and splices argument values in as they
@@ -1007,6 +1013,65 @@ screen calls them yet, so no write request leaves the site today.
 
 How the contract is tested — the offline schema test against recorded fixtures,
 and the opt-in live check — is in [CONTRIBUTING.md](../CONTRIBUTING.md#the-arkid-api-contract).
+
+## What the plugin says it sends
+
+The "External services" section of `readme.txt` is the plugin's public statement
+of what it sends to ARkid (WordPress.org and the WooCommerce Marketplace publish
+it), so it is held to the code by tests rather than by review:
+
+- `tests/phpunit/ExternalServicesTest.php` runs every public method of `Client`
+  against a recording stub and compares what went out with the section: the
+  endpoints (the backticked `` `GET embed/{id}` `` bullets), the query parameters,
+  the fields of a write against the constructor of `EmbedInput`, that only `POST`
+  and `PUT` carry a body, the user name and `User-Agent`, that no key or page
+  address is in a URL, and that every `*.arkid.app` host named in `includes/` or
+  `src/` is in the section. It also fails when any file but `Api/Client.php` makes
+  an outbound request, and when a script names an address to call. It holds the
+  readme to the lengths WordPress.org shows (2,500 words for the Description tab,
+  which the External services and Source code sections count toward).
+- `tests/integration/ExternalServicesRequestsTest.php` is the "when": a table of
+  moments (a screen opened, a link, an unlink, a create, a product saved, the
+  daily refresh, the page address) with the requests each makes, and the check
+  that without an API key none of them asks ARkid anything. A screen that starts
+  asking for more fails there, and the section's "when a request is made" list is
+  to be changed with it.
+
+What a visitor's browser sends is not the plugin's to test: the viewer loads from
+ARkid, and the section only says so.
+
+`Admin\PrivacyPolicy` gives the same facts to WordPress's own privacy tools, as
+suggested text under Settings → Privacy → Policy Guide
+(`wp_add_privacy_policy_content()`, which WordPress only accepts on `admin_init`).
+The paragraphs for the person who writes the policy are marked, and the sentences to
+copy are marked, in WordPress's classes. It is in English only on purpose: it is a
+statement of law as much as of fact, and a translation should be read by ARkid's data
+protection contact first; when one has been, the sentences go through `__()` and the
+translations are added. `PrivacyPolicyTest` holds the hosts, the retention period and
+the links to the readme.
+
+## Upgrades
+
+`Migrations\Migrator` runs on `init` (priority 5) on every kind of request. It reads
+the version the site last stored (`arkid_catalogue_link_db_version`); when that
+differs from the code's, it takes a lock (an `add_option()` row, so that two requests
+cannot both run it), runs every step in `STEPS` whose version is higher than the
+stored one, and stores the code's version. A step is named for the release that needs
+it and must be safe to run twice: a request that dies before the version is written
+runs it again. A site that skips releases still gets every step in between, and a
+fresh install, whose stored version is empty, gets all of them (they find nothing to
+do).
+
+| Step | What it does |
+| --- | --- |
+| `1.0.0` | Removes the transients, index and lock of the cache that 0.2.x kept, and queues a full sweep, because 0.2.x could leave a snapshot that described another viewer. |
+| `1.1.0` | Queues a full sweep so that the products linked before `_arkid_embed_status` existed are checked against ARkid at once. |
+
+A sweep is `Cron\RefreshEmbeds::schedule_full_resync()`, which asks for one only
+when none is waiting, so two steps (or a changed key) do not queue it twice. Nothing
+the migrator does calls ARkid itself: the sweep is Action Scheduler's, in the
+background. The version of this tree is still `1.0.0`, so the `1.1.0` step waits for
+the release that bumps it, and then runs whichever number that gets.
 
 ## Block themes: two contracts that are easy to get wrong
 
@@ -1060,6 +1125,9 @@ next/previous.
 
 ## Known limitations
 
+- **The privacy policy text is in English only.** The words of a legal text are
+  not for a machine translation. A translation needs the approval of ARkid's data
+  protection contact, and then it is `__()` and a `.po` entry like any other string.
 - **A viewer is created in ARkid with no idempotency key.** The dialog never
   creates twice when the link fails, and a press is one request, but an answer that
   does not arrive (the browser or the network goes away just after ARkid has

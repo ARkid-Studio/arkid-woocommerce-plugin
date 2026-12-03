@@ -140,6 +140,28 @@ It fails loudly on drift in either direction — a field changing type, or the A
 growing one the fixtures don't know ("The API grew field(s): …. Re-record the
 fixtures.").
 
+### The disclosure gate
+
+The **External services** section of `readme.txt` is the plugin's public
+statement of what it sends to ARkid, and WordPress.org and the WooCommerce
+Marketplace both publish it. Two tests keep it true, and both run in the unit
+and integration jobs (the first also has a step of its own, "Disclosure gate", in
+the static analysis job), so a pull request that changes what is sent cannot go
+green until the readme says so:
+
+| Test | Compares the readme with |
+| --- | --- |
+| `tests/phpunit/ExternalServicesTest.php` | what `Api\Client` sends: it runs every public method against a recording stub, and checks the endpoints, the query parameters, the fields of a write, the user name, every `*.arkid.app` host in the code, and that nothing else makes an outbound request (PHP or script). It also holds the readme to the word limits of WordPress.org. |
+| `tests/integration/ExternalServicesRequestsTest.php` | when it sends it: a table of moments (opening a screen, saving a product, the daily sweep, ...) with the requests each one makes. A screen that starts asking for more fails here. |
+
+To add an endpoint, a field or a moment: put the request in `Api\Client`, say it in
+the section (the endpoints are the backticked `` `GET embed/{id}` `` bullets the test reads),
+and add the moment to the table in the integration test. If the text grows,
+shorten it elsewhere: the Description, External services and Source code share
+2,500 words. The same facts are in the suggested privacy text
+(`Admin\PrivacyPolicy`, under Settings, Privacy, Policy Guide), which is in English
+only until ARkid's data protection contact has approved a translation.
+
 ### End-to-end tests
 
 ```bash
@@ -162,6 +184,12 @@ npm run test:e2e
   inserter. A new *post* does not.
 - To exercise the block-based product gallery, install the template in
   [`tests/e2e/fixtures/`](tests/e2e/fixtures/README.md).
+- **The API stub answers by method and path** (`arkid-e2e-api-stub.php`), as ARkid
+  does: `GET` and `POST` `embed`, `GET`/`PUT` `embed/{id}`, `GET` `product`,
+  `environment` and `stats`, and a 405 with an `Allow` header for anything else.
+  `POST` is kept as well (`arkid_e2e_created`, `arkid_e2e_posts`), and the
+  catalogue it lists is the single product the other specs know unless a spec sets
+  `arkid_e2e_catalogue` to `rich`. The header of the file lists every option.
 - **The API stub keeps what a `PUT` sets** (`arkid-e2e-api-stub.php`): the next
   read of a viewer has the colours, background colours and environment that were
   sent, and the bodies it got are in the option `arkid_e2e_puts`. A spec that
@@ -246,7 +274,15 @@ The screenshots, icon and banner on the plugin page are generated, not
 committed — run the **Store assets** workflow, or `npm run assets` against a
 throwaway site. See [tests/store-assets/README.md](tests/store-assets/README.md).
 If you change a screen they show (the meta box, the settings, the viewer list,
-the modal), regenerate them.
+the Overview, the Products list, the look and create dialogs, the modal),
+regenerate them.
+
+The pipeline has an API stub of its own (`tests/store-assets/mu-plugins/`) that
+answers every endpoint the screens use, including the statistics. A screen that
+starts using another endpoint needs it there, or the shot shows an error. The
+captions under `== Screenshots ==` in `readme.txt`, the shots of
+`screenshots.spec.js` and the table in the pipeline's README must name the same
+numbers; `StoreAssetsTest` fails when they do not.
 
 ## Deliberate pins — check here before "fixing" them
 
@@ -311,6 +347,18 @@ path.
    CI fails if they disagree, and so does `PluginVersionTest`, which finds the
    blocks by looking, so a block that is added later is held to it as well.
 2. Add a changelog entry (and an upgrade notice if it matters) to `readme.txt`.
+   Read **External services** and the privacy text again against what the release
+   sends (see "The disclosure gate"), and look at the screenshots if a screen
+   changed.
+   If the release changes what the plugin stores (post meta, an option, a
+   schedule), add a step to `Migrations\Migrator::STEPS` and a case in
+   `run_step()`. A site runs the steps whose version is higher than the one it
+   has stored, once, on the first request after the code changed, and a step must
+   be safe to run twice. A step that only needs every product looked at again can
+   queue the sweep with `Cron\RefreshEmbeds::schedule_full_resync()`: the `1.1.0`
+   step does that to give the products linked before it a link status. It is in the
+   list already, so it runs on the release that bumps the version, whichever number
+   that gets.
 3. Tag `vX.Y.Z` on `main` and push the tag. The **Release** workflow reruns
    the gates, checks the tag matches the plugin version, builds the zip with
    `bin/build-plugin-zip.sh` and publishes it with a checksum to GitHub

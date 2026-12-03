@@ -106,6 +106,21 @@ on the product display page.
   for writes, to `arkid_catalogue_link_write_capability`).
 - **WP Consent API integration** (optional): the viewer loads only once the
   visitor grants `marketing` consent.
+- **Suggested privacy policy text** under Settings → Privacy → Policy Guide
+  (`wp_add_privacy_policy_content()`): what the viewer sends to ARkid when a
+  visitor sees it, who is responsible, AR, consent, and the plugin's own
+  connection to ARkid, with the paragraphs for the person who writes the policy
+  marked as such. In English only, until ARkid's data protection contact has
+  approved a translation.
+- **What the plugin sends to ARkid is written down and tested.** The "External
+  services" section of `readme.txt` lists every endpoint, parameter, field and
+  moment; `ExternalServicesTest` and `ExternalServicesRequestsTest` fail when the
+  code sends something it does not say. See "The disclosure gate" in
+  [CONTRIBUTING.md](./CONTRIBUTING.md).
+- **Upgrades from older versions.** `Migrations\Migrator` runs a data step once on
+  a site that has an older version stored: the 1.0.0 step drops the old transient
+  cache, and the 1.1.0 step queues one sweep so that the products that were linked
+  before link status existed are checked against ARkid at once.
 
 ## Requirements
 
@@ -159,11 +174,11 @@ includes/                  PHP, PSR-4 → Arkid\CatalogueLink\
   Links/                   the one writer of a product's link (LinkService), the state of a link (none, linked, not synced, missing), live lookup, which products show which viewer, the counts and the bounded scan behind the Products list
   Matching/                the port of the Shopify matcher: names, accents, candidates, classification, viewer ids
   Settings/                WooCommerce integration tab + typed options
-  Admin/                   meta box, viewer list and its page, the Overview (and Overview/: statistics cards, trend chart, coverage), Products list column, views, filters and row actions, colour dots and the Edit look and Create new viewer buttons, preview and link dialogs, the API-key notice, the setup steps, assets
+  Admin/                   suggested privacy text, meta box, viewer list and its page, the Overview (and Overview/: statistics cards, trend chart, coverage), Products list column, views, filters and row actions, colour dots and the Edit look and Create new viewer buttons, preview and link dialogs, the API-key notice, the setup steps, assets
   Frontend/                renderer, iframe builder, modal, consent, gallery injectors, the product viewer (block and shortcode renderer) with the record of what was placed by hand
   Blocks/                  server-rendered blocks: embed (any viewer) and product-viewer (the product's)
   Cron/                    Action Scheduler: the daily refresh, and the page address of a product sent to ARkid (opt-in)
-  Migrations/              schema-version upgrades
+  Migrations/              schema-version upgrades: the steps a release needs, run once on a site with an older version
   Rest/                    /arkid-catalogue-link/v1: viewers, brands, link and unlink a product, change a viewer's look, the environments, the catalogue and creating a viewer
   Support/                 the write capability, multibyte-safe text helpers (viewer search, name ordering), API timestamps, https check
 src/admin/                 the viewer picker, the Products list's link dialog and notices, colour dots (clickable, autosaved), the preview dialog and the Overview's trend toggle
@@ -179,6 +194,7 @@ tests/
   e2e/                     Playwright
   fixtures/api/            ARkid API responses: recorded (viewers) and modelled (products, environments, stats)
   fixtures/matching/       what the Shopify matcher gave: the vectors the port must reproduce
+  store-assets/            the WordPress.org screenshots, icon and banner, with an API stub of their own
 bin/                       release zip, test provisioning, dev-stack wrapper, the generator of the accent table
 docs/                      architecture notes
 readme.txt                 the WordPress.org plugin readme

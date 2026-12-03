@@ -24,7 +24,6 @@
 .arkid-catalogue-link__scroll {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.5em;
 	width: auto;
 	margin-block-start: 0.75em;
 	cursor: pointer;
@@ -48,10 +47,11 @@
 		float: none;
 	}
 
-	// After the rules above, which would otherwise show it: a scroll button waits
-	// for the script to find a viewer to scroll to.
+	// A scroll button waits for the script to find a viewer to scroll to. A
+	// theme's button rules set a `display` that beats the one of `hidden`
+	// (WooCommerce's `.woocommerce button.button`), so this has to be forced.
 	&[hidden] {
-		display: none;
+		display: none !important;
 	}
 }
 
@@ -66,6 +66,10 @@
 	width: 1.4em;
 	height: 1.4em;
 	flex-shrink: 0;
+	// A margin and not a `gap` of the button, which a theme's `display:
+	// inline-block` for its buttons would take away.
+	margin-inline-end: 0.5em;
+	vertical-align: middle;
 	color: inherit;
 
 	svg {

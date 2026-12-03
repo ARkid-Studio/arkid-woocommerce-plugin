@@ -276,6 +276,62 @@ test.describe('ARkid product viewer', () => {
 		).toBeHidden();
 	});
 
+	/**
+	 * WooCommerce's general stylesheet, which a classic theme without a stylesheet
+	 * of its own for WooCommerce (Twenty Twenty-One has one) loads on every shop
+	 * page, and which restyles every `.button`.
+	 */
+	async function withShopStyles(page) {
+		await page.addStyleTag({
+			url: '/wp-content/plugins/woocommerce/assets/css/woocommerce.css',
+		});
+	}
+
+	/**
+	 * A theme styles its buttons with a `display` of its own (WooCommerce's
+	 * general stylesheet: `.woocommerce button.button { display: inline-block }`),
+	 * which beats the `[hidden]` of the browser, so the button has to say so itself.
+	 */
+	test('a scroll button in the theme button style waits hidden too', async ({
+		page,
+	}) => {
+		setting('button_style', 'theme');
+		setPosition(fixtures.withViewer, 'none');
+		describeProduct({ content: '[arkid_viewer mode="scroll"]' });
+
+		await visit(page);
+		await withShopStyles(page);
+
+		const button = page.locator('.arkid-catalogue-link__scroll');
+		await expect(button).toHaveClass(/wp-element-button/);
+		await expect(button).toBeHidden();
+	});
+
+	test('the logo and the text of a theme button style button are apart', async ({
+		page,
+	}) => {
+		setting('button_style', 'theme');
+		setPosition(fixtures.withViewer, 'button_only');
+
+		await visit(page);
+		await withShopStyles(page);
+
+		const trigger = page.locator(
+			'.arkid-catalogue-link__trigger--standalone'
+		);
+		await expect(trigger).toBeVisible();
+		const gap = await trigger.evaluate((el) => {
+			const logo = el
+				.querySelector('.arkid-catalogue-link__brand-icon')
+				.getBoundingClientRect();
+			const text = el
+				.querySelector('.arkid-catalogue-link__trigger-label')
+				.getBoundingClientRect();
+			return text.left - logo.right;
+		});
+		expect(gap).toBeGreaterThanOrEqual(4);
+	});
+
 	test('the button of the theme is the default button of the theme when the settings say so', async ({
 		page,
 	}) => {

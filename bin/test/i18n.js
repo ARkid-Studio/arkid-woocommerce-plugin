@@ -63,6 +63,8 @@ const COMPLETE = GERMAN(`
 msgid "Save"
 msgstr "Speichern"
 
+#: includes/A.php:20
+#: build/script.js:1
 #, php-format
 msgid "Hello %s"
 msgstr "Hallo %s"
@@ -292,6 +294,7 @@ describe('check', () => {
 msgid "Save"
 msgstr "保存"
 
+#: build/script.js:1
 #, php-format
 msgid "Hello %s"
 msgstr "こんにちは %s"
@@ -315,6 +318,22 @@ msgstr "文"
 				'arkid-catalogue-link-ja.po'
 			)
 		).toEqual([]);
+	});
+
+	it('names a string that a built script uses and the file does not cite there', () => {
+		// The file names of the JSON files of a script come from these references.
+		const text = formatPo(withEnglishLeft(COMPLETE)).replace(
+			'#: build/script.js:1\n',
+			'#: build/other.js:1\n'
+		);
+		expect(check(POT, parsePo(text), NAME)).toEqual([
+			'not cited from build/script.js, so its JSON file leaves it out: "Hello %s"',
+		]);
+	});
+
+	it('does not ask for a reference to a file that is not a built script', () => {
+		// "Save" is cited from build/block.json in the template, and the .po need not.
+		expect(check(POT, withEnglishLeft(COMPLETE), NAME)).toEqual([]);
 	});
 
 	it('names a Language header that is not the one of the file name', () => {

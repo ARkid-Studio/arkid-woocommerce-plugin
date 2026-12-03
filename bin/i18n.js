@@ -16,9 +16,11 @@
  * writes: strings new to the .pot get an empty translation, strings that left it
  * are dropped, and the comments and references come from the .pot. `check` fails
  * on a string a .po lacks or still holds after the code dropped it, on an empty
- * or fuzzy translation, on a wrong number of plural forms, and on a translation
- * that has other placeholders or tags than its source. `msgfmt --check` is run by
- * CI as well, as a second opinion on the placeholders.
+ * or fuzzy translation, on a wrong number of plural forms, on a translation
+ * that has other placeholders or tags than its source, and on a string that a
+ * built script uses and the .po does not cite there (the script's JSON file would
+ * leave it out). `msgfmt --check` is run by CI as well, as a second opinion on
+ * the placeholders.
  *
  * Text that is a statement of law stays English until the person responsible for
  * data protection at ARkid has approved a translation. A string cited only from
@@ -33,6 +35,9 @@ const LANGUAGES = path.join(ROOT, 'languages');
 const DOMAIN = 'arkid-catalogue-link';
 const GENERATOR = 'ARkid bin/i18n.js';
 const ENGLISH_ONLY_FILES = ['includes/Admin/PrivacyPolicy.php'];
+// `wp i18n make-json` writes the strings of a script into its JSON file by the
+// references of the .po file, so a .po that does not cite the script leaves them out.
+const SCRIPT = /^build\/.+\.js$/;
 
 const CONTEXT_SEPARATOR = '\u0004';
 const UNESCAPES = { '"': '"', '\\': '\\', n: '\n', t: '\t', r: '\r' };
@@ -405,6 +410,14 @@ function check(pot, po, name) {
 		) {
 			problems.push(`untranslated: ${label}`);
 		}
+		const cited = new Set(referencesOf(entry));
+		referencesOf(template)
+			.filter((file) => SCRIPT.test(file) && !cited.has(file))
+			.forEach((file) =>
+				problems.push(
+					`not cited from ${file}, so its JSON file leaves it out: ${label}`
+				)
+			);
 		entry.msgstr.forEach((form, index) => {
 			// A language with one form says what the plural says.
 			const source =

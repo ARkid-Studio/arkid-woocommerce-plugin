@@ -361,6 +361,11 @@ one from `src/`, and fails on any of these:
 - a language lacks a string, still has one the code dropped, leaves one empty or
   `fuzzy`, has the wrong number of plural forms for its language, or has other
   placeholders or tags than the English;
+- a language's entry does not cite a built script that the template cites for it
+  (`build/admin-look.js`, say). `wp i18n make-json` sorts the strings into the
+  JSON files by those references, so the script would not have the translation.
+  This happens when a string that is in the PHP already gets used in a script, and
+  the `.po` file is not synced (step 2);
 - `msgfmt --check` of GNU gettext does not accept a file;
 - `bin/compile-translations.sh` does not compile, or a script the `.pot` cites
   gets no `.json` for a language.

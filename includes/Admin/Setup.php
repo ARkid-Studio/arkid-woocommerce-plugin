@@ -30,6 +30,7 @@ class Setup {
 
 	public function register(): void {
 		( new Notices( $this->options ) )->register();
+		( new PrivacyPolicy() )->register();
 		( new MetaBox( $this->options, $this->api ) )->register();
 		( new ViewersPage( $this->options, $this->api ) )->register();
 		( new ProductListFilter( new ProductLinks() ) )->register();

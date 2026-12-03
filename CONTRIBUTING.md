@@ -371,6 +371,16 @@ name the eight languages: adding a ninth means adding its `.po` file (copy the
 `.pot`, add the `Language` and `Plural-Forms` headers to it, and run steps 2 to 4)
 and its code to the list there.
 
+Only the strings are compared with a fresh template, not the line numbers or the
+header, so the newer wp-cli that CI installs does not fail the job for writing
+them differently. A parser of wp-cli can also pass over a call without a word
+(i18n-command 2.6 did so for a `_n()` with `count( $x ?? array() )` among its
+arguments, and the string was in no template for that reason). Neither template
+can show that, so `TranslationTemplateTest` reads the PHP with PHP's own
+tokenizer and fails when the committed `.pot` lacks a string the code translates.
+If it names a string that `makepot` does not list, write the call with plain
+arguments (a variable for the count, not an expression).
+
 ### The compiled files
 
 `bin/compile-translations.sh [dir]` writes the `.mo` and `.json` files that

@@ -17,6 +17,7 @@ namespace Arkid\CatalogueLink\Rest;
 
 use Arkid\CatalogueLink\Api\ApiException;
 use Arkid\CatalogueLink\Api\AuthException;
+use Arkid\CatalogueLink\Api\Client;
 use Arkid\CatalogueLink\Api\ClientFactory;
 use Arkid\CatalogueLink\Api\EmbedDto;
 use Arkid\CatalogueLink\Api\EmbedSource;
@@ -42,7 +43,7 @@ class Controller {
 	 * The route of one viewer. `Rest\LookRoutes` registers the write on the same
 	 * string, which is how WordPress merges the two into one route.
 	 */
-	public const EMBED_ROUTE = '/embeds/(?P<id>[A-Za-z0-9-]{1,64})';
+	public const EMBED_ROUTE = '/embeds/(?P<id>' . Client::ID_PATTERN . ')';
 
 	private readonly LinkService $links;
 
@@ -76,7 +77,9 @@ class Controller {
 						'type'              => 'string',
 						'required'          => false,
 						'default'           => '',
+						'maxLength'         => 200,
 						'sanitize_callback' => array( self::class, 'sanitize_query_text' ),
+						'validate_callback' => 'rest_validate_request_arg',
 					),
 					'brand'       => array(
 						'type'              => 'string',
@@ -273,13 +276,13 @@ class Controller {
 		} catch ( AuthException $e ) {
 			return new \WP_Error(
 				'arkid_catalogue_link_auth',
-				esc_html( $e->getMessage() ),
+				$e->getMessage(),
 				array( 'status' => 401 )
 			);
 		} catch ( ApiException $e ) {
 			return new \WP_Error(
 				'arkid_catalogue_link_transport',
-				esc_html( $e->getMessage() ),
+				$e->getMessage(),
 				array( 'status' => 502 )
 			);
 		}
@@ -325,13 +328,13 @@ class Controller {
 		} catch ( AuthException $e ) {
 			return new \WP_Error(
 				'arkid_catalogue_link_auth',
-				esc_html( $e->getMessage() ),
+				$e->getMessage(),
 				array( 'status' => 401 )
 			);
 		} catch ( ApiException $e ) {
 			return new \WP_Error(
 				'arkid_catalogue_link_transport',
-				esc_html( $e->getMessage() ),
+				$e->getMessage(),
 				array( 'status' => 502 )
 			);
 		}
@@ -414,19 +417,19 @@ class Controller {
 		} catch ( AuthException $e ) {
 			return new \WP_Error(
 				'arkid_catalogue_link_auth',
-				esc_html( $e->getMessage() ),
+				$e->getMessage(),
 				array( 'status' => 401 )
 			);
 		} catch ( NotFoundException $e ) {
 			return new \WP_Error(
 				'arkid_catalogue_link_not_found',
-				esc_html( $e->getMessage() ),
+				$e->getMessage(),
 				array( 'status' => 404 )
 			);
 		} catch ( ApiException $e ) {
 			return new \WP_Error(
 				'arkid_catalogue_link_transport',
-				esc_html( $e->getMessage() ),
+				$e->getMessage(),
 				array( 'status' => 502 )
 			);
 		}

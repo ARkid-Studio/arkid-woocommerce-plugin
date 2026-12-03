@@ -29,10 +29,15 @@ class IframeFactory {
 	 * early-returns on an empty URL, so one check here covers all render paths.
 	 */
 	public function viewer_url( string $embed_url ): string {
-		if ( '' === $embed_url || ! $this->is_allowed_host( $embed_url ) ) {
+		// Normalised before the host is read, as every output of the address
+		// normalises it: PHP and a browser read a backslash in the authority
+		// differently (`https://evil.example\@catalogue.arkid.app/`), and `esc_url()`
+		// removes it. The host that is checked is the host that is shown.
+		$url = esc_url_raw( $embed_url );
+		if ( '' === $url || ! $this->is_allowed_host( $url ) ) {
 			return '';
 		}
-		return add_query_arg( 'source', 'woocommerce', $embed_url );
+		return add_query_arg( 'source', 'woocommerce', $url );
 	}
 
 	/**
@@ -72,6 +77,12 @@ class IframeFactory {
 
 	private function is_allowed_host( string $url ): bool {
 		if ( 'https' !== wp_parse_url( $url, PHP_URL_SCHEME ) ) {
+			return false;
+		}
+
+		// A viewer address has no user name or password. One only serves to make
+		// the host read differently in a browser than here.
+		if ( null !== wp_parse_url( $url, PHP_URL_USER ) || null !== wp_parse_url( $url, PHP_URL_PASS ) ) {
 			return false;
 		}
 

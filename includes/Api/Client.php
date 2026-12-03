@@ -28,12 +28,18 @@ final class Client implements EmbedSource {
 	private const PATH_ENVIRONMENT = '/api/ecom/environment';
 	private const PATH_STATS       = '/api/ecom/stats';
 
+	/**
+	 * What an id of a viewer or a product may be: a UUID, or the 22 characters of
+	 * the address of a viewer. The REST route of one viewer takes the same.
+	 */
+	public const ID_PATTERN = '[A-Za-z0-9_-]{1,64}';
+
 	public function __construct( private readonly string $api_key ) {}
 
 	public function get_embed( string $embed_id ): EmbedDto {
 		$id = self::path_id( $embed_id );
 		if ( null === $id ) {
-			throw new NotFoundException( 'Viewer not found: not a viewer id.', 404 );
+			throw self::not_an_id( 'Viewer' );
 		}
 
 		return EmbedDto::from_array(
@@ -49,11 +55,6 @@ final class Client implements EmbedSource {
 		return $out;
 	}
 
-	public function probe(): bool {
-		$this->request( 'GET', self::PATH_EMBED, array(), null, 'Viewers' );
-		return true;
-	}
-
 	public function create_embed( EmbedInput $input ): EmbedDto {
 		$this->assert_valid( $input->errors( true ) );
 
@@ -65,7 +66,7 @@ final class Client implements EmbedSource {
 	public function update_embed( string $embed_id, EmbedInput $changes ): EmbedDto {
 		$id = self::path_id( $embed_id );
 		if ( null === $id ) {
-			throw new NotFoundException( 'Viewer not found: not a viewer id.', 404 );
+			throw self::not_an_id( 'Viewer' );
 		}
 		$this->assert_valid( $changes->errors( false ) );
 
@@ -85,7 +86,7 @@ final class Client implements EmbedSource {
 	public function get_product( string $product_id ): CatalogProductDto {
 		$id = self::path_id( $product_id );
 		if ( null === $id ) {
-			throw new NotFoundException( 'Product not found: not a product id.', 404 );
+			throw self::not_an_id( 'Product' );
 		}
 
 		return CatalogProductDto::from_array(
@@ -155,7 +156,7 @@ final class Client implements EmbedSource {
 	 * UUIDs, or the 22-character base64url form of viewer URLs.
 	 */
 	private static function path_id( string $id ): ?string {
-		return 1 === preg_match( '/^[A-Za-z0-9_-]{1,64}$/D', $id ) ? rawurlencode( $id ) : null;
+		return 1 === preg_match( '/^' . self::ID_PATTERN . '$/D', $id ) ? rawurlencode( $id ) : null;
 	}
 
 	/**
@@ -197,14 +198,16 @@ final class Client implements EmbedSource {
 	 */
 	private function request( string $method, string $path, array $query, ?array $body, string $what, int $timeout = self::TIMEOUT_READ ): array {
 		if ( '' === $this->api_key ) {
-			throw new AuthException( 'Missing API key.' );
+			throw new AuthException( __( 'Missing API key.', 'arkid-catalogue-link' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text, escaped where it is shown.
 		}
 
 		$args = array(
 			'method'      => $method,
 			'timeout'     => $timeout,
-			// A redirect after a write would be followed as a body-less GET.
-			'redirection' => null === $body ? 2 : 0,
+			// None: the API never redirects, a redirect after a write would be followed
+			// as a body-less GET, and WordPress would send the Authorization header with
+			// the key on to wherever it led.
+			'redirection' => 0,
 			'user-agent'  => self::USER_AGENT,
 			'headers'     => array(
 				'Accept'        => 'application/json',
@@ -216,7 +219,7 @@ final class Client implements EmbedSource {
 		if ( null !== $body ) {
 			$json = wp_json_encode( array() === $body ? new \stdClass() : $body );
 			if ( false === $json ) {
-				throw new TransportException( 'Could not encode the request body.' );
+				throw new TransportException( __( 'Could not encode the request body.', 'arkid-catalogue-link' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text, escaped where it is shown.
 			}
 			$args['headers']['Content-Type'] = 'application/json';
 			$args['body']                    = $json;
@@ -226,7 +229,7 @@ final class Client implements EmbedSource {
 		$response = 'GET' === $method ? wp_remote_get( $url, $args ) : wp_remote_request( $url, $args );
 
 		if ( is_wp_error( $response ) ) {
-			throw new TransportException( esc_html( $response->get_error_message() ) );
+			throw new TransportException( $response->get_error_message() ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text, escaped where it is shown.
 		}
 
 		$status = (int) wp_remote_retrieve_response_code( $response );
@@ -235,7 +238,7 @@ final class Client implements EmbedSource {
 		if ( $status >= 200 && $status < 300 ) {
 			$decoded = json_decode( $raw, true );
 			if ( ! is_array( $decoded ) ) {
-				throw new TransportException( 'ARkid API returned a non-JSON body.' );
+				throw new TransportException( __( 'ARkid API returned a non-JSON body.', 'arkid-catalogue-link' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text, escaped where it is shown.
 			}
 			/** @var array<string, mixed> $decoded */
 			return $decoded;
@@ -262,10 +265,17 @@ final class Client implements EmbedSource {
 			// 401 is the canonical HTTP Basic rejection. Treating it as a
 			// transport error made a plainly bad key surface as "could not
 			// reach the API" and made the cron retry it as if it were a blip.
-			return new AuthException( esc_html( sprintf( 'ARkid API rejected the request (HTTP %d).', $status ) ), $status );
+			return new AuthException(
+				sprintf(
+					/* translators: %d: the HTTP status ARkid answered with */
+					__( 'ARkid API rejected the request (HTTP %d).', 'arkid-catalogue-link' ),
+					$status
+				),
+				$status
+			);
 		}
 		if ( 404 === $status ) {
-			return new NotFoundException( esc_html( sprintf( '%s not found (HTTP 404).', $what ) ), 404 );
+			return new NotFoundException( self::not_found_message( $what ), 404 );
 		}
 		if ( 400 === $status || 422 === $status ) {
 			return ValidationException::for_fields( $errors, $status );
@@ -274,14 +284,56 @@ final class Client implements EmbedSource {
 			$retry = 429 === $status ? self::retry_after( $response ) : 0;
 
 			return new RefusedException(
-				esc_html( sprintf( 'ARkid refused the request (HTTP %d).', $status ) ),
+				sprintf(
+					/* translators: %d: the HTTP status ARkid answered with */
+					__( 'ARkid refused the request (HTTP %d).', 'arkid-catalogue-link' ),
+					$status
+				),
 				$errors,
 				$status,
 				$retry
 			);
 		}
 
-		return new TransportException( esc_html( sprintf( 'Unexpected ARkid API status %d.', $status ) ), $status );
+		return new TransportException(
+			sprintf(
+				/* translators: %d: the HTTP status ARkid answered with */
+				__( 'Unexpected ARkid API status %d.', 'arkid-catalogue-link' ),
+				$status
+			),
+			$status
+		);
+	}
+
+	/**
+	 * What a 404 means for what was asked for, in words. A sentence for each, and
+	 * not a noun in a sentence, so that every language can say it its own way.
+	 *
+	 * @param string $what What was asked for: `Viewer`, `Viewers`, `Product`, `Products`, `Environments` or `Statistics`.
+	 */
+	private static function not_found_message( string $what ): string {
+		return match ( $what ) {
+			'Viewer'       => __( 'Viewer not found (HTTP 404).', 'arkid-catalogue-link' ),
+			'Viewers'      => __( 'Viewers not found (HTTP 404).', 'arkid-catalogue-link' ),
+			'Product'      => __( 'Product not found (HTTP 404).', 'arkid-catalogue-link' ),
+			'Products'     => __( 'Products not found (HTTP 404).', 'arkid-catalogue-link' ),
+			'Environments' => __( 'Environments not found (HTTP 404).', 'arkid-catalogue-link' ),
+			default        => __( 'Statistics not found (HTTP 404).', 'arkid-catalogue-link' ),
+		};
+	}
+
+	/**
+	 * What an id that cannot be one says, before anything is asked.
+	 *
+	 * @param string $what `Viewer` or `Product`.
+	 */
+	private static function not_an_id( string $what ): NotFoundException {
+		return new NotFoundException(
+			'Viewer' === $what
+				? __( 'Viewer not found: not a viewer id.', 'arkid-catalogue-link' )
+				: __( 'Product not found: not a product id.', 'arkid-catalogue-link' ),
+			404
+		);
 	}
 
 	/**

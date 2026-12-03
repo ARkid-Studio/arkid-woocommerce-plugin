@@ -36,11 +36,4 @@ abstract class ErrorReplyException extends ApiException {
 	public function error_for( string $field ): string {
 		return $this->errors[ $field ] ?? '';
 	}
-
-	/**
-	 * Every message, one after the other, for a place that shows a single line.
-	 */
-	public function summary(): string {
-		return implode( ' ', $this->errors );
-	}
 }

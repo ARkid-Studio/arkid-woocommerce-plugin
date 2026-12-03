@@ -147,7 +147,6 @@ final class ExternalServicesTest extends TestCase {
 		return array(
 			'get_embed'         => static fn( Client $c ) => $c->get_embed( 'abc' ),
 			'list_embeds'       => static fn( Client $c ) => $c->list_embeds(),
-			'probe'             => static fn( Client $c ) => $c->probe(),
 			'create_embed'      => static fn( Client $c ) => $c->create_embed( $whole ),
 			'update_embed'      => static fn( Client $c ) => $c->update_embed( 'abc', $edit ),
 			'list_products'     => static fn( Client $c ) => $c->list_products(),

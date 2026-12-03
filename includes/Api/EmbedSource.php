@@ -37,12 +37,6 @@ interface EmbedSource {
 	public function list_embeds(): array;
 
 	/**
-	 * @throws AuthException
-	 * @throws TransportException
-	 */
-	public function probe(): bool;
-
-	/**
 	 * Create a viewer of a catalogue product. Needs an API key that may write.
 	 *
 	 * @throws ValidationException When the input is invalid, or ARkid says so (422).

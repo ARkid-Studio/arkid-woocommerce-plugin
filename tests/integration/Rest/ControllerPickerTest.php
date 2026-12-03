@@ -190,6 +190,7 @@ final class ControllerPickerTest extends TestCase {
 			'a product that is not a number' => array( array( 'for_product' => 'abc' ) ),
 			'a negative product'           => array( array( 'for_product' => -4 ) ),
 			'a brand that is too long'     => array( array( 'brand' => str_repeat( 'a', 201 ) ) ),
+			'a search that is too long'    => array( array( 'search' => str_repeat( 'a', 201 ) ) ),
 		);
 	}
 

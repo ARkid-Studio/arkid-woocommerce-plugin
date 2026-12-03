@@ -414,13 +414,12 @@ class IntegrationSettings extends \WC_Integration {
 				__( 'ARkid Catalogue Link: the API key was rejected. Double-check the key.', 'arkid-catalogue-link' )
 			);
 		} else {
+			// Plain text: WooCommerce escapes what it prints of an error.
 			\WC_Admin_Settings::add_error(
-				esc_html(
-					sprintf(
-						/* translators: %s: error message */
-						__( 'ARkid Catalogue Link: could not reach the API (%s). The key was saved anyway.', 'arkid-catalogue-link' ),
-						$this->connection['detail']
-					)
+				sprintf(
+					/* translators: %s: error message */
+					__( 'ARkid Catalogue Link: could not reach the API (%s). The key was saved anyway.', 'arkid-catalogue-link' ),
+					$this->connection['detail']
 				)
 			);
 		}

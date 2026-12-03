@@ -198,6 +198,6 @@ final class LiveApiContractTest extends WP_UnitTestCase {
 	public function test_a_bad_key_is_still_rejected_as_auth_not_transport(): void {
 		$this->expectException( \Arkid\CatalogueLink\Api\AuthException::class );
 
-		( new Client( 'definitely-not-a-valid-key' ) )->probe();
+		( new Client( 'definitely-not-a-valid-key' ) )->list_embeds();
 	}
 }

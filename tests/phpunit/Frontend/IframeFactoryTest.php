@@ -29,6 +29,8 @@ final class IframeFactoryTest extends TestCase {
 		Functions\stubs(
 			array(
 				'esc_url'      => static fn( string $u ): string => htmlspecialchars( $u, ENT_QUOTES ),
+				// As WordPress does: characters that cannot be in an address, a backslash among them, are removed.
+				'esc_url_raw'  => static fn( string $u ): string => (string) preg_replace( '|[^a-z0-9-~+_.?#=!&;,/:%@$\|*\'()\[\]\x80-\xff]|i', '', $u ),
 				'esc_attr'     => static fn( string $s ): string => htmlspecialchars( $s, ENT_QUOTES ),
 				'esc_html'     => static fn( string $s ): string => htmlspecialchars( $s, ENT_QUOTES ),
 				'__'           => static fn( string $s ): string => $s,
@@ -283,6 +285,10 @@ final class IframeFactoryTest extends TestCase {
 			'no scheme'         => array( 'catalogue.arkid.app/e/abc' ),
 			'javascript scheme' => array( 'javascript:alert(1)' ),
 			'empty'             => array( '' ),
+			// PHP reads the host after the `@`, a browser reads a backslash as the end of the authority.
+			'backslash before an at sign' => array( 'https://evil.example\\@catalogue.arkid.app/e/abc' ),
+			'user name'                   => array( 'https://evil.example@catalogue.arkid.app/e/abc' ),
+			'user name and password'      => array( 'https://user:secret@catalogue.arkid.app/e/abc' ),
 		);
 	}
 

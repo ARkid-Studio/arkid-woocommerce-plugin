@@ -296,6 +296,21 @@ final class LookRoutesTest extends TestCase {
 		}
 	}
 
+	/**
+	 * The route takes every id the client does, or an id the client would send to
+	 * ARkid would be a 404 from WordPress before it reached the plugin.
+	 */
+	public function test_the_route_takes_the_id_of_a_viewer_address_as_the_client_does(): void {
+		$id = 'rSHxXnFkEe_9W4cTHP6E0A';
+
+		$write = $this->call( array( 'color_a' => '#112233' ), 'POST', $id );
+		$this->assertSame( 200, $write->get_status() );
+		$this->assertSame( '/api/ecom/embed/' . $id, $this->writes()[0]['path'] );
+
+		$read = rest_do_request( new \WP_REST_Request( 'GET', '/arkid-catalogue-link/v1/embeds/' . $id ) );
+		$this->assertSame( 200, $read->get_status() );
+	}
+
 	public function test_the_read_of_a_viewer_by_id_still_works_beside_the_write(): void {
 		$request  = new \WP_REST_Request( 'GET', '/arkid-catalogue-link/v1/embeds/' . self::EMBED );
 		$response = rest_do_request( $request );
@@ -505,13 +520,30 @@ final class LookRoutesTest extends TestCase {
 		$this->assertSame( 422, $response->get_status() );
 		$this->assertSame(
 			array(
-				'color_a'  => 'Set by the <b>product\'s</b> skin.',
+				'color_a'  => 'Set by the product\'s skin.',
 				'variants' => 'Not a variant of the product: x.',
 			),
 			$this->errors( $response ),
-			'Kept as received: it is shown as text, never as markup.'
+			'Plain text, as the routes that create a viewer give it: whoever reads the answer gets no markup.'
 		);
-		$this->assertSame( 'Set by the <b>product\'s</b> skin. Not a variant of the product: x.', $this->data( $response )['message'] );
+		$this->assertSame( 'Set by the product\'s skin. Not a variant of the product: x.', $this->data( $response )['message'] );
+	}
+
+	public function test_what_ARkid_says_in_a_refusal_is_plain_text_of_a_length_a_message_can_have(): void {
+		$this->write_answer = array(
+			'status'  => 403,
+			'body'    => array( 'errors' => array( 'plan' => "Your plan allows 10 products.\n<a href=\"https://evil.example/\">Upgrade</a><script>alert(1)</script>" . str_repeat( ' long', 200 ) ) ),
+			'headers' => array(),
+		);
+
+		$data = $this->data( $this->call( array( 'color_a' => '#010101' ) ) );
+
+		$this->assertSame( 'arkid_catalogue_link_refused', $data['code'] );
+		$this->assertStringStartsWith( 'Your plan allows 10 products. Upgrade long', $data['message'] );
+		$this->assertStringNotContainsString( '<', $data['message'] );
+		$this->assertStringNotContainsString( 'alert', $data['message'] );
+		$this->assertLessThanOrEqual( 300, mb_strlen( $data['message'] ) );
+		$this->assertSame( $data['message'], $data['data']['errors']['plan'] );
 	}
 
 	public function test_a_refusal_of_the_key_is_not_read_as_a_bad_key(): void {

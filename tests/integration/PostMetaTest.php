@@ -105,4 +105,42 @@ final class PostMetaTest extends TestCase {
 		$this->assertArrayHasKey( PostMeta::KEY_STATUS, $registered );
 		$this->assertFalse( $registered[ PostMeta::KEY_STATUS ]['show_in_rest'] );
 	}
+
+	/**
+	 * The storefront loads the thumbnail, so it is an https address or nothing.
+	 *
+	 * @dataProvider provide_thumbnails_that_are_not_https
+	 */
+	public function test_a_thumbnail_that_is_not_https_is_neither_stored_nor_read( string $image ): void {
+		$product_id = (int) self::factory()->post->create( array( 'post_type' => 'product' ) );
+
+		$payload          = $this->embed_payload( 'new-999', 'https://catalogue.arkid.app/e/new-999' );
+		$payload['image'] = $image;
+		PostMeta::write( $product_id, EmbedDto::from_array( $payload ), '' );
+		$this->assertSame( '', get_post_meta( $product_id, PostMeta::KEY_EMBED_IMAGE, true ), 'Not stored.' );
+
+		update_post_meta( $product_id, PostMeta::KEY_EMBED_IMAGE, $image );
+		$this->assertSame( '', PostMeta::embed_image( $product_id ), 'Not read, whatever was stored by hand.' );
+	}
+
+	/**
+	 * @return array<string, array{0: string}>
+	 */
+	public static function provide_thumbnails_that_are_not_https(): array {
+		return array(
+			'plain http'      => array( 'http://tracker.example/pixel.gif' ),
+			'a script scheme' => array( 'javascript:alert(1)' ),
+			'a data address'  => array( 'data:image/gif;base64,R0lGODlhAQABAAAAACw=' ),
+			'no host'         => array( 'https:///covers/a.jpg' ),
+			'a relative path' => array( '/wp-content/uploads/a.jpg' ),
+		);
+	}
+
+	public function test_an_https_thumbnail_is_stored_and_read(): void {
+		$product_id = (int) self::factory()->post->create( array( 'post_type' => 'product' ) );
+
+		PostMeta::write( $product_id, $this->embed(), '' );
+
+		$this->assertSame( 'https://catalogue.arkid.app/img/new-999.jpg', PostMeta::embed_image( $product_id ) );
+	}
 }

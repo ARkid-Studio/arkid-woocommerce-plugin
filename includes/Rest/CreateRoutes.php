@@ -43,6 +43,7 @@ use Arkid\CatalogueLink\Matching\Candidate;
 use Arkid\CatalogueLink\Matching\Suggester;
 use Arkid\CatalogueLink\PostMeta;
 use Arkid\CatalogueLink\Support\Capabilities;
+use Arkid\CatalogueLink\Support\Text;
 use Arkid\CatalogueLink\Support\Url;
 
 defined( 'ABSPATH' ) || exit;
@@ -58,9 +59,6 @@ final class CreateRoutes {
 
 	/** The fields of a viewer that the create route reads from the request; nothing else is ever forwarded. */
 	private const FIELDS = array( 'variants', 'color_a', 'color_b', 'environment' );
-
-	/** The most of ARkid's own words that an answer of these routes carries. */
-	private const SAID_MAX = 300;
 
 	private const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 
@@ -418,23 +416,12 @@ final class CreateRoutes {
 	}
 
 	/**
-	 * What ARkid said, as one line of plain text: no markup, no white space but
-	 * single spaces, and not longer than a message should be. ARkid's words reach
-	 * wp-admin through these routes, and a message must never be more than text.
-	 */
-	private static function plain( string $said ): string {
-		$text = trim( (string) preg_replace( '/\s+/u', ' ', wp_strip_all_tags( $said ) ) );
-
-		return mb_strlen( $text ) > self::SAID_MAX ? mb_substr( $text, 0, self::SAID_MAX - 1 ) . '…' : $text;
-	}
-
-	/**
 	 * A 422 that names the fields, as ARkid's own does.
 	 *
 	 * @param array<string, string> $errors Message by field.
 	 */
 	private static function invalid( array $errors, int $status = 422 ): \WP_Error {
-		$errors = array_filter( array_map( self::plain( ... ), $errors ), static fn( string $message ): bool => '' !== $message );
+		$errors = Text::plain_errors( $errors );
 
 		return new \WP_Error(
 			'arkid_catalogue_link_invalid',
@@ -498,7 +485,7 @@ final class CreateRoutes {
 	 * words first, then what ARkid said, which only ever reaches the browser as text.
 	 */
 	private static function refused( RefusedException $e ): \WP_Error {
-		$errors = array_filter( array_map( self::plain( ... ), $e->errors() ), static fn( string $message ): bool => '' !== $message );
+		$errors = Text::plain_errors( $e->errors() );
 		$said   = implode( ' ', $errors );
 
 		if ( $e->is_rate_limited() ) {

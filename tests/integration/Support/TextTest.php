@@ -67,4 +67,32 @@ final class TextTest extends TestCase {
 
 		$this->assertSame( array( 'Äpfel', 'apple', 'Banana', 'Chair 2', 'Chair 10', 'Zebra' ), $names );
 	}
+
+	public function test_what_ARkid_said_is_one_line_of_plain_text(): void {
+		$this->assertSame(
+			'Your plan allows 10 products. Upgrade now',
+			Text::plain( "Your plan allows 10 products.\n\t<a href=\"https://evil.example/\">Upgrade now</a><script>alert(1)</script>" )
+		);
+	}
+
+	public function test_what_ARkid_said_is_cut_to_a_length_a_message_can_have(): void {
+		$cut = Text::plain( str_repeat( 'word ', 200 ) );
+
+		$this->assertSame( 300, mb_strlen( $cut ) );
+		$this->assertStringEndsWith( 'word…', $cut );
+		$this->assertSame( 'short', Text::plain( '  short  ' ) );
+	}
+
+	public function test_a_field_ARkid_said_nothing_about_is_left_out(): void {
+		$this->assertSame(
+			array( 'color_a' => 'Set by the product’s skin.' ),
+			Text::plain_errors(
+				array(
+					'color_a' => 'Set by the <b>product’s</b> skin.',
+					'color_b' => '<br>',
+					'variants' => '',
+				)
+			)
+		);
+	}
 }

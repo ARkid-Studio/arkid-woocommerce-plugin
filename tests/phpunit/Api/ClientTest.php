@@ -25,6 +25,7 @@ final class ClientTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
+		Functions\stubTranslationFunctions();
 
 		Functions\stubs(
 			array(
@@ -44,7 +45,7 @@ final class ClientTest extends TestCase {
 
 	public function test_throws_auth_when_api_key_missing(): void {
 		$this->expectException( AuthException::class );
-		( new Client( '' ) )->probe();
+		( new Client( '' ) )->list_embeds();
 	}
 
 	public function test_get_embed_returns_dto_on_200(): void {
@@ -99,7 +100,7 @@ final class ClientTest extends TestCase {
 		);
 
 		$this->expectException( AuthException::class );
-		( new Client( 'k' ) )->probe();
+		( new Client( 'k' ) )->list_embeds();
 	}
 
 	public function test_throws_transport_on_5xx(): void {
@@ -111,14 +112,30 @@ final class ClientTest extends TestCase {
 		);
 
 		$this->expectException( TransportException::class );
-		( new Client( 'k' ) )->probe();
+		( new Client( 'k' ) )->list_embeds();
 	}
 
 	public function test_throws_transport_on_wp_error(): void {
 		$this->stub_remote_get( new FakeWpError( 'connection refused' ) );
 
 		$this->expectException( TransportException::class );
-		( new Client( 'k' ) )->probe();
+		( new Client( 'k' ) )->list_embeds();
+	}
+
+	/**
+	 * A message is plain text, whatever it holds: each place that shows it escapes
+	 * it, and the REST routes send it as JSON, where `&#039;` would be what the
+	 * merchant reads.
+	 */
+	public function test_a_message_is_plain_text_and_not_escaped_markup(): void {
+		$this->stub_remote_get( new FakeWpError( 'cURL error 6: could not resolve "host" & it\'s <b>gone</b>' ) );
+
+		try {
+			( new Client( 'k' ) )->list_embeds();
+			$this->fail( 'A TransportException was expected.' );
+		} catch ( TransportException $e ) {
+			$this->assertSame( 'cURL error 6: could not resolve "host" & it\'s <b>gone</b>', $e->getMessage() );
+		}
 	}
 
 	public function test_throws_transport_on_non_json_2xx_body(): void {
@@ -130,7 +147,7 @@ final class ClientTest extends TestCase {
 		);
 
 		$this->expectException( TransportException::class );
-		( new Client( 'k' ) )->probe();
+		( new Client( 'k' ) )->list_embeds();
 	}
 
 	public function test_list_embeds_returns_empty_on_missing_data_key(): void {
@@ -312,7 +329,7 @@ final class ClientTest extends TestCase {
 		$this->stub_remote_get( $this->error_response( 401, array( 'errors' => array( 'auth' => 'Nope.' ) ) ) );
 
 		$this->expectException( AuthException::class );
-		( new Client( 'k' ) )->probe();
+		( new Client( 'k' ) )->list_embeds();
 	}
 
 	/**
@@ -373,7 +390,6 @@ final class ClientTest extends TestCase {
 			$this->fail( 'A RefusedException was expected.' );
 		} catch ( RefusedException $e ) {
 			$this->assertSame( 'Your plan allows 10 products.', $e->error_for( 'plan' ) );
-			$this->assertSame( 'Your plan allows 10 products.', $e->summary() );
 			$this->assertFalse( $e->is_rate_limited() );
 		}
 	}
@@ -421,7 +437,7 @@ final class ClientTest extends TestCase {
 				)
 			);
 			try {
-				$client->probe();
+				$client->list_embeds();
 				$this->fail( 'A RefusedException was expected.' );
 			} catch ( RefusedException $e ) {
 				$this->assertSame( $expected, $e->retry_after(), "Retry-After: {$header}" );
@@ -571,6 +587,24 @@ final class ClientTest extends TestCase {
 			'Ids and colours are sent lower-case, and only the fields that were set.'
 		);
 		$this->assertSame( 'Basic ' . base64_encode( 'woocommerce:k' ), $request['args']['headers']['Authorization'] ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
+	}
+
+	public function test_a_read_follows_no_redirect_so_the_key_is_never_sent_on(): void {
+		$seen = $this->capture( $this->ok_response( array( 'data' => array() ) ) );
+
+		( new Client( 'k' ) )->list_embeds();
+		( new Client( 'k' ) )->stats();
+
+		foreach ( $seen->requests as $request ) {
+			$this->assertSame( 0, $request['args']['redirection'], 'WordPress would send the Authorization header to wherever a redirect led.' );
+		}
+	}
+
+	public function test_a_redirect_answer_is_a_failure_and_not_a_list(): void {
+		$this->capture( $this->ok_response( array( 'data' => array() ), 301 ) );
+
+		$this->expectException( TransportException::class );
+		( new Client( 'k' ) )->list_embeds();
 	}
 
 	public function test_an_update_puts_to_the_viewer_with_only_the_changed_fields(): void {

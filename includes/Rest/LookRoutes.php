@@ -35,6 +35,7 @@ use Arkid\CatalogueLink\Api\NotFoundException;
 use Arkid\CatalogueLink\Api\RefusedException;
 use Arkid\CatalogueLink\Api\ValidationException;
 use Arkid\CatalogueLink\Support\Capabilities;
+use Arkid\CatalogueLink\Support\Text;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -357,6 +358,8 @@ final class LookRoutes {
 	 * @param array<string, string> $errors Message by field.
 	 */
 	private static function invalid( array $errors, int $status = 422 ): \WP_Error {
+		$errors = Text::plain_errors( $errors );
+
 		return new \WP_Error(
 			'arkid_catalogue_link_invalid',
 			array() === $errors ? __( 'ARkid did not accept the changes.', 'arkid-catalogue-link' ) : implode( ' ', $errors ),
@@ -370,8 +373,9 @@ final class LookRoutes {
 	/**
 	 * What went wrong while asking ARkid, as an answer of this route.
 	 *
-	 * What ARkid said about the data (its `errors`) is passed on as the plain text
-	 * it is; the callers show it as text and never as markup.
+	 * What ARkid said about the data (its `errors`) is passed on as plain text, as
+	 * the routes that create a viewer do: no markup and not longer than a message
+	 * should be, whoever reads the answer.
 	 */
 	private static function failure( ApiException $e ): \WP_Error {
 		if ( $e instanceof ValidationException ) {
@@ -403,7 +407,8 @@ final class LookRoutes {
 	}
 
 	private static function refused( RefusedException $e ): \WP_Error {
-		$said = $e->summary();
+		$errors = Text::plain_errors( $e->errors() );
+		$said   = implode( ' ', $errors );
 		if ( '' === $said ) {
 			$said = $e->is_rate_limited()
 				? __( 'ARkid is receiving too many requests. Try again in a moment.', 'arkid-catalogue-link' )
@@ -415,7 +420,7 @@ final class LookRoutes {
 			$said,
 			array(
 				'status'      => $e->status(),
-				'errors'      => $e->errors(),
+				'errors'      => $errors,
 				'retry_after' => $e->retry_after(),
 			)
 		);

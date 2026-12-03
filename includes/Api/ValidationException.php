@@ -21,6 +21,14 @@ final class ValidationException extends ErrorReplyException {
 	 * @param array<string, string> $errors Message by field name.
 	 */
 	public static function for_fields( array $errors, int $status = 422 ): self {
-		return new self( sprintf( 'ARkid rejected the viewer data (HTTP %d).', $status ), $errors, $status );
+		return new self(
+			sprintf(
+				/* translators: %d: the HTTP status ARkid answered with */
+				__( 'ARkid rejected the viewer data (HTTP %d).', 'arkid-catalogue-link' ),
+				$status
+			),
+			$errors,
+			$status
+		);
 	}
 }

@@ -1,6 +1,7 @@
 <?php
 /**
- * Text helpers for searching and ordering names that may not be ASCII.
+ * Text helpers for searching and ordering names that may not be ASCII, and for
+ * the words of ARkid that are shown as they are.
  *
  * Brand and product names arrive in many languages, and the plugin ships in
  * eight locales, so byte-wise `strtolower()` / `strcmp()` give wrong answers
@@ -19,6 +20,9 @@ namespace Arkid\CatalogueLink\Support;
 defined( 'ABSPATH' ) || exit;
 
 final class Text {
+
+	/** The longest an answer of the plugin's own routes carries of what ARkid said. */
+	private const SAID_MAX = 300;
 
 	/**
 	 * Locale handed to `remove_accents()`. WordPress otherwise follows the site
@@ -49,6 +53,30 @@ final class Text {
 	 * @var array<string, string>|null
 	 */
 	private static ?array $lower_table = null;
+
+	/**
+	 * What ARkid said, as one line of plain text: no markup, no white space but
+	 * single spaces, and not longer than a message should be. ARkid's words reach
+	 * wp-admin through the REST routes of the plugin, and a message must never be
+	 * more than text, whoever reads the answer.
+	 */
+	public static function plain( string $said ): string {
+		$text = trim( (string) preg_replace( '/\s+/u', ' ', wp_strip_all_tags( $said ) ) );
+
+		return mb_strlen( $text ) > self::SAID_MAX ? mb_substr( $text, 0, self::SAID_MAX - 1 ) . '…' : $text;
+	}
+
+	/**
+	 * What ARkid said about each field, as `plain()` text, without the fields it
+	 * said nothing about.
+	 *
+	 * @param array<string, string> $errors Message by field.
+	 *
+	 * @return array<string, string>
+	 */
+	public static function plain_errors( array $errors ): array {
+		return array_filter( array_map( self::plain( ... ), $errors ), static fn( string $message ): bool => '' !== $message );
+	}
 
 	/**
 	 * Lower-case a UTF-8 string, by whichever way this host can.

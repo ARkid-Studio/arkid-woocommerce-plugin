@@ -33,6 +33,12 @@ describe('pickerParams', () => {
 		expect(pickerParams()).toEqual({ search: '' });
 	});
 
+	it('does not ask for more of a search than the route takes', () => {
+		expect(pickerParams({ term: 'a'.repeat(250) }).search).toHaveLength(
+			200
+		);
+	});
+
 	it('adds the brand and the product when there are some', () => {
 		expect(
 			pickerParams({ term: 'a', brand: 'Felix', productId: '12' })
@@ -226,49 +232,86 @@ describe('buildResult', () => {
 });
 
 describe('loadBrands', () => {
+	function answer(status, body) {
+		return {
+			ok: status >= 200 && status < 300,
+			status,
+			json: () =>
+				body === undefined
+					? Promise.reject(new SyntaxError('not json'))
+					: Promise.resolve(body),
+			text: () => Promise.resolve(''),
+		};
+	}
+
+	beforeEach(() => {
+		window.arkidCatalogueLinkAdmin = {
+			nonce: 'n0nce12345',
+			nonceUrl: 'https://x.test/wp-admin/admin-ajax.php?action=rest-nonce',
+		};
+	});
+
 	afterEach(() => {
 		delete window.fetch;
+		delete window.arkidCatalogueLinkAdmin;
 	});
 
 	it('asks the route with the nonce and returns the names', async () => {
-		window.fetch = jest.fn().mockResolvedValue({
-			ok: true,
-			json: () => Promise.resolve(['Acme', '', 3, 'Felix', null]),
-		});
+		window.fetch = jest
+			.fn()
+			.mockResolvedValue(answer(200, ['Acme', '', 3, 'Felix', null]));
 
-		await expect(loadBrands('https://x.test/brands', 'n0nce')).resolves.toEqual(
-			['Acme', 'Felix']
+		await expect(loadBrands('https://x.test/brands')).resolves.toEqual([
+			'Acme',
+			'Felix',
+		]);
+		const [url, init] = window.fetch.mock.calls[0];
+		expect(url).toBe('https://x.test/brands');
+		expect(init.credentials).toBe('same-origin');
+		expect(init.headers['X-WP-Nonce']).toBe('n0nce12345');
+	});
+
+	it('asks again with a fresh nonce when the page was left open past its nonce', async () => {
+		window.fetch = jest
+			.fn()
+			.mockResolvedValueOnce(
+				answer(403, { code: 'rest_cookie_invalid_nonce' })
+			)
+			.mockResolvedValueOnce({
+				ok: true,
+				text: () => Promise.resolve('abcdef0123\n'),
+			})
+			.mockResolvedValueOnce(answer(200, ['Acme', 'Felix']));
+
+		await expect(loadBrands('https://x.test/brands')).resolves.toEqual([
+			'Acme',
+			'Felix',
+		]);
+		expect(window.fetch.mock.calls[2][1].headers['X-WP-Nonce']).toBe(
+			'abcdef0123'
 		);
-		expect(window.fetch).toHaveBeenCalledWith('https://x.test/brands', {
-			credentials: 'same-origin',
-			headers: { 'X-WP-Nonce': 'n0nce', Accept: 'application/json' },
-		});
 	});
 
 	it.each([
-		['a refusal', { ok: false, json: () => Promise.resolve(['A']) }],
-		['an answer that is no list', { ok: true, json: () => Promise.resolve({ a: 1 }) }],
+		['a refusal', answer(403, ['A'])],
+		['an answer that is no list', answer(200, { a: 1 })],
+		['an answer that is not JSON', answer(200, undefined)],
 	])('gives no brands for %s', async (_name, response) => {
 		window.fetch = jest.fn().mockResolvedValue(response);
 
-		await expect(loadBrands('https://x.test/brands', 'n')).resolves.toEqual([]);
+		await expect(loadBrands('https://x.test/brands')).resolves.toEqual([]);
 	});
 
-	it('gives no brands when the request fails or the answer is not JSON', async () => {
+	it('gives no brands when the request fails', async () => {
 		window.fetch = jest.fn().mockRejectedValue(new Error('offline'));
-		await expect(loadBrands('https://x.test/brands', 'n')).resolves.toEqual([]);
 
-		window.fetch = jest.fn().mockResolvedValue({
-			ok: true,
-			json: () => Promise.reject(new SyntaxError('bad')),
-		});
-		await expect(loadBrands('https://x.test/brands', 'n')).resolves.toEqual([]);
+		await expect(loadBrands('https://x.test/brands')).resolves.toEqual([]);
 	});
 
 	it('does not ask without a route', async () => {
 		window.fetch = jest.fn();
 
-		await expect(loadBrands('', 'n')).resolves.toEqual([]);
+		await expect(loadBrands('')).resolves.toEqual([]);
 		expect(window.fetch).not.toHaveBeenCalled();
 	});
 });

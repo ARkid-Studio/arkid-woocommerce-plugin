@@ -16,7 +16,11 @@
  * Internal dependencies
  */
 import { buildColorDots } from './color-dots';
+import { request } from './rest';
 import { isHttpsUrl } from '../shared/viewer-url';
+
+/** The longest search the route takes. */
+const SEARCH_MAX = 200;
 
 function settings() {
 	return window.arkidCatalogueLinkAdmin || {};
@@ -32,7 +36,8 @@ function settings() {
  * @return {Object} The parameters of the request.
  */
 export function pickerParams({ term, brand, productId } = {}) {
-	const params = { search: term || '' };
+	// The route refuses a longer search; what was typed past it finds nothing more.
+	const params = { search: (term || '').slice(0, SEARCH_MAX) };
 	if (brand) {
 		params.brand = brand;
 	}
@@ -182,31 +187,19 @@ export function buildResult(result, i18n = {}) {
 }
 
 /**
- * Ask the route for the brands of the account.
+ * Ask the route for the brands of the account, as every other request of the
+ * admin scripts goes (`rest.js`), so that a page left open past its nonce still
+ * gets them.
  *
- * @param {string} url   The route.
- * @param {string} nonce The REST nonce.
+ * @param {string} url The route.
  * @return {Promise<string[]>} The brands; none when they cannot be had.
  */
-export async function loadBrands(url, nonce) {
-	if (!url || typeof window.fetch !== 'function') {
+export async function loadBrands(url) {
+	const answer = await request(url);
+	if (!answer.ok || !Array.isArray(answer.data)) {
 		return [];
 	}
-	try {
-		const response = await window.fetch(url, {
-			credentials: 'same-origin',
-			headers: { 'X-WP-Nonce': nonce, Accept: 'application/json' },
-		});
-		if (!response.ok) {
-			return [];
-		}
-		const data = await response.json();
-		return Array.isArray(data)
-			? data.filter((name) => typeof name === 'string' && name !== '')
-			: [];
-	} catch {
-		return [];
-	}
+	return answer.data.filter((name) => typeof name === 'string' && name !== '');
 }
 
 /**
@@ -364,6 +357,6 @@ export function initPicker(select, options = {}) {
  */
 export async function bindBrands(brandSelect) {
 	const config = settings();
-	const brands = await loadBrands(config.brandsUrl, config.nonce);
+	const brands = await loadBrands(config.brandsUrl);
 	return fillBrands(brandSelect, brands);
 }

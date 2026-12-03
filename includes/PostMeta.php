@@ -11,6 +11,7 @@ namespace Arkid\CatalogueLink;
 
 use Arkid\CatalogueLink\Api\EmbedDto;
 use Arkid\CatalogueLink\Settings\Options;
+use Arkid\CatalogueLink\Support\Url;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -154,7 +155,7 @@ final class PostMeta {
 
 		update_post_meta( $product_id, self::KEY_EMBED_ID, $embed->embed_id );
 		update_post_meta( $product_id, self::KEY_EMBED_URL, $embed->embed_url );
-		update_post_meta( $product_id, self::KEY_EMBED_IMAGE, $embed->image );
+		update_post_meta( $product_id, self::KEY_EMBED_IMAGE, Url::https( $embed->image ) );
 		delete_post_meta( $product_id, self::KEY_STATUS );
 	}
 
@@ -207,9 +208,15 @@ final class PostMeta {
 		return is_string( $value ) ? $value : '';
 	}
 
+	/**
+	 * The thumbnail of the linked viewer, or '' when there is none or it is not an
+	 * https address: the storefront loads it, so a value that was edited by hand or
+	 * came from a faulty answer must not make a visitor load an image over plain
+	 * HTTP. The host is not checked (see "Known limitations" in `docs/architecture.md`).
+	 */
 	public static function embed_image( int $product_id ): string {
 		$value = get_post_meta( $product_id, self::KEY_EMBED_IMAGE, true );
-		return is_string( $value ) ? $value : '';
+		return is_string( $value ) ? Url::https( $value ) : '';
 	}
 
 	/**

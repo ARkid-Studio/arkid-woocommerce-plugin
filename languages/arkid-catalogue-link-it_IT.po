@@ -164,14 +164,14 @@ msgstr "Visualizzatore 3D"
 
 #. translators: %s: colour name
 #: includes/Admin/Assets.php:218
-#: includes/Admin/ColorDots.php:111
+#: includes/Admin/ColorDots.php:113
 #, php-format
 msgid "%s: shown"
 msgstr "%s: visibile"
 
 #. translators: %s: colour name
 #: includes/Admin/Assets.php:220
-#: includes/Admin/ColorDots.php:113
+#: includes/Admin/ColorDots.php:117
 #, php-format
 msgid "%s: hidden"
 msgstr "%s: nascosto"
@@ -274,19 +274,19 @@ msgid "Colours"
 msgstr "Colori"
 
 #. translators: %s: the name of a viewer
-#: includes/Admin/ColorDots.php:102
+#: includes/Admin/ColorDots.php:104
 #, php-format
 msgid "Colours of %s"
 msgstr "Colori di %s"
 
 #. translators: %s: colour name
-#: includes/Admin/ColorDots.php:123
+#: includes/Admin/ColorDots.php:127
 #, php-format
 msgid "%s: shown. Click to hide it."
 msgstr "%s: visibile. Fai clic per nasconderlo."
 
 #. translators: %s: colour name
-#: includes/Admin/ColorDots.php:125
+#: includes/Admin/ColorDots.php:131
 #, php-format
 msgid "%s: hidden. Click to show it."
 msgstr "%s: nascosto. Fai clic per mostrarlo."
@@ -597,7 +597,7 @@ msgstr[1] "Interazioni negli ultimi %s giorni."
 
 #. translators: %s: product name
 #: includes/Admin/Overview/StatsCards.php:201
-#: includes/Admin/ProductListColumns.php:261
+#: includes/Admin/ProductListColumns.php:264
 #: includes/Admin/ViewersListTable.php:703
 #, php-format
 msgid "Preview %s"
@@ -847,13 +847,13 @@ msgid "Change viewer of “%s”"
 msgstr "Cambia il visualizzatore di “%s”"
 
 #. translators: %s: product name
-#: includes/Admin/ProductListActions.php:141
+#: includes/Admin/ProductListActions.php:143
 #, php-format
 msgid "Link viewer to “%s”"
 msgstr "Collega un visualizzatore a “%s”"
 
 #. translators: %s: product name
-#: includes/Admin/ProductListActions.php:150
+#: includes/Admin/ProductListActions.php:152
 #, php-format
 msgid "Unlink viewer from “%s”"
 msgstr "Scollega il visualizzatore da “%s”"
@@ -867,39 +867,39 @@ msgid "No viewer"
 msgstr "Nessun visualizzatore"
 
 #. translators: %s: the name of a viewer
-#: includes/Admin/ProductListColumns.php:198
+#: includes/Admin/ProductListColumns.php:199
 #, php-format
 msgid "Suggested viewer: %s"
 msgstr "Visualizzatore suggerito: %s"
 
 #. translators: %s: the name of a product of the ARkid catalogue
-#: includes/Admin/ProductListColumns.php:200
+#: includes/Admin/ProductListColumns.php:202
 #, php-format
 msgid "Suggested from the ARkid catalogue: %s"
 msgstr "Suggerito dal catalogo ARkid: %s"
 
-#: includes/Admin/ProductListColumns.php:208
+#: includes/Admin/ProductListColumns.php:211
 msgid "Open the product to choose a viewer"
 msgstr "Apri il prodotto per scegliere un visualizzatore"
 
-#: includes/Admin/ProductListColumns.php:225
+#: includes/Admin/ProductListColumns.php:228
 #: includes/Admin/ProductListViews.php:163
 msgid "Match available"
 msgstr "Corrispondenza disponibile"
 
-#: includes/Admin/ProductListColumns.php:228
+#: includes/Admin/ProductListColumns.php:231
 msgid "Unknown viewer"
 msgstr "Visualizzatore sconosciuto"
 
-#: includes/Admin/ProductListColumns.php:231
+#: includes/Admin/ProductListColumns.php:234
 msgid "Linked"
 msgstr "Collegato"
 
-#: includes/Admin/ProductListColumns.php:232
+#: includes/Admin/ProductListColumns.php:235
 msgid "Not synced yet"
 msgstr "Non ancora sincronizzato"
 
-#: includes/Admin/ProductListColumns.php:233
+#: includes/Admin/ProductListColumns.php:236
 msgid "Viewer missing"
 msgstr "Visualizzatore mancante"
 

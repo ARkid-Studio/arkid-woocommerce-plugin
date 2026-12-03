@@ -19,8 +19,9 @@
  * or fuzzy translation, on a wrong number of plural forms, on a translation
  * that has other placeholders or tags than its source, and on a string that a
  * built script uses and the .po does not cite there (the script's JSON file would
- * leave it out). `msgfmt --check` is run by CI as well, as a second opinion on
- * the placeholders.
+ * leave it out). With `--fresh` it also fails on a `translators:` note that the
+ * fresh template lacks and the committed one has. `msgfmt --check` is run by CI
+ * as well, as a second opinion on the placeholders.
  *
  * Text that is a statement of law stays English until the person responsible for
  * data protection at ARkid has approved a translation. A string cited only from
@@ -449,6 +450,28 @@ function lacking(base, other) {
 		.map((entry) => entry.msgid);
 }
 
+const NOTE = /^#\.\s*translators:/i;
+
+/**
+ * The strings of `base` that have a `translators:` note and that `other` has
+ * without one. A template made by another version of wp-cli can overlook a note
+ * that sits where the older version found it (above the `?` of a ternary, say), and
+ * the next `makepot` with that version would drop the note from the committed one.
+ */
+function lostNotes(base, other) {
+	const hasNote = (entry) => entry.comments.some((line) => NOTE.test(line));
+	const noted = new Set(other.entries.filter(hasNote).map(keyOf));
+	const known = new Set(other.entries.map(keyOf));
+	return base.entries
+		.filter(
+			(entry) =>
+				hasNote(entry) &&
+				known.has(keyOf(entry)) &&
+				!noted.has(keyOf(entry))
+		)
+		.map((entry) => entry.msgid);
+}
+
 const read = (file) => parsePo(fs.readFileSync(file, 'utf8'));
 
 const poFiles = () =>
@@ -525,6 +548,11 @@ function main(args) {
 					`the .pot has a string the code no longer has, run npm run build and npm run makepot: ${JSON.stringify(msgid)}`
 				)
 			);
+			lostNotes(pot, other).forEach((msgid) =>
+				problems.push(
+					`this wp-cli does not find the translators: comment of a string, move the comment onto the line above its __() call: ${JSON.stringify(msgid)}`
+				)
+			);
 		}
 		const source = option(rest, '--source');
 		if (source) {
@@ -568,6 +596,7 @@ module.exports = {
 	fill,
 	check,
 	lacking,
+	lostNotes,
 	isEnglishOnly,
 };
 

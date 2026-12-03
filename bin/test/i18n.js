@@ -16,6 +16,7 @@ const {
 	fill,
 	check,
 	lacking,
+	lostNotes,
 } = require('../i18n');
 
 const HEADER = `# Translation of Test in German.
@@ -411,6 +412,44 @@ describe('lacking', () => {
 	it('lists the strings of the second file that the first one does not have', () => {
 		expect(lacking(GERMAN(''), POT)).toHaveLength(5);
 		expect(lacking(POT, COMPLETE)).toEqual([]);
+	});
+});
+
+describe('lostNotes', () => {
+	const WITHOUT_NOTE = parsePo(`${HEADER}
+#: includes/A.php:20
+#, php-format
+msgid "Hello %s"
+msgstr ""
+`);
+
+	it('names a string whose translators: note the other template lost', () => {
+		expect(lostNotes(POT, WITHOUT_NOTE)).toEqual(['Hello %s']);
+	});
+
+	it('is silent when the note is there, or the other way round', () => {
+		expect(lostNotes(POT, POT)).toEqual([]);
+		expect(lostNotes(WITHOUT_NOTE, POT)).toEqual([]);
+	});
+
+	it('leaves a string the other template lacks to lacking()', () => {
+		expect(lostNotes(POT, GERMAN(''))).toEqual([]);
+	});
+
+	it('takes only a translators: note, not a flag or another extracted comment', () => {
+		const other = parsePo(`${HEADER}
+#. translators: %s: a name
+#, php-format
+msgid "Hello %s"
+msgstr ""
+`);
+		const base = parsePo(`${HEADER}
+#. Plugin Name of the plugin
+#, php-format
+msgid "Hello %s"
+msgstr ""
+`);
+		expect(lostNotes(base, other)).toEqual([]);
 	});
 });
 

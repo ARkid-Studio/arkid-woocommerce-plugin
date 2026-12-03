@@ -10,6 +10,10 @@
  * reads the same code with PHP's own tokenizer, which does not change with a
  * version of wp-cli, and fails until the committed template has every string.
  *
+ * It also holds a `translators:` comment to the places every version of wp-cli
+ * reads it from. 2.6 takes it from above the `?` or the `:` of a ternary, and 3.1
+ * does not, so a template made with the newer one would lose the note.
+ *
  * @package Arkid\CatalogueLink
  */
 
@@ -54,12 +58,47 @@ final class TranslationTemplateTest extends TestCase {
 		);
 	}
 
+	public function test_no_translators_comment_sits_above_the_branch_of_a_ternary(): void {
+		$root  = dirname( __DIR__, 2 );
+		$files = $this->plugin_files();
+		$found = array();
+		foreach ( $files as $path ) {
+			foreach ( $this->notes_above_a_ternary_branch( $this->read( $path ) ) as $line ) {
+				$found[] = substr( $path, strlen( $root ) + 1 ) . ':' . $line;
+			}
+		}
+
+		$this->assertGreaterThan( 10, count( $files ), 'The scan found next to no files: it is broken.' );
+		$this->assertSame(
+			array(),
+			$found,
+			'wp-cli 3 does not read a translators: comment from above a ? or a : and drops the note from the template. Put the comment on the line above the __() call, as an if with a return for each branch.'
+		);
+	}
+
 	/**
 	 * Every literal text of a translation call in the plugin's PHP, with a file that has it.
 	 *
 	 * @return array<string, string>
 	 */
 	private function strings_of_the_code(): array {
+		$root  = dirname( __DIR__, 2 );
+		$found = array();
+		foreach ( $this->plugin_files() as $path ) {
+			foreach ( $this->literals_of( $this->read( $path ) ) as $text ) {
+				$found[ $text ] = substr( $path, strlen( $root ) + 1 );
+			}
+		}
+
+		return $found;
+	}
+
+	/**
+	 * The PHP files of the plugin that WordPress loads.
+	 *
+	 * @return array<int, string>
+	 */
+	private function plugin_files(): array {
 		$root  = dirname( __DIR__, 2 );
 		$files = array( $root . '/arkid-catalogue-link.php', $root . '/uninstall.php' );
 		$tree  = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root . '/includes', \FilesystemIterator::SKIP_DOTS ) );
@@ -69,10 +108,25 @@ final class TranslationTemplateTest extends TestCase {
 			}
 		}
 
-		$found = array();
-		foreach ( $files as $path ) {
-			foreach ( $this->literals_of( $this->read( $path ) ) as $text ) {
-				$found[ $text ] = substr( $path, strlen( $root ) + 1 );
+		return $files;
+	}
+
+	/**
+	 * The lines of the `translators:` comments that are followed by a `?` or a `:`.
+	 *
+	 * @return array<int, int>
+	 */
+	private function notes_above_a_ternary_branch( string $code ): array {
+		$tokens = token_get_all( $code );
+		$found  = array();
+
+		foreach ( $tokens as $at => $token ) {
+			if ( ! is_array( $token ) || T_COMMENT !== $token[0] || 1 !== preg_match( '/^\/\*\s*translators:/i', $token[1] ) ) {
+				continue;
+			}
+			$next = $this->neighbour( $tokens, $at, 1 );
+			if ( null !== $next && in_array( $tokens[ $next ], array( '?', ':' ), true ) ) {
+				$found[] = $token[2];
 			}
 		}
 

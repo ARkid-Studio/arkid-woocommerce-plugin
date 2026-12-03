@@ -193,11 +193,14 @@ final class ProductListColumns {
 
 		// A viewer of the account first; the catalogue product only when no viewer matches.
 		$match = $suggestion->embed ?? $suggestion->product;
-		$text  = null !== $suggestion->embed
+
+		if ( null !== $suggestion->embed ) {
 			/* translators: %s: the name of a viewer */
-			? __( 'Suggested viewer: %s', 'arkid-catalogue-link' )
+			$text = __( 'Suggested viewer: %s', 'arkid-catalogue-link' );
+		} else {
 			/* translators: %s: the name of a product of the ARkid catalogue */
-			: __( 'Suggested from the ARkid catalogue: %s', 'arkid-catalogue-link' );
+			$text = __( 'Suggested from the ARkid catalogue: %s', 'arkid-catalogue-link' );
+		}
 
 		$chip = esc_html( sprintf( $text, null === $match ? '' : $match->label() ) );
 		$edit = get_edit_post_link( $product_id, 'raw' );

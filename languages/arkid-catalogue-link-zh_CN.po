@@ -164,14 +164,14 @@ msgstr "3D 查看器"
 
 #. translators: %s: colour name
 #: includes/Admin/Assets.php:218
-#: includes/Admin/ColorDots.php:111
+#: includes/Admin/ColorDots.php:113
 #, php-format
 msgid "%s: shown"
 msgstr "%s：显示中"
 
 #. translators: %s: colour name
 #: includes/Admin/Assets.php:220
-#: includes/Admin/ColorDots.php:113
+#: includes/Admin/ColorDots.php:117
 #, php-format
 msgid "%s: hidden"
 msgstr "%s：已隐藏"
@@ -274,19 +274,19 @@ msgid "Colours"
 msgstr "颜色"
 
 #. translators: %s: the name of a viewer
-#: includes/Admin/ColorDots.php:102
+#: includes/Admin/ColorDots.php:104
 #, php-format
 msgid "Colours of %s"
 msgstr "%s 的颜色"
 
 #. translators: %s: colour name
-#: includes/Admin/ColorDots.php:123
+#: includes/Admin/ColorDots.php:127
 #, php-format
 msgid "%s: shown. Click to hide it."
 msgstr "%s：显示中。点击可隐藏。"
 
 #. translators: %s: colour name
-#: includes/Admin/ColorDots.php:125
+#: includes/Admin/ColorDots.php:131
 #, php-format
 msgid "%s: hidden. Click to show it."
 msgstr "%s：已隐藏。点击可显示。"
@@ -590,7 +590,7 @@ msgstr[0] "最近 %s 天内的互动。"
 
 #. translators: %s: product name
 #: includes/Admin/Overview/StatsCards.php:201
-#: includes/Admin/ProductListColumns.php:261
+#: includes/Admin/ProductListColumns.php:264
 #: includes/Admin/ViewersListTable.php:703
 #, php-format
 msgid "Preview %s"
@@ -835,13 +835,13 @@ msgid "Change viewer of “%s”"
 msgstr "更换“%s”的查看器"
 
 #. translators: %s: product name
-#: includes/Admin/ProductListActions.php:141
+#: includes/Admin/ProductListActions.php:143
 #, php-format
 msgid "Link viewer to “%s”"
 msgstr "将查看器关联到“%s”"
 
 #. translators: %s: product name
-#: includes/Admin/ProductListActions.php:150
+#: includes/Admin/ProductListActions.php:152
 #, php-format
 msgid "Unlink viewer from “%s”"
 msgstr "取消“%s”与查看器的关联"
@@ -855,39 +855,39 @@ msgid "No viewer"
 msgstr "无查看器"
 
 #. translators: %s: the name of a viewer
-#: includes/Admin/ProductListColumns.php:198
+#: includes/Admin/ProductListColumns.php:199
 #, php-format
 msgid "Suggested viewer: %s"
 msgstr "建议的查看器：%s"
 
 #. translators: %s: the name of a product of the ARkid catalogue
-#: includes/Admin/ProductListColumns.php:200
+#: includes/Admin/ProductListColumns.php:202
 #, php-format
 msgid "Suggested from the ARkid catalogue: %s"
 msgstr "来自 ARkid 目录的建议：%s"
 
-#: includes/Admin/ProductListColumns.php:208
+#: includes/Admin/ProductListColumns.php:211
 msgid "Open the product to choose a viewer"
 msgstr "打开产品以选择查看器"
 
-#: includes/Admin/ProductListColumns.php:225
+#: includes/Admin/ProductListColumns.php:228
 #: includes/Admin/ProductListViews.php:163
 msgid "Match available"
 msgstr "有可用匹配"
 
-#: includes/Admin/ProductListColumns.php:228
+#: includes/Admin/ProductListColumns.php:231
 msgid "Unknown viewer"
 msgstr "未知查看器"
 
-#: includes/Admin/ProductListColumns.php:231
+#: includes/Admin/ProductListColumns.php:234
 msgid "Linked"
 msgstr "已关联"
 
-#: includes/Admin/ProductListColumns.php:232
+#: includes/Admin/ProductListColumns.php:235
 msgid "Not synced yet"
 msgstr "尚未同步"
 
-#: includes/Admin/ProductListColumns.php:233
+#: includes/Admin/ProductListColumns.php:236
 msgid "Viewer missing"
 msgstr "查看器缺失"
 

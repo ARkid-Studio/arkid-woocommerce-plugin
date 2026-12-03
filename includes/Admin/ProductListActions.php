@@ -134,11 +134,13 @@ final class ProductListActions {
 	 * name has to contain its visible label (WCAG 2.5.3).
 	 */
 	public static function link_title( bool $linked, string $title ): string {
-		return $linked
+		if ( $linked ) {
 			/* translators: %s: product name */
-			? sprintf( __( 'Change viewer of “%s”', 'arkid-catalogue-link' ), $title )
-			/* translators: %s: product name */
-			: sprintf( __( 'Link viewer to “%s”', 'arkid-catalogue-link' ), $title );
+			return sprintf( __( 'Change viewer of “%s”', 'arkid-catalogue-link' ), $title );
+		}
+
+		/* translators: %s: product name */
+		return sprintf( __( 'Link viewer to “%s”', 'arkid-catalogue-link' ), $title );
 	}
 
 	/**

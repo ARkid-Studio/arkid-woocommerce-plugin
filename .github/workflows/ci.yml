@@ -248,9 +248,10 @@ jobs:
           wp i18n make-pot . "$RUNNER_TEMP/source.pot" --slug=arkid-catalogue-link \
             --exclude=build,bin,tests,node_modules,vendor,languages,assets
 
-      # Fails on a string the committed .pot lacks or no longer needs, and on a
-      # language that lacks one, keeps one the code dropped, leaves one empty or
-      # fuzzy, or loses a placeholder. CONTRIBUTING.md says how to fix each.
+      # Fails on a string the committed .pot lacks or no longer needs, on a
+      # translators: comment that the wp-cli of this runner does not find, and on
+      # a language that lacks a string, keeps one the code dropped, leaves one
+      # empty or fuzzy, or loses a placeholder. CONTRIBUTING.md says how to fix each.
       - name: Translations are complete and current
         run: npm run i18n:check -- --fresh "$RUNNER_TEMP/fresh.pot" --source "$RUNNER_TEMP/source.pot"
 

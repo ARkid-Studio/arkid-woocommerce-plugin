@@ -96,21 +96,25 @@ final class ColorDots {
 	 * "Colours" without a name.
 	 */
 	public static function group_label( string $name ): string {
-		return '' === $name
-			? __( 'Colours', 'arkid-catalogue-link' )
-			/* translators: %s: the name of a viewer */
-			: sprintf( __( 'Colours of %s', 'arkid-catalogue-link' ), $name );
+		if ( '' === $name ) {
+			return __( 'Colours', 'arkid-catalogue-link' );
+		}
+
+		/* translators: %s: the name of a viewer */
+		return sprintf( __( 'Colours of %s', 'arkid-catalogue-link' ), $name );
 	}
 
 	/**
 	 * What a dot says about its colour, for the tooltip and the screen reader.
 	 */
 	public static function label( string $name, bool $shown ): string {
-		return $shown
+		if ( $shown ) {
 			/* translators: %s: colour name */
-			? sprintf( __( '%s: shown', 'arkid-catalogue-link' ), $name )
-			/* translators: %s: colour name */
-			: sprintf( __( '%s: hidden', 'arkid-catalogue-link' ), $name );
+			return sprintf( __( '%s: shown', 'arkid-catalogue-link' ), $name );
+		}
+
+		/* translators: %s: colour name */
+		return sprintf( __( '%s: hidden', 'arkid-catalogue-link' ), $name );
 	}
 
 	/**
@@ -118,11 +122,13 @@ final class ColorDots {
 	 * click does.
 	 */
 	public static function action_label( string $name, bool $shown ): string {
-		return $shown
+		if ( $shown ) {
 			/* translators: %s: colour name */
-			? sprintf( __( '%s: shown. Click to hide it.', 'arkid-catalogue-link' ), $name )
-			/* translators: %s: colour name */
-			: sprintf( __( '%s: hidden. Click to show it.', 'arkid-catalogue-link' ), $name );
+			return sprintf( __( '%s: shown. Click to hide it.', 'arkid-catalogue-link' ), $name );
+		}
+
+		/* translators: %s: colour name */
+		return sprintf( __( '%s: hidden. Click to show it.', 'arkid-catalogue-link' ), $name );
 	}
 
 	/**

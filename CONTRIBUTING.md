@@ -350,6 +350,13 @@ translated the same way each time, and ARkid stays ARkid. Keep the placeholders
 (`%s`, `%1$d`) and the tags of a string; the `translators:` comment above it
 says what a placeholder is.
 
+When you write a string, put the `translators:` comment on the line directly above
+the line that holds the `__()` call. i18n-command 2.6 also finds a comment above
+the `?` or the `:` of a ternary, and 3.1 does not, so the next `makepot` with a
+newer wp-cli would drop the note from the template. Write the two branches as an
+`if` with a `return` each (see `ColorDots::label()`). `TranslationTemplateTest`
+fails on a comment above a `?` or a `:`.
+
 ### What CI checks
 
 The **Translations** job builds the plugin, makes a template from the build and
@@ -358,6 +365,9 @@ one from `src/`, and fails on any of these:
 - the committed `.pot` is not what a fresh build gives (run step 1 and commit it),
   or a string of `src/` is not in the build, so not in the `.pot`: that means the
   code has a string that no language can translate;
+- the template of the wp-cli that CI installs lacks a `translators:` comment that
+  the committed `.pot` has: the comment is where an older wp-cli finds it and the
+  newer one does not (see above);
 - a language lacks a string, still has one the code dropped, leaves one empty or
   `fuzzy`, has the wrong number of plural forms for its language, or has other
   placeholders or tags than the English;

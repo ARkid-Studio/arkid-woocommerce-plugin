@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-03T13:12:51+00:00\n"
+"POT-Creation-Date: 2026-12-03T13:41:33+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: arkid-catalogue-link\n"
@@ -161,14 +161,14 @@ msgstr ""
 
 #. translators: %s: colour name
 #: includes/Admin/Assets.php:218
-#: includes/Admin/ColorDots.php:111
+#: includes/Admin/ColorDots.php:113
 #, php-format
 msgid "%s: shown"
 msgstr ""
 
 #. translators: %s: colour name
 #: includes/Admin/Assets.php:220
-#: includes/Admin/ColorDots.php:113
+#: includes/Admin/ColorDots.php:117
 #, php-format
 msgid "%s: hidden"
 msgstr ""
@@ -271,19 +271,19 @@ msgid "Colours"
 msgstr ""
 
 #. translators: %s: the name of a viewer
-#: includes/Admin/ColorDots.php:102
+#: includes/Admin/ColorDots.php:104
 #, php-format
 msgid "Colours of %s"
 msgstr ""
 
 #. translators: %s: colour name
-#: includes/Admin/ColorDots.php:123
+#: includes/Admin/ColorDots.php:127
 #, php-format
 msgid "%s: shown. Click to hide it."
 msgstr ""
 
 #. translators: %s: colour name
-#: includes/Admin/ColorDots.php:125
+#: includes/Admin/ColorDots.php:131
 #, php-format
 msgid "%s: hidden. Click to show it."
 msgstr ""
@@ -594,7 +594,7 @@ msgstr[1] ""
 
 #. translators: %s: product name
 #: includes/Admin/Overview/StatsCards.php:201
-#: includes/Admin/ProductListColumns.php:261
+#: includes/Admin/ProductListColumns.php:264
 #: includes/Admin/ViewersListTable.php:703
 #, php-format
 msgid "Preview %s"
@@ -844,13 +844,13 @@ msgid "Change viewer of “%s”"
 msgstr ""
 
 #. translators: %s: product name
-#: includes/Admin/ProductListActions.php:141
+#: includes/Admin/ProductListActions.php:143
 #, php-format
 msgid "Link viewer to “%s”"
 msgstr ""
 
 #. translators: %s: product name
-#: includes/Admin/ProductListActions.php:150
+#: includes/Admin/ProductListActions.php:152
 #, php-format
 msgid "Unlink viewer from “%s”"
 msgstr ""
@@ -864,39 +864,39 @@ msgid "No viewer"
 msgstr ""
 
 #. translators: %s: the name of a viewer
-#: includes/Admin/ProductListColumns.php:198
+#: includes/Admin/ProductListColumns.php:199
 #, php-format
 msgid "Suggested viewer: %s"
 msgstr ""
 
 #. translators: %s: the name of a product of the ARkid catalogue
-#: includes/Admin/ProductListColumns.php:200
+#: includes/Admin/ProductListColumns.php:202
 #, php-format
 msgid "Suggested from the ARkid catalogue: %s"
 msgstr ""
 
-#: includes/Admin/ProductListColumns.php:208
+#: includes/Admin/ProductListColumns.php:211
 msgid "Open the product to choose a viewer"
 msgstr ""
 
-#: includes/Admin/ProductListColumns.php:225
+#: includes/Admin/ProductListColumns.php:228
 #: includes/Admin/ProductListViews.php:163
 msgid "Match available"
 msgstr ""
 
-#: includes/Admin/ProductListColumns.php:228
+#: includes/Admin/ProductListColumns.php:231
 msgid "Unknown viewer"
 msgstr ""
 
-#: includes/Admin/ProductListColumns.php:231
+#: includes/Admin/ProductListColumns.php:234
 msgid "Linked"
 msgstr ""
 
-#: includes/Admin/ProductListColumns.php:232
+#: includes/Admin/ProductListColumns.php:235
 msgid "Not synced yet"
 msgstr ""
 
-#: includes/Admin/ProductListColumns.php:233
+#: includes/Admin/ProductListColumns.php:236
 msgid "Viewer missing"
 msgstr ""
 

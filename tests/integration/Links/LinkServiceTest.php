@@ -59,7 +59,7 @@ final class LinkServiceTest extends TestCase {
 		$this->assertSame( 'below_product', $result->position );
 		$this->assertNotNull( $result->embed );
 		$this->assertTrue( $result->is_linked() );
-		$this->assertFalse( $result->had_viewer() );
+		$this->assertSame( '', $result->previous_embed_id );
 		$this->assertFalse( $this->has_retry( $id ), 'Nothing is left to retry.' );
 	}
 
@@ -71,7 +71,6 @@ final class LinkServiceTest extends TestCase {
 
 		$this->assertSame( 'old-111', $result->previous_embed_id );
 		$this->assertSame( 'above_product', $result->previous_position );
-		$this->assertTrue( $result->had_viewer() );
 	}
 
 	/**
@@ -222,7 +221,7 @@ final class LinkServiceTest extends TestCase {
 
 		$result = $this->service()->unlink( $id );
 
-		$this->assertFalse( $result->had_viewer() );
+		$this->assertSame( '', $result->previous_embed_id );
 		$this->assertSame( LinkState::None, $result->state );
 	}
 

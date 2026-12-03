@@ -283,7 +283,7 @@ final class ExternalServicesRequestsTest extends TestCase {
 
 			case 'viewers':
 				$this->on_screen( 'woocommerce_page_arkid-viewers' );
-				$this->render( array( new ViewersPage( $options, $api ), 'render' ) );
+				$this->render( array( new ViewersPage( $options, new AccountData( $api ) ), 'render' ) );
 				break;
 
 			case 'products':

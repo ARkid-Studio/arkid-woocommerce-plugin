@@ -32,12 +32,12 @@ class Setup {
 		( new Notices( $this->options ) )->register();
 		( new PrivacyPolicy() )->register();
 		( new MetaBox( $this->options, $this->api ) )->register();
-		( new ViewersPage( $this->options, $this->api ) )->register();
-		( new ProductListFilter( new ProductLinks() ) )->register();
 
-		// One reading of the account per request, shared by the column, the views
-		// and the filters of the Products list.
+		// One reading of the account per request, shared by every screen that shows
+		// it: the viewers list, the Overview and the Products list.
 		$account = new AccountData( $this->api );
+		( new ViewersPage( $this->options, $account ) )->register();
+		( new ProductListFilter( new ProductLinks() ) )->register();
 		$states  = new ProductStates();
 		$matches = new ProductMatches( new ProductScan(), $account );
 		( new ProductListColumns( $account, new IframeFactory( $this->options ) ) )->register();

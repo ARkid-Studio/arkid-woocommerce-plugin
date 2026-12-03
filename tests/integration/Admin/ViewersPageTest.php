@@ -13,6 +13,7 @@ namespace Arkid\CatalogueLink\Tests\Integration\Admin;
 use Arkid\CatalogueLink\Admin\ViewersListTable;
 use Arkid\CatalogueLink\Admin\ViewersPage;
 use Arkid\CatalogueLink\Api\ClientFactory;
+use Arkid\CatalogueLink\Links\AccountData;
 use Arkid\CatalogueLink\PostMeta;
 use Arkid\CatalogueLink\Settings\Options;
 use Arkid\CatalogueLink\Tests\Integration\TestCase;
@@ -43,7 +44,7 @@ final class ViewersPageTest extends TestCase {
 	private function page(): ViewersPage {
 		$options = new Options();
 
-		return new ViewersPage( $options, new ClientFactory( $options ) );
+		return new ViewersPage( $options, new AccountData( new ClientFactory( $options ) ) );
 	}
 
 	/**
@@ -339,7 +340,7 @@ final class ViewersPageTest extends TestCase {
 		$html = $this->page_html();
 
 		$this->assertCount( 0, $this->calls_to( '/api/ecom/stats' ) );
-		$this->assertStringContainsString( 'No viewers found. Add a viewer', $html );
+		$this->assertStringContainsString( 'Your ARkid account has no viewers yet.', $html );
 		$this->assertStringNotContainsString( 'subsubsub', $html );
 		$this->assertStringNotContainsString( 'could not be loaded from ARkid', $html );
 	}

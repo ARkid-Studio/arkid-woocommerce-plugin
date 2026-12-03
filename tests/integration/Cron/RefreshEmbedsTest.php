@@ -8,6 +8,7 @@ declare( strict_types = 1 );
 namespace Arkid\CatalogueLink\Tests\Integration\Cron;
 
 use Arkid\CatalogueLink\Api\ClientFactory;
+use Arkid\CatalogueLink\Cron\FillEmbedderUrl;
 use Arkid\CatalogueLink\Cron\RefreshEmbeds;
 use Arkid\CatalogueLink\Links\LinkState;
 use Arkid\CatalogueLink\PostMeta;
@@ -327,5 +328,23 @@ final class RefreshEmbedsTest extends TestCase {
 			as_next_scheduled_action( RefreshEmbeds::HOOK_PRODUCT, $args, RefreshEmbeds::GROUP )
 		);
 	}
-}
 
+	/**
+	 * Uninstalling cancels the pending address fills, so deactivating must too:
+	 * a site that opted in and switches the plugin off would keep a dead action.
+	 */
+	public function test_deactivation_cancels_pending_address_fills(): void {
+		$args = array( 'product_id' => 123 );
+		as_enqueue_async_action( FillEmbedderUrl::HOOK, $args, RefreshEmbeds::GROUP );
+		$this->assertNotFalse(
+			as_next_scheduled_action( FillEmbedderUrl::HOOK, $args, RefreshEmbeds::GROUP ),
+			'Precondition: the fill is queued.'
+		);
+
+		do_action( 'deactivate_' . plugin_basename( ARKID_CATALOGUE_LINK_FILE ) );
+
+		$this->assertFalse(
+			as_next_scheduled_action( FillEmbedderUrl::HOOK, $args, RefreshEmbeds::GROUP )
+		);
+	}
+}

@@ -40,11 +40,4 @@ final class LinkResult {
 	public function is_linked(): bool {
 		return '' !== $this->embed_id;
 	}
-
-	/**
-	 * Whether the product had a viewer before, which an undo can put back.
-	 */
-	public function had_viewer(): bool {
-		return '' !== $this->previous_embed_id;
-	}
 }

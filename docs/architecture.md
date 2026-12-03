@@ -683,7 +683,10 @@ place.
   ways out for whoever may open the settings. Notices WordPress moves to the top
   of `.wrap` are kept where they are with `inline`; the Products list prints it
   on `admin_notices`, where WordPress places it. `Admin\Notices`, the missing-key
-  notice of every admin screen, is not printed on the screens that have their own.
+  notice that cannot be dismissed, is printed only on the Plugins screen and the
+  Products list: a notice on every screen of wp-admin is a nag, which
+  WordPress.org asks plugins not to put there. The screens of ARkid, the settings
+  and a product's edit screen print the `ApiStatus` notice themselves.
 - **The settings tab** has two rows that only show something (`arkid_status`
   and `arkid_steps`, custom field types of the `WC_Integration`). WooCommerce
   saves every field that is not a heading, so `woocommerce_settings_api_sanitized_fields_arkid-catalogue-link`
@@ -960,7 +963,7 @@ of it**; product pages render from the stored snapshot.
 
 | Method | Request |
 | --- | --- |
-| `list_embeds()`, `get_embed( $id )`, `probe()` | `GET embed`, `GET embed/{id}` |
+| `list_embeds()`, `get_embed( $id )` | `GET embed`, `GET embed/{id}` |
 | `create_embed( EmbedInput )` | `POST embed`, JSON body, needs the key's write permission |
 | `update_embed( $id, EmbedInput )` | `PUT embed/{id}`, needs the viewer's `can_edit` |
 | `list_products()` | `GET product`, the catalogue products a viewer can be created for |
@@ -1135,11 +1138,12 @@ next/previous.
   and "External services" says so, but ARkid's backend (`EcomProduct::imageUrl()` for
   the catalogue's products, `EcomEmbed::finalize()` for a viewer's preview) passes a
   row that already holds a full address through unchanged. The pictures of wp-admin go
-  through `Support\Url::https()`, which checks the scheme only, and the thumbnail on a
-  product page is only escaped. A picture can therefore come from another host, and
+  through `Support\Url::https()`, which checks the scheme only, and so does the
+  thumbnail on a product page (`PostMeta::embed_image()`, on the way in and on the way
+  out). A picture can therefore come from another host, and
   the section says so ("unless ARkid has stored a full address"). Which hosts such rows
   hold is for ARkid to say. If they are all its own, limit pictures to them (in
-  `Url::https()`, and where the storefront builds its thumbnail) and drop that sentence,
+  `Url::https()`) and drop that sentence,
   its assertion in `ExternalServicesTest` and `UrlTest::test_the_host_is_not_checked()`.
 - **The privacy policy text is in English only.** The words of a legal text are
   not for a machine translation. A translation needs the approval of ARkid's data

@@ -14,6 +14,7 @@ use Arkid\CatalogueLink\Admin\LinkDialog;
 use Arkid\CatalogueLink\Admin\MetaBox;
 use Arkid\CatalogueLink\Admin\ViewersPage;
 use Arkid\CatalogueLink\Api\ClientFactory;
+use Arkid\CatalogueLink\Links\AccountData;
 use Arkid\CatalogueLink\Settings\Options;
 
 final class CreateButtonTest extends OverviewTestCase {
@@ -134,7 +135,7 @@ final class CreateButtonTest extends OverviewTestCase {
 
 	private function viewers_page(): string {
 		$options = new Options();
-		$page    = new ViewersPage( $options, new ClientFactory( $options ) );
+		$page    = new ViewersPage( $options, new AccountData( new ClientFactory( $options ) ) );
 
 		return $this->render( array( $page, 'render' ) );
 	}

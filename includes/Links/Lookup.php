@@ -48,10 +48,6 @@ final class Lookup {
 		return new self( self::UNAVAILABLE, null, $key_rejected );
 	}
 
-	public function is_found(): bool {
-		return self::FOUND === $this->outcome;
-	}
-
 	public function is_not_found(): bool {
 		return self::NOT_FOUND === $this->outcome;
 	}

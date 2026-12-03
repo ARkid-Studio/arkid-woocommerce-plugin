@@ -9,10 +9,8 @@ declare( strict_types = 1 );
 
 namespace Arkid\CatalogueLink\Admin;
 
-use Arkid\CatalogueLink\Api\ApiException;
-use Arkid\CatalogueLink\Api\ClientFactory;
-use Arkid\CatalogueLink\Api\EmbedSource;
 use Arkid\CatalogueLink\Frontend\IframeFactory;
+use Arkid\CatalogueLink\Links\AccountData;
 use Arkid\CatalogueLink\Links\ProductLinks;
 use Arkid\CatalogueLink\Settings\Options;
 
@@ -31,7 +29,7 @@ class ViewersPage {
 
 	public function __construct(
 		private readonly Options $options,
-		private readonly ClientFactory $api
+		private readonly AccountData $account
 	) {}
 
 	public function register(): void {
@@ -118,23 +116,12 @@ class ViewersPage {
 			return;
 		}
 
-		$rows         = array();
-		$failure      = null;
-		$interactions = null;
 		$missing_key  = '' === $this->options->api_key();
-
-		$client = $missing_key ? null : $this->api->create();
-		if ( null !== $client ) {
-			try {
-				$rows = $client->list_embeds();
-			} catch ( ApiException $e ) {
-				$failure = $e;
-			}
-
-			if ( null === $failure && array() !== $rows ) {
-				$interactions = $this->interactions( $client );
-			}
-		}
+		$rows         = $missing_key ? array() : ( $this->account->embeds() ?? array() );
+		$failure      = $missing_key ? null : $this->account->failure( AccountData::SOURCE_EMBEDS );
+		$interactions = null === $failure && array() !== $rows
+			? $this->account->stats( ViewersListTable::STATS_DAYS )?->interactions_by_embed()
+			: null;
 		$stats_failed = null === $failure && array() !== $rows && null === $interactions;
 		?>
 		<div class="wrap arkid-catalogue-link__viewers">
@@ -197,22 +184,5 @@ class ViewersPage {
 			?>
 		</form>
 		<?php
-	}
-
-	/**
-	 * The interactions of each viewer in the last 30 days, or null when ARkid
-	 * could not say. The viewers screen must show its list either way.
-	 *
-	 * @return array<string, int>|null By lower-case viewer id.
-	 */
-	private function interactions( EmbedSource $client ): ?array {
-		try {
-			return $client->stats( ViewersListTable::STATS_DAYS )->interactions_by_embed();
-		} catch ( ApiException $e ) {
-			return null;
-		} catch ( \Throwable $e ) {
-			// Whatever else goes wrong while asking must not take the list down.
-			return null;
-		}
 	}
 }

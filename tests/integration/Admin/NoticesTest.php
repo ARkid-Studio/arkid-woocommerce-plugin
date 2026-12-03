@@ -1,6 +1,6 @@
 <?php
 /**
- * The notice every admin screen shows while no API key is saved.
+ * The notice that asks for the API key while none is saved.
  *
  * @package Arkid\CatalogueLink
  */
@@ -32,8 +32,11 @@ final class NoticesTest extends TestCase {
 		return $this->render( array( $notices, 'maybe_render_missing_key_notice' ) );
 	}
 
-	public function test_a_screen_of_wordpress_is_told_to_add_the_key(): void {
-		set_current_screen( 'dashboard' );
+	/**
+	 * @dataProvider screens_that_ask_for_the_key
+	 */
+	public function test_the_screens_the_merchant_starts_on_are_told_to_add_the_key( string $screen ): void {
+		set_current_screen( $screen );
 
 		$html = $this->notice();
 
@@ -42,9 +45,23 @@ final class NoticesTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider screens_that_say_it_themselves
+	 * @return array<string, array{string}>
 	 */
-	public function test_a_screen_that_says_it_itself_is_not_told_twice( string $screen ): void {
+	public static function screens_that_ask_for_the_key(): array {
+		return array(
+			'the plugins'       => array( 'plugins' ),
+			'the products list' => array( 'edit-product' ),
+		);
+	}
+
+	/**
+	 * A notice that cannot be dismissed is on the screens that have to do with
+	 * the plugin, and not on every one of wp-admin; the screens of ARkid and the
+	 * edit screen of a product say it themselves.
+	 *
+	 * @dataProvider screens_that_do_not
+	 */
+	public function test_a_screen_that_has_nothing_to_do_with_the_plugin_is_left_alone( string $screen ): void {
 		set_current_screen( $screen );
 
 		$this->assertSame( '', $this->notice() );
@@ -53,16 +70,19 @@ final class NoticesTest extends TestCase {
 	/**
 	 * @return array<string, array{string}>
 	 */
-	public static function screens_that_say_it_themselves(): array {
+	public static function screens_that_do_not(): array {
 		return array(
+			'the dashboard' => array( 'dashboard' ),
+			'the posts'     => array( 'edit-post' ),
 			'the settings'  => array( 'woocommerce_page_wc-settings' ),
 			'the overview'  => array( 'woocommerce_page_arkid-overview' ),
 			'the viewers'   => array( 'woocommerce_page_arkid-viewers' ),
+			'a product'     => array( 'product' ),
 		);
 	}
 
 	public function test_nothing_is_said_once_there_is_a_key_or_to_someone_who_cannot_fix_it(): void {
-		set_current_screen( 'dashboard' );
+		set_current_screen( 'plugins' );
 		update_option( Options::OPTION_KEY, array( 'api_key' => 'k' ) );
 		$this->assertSame( '', $this->notice() );
 

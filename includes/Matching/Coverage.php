@@ -3,6 +3,10 @@
  * How the shop's products stand with ARkid: linked to a viewer, matched by a
  * viewer or a catalogue product of ARkid, or neither. The port of `coverage.ts`.
  *
+ * The branch that finds a link by its embed code (`ViewerId::linked()`) cannot be
+ * reached from this plugin, which keeps no code, and stays so that the port
+ * matches the Shopify app's function and its shared vectors.
+ *
  * @package Arkid\CatalogueLink
  */
 

@@ -42,7 +42,7 @@ final class ApiStatus {
 	/** Where a merchant finds their key. */
 	public const KEY_URL = 'https://catalogue.arkid.app/settings/developer';
 
-	/** Where a merchant makes viewers, which this plugin only links. */
+	/** ARkid's own app, where a merchant manages their account. */
 	public const CATALOGUE_URL = 'https://catalogue.arkid.app/';
 
 	/**

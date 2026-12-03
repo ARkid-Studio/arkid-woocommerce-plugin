@@ -10,6 +10,11 @@
  * 22nd character are padding). A port of `embed-id.ts`, without BigInt or an
  * extension: the 128-bit number is a row of 16 bytes.
  *
+ * This plugin links a product by the viewer's id and never keeps an embed code, so
+ * `from_code()` and the code argument of `linked()` have no caller outside the
+ * tests. They stay because the port is meant to match the Shopify app's function
+ * line by line, so that the vectors both apps share keep proving it.
+ *
  * @package Arkid\CatalogueLink
  */
 

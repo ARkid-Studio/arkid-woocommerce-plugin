@@ -29,7 +29,7 @@ class Notices {
 		if ( '' !== $this->options->api_key() ) {
 			return;
 		}
-		if ( $this->has_own_notice() ) {
+		if ( ! $this->is_asked_for_here() ) {
 			return;
 		}
 
@@ -53,23 +53,21 @@ class Notices {
 	}
 
 	/**
-	 * Whether the screen says it already: the settings are where the key is
-	 * entered, and the ARkid screens print the notice of `ApiStatus` themselves.
+	 * Whether this is a screen to ask for the key on.
+	 *
+	 * Not on every screen of wp-admin: a notice that cannot be dismissed is a
+	 * nag, and WordPress.org asks plugins not to put one on screens that have
+	 * nothing to do with them. It is where the merchant has just switched the
+	 * plugin on (Plugins) and where its column and its row actions are (the
+	 * Products list). The other screens of ARkid, the settings and the product's
+	 * own edit screen print a notice of their own (`ApiStatus`).
 	 */
-	private function has_own_notice(): bool {
+	private function is_asked_for_here(): bool {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
 		if ( null === $screen ) {
 			return false;
 		}
 
-		return in_array(
-			$screen->id,
-			array(
-				'woocommerce_page_wc-settings',
-				'woocommerce_page_' . OverviewPage::MENU_SLUG,
-				'woocommerce_page_' . ViewersPage::MENU_SLUG,
-			),
-			true
-		);
+		return in_array( $screen->id, array( 'plugins', 'edit-product' ), true );
 	}
 }

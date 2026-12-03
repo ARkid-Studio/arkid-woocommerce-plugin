@@ -162,7 +162,7 @@ class Assets {
 	 * list, the Overview, the Products list and the product edit screen.
 	 */
 	private function has_look_button( string $hook_suffix ): bool {
-		if ( 'woocommerce_page_' . ViewersPage::MENU_SLUG === $hook_suffix || 'woocommerce_page_' . OverviewPage::MENU_SLUG === $hook_suffix ) {
+		if ( self::is_arkid_page( $hook_suffix ) ) {
 			return true;
 		}
 
@@ -170,13 +170,19 @@ class Assets {
 			return true;
 		}
 
-		if ( in_array( $hook_suffix, array( 'post.php', 'post-new.php' ), true ) ) {
-			$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		return self::is_product_edit_screen( $hook_suffix );
+	}
 
-			return null !== $screen && 'product' === $screen->post_type;
+	/**
+	 * The edit screen of a product, new or existing.
+	 */
+	private static function is_product_edit_screen( string $hook_suffix ): bool {
+		if ( ! in_array( $hook_suffix, array( 'post.php', 'post-new.php' ), true ) ) {
+			return false;
 		}
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
 
-		return false;
+		return null !== $screen && 'product' === $screen->post_type;
 	}
 
 	/**
@@ -287,13 +293,7 @@ class Assets {
 			return true;
 		}
 
-		if ( in_array( $hook_suffix, array( 'post.php', 'post-new.php' ), true ) ) {
-			$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-
-			return null !== $screen && 'product' === $screen->post_type;
-		}
-
-		return false;
+		return self::is_product_edit_screen( $hook_suffix );
 	}
 
 	/**
@@ -326,12 +326,8 @@ class Assets {
 			return true;
 		}
 
-		// Product edit screens.
-		if ( in_array( $hook_suffix, array( 'post.php', 'post-new.php' ), true ) ) {
-			$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-			if ( null !== $screen && 'product' === $screen->post_type ) {
-				return true;
-			}
+		if ( self::is_product_edit_screen( $hook_suffix ) ) {
+			return true;
 		}
 
 		// The Overview and the viewers list.

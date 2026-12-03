@@ -10,6 +10,7 @@ namespace Arkid\CatalogueLink\Tests\Integration\Links;
 use Arkid\CatalogueLink\Api\ClientFactory;
 use Arkid\CatalogueLink\Links\EmbedLookup;
 use Arkid\CatalogueLink\Links\LinkState;
+use Arkid\CatalogueLink\Links\Lookup;
 use Arkid\CatalogueLink\PostMeta;
 use Arkid\CatalogueLink\Settings\Options;
 use Arkid\CatalogueLink\Tests\Integration\TestCase;
@@ -38,7 +39,7 @@ final class EmbedLookupTest extends TestCase {
 
 		$result = $this->lookup()->find( 'abc-123' );
 
-		$this->assertTrue( $result->is_found() );
+		$this->assertSame( Lookup::FOUND, $result->outcome );
 		$this->assertSame( 'abc-123', $result->embed?->embed_id );
 	}
 
@@ -164,7 +165,7 @@ final class EmbedLookupTest extends TestCase {
 
 		$result = $this->lookup()->find( 'new-999' );
 
-		$this->assertTrue( $result->is_found() );
+		$this->assertSame( Lookup::FOUND, $result->outcome );
 		$this->assertSame( array( 'https://catalogue.arkid.app/api/ecom/embed/new-999?source=woocommerce' ), $this->http_calls );
 		$this->assertSame( LinkState::Missing, LinkState::of_product( $product_id ), 'The stored state is the refresh job\'s to correct, not the lookup\'s.' );
 	}

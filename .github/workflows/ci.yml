@@ -215,8 +215,8 @@ jobs:
       # Node version is in the key so a Node upgrade starts from a fresh
       # install rather than one made by the previous Node. Saved straight
       # after the install, before the build or tests can write into it, so
-      # every job that restores it gets the same clean tree. The e2e job and
-      # Store gates' Plugin Check share this key.
+      # every job that restores it gets the same clean tree. The Translations
+      # and e2e jobs and Store gates' Plugin Check share this key.
       - name: Restore node_modules
         id: node-modules
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -248,16 +248,31 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # node_modules is cached as in the `js` job, under the same key.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        id: node
         with:
           node-version: '24'
-          cache: npm
+          package-manager-cache: false
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.4'
           coverage: none
           tools: wp-cli
-      - run: npm ci --ignore-scripts
+
+      - name: Restore node_modules
+        id: node-modules
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ runner.arch }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json') }}
+      - if: steps.node-modules.outputs.cache-hit != 'true'
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - if: steps.node-modules.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules
+          key: ${{ steps.node-modules.outputs.cache-primary-key }}
 
       # The strings of the scripts are read from build/, not from src/, so the
       # template can only be made after the build.

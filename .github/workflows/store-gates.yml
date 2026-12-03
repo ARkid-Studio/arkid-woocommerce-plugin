@@ -39,7 +39,7 @@ jobs:
           tools: composer:v2
 
       # node_modules is cached as in ci.yml's `js` job, under the same key, so
-      # whichever of the three jobs installs first saves it for the others.
+      # whichever of the jobs that share it installs first saves it for the others.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         id: node
         with:

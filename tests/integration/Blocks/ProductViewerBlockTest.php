@@ -252,6 +252,31 @@ final class ProductViewerBlockTest extends ProductViewerTestCase {
 		);
 	}
 
+	/**
+	 * The settings reach the editor as a script that runs before the block's own,
+	 * on the handle WordPress gave that script. A handle that does not exist takes
+	 * the data in silently, and the placeholder then shows the plugin's defaults.
+	 */
+	public function test_the_editor_gets_the_settings_before_the_script_of_the_block(): void {
+		update_option( Options::OPTION_KEY, array( 'button_text' => 'Show in 3D' ) );
+		$handle     = generate_block_asset_handle( ProductViewerBlock::NAME, 'editorScript' );
+		$registered = ! wp_script_is( $handle, 'registered' );
+		if ( $registered ) {
+			// A checkout without `npm run build` has no editor script to hang it on.
+			wp_register_script( $handle, false );
+		}
+
+		( new ProductViewerBlock( $this->viewer(), new Options() ) )->add_editor_data();
+
+		$before = wp_scripts()->get_data( $handle, 'before' );
+		if ( $registered ) {
+			wp_deregister_script( $handle );
+		}
+
+		$this->assertIsArray( $before );
+		$this->assertStringContainsString( 'window.arkidCatalogueLinkProductViewer = {"buttonText":"Show in 3D","buttonStyle":"outline"};', implode( "\n", $before ) );
+	}
+
 	public function test_the_block_declares_what_the_template_gives_it(): void {
 		$type = \WP_Block_Type_Registry::get_instance()->get_registered( ProductViewerBlock::NAME );
 

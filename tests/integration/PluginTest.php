@@ -57,6 +57,7 @@ final class PluginTest extends TestCase {
 		$this->assertInstanceOf( \WP_Block_Type::class, $type );
 		$this->assertContains( 'postId', $type->uses_context );
 		$this->assertIsCallable( $type->render_callback );
+		$this->assertContains( generate_block_asset_handle( 'arkid-catalogue-link/product-viewer', 'editorScript' ), $type->editor_script_handles, 'The editor data is attached to this handle.' );
 	}
 
 	public function test_the_woocommerce_integration_is_registered(): void {

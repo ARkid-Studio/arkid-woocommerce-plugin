@@ -110,6 +110,26 @@ final class ControllerLinkTest extends TestCase {
 		$this->assertSame( '', PostMeta::position( $id ) );
 	}
 
+	/**
+	 * "None" is a position like the others, so the routes that take one accept it:
+	 * a product whose viewer the block or the shortcode places can be linked and
+	 * unlinked from the Products list without losing that choice.
+	 */
+	public function test_the_position_none_is_accepted_when_linking_and_unlinking(): void {
+		$id = $this->make_product_with_embed( 'old-111', 'above_product' );
+		$this->stub_http( '/api/ecom/embed/', $this->embed_payload( 'new-999', 'https://catalogue.arkid.app/e/new-999' ) );
+
+		$response = $this->post( $id . '/link', array( 'embed_id' => 'new-999', 'position' => 'none' ) );
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame( 'none', PostMeta::position( $id ) );
+		$this->assertSame( 'none', $this->data( $response )['position'] );
+
+		$this->post( $id . '/link', array( 'embed_id' => 'new-999', 'position' => 'button_only' ) );
+		$response = $this->post( $id . '/unlink', array( 'position' => 'none' ) );
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame( 'none', PostMeta::position( $id ) );
+	}
+
 	public function test_a_viewer_ARkid_does_not_have_is_linked_and_flagged_not_hidden(): void {
 		$id = $this->product();
 		$this->stub_http_status( '/api/ecom/embed/', 404 );

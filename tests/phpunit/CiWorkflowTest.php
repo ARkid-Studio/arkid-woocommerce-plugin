@@ -77,10 +77,10 @@ final class CiWorkflowTest extends TestCase {
 	}
 
 	/**
-	 * 17 integration tests read what `npm run build` makes (how the admin scripts
-	 * are enqueued, how the block is registered) and skip where there is none. A
-	 * job that never built them skipped all 17 in every leg and said so only as
-	 * "Skipped: 17" in a log. The job builds first, and says that the build is
+	 * Some integration tests read what `npm run build` makes (how the admin
+	 * scripts are enqueued, how the block is registered) and skip where there is
+	 * none. A job that never built them skipped them in every leg and said so only
+	 * in the skip count of a log. The job builds first, and says that the build is
 	 * required, which makes the tests fail instead of skip when it is missing.
 	 */
 	public function test_every_integration_leg_builds_the_plugin_and_requires_the_build(): void {

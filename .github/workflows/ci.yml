@@ -118,7 +118,7 @@ jobs:
       # The tests of how the admin scripts are enqueued and the block is
       # registered read what `npm run build` makes. They skip where there is no
       # build; this makes them fail there instead (tests/integration/TestCase.php),
-      # so a build step that stops working cannot turn 17 tests into skips.
+      # so a build step that stops working cannot turn those tests into skips.
       ARKID_REQUIRE_BUILD: '1'
     strategy:
       fail-fast: false

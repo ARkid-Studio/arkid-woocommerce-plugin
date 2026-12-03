@@ -1,0 +1,187 @@
+<?php
+/**
+ * The shell steps of the CI workflow, run for real.
+ *
+ * A step that is a script cannot be tried on a developer's machine, so a mistake
+ * in it shows when CI runs it first. These take the script out of ci.yml, so the
+ * file that is tested is the file that runs, and run it on a small tree of its own.
+ * They need bash and node, as the runners have, and skip themselves where either
+ * is missing.
+ *
+ * @package Arkid\CatalogueLink
+ */
+
+declare( strict_types = 1 );
+
+namespace Arkid\CatalogueLink\Tests;
+
+use PHPUnit\Framework\TestCase;
+
+final class CiWorkflowTest extends TestCase {
+
+	/**
+	 * The directory of the tree the step runs in.
+	 *
+	 * @var string
+	 */
+	private string $dir = '';
+
+	protected function tearDown(): void {
+		if ( '' !== $this->dir ) {
+			$this->remove( $this->dir );
+		}
+
+		parent::tearDown();
+	}
+
+	public function test_the_version_step_passes_when_every_version_agrees(): void {
+		$this->tree( '2.0.0', array( 'a' => '2.0.0', 'b' => '2.0.0' ) );
+
+		$result = $this->run_step( 'Version consistency' );
+
+		$this->assertSame( 0, $result['status'], $result['output'] );
+		$this->assertStringContainsString( 'src/blocks/a/block.json=2.0.0', $result['output'] );
+		$this->assertStringContainsString( 'src/blocks/b/block.json=2.0.0', $result['output'] );
+	}
+
+	public function test_the_version_step_names_the_block_that_is_at_another_version(): void {
+		$this->tree( '2.0.0', array( 'a' => '2.0.0', 'b' => '1.9.0' ) );
+
+		$result = $this->run_step( 'Version consistency' );
+
+		$this->assertSame( 1, $result['status'], $result['output'] );
+		$this->assertStringContainsString( '::error::version mismatch: src/blocks/b/block.json is 1.9.0, not 2.0.0', $result['output'] );
+	}
+
+	public function test_the_version_step_names_the_file_that_is_at_another_version(): void {
+		$this->tree( '2.0.0', array( 'a' => '2.0.0' ), '1.0.0' );
+
+		$result = $this->run_step( 'Version consistency' );
+
+		$this->assertSame( 1, $result['status'], $result['output'] );
+		$this->assertStringContainsString( '::error::version mismatch: 1.0.0 != 2.0.0', $result['output'] );
+	}
+
+	/**
+	 * `ls` of a glob that matches nothing fails, and under `set -e` that ended the
+	 * step before the test that was to say why: the step failed all the same, with
+	 * the message of ls and without the annotation that names the cause.
+	 */
+	public function test_the_version_step_says_so_when_there_is_no_block_at_all(): void {
+		$this->tree( '2.0.0', array() );
+
+		$result = $this->run_step( 'Version consistency' );
+
+		$this->assertSame( 1, $result['status'], $result['output'] );
+		$this->assertStringContainsString( '::error::no block.json found under src/blocks', $result['output'] );
+	}
+
+	/**
+	 * Makes the tree the version step reads: the plugin file, package.json,
+	 * readme.txt and a block.json for each of the blocks.
+	 *
+	 * @param array<string, string> $blocks  The version of each block, by name.
+	 * @param string                $package The version of package.json, where it differs.
+	 */
+	private function tree( string $version, array $blocks, string $package = '' ): void {
+		$this->dir = sys_get_temp_dir() . '/arkid-ci-' . bin2hex( random_bytes( 6 ) );
+
+		$files = array(
+			'arkid-catalogue-link.php' => "<?php\n/**\n * Plugin Name: Test\n * Version: $version\n */\nconst ARKID_CATALOGUE_LINK_VERSION  = '$version';\n",
+			'package.json'             => '{"version":"' . ( '' !== $package ? $package : $version ) . '"}',
+			'readme.txt'               => "=== Test ===\nStable tag: $version\n",
+		);
+		foreach ( $blocks as $name => $block_version ) {
+			$files[ "src/blocks/$name/block.json" ] = '{"version":"' . $block_version . '"}';
+		}
+
+		foreach ( $files as $path => $contents ) {
+			// phpcs:disable WordPress.WP.AlternativeFunctions.file_system_operations_mkdir, WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- A scratch directory of the test.
+			if ( ! is_dir( dirname( "$this->dir/$path" ) ) ) {
+				mkdir( dirname( "$this->dir/$path" ), 0700, true );
+			}
+			file_put_contents( "$this->dir/$path", $contents );
+			// phpcs:enable WordPress.WP.AlternativeFunctions.file_system_operations_mkdir, WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		}
+	}
+
+	/**
+	 * Runs the script of one step of ci.yml in the tree.
+	 *
+	 * @return array{status: int, output: string}
+	 */
+	private function run_step( string $name ): array {
+		$this->assertNotSame( '', $this->dir, 'The test has to make its tree first.' );
+
+		$matched = preg_match( '/^( +)- name: ' . preg_quote( $name, '/' ) . '\R\1  run: \|\R((?:(?:\1    .*)?\R)+)/m', $this->workflow(), $found );
+		$this->assertSame( 1, $matched, "ci.yml has no step named $name that runs a script." );
+		$script = (string) preg_replace( '/^' . $found[1] . '    /m', '', $found[2] );
+
+		$result = $this->bash( $script, $this->dir );
+		if ( null === $result ) {
+			$this->markTestSkipped( 'This test needs bash and node.' );
+		}
+
+		return $result;
+	}
+
+	/**
+	 * @return array{status: int, output: string}|null Null where there is no bash with node.
+	 */
+	private function bash( string $script, string $dir ): ?array {
+		if ( ! function_exists( 'proc_open' ) ) {
+			return null;
+		}
+
+		$run = static function ( string $command, string $cwd ): ?array {
+			$process = proc_open( // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_proc_open -- A test runs the script of the workflow, with a list and not a shell command line.
+				array( 'bash', '-c', $command ),
+				array(
+					1 => array( 'pipe', 'w' ),
+					2 => array( 'redirect', 1 ),
+				),
+				$pipes,
+				$cwd
+			);
+			if ( ! is_resource( $process ) ) {
+				return null;
+			}
+
+			$output = (string) stream_get_contents( $pipes[1] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_stream_get_contents -- A pipe of a process, not a file or a URL.
+			fclose( $pipes[1] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- A pipe of a process.
+
+			return array(
+				'status' => proc_close( $process ),
+				'output' => $output,
+			);
+		};
+
+		$probe = $run( 'command -v node', $dir );
+		if ( null === $probe || 0 !== $probe['status'] ) {
+			return null;
+		}
+
+		return $run( $script, $dir );
+	}
+
+	private function workflow(): string {
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- The plugin's own file.
+		$text = file_get_contents( dirname( __DIR__, 2 ) . '/.github/workflows/ci.yml' );
+		$this->assertIsString( $text, 'ci.yml cannot be read.' );
+
+		return $text;
+	}
+
+	private function remove( string $path ): void {
+		if ( is_dir( $path ) ) {
+			foreach ( (array) scandir( $path ) as $entry ) {
+				if ( '.' !== $entry && '..' !== $entry ) {
+					$this->remove( "$path/$entry" );
+				}
+			}
+			rmdir( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- The scratch directory of the test.
+		} elseif ( file_exists( $path ) ) {
+			unlink( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- The scratch directory of the test.
+		}
+	}
+}

@@ -61,13 +61,18 @@ jobs:
           done
           # Every block, not only the first one there was: a block added at another
           # version would be what a release ships wrongly.
-          blocks=$(ls src/blocks/*/block.json)
-          [ -n "$blocks" ] || { echo "::error::no block.json found under src/blocks"; exit 1; }
-          for file in $blocks; do
+          # nullglob: a pattern that matches nothing is an empty list, which the
+          # check after the loop reports; `ls` would fail first, under set -e, and
+          # end the step without the annotation.
+          shopt -s nullglob
+          found=0
+          for file in src/blocks/*/block.json; do
+            found=$((found + 1))
             v=$(node -p "require('./$file').version")
             echo "$file=$v"
             [ "$v" = "$header" ] || { echo "::error::version mismatch: $file is $v, not $header"; exit 1; }
           done
+          [ "$found" -gt 0 ] || { echo "::error::no block.json found under src/blocks"; exit 1; }
 
   unit:
     name: Unit (PHP ${{ matrix.php }}, ${{ matrix.intl && 'with' || 'without' }} intl)

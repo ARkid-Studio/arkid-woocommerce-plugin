@@ -165,9 +165,18 @@ class RefreshEmbeds {
 	 * change, where every snapshot in the store is suspect.
 	 */
 	public static function schedule_full_resync(): void {
-		if ( function_exists( 'as_enqueue_async_action' ) ) {
-			as_enqueue_async_action( self::HOOK_SWEEP, array( 'after_id' => 0 ), self::GROUP );
+		if ( ! function_exists( 'as_enqueue_async_action' ) || ! function_exists( 'as_has_scheduled_action' ) ) {
+			return;
 		}
+
+		// Two steps of a migration, or a changed key and a migration, ask for the
+		// same sweep; one that has not started yet does it for both.
+		$args = array( 'after_id' => 0 );
+		if ( as_has_scheduled_action( self::HOOK_SWEEP, $args, self::GROUP ) ) {
+			return;
+		}
+
+		as_enqueue_async_action( self::HOOK_SWEEP, $args, self::GROUP );
 	}
 
 	/**

@@ -13,6 +13,15 @@ use Arkid\CatalogueLink\Cron\RefreshEmbeds;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Runs the data steps a release needs, once for each site that is older than it.
+ *
+ * A step is named for the release that needs it, and it runs on a site whose
+ * stored version is lower. So a release that changes what is stored adds its
+ * version here, whatever it is called, and a site that skips releases still gets
+ * every step in between. A step must be safe to run twice: a request that dies
+ * before the version is written runs it again.
+ */
 final class Migrator {
 
 	public const OPTION_KEY = 'arkid_catalogue_link_db_version';
@@ -22,8 +31,20 @@ final class Migrator {
 	/** Seconds after which a lock is assumed abandoned. */
 	private const LOCK_TTL = 5 * MINUTE_IN_SECONDS;
 
-	/** Versions that carry a data step, in order. */
-	private const STEPS = array( '1.0.0' );
+	/**
+	 * Versions that carry a data step, in order.
+	 *
+	 * 1.1.0 is the release that stores what ARkid said about a link
+	 * (`PostMeta::KEY_STATUS`) and the page address of a product. Until it is
+	 * released, with that number or a higher one, the step waits: this tree has
+	 * not bumped its version.
+	 */
+	private const STEPS = array( '1.0.0', '1.1.0' );
+
+	/**
+	 * @param string $target The version the code is at; the plugin's own unless a test says otherwise.
+	 */
+	public function __construct( private readonly string $target = ARKID_CATALOGUE_LINK_VERSION ) {}
 
 	public function register(): void {
 		// `init`, NOT `plugins_loaded`. register() is itself called from a
@@ -38,7 +59,7 @@ final class Migrator {
 	public function maybe_migrate(): void {
 		$stored = get_option( self::OPTION_KEY, '' );
 		$from   = is_string( $stored ) ? $stored : '';
-		$target = ARKID_CATALOGUE_LINK_VERSION;
+		$target = $this->target;
 
 		if ( $from === $target ) {
 			return;
@@ -85,8 +106,20 @@ final class Migrator {
 	private function run_step( string $version ): void {
 		match ( $version ) {
 			'1.0.0' => $this->drop_legacy_transient_cache(),
+			'1.1.0' => $this->backfill_link_status(),
 			default => null,
 		};
+	}
+
+	/**
+	 * A product whose viewer ARkid does not have was found out by a refresh that
+	 * has not run yet: before 1.1.0 nothing was stored about it, so the Products
+	 * list and the Overview would count it as in order until the next daily sweep
+	 * got to it, up to a day later. Queue the sweep now, which also queues the
+	 * page address of a product for a site that has asked for that.
+	 */
+	private function backfill_link_status(): void {
+		RefreshEmbeds::schedule_full_resync();
 	}
 
 	/**

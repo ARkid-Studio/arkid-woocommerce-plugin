@@ -5,8 +5,10 @@
  * A step that is a script cannot be tried on a developer's machine, so a mistake
  * in it shows when CI runs it first. The tests of the version step take the
  * script out of ci.yml, so the file that is tested is the file that runs, and run
- * it on a small tree of its own. They need bash and node, as the runners have, and
- * skip themselves where either is missing. The others read the file.
+ * it on a small tree of its own. They need bash and node, as the runners have.
+ * Where either is missing they skip themselves, so the suite runs on any machine,
+ * and fail on CI, where a skip would let the step go unchecked with the run green.
+ * The others read the file.
  *
  * @package Arkid\CatalogueLink
  */
@@ -15,6 +17,8 @@ declare( strict_types = 1 );
 
 namespace Arkid\CatalogueLink\Tests;
 
+use PHPUnit\Framework\AssertionFailedError;
+use PHPUnit\Framework\SkippedTest;
 use PHPUnit\Framework\TestCase;
 
 final class CiWorkflowTest extends TestCase {
@@ -26,7 +30,22 @@ final class CiWorkflowTest extends TestCase {
 	 */
 	private string $dir = '';
 
+	/**
+	 * What the environment said about CI before the test.
+	 *
+	 * @var string|false
+	 */
+	private string|false $ci = false;
+
+	protected function setUp(): void {
+		parent::setUp();
+
+		$this->ci = getenv( 'CI' );
+	}
+
 	protected function tearDown(): void {
+		$this->set_ci( $this->ci );
+
 		if ( '' !== $this->dir ) {
 			$this->remove( $this->dir );
 		}
@@ -130,6 +149,35 @@ final class CiWorkflowTest extends TestCase {
 	}
 
 	/**
+	 * The unit job has no setup-node and uses the Node that the runner image has.
+	 * An image without it would skip the four tests of the version step in every
+	 * leg, and the run would stay green with the step unchecked.
+	 *
+	 * @dataProvider environments
+	 *
+	 * @param string|null $ci      What CI is set to, or null where it is not set.
+	 * @param string      $outcome How the test ends where bash or node is missing.
+	 */
+	public function test_a_missing_tool_fails_the_test_on_ci_and_skips_it_elsewhere( ?string $ci, string $outcome ): void {
+		$this->set_ci( $ci );
+
+		$this->assertSame( $outcome, $this->ending_without_tools() );
+	}
+
+	/**
+	 * @return array<string, array{string|null, string}>
+	 */
+	public static function environments(): array {
+		return array(
+			'GitHub Actions'  => array( 'true', 'failed' ),
+			'CI set to 1'     => array( '1', 'failed' ),
+			'CI is not set'   => array( null, 'skipped' ),
+			'CI set to false' => array( 'false', 'skipped' ),
+			'CI is empty'     => array( '', 'skipped' ),
+		);
+	}
+
+	/**
 	 * Whether the env of the job, which every step of it has, sets the variable to
 	 * 1, and no other place in the job sets it again.
 	 */
@@ -192,10 +240,50 @@ final class CiWorkflowTest extends TestCase {
 
 		$result = $this->bash( $script, $this->dir );
 		if ( null === $result ) {
-			$this->markTestSkipped( 'This test needs bash and node.' );
+			$this->without_tools();
 		}
 
 		return $result;
+	}
+
+	/**
+	 * How a test ends that has no tool to run its script with: a skip is also an
+	 * assertion failure to PHPUnit, so the skip is caught first.
+	 */
+	private function ending_without_tools(): string {
+		try {
+			$this->without_tools();
+		} catch ( SkippedTest ) {
+			return 'skipped';
+		} catch ( AssertionFailedError ) {
+			return 'failed';
+		}
+	}
+
+	/**
+	 * Sets CI for the test, or removes it.
+	 *
+	 * @param string|false|null $value Null or false to remove it.
+	 */
+	private function set_ci( string|false|null $value ): void {
+		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.runtime_configuration_putenv -- The environment of the test, put back after it.
+		putenv( is_string( $value ) ? "CI=$value" : 'CI' );
+	}
+
+	/**
+	 * Ends a test that cannot run its script because bash or node is missing.
+	 *
+	 * A machine without them skips, and runs the rest of the suite. CI sets CI and
+	 * its runners have both, so there a missing one is a fault of the runner, which
+	 * is told and not skipped.
+	 */
+	private function without_tools(): never {
+		$message = 'This test needs bash and node, which the runners of CI have.';
+		if ( in_array( getenv( 'CI' ), array( 'true', '1' ), true ) ) {
+			$this->fail( $message );
+		}
+
+		$this->markTestSkipped( $message );
 	}
 
 	/**

@@ -241,7 +241,8 @@ class IntegrationSettings extends \WC_Integration {
 	 * @param array<string, mixed> $data
 	 */
 	public function generate_arkid_status_html( string $key, array $data ): string {
-		$state = $this->connection();
+		$state   = $this->connection();
+		$viewers = count( $state['embeds'] ?? array() );
 
 		[ $class, $badge, $text ] = match ( $state['kind'] ) {
 			self::CONNECTED        => array(
@@ -249,8 +250,8 @@ class IntegrationSettings extends \WC_Integration {
 				__( 'Connected', 'arkid-catalogue-link' ),
 				sprintf(
 					/* translators: %s: how many viewers the ARkid account has */
-					_n( '%s viewer in your ARkid account.', '%s viewers in your ARkid account.', count( $state['embeds'] ?? array() ), 'arkid-catalogue-link' ),
-					number_format_i18n( count( $state['embeds'] ?? array() ) )
+					_n( '%s viewer in your ARkid account.', '%s viewers in your ARkid account.', $viewers, 'arkid-catalogue-link' ),
+					number_format_i18n( $viewers )
 				),
 			),
 			ApiStatus::REJECTED    => array(

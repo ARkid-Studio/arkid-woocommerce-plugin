@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ARkid Catalogue Link 1.0.0\n"
 "Report-Msgid-Bugs-To: support@arkid.app\n"
-"PO-Revision-Date: 2026-12-03 12:09+0000\n"
+"PO-Revision-Date: 2026-12-03 13:13+0000\n"
 "Last-Translator: ARkid <support@arkid.app>\n"
 "Language-Team: Korean\n"
 "Language: ko_KR\n"
@@ -91,7 +91,7 @@ msgstr "ARkid가 응답하지 않았습니다. 페이지를 새로고침하여 �
 #. translators: %s: error message
 #: includes/Admin/ApiStatus.php:94
 #: includes/Links/AccountData.php:297
-#: includes/Settings/IntegrationSettings.php:266
+#: includes/Settings/IntegrationSettings.php:267
 #, php-format
 msgid "Could not reach the ARkid API: %s"
 msgstr "ARkid API에 연결할 수 없습니다: %s"
@@ -103,14 +103,14 @@ msgstr "설정 열기"
 
 #: includes/Admin/ApiStatus.php:147
 #: includes/Admin/SetupSteps.php:103
-#: includes/Settings/IntegrationSettings.php:290
+#: includes/Settings/IntegrationSettings.php:291
 msgid "Get your API key"
 msgstr "API 키 받기"
 
 #: includes/Admin/ApiStatus.php:148
 #: includes/Admin/SetupSteps.php:104
 #: includes/Admin/SetupSteps.php:148
-#: includes/Settings/IntegrationSettings.php:290
+#: includes/Settings/IntegrationSettings.php:291
 msgid "(opens in a new tab)"
 msgstr "(새 탭에서 열림)"
 
@@ -733,22 +733,22 @@ msgid "Refresh"
 msgstr "새로고침"
 
 #: includes/Admin/OverviewPage.php:171
-#: includes/Settings/IntegrationSettings.php:272
+#: includes/Settings/IntegrationSettings.php:273
 msgid "Not connected"
 msgstr "연결되지 않음"
 
 #: includes/Admin/OverviewPage.php:174
-#: includes/Settings/IntegrationSettings.php:258
+#: includes/Settings/IntegrationSettings.php:259
 msgid "API key rejected"
 msgstr "API 키 거부됨"
 
 #: includes/Admin/OverviewPage.php:174
-#: includes/Settings/IntegrationSettings.php:263
+#: includes/Settings/IntegrationSettings.php:264
 msgid "Not reachable"
 msgstr "연결할 수 없음"
 
 #: includes/Admin/OverviewPage.php:176
-#: includes/Settings/IntegrationSettings.php:249
+#: includes/Settings/IntegrationSettings.php:250
 msgid "Connected"
 msgstr "연결됨"
 
@@ -1405,32 +1405,39 @@ msgstr "방문자가 마케팅 동의를 한 경우에만 뷰어를 로드합니
 msgid "When enabled and consent is missing, the viewer area is left empty."
 msgstr "활성화된 상태에서 동의가 없으면 뷰어 영역이 비어 있습니다."
 
-#: includes/Settings/IntegrationSettings.php:259
+#. translators: %s: how many viewers the ARkid account has
+#: includes/Settings/IntegrationSettings.php:253
+#, php-format
+msgid "%s viewer in your ARkid account."
+msgid_plural "%s viewers in your ARkid account."
+msgstr[0] "ARkid 계정에 뷰어 %s개가 있습니다."
+
+#: includes/Settings/IntegrationSettings.php:260
 msgid "ARkid did not accept this key. Check that you copied all of it."
 msgstr "ARkid가 이 키를 받아들이지 않았습니다. 키를 전부 복사했는지 확인하세요."
 
-#: includes/Settings/IntegrationSettings.php:273
+#: includes/Settings/IntegrationSettings.php:274
 msgid "Enter your API key below and save to load your viewers."
 msgstr "아래에 API 키를 입력하고 저장하면 뷰어를 불러옵니다."
 
-#: includes/Settings/IntegrationSettings.php:368
+#: includes/Settings/IntegrationSettings.php:369
 msgid "the answer could not be read"
 msgstr "응답을 읽을 수 없습니다"
 
-#: includes/Settings/IntegrationSettings.php:397
+#: includes/Settings/IntegrationSettings.php:398
 msgid "ARkid Catalogue Link: the API key was removed. Your viewers cannot be loaded from ARkid until you enter a key. Product pages keep showing the viewers that were synced before."
 msgstr "ARkid Catalogue Link: API 키가 제거되었습니다. 키를 입력하기 전까지는 ARkid에서 뷰어를 불러올 수 없습니다. 제품 페이지에는 이전에 동기화된 뷰어가 계속 표시됩니다."
 
-#: includes/Settings/IntegrationSettings.php:409
+#: includes/Settings/IntegrationSettings.php:410
 msgid "ARkid Catalogue Link: connected successfully."
 msgstr "ARkid Catalogue Link: 연결되었습니다."
 
-#: includes/Settings/IntegrationSettings.php:413
+#: includes/Settings/IntegrationSettings.php:414
 msgid "ARkid Catalogue Link: the API key was rejected. Double-check the key."
 msgstr "ARkid Catalogue Link: API 키가 거부되었습니다. 키를 다시 확인하세요."
 
 #. translators: %s: error message
-#: includes/Settings/IntegrationSettings.php:420
+#: includes/Settings/IntegrationSettings.php:421
 #, php-format
 msgid "ARkid Catalogue Link: could not reach the API (%s). The key was saved anyway."
 msgstr "ARkid Catalogue Link: API에 연결할 수 없습니다 (%s). 키는 저장되었습니다."

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ARkid Catalogue Link 1.0.0\n"
 "Report-Msgid-Bugs-To: support@arkid.app\n"
-"PO-Revision-Date: 2026-12-03 12:09+0000\n"
+"PO-Revision-Date: 2026-12-03 13:13+0000\n"
 "Last-Translator: ARkid <support@arkid.app>\n"
 "Language-Team: Chinese (Simplified, China)\n"
 "Language: zh_CN\n"
@@ -91,7 +91,7 @@ msgstr "ARkid 没有响应。请刷新页面后重试。"
 #. translators: %s: error message
 #: includes/Admin/ApiStatus.php:94
 #: includes/Links/AccountData.php:297
-#: includes/Settings/IntegrationSettings.php:266
+#: includes/Settings/IntegrationSettings.php:267
 #, php-format
 msgid "Could not reach the ARkid API: %s"
 msgstr "无法访问 ARkid API：%s"
@@ -103,14 +103,14 @@ msgstr "打开设置"
 
 #: includes/Admin/ApiStatus.php:147
 #: includes/Admin/SetupSteps.php:103
-#: includes/Settings/IntegrationSettings.php:290
+#: includes/Settings/IntegrationSettings.php:291
 msgid "Get your API key"
 msgstr "获取您的 API 密钥"
 
 #: includes/Admin/ApiStatus.php:148
 #: includes/Admin/SetupSteps.php:104
 #: includes/Admin/SetupSteps.php:148
-#: includes/Settings/IntegrationSettings.php:290
+#: includes/Settings/IntegrationSettings.php:291
 msgid "(opens in a new tab)"
 msgstr "（在新标签页中打开）"
 
@@ -733,22 +733,22 @@ msgid "Refresh"
 msgstr "刷新"
 
 #: includes/Admin/OverviewPage.php:171
-#: includes/Settings/IntegrationSettings.php:272
+#: includes/Settings/IntegrationSettings.php:273
 msgid "Not connected"
 msgstr "未连接"
 
 #: includes/Admin/OverviewPage.php:174
-#: includes/Settings/IntegrationSettings.php:258
+#: includes/Settings/IntegrationSettings.php:259
 msgid "API key rejected"
 msgstr "API 密钥被拒绝"
 
 #: includes/Admin/OverviewPage.php:174
-#: includes/Settings/IntegrationSettings.php:263
+#: includes/Settings/IntegrationSettings.php:264
 msgid "Not reachable"
 msgstr "无法连接"
 
 #: includes/Admin/OverviewPage.php:176
-#: includes/Settings/IntegrationSettings.php:249
+#: includes/Settings/IntegrationSettings.php:250
 msgid "Connected"
 msgstr "已连接"
 
@@ -1405,32 +1405,39 @@ msgstr "仅在访客同意营销追踪后加载查看器（需要 WP Consent API
 msgid "When enabled and consent is missing, the viewer area is left empty."
 msgstr "启用后，如果未获得同意，查看器区域将保持为空。"
 
-#: includes/Settings/IntegrationSettings.php:259
+#. translators: %s: how many viewers the ARkid account has
+#: includes/Settings/IntegrationSettings.php:253
+#, php-format
+msgid "%s viewer in your ARkid account."
+msgid_plural "%s viewers in your ARkid account."
+msgstr[0] "您的 ARkid 账户中有 %s 个查看器。"
+
+#: includes/Settings/IntegrationSettings.php:260
 msgid "ARkid did not accept this key. Check that you copied all of it."
 msgstr "ARkid 未接受此密钥。请检查是否完整复制了密钥。"
 
-#: includes/Settings/IntegrationSettings.php:273
+#: includes/Settings/IntegrationSettings.php:274
 msgid "Enter your API key below and save to load your viewers."
 msgstr "在下方输入您的 API 密钥并保存，即可加载您的查看器。"
 
-#: includes/Settings/IntegrationSettings.php:368
+#: includes/Settings/IntegrationSettings.php:369
 msgid "the answer could not be read"
 msgstr "无法读取响应"
 
-#: includes/Settings/IntegrationSettings.php:397
+#: includes/Settings/IntegrationSettings.php:398
 msgid "ARkid Catalogue Link: the API key was removed. Your viewers cannot be loaded from ARkid until you enter a key. Product pages keep showing the viewers that were synced before."
 msgstr "ARkid Catalogue Link：API 密钥已被移除。在您输入密钥之前，无法从 ARkid 加载您的查看器。产品页面会继续显示之前已同步的查看器。"
 
-#: includes/Settings/IntegrationSettings.php:409
+#: includes/Settings/IntegrationSettings.php:410
 msgid "ARkid Catalogue Link: connected successfully."
 msgstr "ARkid Catalogue Link：连接成功。"
 
-#: includes/Settings/IntegrationSettings.php:413
+#: includes/Settings/IntegrationSettings.php:414
 msgid "ARkid Catalogue Link: the API key was rejected. Double-check the key."
 msgstr "ARkid Catalogue Link：API 密钥被拒绝。请再次检查密钥。"
 
 #. translators: %s: error message
-#: includes/Settings/IntegrationSettings.php:420
+#: includes/Settings/IntegrationSettings.php:421
 #, php-format
 msgid "ARkid Catalogue Link: could not reach the API (%s). The key was saved anyway."
 msgstr "ARkid Catalogue Link：无法访问 API（%s）。密钥已保存。"

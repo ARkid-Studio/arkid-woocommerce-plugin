@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ARkid Catalogue Link 1.0.0\n"
 "Report-Msgid-Bugs-To: support@arkid.app\n"
-"PO-Revision-Date: 2026-12-03 12:09+0000\n"
+"PO-Revision-Date: 2026-12-03 13:13+0000\n"
 "Last-Translator: ARkid <support@arkid.app>\n"
 "Language-Team: Japanese\n"
 "Language: ja\n"
@@ -91,7 +91,7 @@ msgstr "ARkid から応答がありませんでした。ページを再読み込
 #. translators: %s: error message
 #: includes/Admin/ApiStatus.php:94
 #: includes/Links/AccountData.php:297
-#: includes/Settings/IntegrationSettings.php:266
+#: includes/Settings/IntegrationSettings.php:267
 #, php-format
 msgid "Could not reach the ARkid API: %s"
 msgstr "ARkid API に接続できませんでした: %s"
@@ -103,14 +103,14 @@ msgstr "設定を開く"
 
 #: includes/Admin/ApiStatus.php:147
 #: includes/Admin/SetupSteps.php:103
-#: includes/Settings/IntegrationSettings.php:290
+#: includes/Settings/IntegrationSettings.php:291
 msgid "Get your API key"
 msgstr "API キーを取得"
 
 #: includes/Admin/ApiStatus.php:148
 #: includes/Admin/SetupSteps.php:104
 #: includes/Admin/SetupSteps.php:148
-#: includes/Settings/IntegrationSettings.php:290
+#: includes/Settings/IntegrationSettings.php:291
 msgid "(opens in a new tab)"
 msgstr "(新しいタブで開きます)"
 
@@ -733,22 +733,22 @@ msgid "Refresh"
 msgstr "更新"
 
 #: includes/Admin/OverviewPage.php:171
-#: includes/Settings/IntegrationSettings.php:272
+#: includes/Settings/IntegrationSettings.php:273
 msgid "Not connected"
 msgstr "未接続"
 
 #: includes/Admin/OverviewPage.php:174
-#: includes/Settings/IntegrationSettings.php:258
+#: includes/Settings/IntegrationSettings.php:259
 msgid "API key rejected"
 msgstr "API キーが拒否されました"
 
 #: includes/Admin/OverviewPage.php:174
-#: includes/Settings/IntegrationSettings.php:263
+#: includes/Settings/IntegrationSettings.php:264
 msgid "Not reachable"
 msgstr "接続できません"
 
 #: includes/Admin/OverviewPage.php:176
-#: includes/Settings/IntegrationSettings.php:249
+#: includes/Settings/IntegrationSettings.php:250
 msgid "Connected"
 msgstr "接続済み"
 
@@ -1405,32 +1405,39 @@ msgstr "訪問者がマーケティング同意を行った場合のみビュー
 msgid "When enabled and consent is missing, the viewer area is left empty."
 msgstr "有効化されており同意が得られていない場合、ビューワー領域は空のままになります。"
 
-#: includes/Settings/IntegrationSettings.php:259
+#. translators: %s: how many viewers the ARkid account has
+#: includes/Settings/IntegrationSettings.php:253
+#, php-format
+msgid "%s viewer in your ARkid account."
+msgid_plural "%s viewers in your ARkid account."
+msgstr[0] "ARkid アカウントに %s 件のビューワーがあります。"
+
+#: includes/Settings/IntegrationSettings.php:260
 msgid "ARkid did not accept this key. Check that you copied all of it."
 msgstr "ARkid がこのキーを受け付けませんでした。キーを最後までコピーできているか確認してください。"
 
-#: includes/Settings/IntegrationSettings.php:273
+#: includes/Settings/IntegrationSettings.php:274
 msgid "Enter your API key below and save to load your viewers."
 msgstr "下に API キーを入力して保存すると、ビューワーが読み込まれます。"
 
-#: includes/Settings/IntegrationSettings.php:368
+#: includes/Settings/IntegrationSettings.php:369
 msgid "the answer could not be read"
 msgstr "応答を読み取れませんでした"
 
-#: includes/Settings/IntegrationSettings.php:397
+#: includes/Settings/IntegrationSettings.php:398
 msgid "ARkid Catalogue Link: the API key was removed. Your viewers cannot be loaded from ARkid until you enter a key. Product pages keep showing the viewers that were synced before."
 msgstr "ARkid Catalogue Link: API キーが削除されました。キーを入力するまで、ARkid からビューワーを読み込めません。商品ページには、以前に同期されたビューワーが引き続き表示されます。"
 
-#: includes/Settings/IntegrationSettings.php:409
+#: includes/Settings/IntegrationSettings.php:410
 msgid "ARkid Catalogue Link: connected successfully."
 msgstr "ARkid Catalogue Link: 接続に成功しました。"
 
-#: includes/Settings/IntegrationSettings.php:413
+#: includes/Settings/IntegrationSettings.php:414
 msgid "ARkid Catalogue Link: the API key was rejected. Double-check the key."
 msgstr "ARkid Catalogue Link: API キーが拒否されました。キーをもう一度確認してください。"
 
 #. translators: %s: error message
-#: includes/Settings/IntegrationSettings.php:420
+#: includes/Settings/IntegrationSettings.php:421
 #, php-format
 msgid "ARkid Catalogue Link: could not reach the API (%s). The key was saved anyway."
 msgstr "ARkid Catalogue Link: API に接続できませんでした (%s)。キーは保存されました。"

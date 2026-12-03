@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-03T09:24:22+00:00\n"
+"POT-Creation-Date: 2026-12-03T13:12:51+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: arkid-catalogue-link\n"
@@ -88,7 +88,7 @@ msgstr ""
 #. translators: %s: error message
 #: includes/Admin/ApiStatus.php:94
 #: includes/Links/AccountData.php:297
-#: includes/Settings/IntegrationSettings.php:266
+#: includes/Settings/IntegrationSettings.php:267
 #, php-format
 msgid "Could not reach the ARkid API: %s"
 msgstr ""
@@ -100,14 +100,14 @@ msgstr ""
 
 #: includes/Admin/ApiStatus.php:147
 #: includes/Admin/SetupSteps.php:103
-#: includes/Settings/IntegrationSettings.php:290
+#: includes/Settings/IntegrationSettings.php:291
 msgid "Get your API key"
 msgstr ""
 
 #: includes/Admin/ApiStatus.php:148
 #: includes/Admin/SetupSteps.php:104
 #: includes/Admin/SetupSteps.php:148
-#: includes/Settings/IntegrationSettings.php:290
+#: includes/Settings/IntegrationSettings.php:291
 msgid "(opens in a new tab)"
 msgstr ""
 
@@ -740,22 +740,22 @@ msgid "Refresh"
 msgstr ""
 
 #: includes/Admin/OverviewPage.php:171
-#: includes/Settings/IntegrationSettings.php:272
+#: includes/Settings/IntegrationSettings.php:273
 msgid "Not connected"
 msgstr ""
 
 #: includes/Admin/OverviewPage.php:174
-#: includes/Settings/IntegrationSettings.php:258
+#: includes/Settings/IntegrationSettings.php:259
 msgid "API key rejected"
 msgstr ""
 
 #: includes/Admin/OverviewPage.php:174
-#: includes/Settings/IntegrationSettings.php:263
+#: includes/Settings/IntegrationSettings.php:264
 msgid "Not reachable"
 msgstr ""
 
 #: includes/Admin/OverviewPage.php:176
-#: includes/Settings/IntegrationSettings.php:249
+#: includes/Settings/IntegrationSettings.php:250
 msgid "Connected"
 msgstr ""
 
@@ -1417,32 +1417,40 @@ msgstr ""
 msgid "When enabled and consent is missing, the viewer area is left empty."
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:259
+#. translators: %s: how many viewers the ARkid account has
+#: includes/Settings/IntegrationSettings.php:253
+#, php-format
+msgid "%s viewer in your ARkid account."
+msgid_plural "%s viewers in your ARkid account."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Settings/IntegrationSettings.php:260
 msgid "ARkid did not accept this key. Check that you copied all of it."
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:273
+#: includes/Settings/IntegrationSettings.php:274
 msgid "Enter your API key below and save to load your viewers."
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:368
+#: includes/Settings/IntegrationSettings.php:369
 msgid "the answer could not be read"
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:397
+#: includes/Settings/IntegrationSettings.php:398
 msgid "ARkid Catalogue Link: the API key was removed. Your viewers cannot be loaded from ARkid until you enter a key. Product pages keep showing the viewers that were synced before."
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:409
+#: includes/Settings/IntegrationSettings.php:410
 msgid "ARkid Catalogue Link: connected successfully."
 msgstr ""
 
-#: includes/Settings/IntegrationSettings.php:413
+#: includes/Settings/IntegrationSettings.php:414
 msgid "ARkid Catalogue Link: the API key was rejected. Double-check the key."
 msgstr ""
 
 #. translators: %s: error message
-#: includes/Settings/IntegrationSettings.php:420
+#: includes/Settings/IntegrationSettings.php:421
 #, php-format
 msgid "ARkid Catalogue Link: could not reach the API (%s). The key was saved anyway."
 msgstr ""

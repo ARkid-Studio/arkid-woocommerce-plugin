@@ -80,7 +80,7 @@ A request is made, by someone who may manage the shop, when:
 * "Add viewer" or "Create new viewer" is opened: the catalogue's products, the one you choose and the environments. Creating asks for that product, and the environments if you chose one, and creates the viewer; from the Products list it is then linked.
 * A colour dot is clicked (a moment after the last click): the viewer, then the change. "Edit look" asks for the viewer and the environments, and saving asks again and sends the change.
 * A post or page with the "ARkid Catalogue Link" block is edited: the viewers, and again as you search.
-* Once a day in the background, for each product with a viewer: that viewer. With "Product page address" on, a link or that refresh also queues the page address above.
+* Once a day in the background, and once after an update that needs it, for each product with a viewer: that viewer. With "Product page address" on, a link or that refresh also queues the page address above.
 
 **2. The ARkid viewer, from your visitors' browsers (catalogue.arkid.app)**
 

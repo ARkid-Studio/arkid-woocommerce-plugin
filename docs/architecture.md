@@ -1070,8 +1070,10 @@ do).
 A sweep is `Cron\RefreshEmbeds::schedule_full_resync()`, which asks for one only
 when none is waiting, so two steps (or a changed key) do not queue it twice. Nothing
 the migrator does calls ARkid itself: the sweep is Action Scheduler's, in the
-background. The version of this tree is still `1.0.0`, so the `1.1.0` step waits for
-the release that bumps it, and then runs whichever number that gets.
+background. The version of this tree is still `1.0.0`, so a site that stored `1.0.0`
+runs the `1.1.0` step on the first request after the release that bumps the version,
+whichever number that gets; a site with no stored version or an older one runs it now,
+with the `1.0.0` step, and the two ask for the same sweep.
 
 ## Block themes: two contracts that are easy to get wrong
 

@@ -35,9 +35,11 @@ final class Migrator {
 	 * Versions that carry a data step, in order.
 	 *
 	 * 1.1.0 is the release that stores what ARkid said about a link
-	 * (`PostMeta::KEY_STATUS`) and the page address of a product. Until it is
-	 * released, with that number or a higher one, the step waits: this tree has
-	 * not bumped its version.
+	 * (`PostMeta::KEY_STATUS`) and the page address of a product. This tree has
+	 * not bumped its version, so a site that stored 1.0.0 does not run the step
+	 * until a release changes the version, whatever number that is. A site with
+	 * no version or an older one runs it now, together with the 1.0.0 step, and
+	 * the two ask for the same sweep.
 	 */
 	private const STEPS = array( '1.0.0', '1.1.0' );
 

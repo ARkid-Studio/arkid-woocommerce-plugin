@@ -396,6 +396,13 @@ tokenizer and fails when the committed `.pot` lacks a string the code translates
 If it names a string that `makepot` does not list, write the call with plain
 arguments (a variable for the count, not an expression).
 
+`npm run check` fails on a string that was added and not put through the steps
+above, without a build or wp-cli: `TranslationTemplateTest` does it for the PHP,
+and `bin/test/i18n-source.js` for the scripts (it reads `src/`, and the `block.json`
+of each block) and fails `npm run test:js` until the committed `.pot` has the
+string. It finds a call by its text, `__( 'text'`, so write the string as a literal
+in the call (`makepot` needs that too).
+
 ### The compiled files
 
 `bin/compile-translations.sh [dir]` writes the `.mo` and `.json` files that

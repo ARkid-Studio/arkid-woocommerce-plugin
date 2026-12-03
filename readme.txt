@@ -267,6 +267,10 @@ For the plugin, use the support forum on WordPress.org. For questions about your
 3. The same viewer opened in a modal from the product gallery.
 4. Integration settings: API key, default viewer position, button text and consent gating.
 5. The ARkid Viewers list: where each viewer is shown, its colours and interactions, with a preview and links into ARkid.
+6. The ARkid Overview: your impressions, interactions and AR sessions with their trend, how many products show a viewer, and your busiest viewers.
+7. The ARkid column on the Products list: each product's viewer, its colours and whether the link is in order, with views for products with and without a viewer.
+8. Edit look: choose the colours a viewer shows, its background colours and its environment, with the viewer as it is saved beside the form.
+9. Create a viewer from the ARkid catalogue without leaving WordPress: choose a model and its colours, then create it.
 
 == Changelog ==
 

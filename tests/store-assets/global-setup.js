@@ -74,7 +74,7 @@ function ensureTheme() {
 	wp(['theme', 'activate', 'twentytwentyfive']);
 }
 
-function installApiStub(viewers) {
+function installApiStub(payload) {
 	const target = path.join(config.WP_PATH, 'wp-content/mu-plugins');
 	fs.mkdirSync(target, { recursive: true });
 	fs.copyFileSync(
@@ -83,7 +83,7 @@ function installApiStub(viewers) {
 	);
 	fs.writeFileSync(
 		path.join(target, 'arkid-assets-api-stub.json'),
-		JSON.stringify(viewers)
+		JSON.stringify(payload)
 	);
 }
 
@@ -118,25 +118,106 @@ function seedStore() {
 }
 
 /**
- * The demo product: the hero viewer's own title and cover image, so the product
- * photo and the 3D viewer agree. No viewer is attached yet — the first
- * screenshot picks it through the real meta box, which is the flow it shows.
+ * A demo product with the given title, price and photo.
+ *
+ * @param {Object}      product
+ * @param {string}      product.name
+ * @param {string}      product.price
+ * @param {string}      product.description
+ * @param {string}      product.shortDescription
+ * @param {string|null} product.image            The address of the photo, or null for none.
+ * @return {string} The new product's id.
  */
-function createProduct(hero) {
-	const id = wp([
+function createProduct({ name, price, description, shortDescription, image }) {
+	const args = [
 		'wc',
 		'product',
 		'create',
 		`--user=${ADMIN_USER}`,
-		`--name=${hero.product_name}`,
+		`--name=${name}`,
 		'--type=simple',
-		`--regular_price=${config.PRODUCT.price}`,
-		`--description=${config.PRODUCT.description}`,
-		`--short_description=${config.PRODUCT.shortDescription}`,
-		`--images=${JSON.stringify([{ src: hero.image }])}`,
+		`--regular_price=${price}`,
+		`--description=${description}`,
+		`--short_description=${shortDescription}`,
 		'--porcelain',
-	]);
-	return id;
+	];
+	if (image) {
+		args.push(`--images=${JSON.stringify([{ src: image }])}`);
+	}
+	return wp(args);
+}
+
+/**
+ * The hero's product: the hero viewer's own title and cover image, so the
+ * product photo and the 3D viewer agree. No viewer is attached yet — the first
+ * screenshot picks it through the real meta box, which is the flow it shows.
+ */
+function createHeroProduct(hero) {
+	return createProduct({
+		name: hero.product_name,
+		price: config.PRODUCT.price,
+		description: config.PRODUCT.description,
+		shortDescription: config.PRODUCT.shortDescription,
+		image: hero.image,
+	});
+}
+
+/**
+ * The other products of the Products list, bottom row first so that the list,
+ * which shows the newest on top, comes out in the order the config gives them.
+ * The ones that are `linked` show their viewer, with what linking stores: the
+ * viewer's id, address and picture.
+ *
+ * @param {Array<Object>} viewers The catalogue.
+ * @return {Array<string>} The ids of the products, in the order of the config.
+ */
+function createListProducts(viewers) {
+	const byName = (name) =>
+		viewers.find((viewer) => viewer.product_name === name);
+	const ids = [];
+	for (const entry of [...config.LIST_PRODUCTS].reverse()) {
+		const viewer = entry.cover ? byName(entry.cover) : null;
+		if (entry.cover && !viewer) {
+			throw new Error(
+				`LIST_PRODUCTS "${entry.name}" has the cover "${entry.cover}", which is not in the catalogue.`
+			);
+		}
+		const id = createProduct({
+			name: entry.name,
+			price: entry.price,
+			description: config.PRODUCT.description,
+			shortDescription: config.PRODUCT.shortDescription,
+			image: viewer ? viewer.image : null,
+		});
+		if (entry.linked) {
+			wp([
+				'post',
+				'meta',
+				'update',
+				id,
+				'_arkid_embed_id',
+				viewer.embed_id,
+			]);
+			wp([
+				'post',
+				'meta',
+				'update',
+				id,
+				'_arkid_embed_url',
+				viewer.embed_url,
+			]);
+			wp([
+				'post',
+				'meta',
+				'update',
+				id,
+				'_arkid_embed_image',
+				viewer.image,
+			]);
+		}
+		ids.unshift(id);
+	}
+	return ids;
 }
 
 /**
@@ -161,6 +242,31 @@ function orderMetaBoxes() {
 	]);
 }
 
+/**
+ * Hide the columns of the Products list that the ARkid column does not need
+ * company from, as a merchant does under "Screen Options". At 1280 pixels
+ * WooCommerce's own columns leave the ARkid one so little room that every word
+ * wraps and a row is three times as tall as it has to be.
+ */
+function hideProductColumns() {
+	wp([
+		'user',
+		'meta',
+		'update',
+		ADMIN_USER,
+		'manageedit-productcolumnshidden',
+		JSON.stringify([
+			'sku',
+			'global_unique_id',
+			'product_cat',
+			'product_tag',
+			'taxonomy-product_brand',
+			'featured',
+		]),
+		'--format=json',
+	]);
+}
+
 module.exports = async () => {
 	fs.mkdirSync(config.STATE_DIR, { recursive: true });
 	fs.mkdirSync(config.OUT_DIR, { recursive: true });
@@ -168,21 +274,24 @@ module.exports = async () => {
 	await waitForSite();
 	backUp();
 
-	const viewers = config.loadViewers();
+	const payload = config.apiPayload();
 	const hero = config.heroViewer();
 
 	ensureTheme();
-	installApiStub(viewers);
+	installApiStub(payload);
 	seedStore();
 	orderMetaBoxes();
+	hideProductColumns();
 
-	const productId = createProduct(hero);
+	// The rows below the hero first, so the hero is the newest and tops the list.
+	const listProductIds = createListProducts(payload.embeds);
+	const productId = createHeroProduct(hero);
 	fs.writeFileSync(
 		path.join(config.STATE_DIR, 'fixtures.json'),
-		JSON.stringify({ productId, hero }, null, 2)
+		JSON.stringify({ productId, listProductIds, hero }, null, 2)
 	);
 	console.log(
-		`[assets] demo product ${productId} "${hero.product_name}" ready`
+		`[assets] demo product ${productId} "${hero.product_name}" and ${listProductIds.length} more ready`
 	);
 
 	const browser = await chromium.launch({

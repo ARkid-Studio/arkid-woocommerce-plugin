@@ -1,6 +1,6 @@
 name: Store assets
 
-# Generates the images WordPress.org shows on the plugin page — five screenshots,
+# Generates the images WordPress.org shows on the plugin page — the screenshots,
 # an icon and a banner — and uploads them as one artifact.
 #
 # Manual, not on every push. This job loads the real 3D viewer and real cover

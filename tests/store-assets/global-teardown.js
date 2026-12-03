@@ -34,9 +34,17 @@ module.exports = async () => {
 
 	const fixtures = path.join(config.STATE_DIR, 'fixtures.json');
 	if (fs.existsSync(fixtures)) {
-		const { productId } = JSON.parse(fs.readFileSync(fixtures, 'utf8'));
-		attempt('delete demo product', () =>
-			wp(['post', 'delete', String(productId), '--force'])
+		const { productId, listProductIds = [] } = JSON.parse(
+			fs.readFileSync(fixtures, 'utf8')
+		);
+		attempt('delete demo products', () =>
+			wp([
+				'post',
+				'delete',
+				String(productId),
+				...listProductIds.map(String),
+				'--force',
+			])
 		);
 	}
 
@@ -63,6 +71,15 @@ module.exports = async () => {
 	attempt('theme', () => wp(['theme', 'activate', backup.theme]));
 	attempt('meta box order', () =>
 		wp(['user', 'meta', 'delete', ADMIN_USER, 'meta-box-order_product'])
+	);
+	attempt('hidden product columns', () =>
+		wp([
+			'user',
+			'meta',
+			'delete',
+			ADMIN_USER,
+			'manageedit-productcolumnshidden',
+		])
 	);
 
 	if (backup.settings === null) {

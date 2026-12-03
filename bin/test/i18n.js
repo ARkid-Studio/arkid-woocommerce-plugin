@@ -1,4 +1,10 @@
 /**
+ * External dependencies
+ */
+const fs = require('node:fs');
+const path = require('node:path');
+
+/**
  * Internal dependencies
  */
 const {
@@ -387,4 +393,43 @@ describe('lacking', () => {
 		expect(lacking(GERMAN(''), POT)).toHaveLength(5);
 		expect(lacking(POT, COMPLETE)).toEqual([]);
 	});
+});
+
+describe('the committed translations', () => {
+	const languages = path.join(__dirname, '..', '..', 'languages');
+	const pot = parsePo(
+		fs.readFileSync(
+			path.join(languages, 'arkid-catalogue-link.pot'),
+			'utf8'
+		)
+	);
+	const files = fs
+		.readdirSync(languages)
+		.filter((file) => file.endsWith('.po'))
+		.sort();
+
+	it('ships the eight languages', () => {
+		expect(
+			files.map((file) => file.replace(/^.*link-|\.po$/g, ''))
+		).toEqual([
+			'de_DE',
+			'es_ES',
+			'it_IT',
+			'ja',
+			'ko_KR',
+			'nl_NL',
+			'zh_CN',
+			'zh_HK',
+		]);
+	});
+
+	it.each(files)(
+		'%s has every string of the template, translated, and nothing else',
+		(file) => {
+			const po = parsePo(
+				fs.readFileSync(path.join(languages, file), 'utf8')
+			);
+			expect(check(pot, po, file)).toEqual([]);
+		}
+	);
 });

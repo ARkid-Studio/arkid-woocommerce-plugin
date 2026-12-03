@@ -22,7 +22,7 @@
 		"test:js": "wp-scripts test-unit-js --config jest.config.js",
 		"test:php": "composer test",
 		"check:php": "composer phpstan && composer lint && composer test && composer test:integration",
-		"check:js": "npm run lint:js && npm run lint:css",
+		"check:js": "npm run lint:js && npm run lint:css && npm run i18n:check",
 		"check": "npm run check:php && npm run check:js",
 		"release": "npm run check && npm run plugin-zip",
 		"packages-update": "wp-scripts packages-update",

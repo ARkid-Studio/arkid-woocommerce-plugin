@@ -407,7 +407,7 @@ checks that every script the `.pot` cites has a `.json` in every language.
 
 ### Who wrote the translations
 
-The strings added in December 2026 (314 of the 384) were translated by a
+The 315 strings added in December 2026 were translated by a
 model, and no native speaker has read them. The `.po` files say so in a comment
 under the licence lines: remove that line from a language when someone who
 speaks it has read the file and fixed what needs it. Corrections are welcome as

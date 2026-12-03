@@ -11,10 +11,19 @@
  * method, path and query, what was sent as JSON, the status, and what came back
  * (only for a write: a list of viewers is long and says nothing here).
  *
+ * It also keeps Action Scheduler's own background runner from taking a queued
+ * job. A job that is queued is run by the spec, with `wp action-scheduler run`,
+ * after the spec has looked at the queue and at the record. The runner would
+ * take it a second after the save, so a spec that looks a moment late finds no
+ * job and an empty queue, or a write it did not expect. Nothing that goes to
+ * ARkid is changed by this.
+ *
  * @package Arkid\CatalogueLink
  */
 
 declare( strict_types = 1 );
+
+add_filter( 'action_scheduler_allow_async_request_runner', '__return_false' );
 
 add_action(
 	'http_api_debug',

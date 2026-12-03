@@ -39,7 +39,7 @@ jobs:
 
       - name: Install
         run: |
-          npm ci --ignore-scripts
+          npm ci --ignore-scripts --no-audit --no-fund
           composer install --no-progress
 
       - name: Gates

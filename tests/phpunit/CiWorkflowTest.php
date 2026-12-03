@@ -86,12 +86,58 @@ final class CiWorkflowTest extends TestCase {
 	public function test_every_integration_leg_builds_the_plugin_and_requires_the_build(): void {
 		$job = $this->job( 'integration' );
 
-		$this->assertStringContainsString( "ARKID_REQUIRE_BUILD: '1'", $job, 'Without it a missing build skips the tests that need it.' );
+		$this->assertTrue( $this->requires_the_build( $job ), "The env of the job has to set ARKID_REQUIRE_BUILD to '1', once: without it a missing build skips the tests that need it." );
 
 		$this->assertSame( 1, preg_match( '/^      - run: npm run build$/m', $job, $build, PREG_OFFSET_CAPTURE ), 'Every leg builds: the step has no condition.' );
 		$tests = strpos( $job, 'run: composer test:integration' );
 		$this->assertNotFalse( $tests );
 		$this->assertLessThan( $tests, $build[0][1], 'The build is made before the tests that read it.' );
+	}
+
+	/**
+	 * What counts as the build being required: the variable is set to 1 in the env
+	 * of the job, which every step has, and nothing sets it again.
+	 *
+	 * The text has to be a setting and not a mention of it. A comment that names
+	 * the variable, or a step that sets it in an env of its own, which the steps
+	 * after it do not see, would leave the tests free to skip, and a search for the
+	 * string finds all of them.
+	 *
+	 * @dataProvider integration_jobs
+	 */
+	public function test_the_build_is_required_by_the_env_of_the_job_and_by_nothing_else( string $job, bool $required ): void {
+		$this->assertSame( $required, $this->requires_the_build( $job ) );
+	}
+
+	/**
+	 * @return array<string, array{string, bool}>
+	 */
+	public static function integration_jobs(): array {
+		$steps = "    steps:\n      - name: Provision\n        run: true\n";
+
+		return array(
+			'set in the env of the job'        => array( "    env:\n      ARKID_REQUIRE_BUILD: '1'\n$steps", true ),
+			'set after a comment in the env'   => array( "    env:\n      # Why.\n\n      ARKID_REQUIRE_BUILD: '1'\n$steps", true ),
+			'set after other variables'        => array( "    env:\n      OTHER: 'x'\n      ARKID_REQUIRE_BUILD: '1'\n$steps", true ),
+			'only named in a comment'          => array( "    env:\n      # ARKID_REQUIRE_BUILD: '1'\n$steps", false ),
+			'not set at all'                   => array( "    env:\n      OTHER: 'x'\n$steps", false ),
+			'no env at all'                    => array( $steps, false ),
+			'set to another value'             => array( "    env:\n      ARKID_REQUIRE_BUILD: '0'\n$steps", false ),
+			'set only in the env of one step'  => array( "$steps        env:\n          ARKID_REQUIRE_BUILD: '1'\n", false ),
+			'set in the env of another block'  => array( "    strategy:\n      env:\n        ARKID_REQUIRE_BUILD: '1'\n$steps", false ),
+			'set again by a step'              => array( "    env:\n      ARKID_REQUIRE_BUILD: '1'\n$steps        env:\n          ARKID_REQUIRE_BUILD: ''\n", false ),
+		);
+	}
+
+	/**
+	 * Whether the env of the job, which every step of it has, sets the variable to
+	 * 1, and no other place in the job sets it again.
+	 */
+	private function requires_the_build( string $job ): bool {
+		$in_the_env_of_the_job = 1 === preg_match( "/^    env:\R(?:(?:      .*)?\R)*?      ARKID_REQUIRE_BUILD: '1'\R/m", $job );
+		$set_once              = 1 === preg_match_all( '/^\s*ARKID_REQUIRE_BUILD:/m', $job );
+
+		return $in_the_env_of_the_job && $set_once;
 	}
 
 	/**

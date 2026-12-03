@@ -86,6 +86,7 @@ final class PrivacyPolicyTest extends TestCase {
 		$text   = self::words( PrivacyPolicy::text() );
 
 		foreach ( array(
+			'receives at least',
 			'IP address',
 			'browser and operating system',
 			'display resolution',
@@ -110,6 +111,7 @@ final class PrivacyPolicyTest extends TestCase {
 		}
 
 		foreach ( array(
+			'receives at least',
 			'IP address',
 			'browser and operating system',
 			'display resolution',

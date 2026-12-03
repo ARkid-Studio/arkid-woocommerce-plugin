@@ -301,8 +301,8 @@ jobs:
         run: npm run i18n:check -- --fresh "$RUNNER_TEMP/fresh.pot" --source "$RUNNER_TEMP/source.pot"
 
       # The same files through gettext, which parses them the way a .mo
-      # compiler does. Ubuntu runners have it; the install is for a runner image
-      # that does not.
+      # compiler does. The runner image does not ship it (the job installs it,
+      # about 14 s); the guard is for the day an image does.
       - name: gettext accepts every .po file
         run: |
           set -euo pipefail

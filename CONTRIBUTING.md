@@ -216,9 +216,14 @@ recorder (`tests/e2e/live/mu-plugins/arkid-live-recorder.php`) writes down each
 request and the answer without changing either, and the specs assert on that
 record. It also switches off Action Scheduler's background runner, which would
 otherwise take a queued page address job a second after the save and race the
-spec that looks at the queue; the specs run the queue themselves. They were last
-run on 2026-12-03, in a sandbox whose proxy signs every request to ARkid with the
-fixture key.
+spec that looks at the queue; the specs run the queue themselves. The test site is
+`localhost:8888`, whose address the plugin never sends as a page address, so under
+wp-cli the recorder also puts the shop at `https://shop.example`, and
+`LiveRestWritesTest` does the same: the address of a product that a job sends is
+then a real one. They were last run on 2026-12-03, in a sandbox whose proxy signs
+every request to ARkid with the fixture key. That was before the plugin refused
+addresses on `localhost` or with a port, and the two changes made for that have not
+been run against ARkid.
 
 What they check:
 

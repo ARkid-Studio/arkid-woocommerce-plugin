@@ -145,6 +145,11 @@ final class PrivacyPolicyTest extends TestCase {
 		}
 	}
 
+	public function test_both_say_that_no_page_address_is_sent_from_localhost_or_with_a_port(): void {
+		$this->assertStringContainsString( 'from a production site only and never an address on localhost or with a port', self::words( PrivacyPolicy::text() ) );
+		$this->assertStringContainsString( 'from a production site only (`WP_ENVIRONMENT_TYPE`), not on localhost or with a port', self::words( self::section() ) );
+	}
+
 	public function test_the_site_is_the_controller_and_arkid_the_processor(): void {
 		$text = self::words( PrivacyPolicy::text() );
 

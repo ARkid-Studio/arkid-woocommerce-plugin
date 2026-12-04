@@ -96,8 +96,8 @@ on the product display page.
 - **Product page address** (opt-in, off by default): sends ARkid the address of
   a published product page that shows a viewer that has no page address yet,
   once, in the background, from a production site only (see
-  `WP_ENVIRONMENT_TYPE`). It is the one place the plugin sends the address of the
-  site.
+  `WP_ENVIRONMENT_TYPE`), and never an address on `localhost` or with a port. It
+  is the one place the plugin sends the address of the site.
 - **No API calls on product pages.** Each product stores its own viewer link,
   so the storefront keeps working if ARkid is unreachable; a daily Action
   Scheduler job keeps those links current.

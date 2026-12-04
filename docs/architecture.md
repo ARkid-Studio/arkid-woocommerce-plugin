@@ -492,14 +492,30 @@ address** (`fill_embedder_url`, a checkbox, **off**) sends it.
   environment, the viewer (it may have got an address since, or the key may no
   longer change it), and that the product still has this viewer. Then it sends
   `{"embedder_url": "<permalink>"}` and nothing else. The permalink is that of a
-  **published** product with **no password**, an `http(s)` address of at most 510
-  characters, which is ARkid's rule. ARkid keeps the first address it gets.
+  **published** product with **no password**, and an address that
+  `FillEmbedderUrl::is_sendable()` accepts (see "Not a development address"). ARkid keeps the
+  first address it gets.
 - **Production only.** `wp_get_environment_type()` must be `production`
   (`arkid_catalogue_link_embedder_url_environments` filters the list of types): a
   staging or development copy that uses the live API key would otherwise write an
   address that is gone tomorrow, permanently, into the live account. WordPress
   takes a site for production unless `WP_ENVIRONMENT_TYPE` says otherwise, so the
   setting's text and the readme say to set it on a copy.
+- **Not a development address.** `FillEmbedderUrl::page_of()` is the one place
+  that decides which address goes, and the worker asks it when the job runs, not
+  when it was queued: the database of a shop copied to a developer's machine
+  brings the shop's queued jobs with it. `is_sendable()` takes an `http(s)`
+  address of at most 510 characters (ARkid's rule) when
+  - the host is not `localhost` (in any case, with or without a trailing dot), a
+    name that ends in `.localhost`, or a loopback address (`127.0.0.0/8`, `::1`,
+    and `::ffff:` followed by a 127 address, in any spelling of IPv6);
+  - it has no port, whichever (`:443` too: an online shop needs none), and no user
+    name or password, which must not leave the site either.
+
+  The text between `//` and the path has to be the host and nothing else, so an
+  address that two parsers read differently (`example.com\@localhost`) is refused
+  too. The jobs are queued all the same and end with no request, not even the read
+  of the viewer. `.test`, `.local` and the private ranges are not refused.
 - **Failure** is a line in WooCommerce's log (source `arkid-catalogue-link`; the
   API key is never in a message) and nothing else: the link that queued it was
   saved before. A viewer that is gone, or a key that ARkid does not accept, is not
@@ -1037,7 +1053,10 @@ that sends the page address, and the admin screens in a browser) was run against
 `catalogue.arkid.app` with ARkid's public fixture test key. For that key ARkid
 answers from fixtures and stores nothing, so a **write is answered but cannot be
 read afterwards**: what was checked is that ARkid accepts what the plugin sends
-and that the plugin reads what ARkid answers, not that a change is kept.
+and that the plugin reads what ARkid answers, not that a change is kept. The page
+address of that run was a permalink of the test site, `localhost:8888`. The plugin
+no longer sends such an address, so the live tests now put the shop at
+`https://shop.example` for the job.
 
 - **Taken as sent**: `POST embed` (a viewer from a catalogue product, 201),
   `PUT embed/{id}` of the look (`color_a`, `color_b`, `environment`, `variants`)
@@ -1081,8 +1100,10 @@ it), so it is held to the code by tests rather than by review:
   which the External services and Source code sections count toward).
 - `tests/integration/ExternalServicesRequestsTest.php` is the "when": a table of
   moments (a screen opened, a link, an unlink, a create, a product saved, the
-  daily refresh, the page address) with the requests each makes, and the check
-  that without an API key none of them asks ARkid anything. A screen that starts
+  daily refresh, the page address) with the requests each makes, that none of the
+  moments that queue the page address sends one from a shop on `localhost`, a
+  loopback address, a port or a user name, and the check that without an API key
+  none of them asks ARkid anything. A screen that starts
   asking for more fails there, and the section's "when a request is made" list is
   to be changed with it.
 
@@ -1211,6 +1232,8 @@ next/previous.
   of that text is ARkid's.
 - **A staging copy that was not told it is one is a production site.** WordPress
   has no other way to know, and "Product page address" is off until it is asked for.
+  A copy on `localhost` or on a port sends nothing anyway, but one at a public name
+  (`staging.example.com`) does.
 - **The link dialog's dropdown leans on a private method of selectWoo.**
   `alignDropdown()` (`src/admin/viewer-picker.js`) wraps `_positionDropdown` of
   the select2 instance that WooCommerce bundles, to correct a `top` that selectWoo

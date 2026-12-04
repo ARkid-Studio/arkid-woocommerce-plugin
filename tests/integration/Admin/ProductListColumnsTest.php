@@ -296,6 +296,32 @@ final class ProductListColumnsTest extends ProductListTestCase {
 		$this->assertStringNotContainsString( '<img', $html );
 	}
 
+	/**
+	 * Both sources of the picture: what ARkid said a moment ago, and, for a viewer
+	 * it could not be asked about, what was stored.
+	 */
+	public function test_a_thumbnail_from_a_host_that_is_not_arkids_is_not_shown(): void {
+		$this->stub_account( array( $this->viewer( 'viewer-a', 'Maxi-Cosi', 'Fame', 1, array( 'image' => 'https://tracker.example/pixel.gif' ) ) ) );
+		$id = $this->linked( 'Fame', 'viewer-a' );
+
+		$html = $this->column()->cell( $id );
+
+		$this->assertStringNotContainsString( 'tracker.example', $html );
+		$this->assertStringNotContainsString( '<img', $html );
+		$this->assertStringContainsString( '#1 Maxi-Cosi Fame', $html, 'the name still shows' );
+
+		$this->stub_account( array( $this->viewer( 'viewer-a', 'Maxi-Cosi', 'Fame', 1, array( 'image' => 'https://cloud.arkid.app/covers/a.jpg' ) ) ) );
+		$this->assertStringContainsString( 'src="https://cloud.arkid.app/covers/a.jpg"', $this->column()->cell( $id ), 'one on a host of ARkid is' );
+	}
+
+	public function test_a_stored_thumbnail_from_a_host_that_is_not_arkids_is_not_shown_either(): void {
+		$this->stub_account( array() );
+		$id = $this->linked( 'Fame', 'viewer-gone' );
+		update_post_meta( $id, '_arkid_embed_image', 'https://tracker.example/pixel.gif' );
+
+		$this->assertStringNotContainsString( 'tracker.example', $this->column()->cell( $id ) );
+	}
+
 	public function test_names_from_arkid_are_escaped_and_addresses_must_be_https(): void {
 		$this->stub_account(
 			array(

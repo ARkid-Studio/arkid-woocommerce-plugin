@@ -118,7 +118,7 @@ final class ProductListColumns {
 			$known = false;
 		}
 		$stored_url = PostMeta::embed_url( $product_id );
-		$image      = Url::https( null !== $embed ? $embed->image : PostMeta::embed_image( $product_id ) );
+		$image      = Url::thumbnail( null !== $embed ? $embed->image : PostMeta::embed_image( $product_id ) );
 
 		if ( null !== $embed ) {
 			// ARkid has it, so a `missing` an earlier refresh left behind is stale.

@@ -349,6 +349,17 @@ final class CreateRoutesTest extends TestCase {
 		$this->assertStringStartsWith( 'https://cloud.arkid.app/', $data['products'][2]['image'] );
 	}
 
+	public function test_a_picture_from_a_host_that_is_not_arkids_is_not_passed_on(): void {
+		$this->catalogue[0]['image'] = 'https://tracker.example/covers/x.webp';
+		$this->catalogue[1]['image'] = 'https://evil.arkid.app/covers/x.webp';
+
+		$data = $this->data( $this->get( '/catalogue' ) );
+
+		$this->assertSame( '', $data['products'][0]['image'] );
+		$this->assertSame( '', $data['products'][1]['image'] );
+		$this->assertStringStartsWith( 'https://cloud.arkid.app/', $data['products'][2]['image'] );
+	}
+
 	public function test_a_shop_product_that_is_not_one_is_a_404(): void {
 		$post = (int) self::factory()->post->create( array( 'post_type' => 'post' ) );
 
@@ -379,6 +390,15 @@ final class CreateRoutesTest extends TestCase {
 		$this->assertCount( 6, $data['variants'] );
 		$this->assertSame( '#ffffff', $data['color_a'] );
 		$this->assertTrue( $data['colors_editable'] );
+		$this->assertSame( '', $data['image'] );
+	}
+
+	public function test_one_product_is_read_whole_without_a_picture_from_a_host_that_is_not_arkids(): void {
+		$this->catalogue[1]['image'] = 'https://cloud.arkid.app.evil.com/covers/x.webp';
+
+		$data = $this->data( $this->get( '/catalogue/' . self::FAME ) );
+
+		$this->assertSame( self::FAME, $data['product_id'] );
 		$this->assertSame( '', $data['image'] );
 	}
 

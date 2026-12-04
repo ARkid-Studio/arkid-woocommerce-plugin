@@ -70,6 +70,48 @@ final class GalleryInjectorTest extends TestCase {
 		$this->assertSame( 1, $replaced, 'Exactly one gallery slide may be replaced.' );
 	}
 
+	/**
+	 * The thumbnail on the product page comes from the product's snapshot. A value
+	 * from another host, as a hand-edited product or an older version may have left,
+	 * is not printed: not as the picture of a slide and not as the thumbnail the
+	 * gallery's strip reads.
+	 */
+	public function test_a_stored_thumbnail_from_a_host_that_is_not_arkids_is_not_printed_in_the_first_slide(): void {
+		$product_id = $this->make_product_with_embed( 'abc-123', Options::POSITION_FIRST_IMAGE );
+		update_post_meta( $product_id, '_arkid_embed_image', 'https://tracker.example/pixel.gif' );
+		$this->with_current_product( $product_id );
+
+		$out = $this->classic()->maybe_replace_first_slide( '<div>a</div>', 0 );
+
+		$this->assertStringContainsString( 'arkid-catalogue-link__slide--first', $out, 'the viewer is still there' );
+		$this->assertStringNotContainsString( 'tracker.example', $out );
+		$this->assertStringContainsString( 'data-thumb=""', $out );
+	}
+
+	public function test_a_stored_thumbnail_from_a_host_that_is_not_arkids_is_not_printed_in_the_last_slide(): void {
+		$product_id = $this->make_product_with_embed( 'abc-123', Options::POSITION_LAST_IMAGE );
+		update_post_meta( $product_id, '_arkid_embed_image', 'https://tracker.example/pixel.gif' );
+		$this->with_current_product( $product_id );
+
+		ob_start();
+		$this->classic()->maybe_append_last_slide();
+		$out = (string) ob_get_clean();
+
+		$this->assertStringContainsString( 'arkid-catalogue-link__slide--last', $out, 'the viewer is still there' );
+		$this->assertStringNotContainsString( 'tracker.example', $out );
+		$this->assertStringNotContainsString( '<img', $out );
+		$this->assertStringContainsString( 'data-thumb=""', $out );
+	}
+
+	public function test_a_stored_thumbnail_on_a_host_of_arkid_is_printed_in_the_slide(): void {
+		$product_id = $this->make_product_with_embed( 'abc-123', Options::POSITION_FIRST_IMAGE );
+		$this->with_current_product( $product_id );
+
+		$out = $this->classic()->maybe_replace_first_slide( '<div>a</div>', 0 );
+
+		$this->assertStringContainsString( 'data-thumb="https://catalogue.arkid.app/img/abc-123.jpg"', $out );
+	}
+
 	public function test_each_product_in_a_loop_gets_its_own_first_slide(): void {
 		$injector = $this->classic();
 

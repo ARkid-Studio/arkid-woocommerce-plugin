@@ -15,6 +15,7 @@ declare( strict_types = 1 );
 namespace Arkid\CatalogueLink\Tests\Admin;
 
 use Arkid\CatalogueLink\Admin\PrivacyPolicy;
+use Arkid\CatalogueLink\Support\Url;
 use Brain\Monkey;
 use Brain\Monkey\Actions;
 use Brain\Monkey\Functions;
@@ -73,6 +74,23 @@ final class PrivacyPolicyTest extends TestCase {
 		foreach ( array( 'catalogue.arkid.app', 'cloud.arkid.app' ) as $host ) {
 			$this->assertStringContainsString( $host, self::section(), $host . ' is not in the readme any more.' );
 			$this->assertStringContainsString( $host, $text, $host . ' is in the readme, so the suggested text has to name it.' );
+		}
+	}
+
+	/**
+	 * The pictures a visitor's browser loads come from the hosts the code allows,
+	 * and the text says so in the words the readme uses.
+	 */
+	public function test_it_names_the_hosts_a_picture_may_come_from_as_the_readme_does(): void {
+		$hosts = Url::THUMBNAIL_HOSTS;
+		$last  = array_pop( $hosts );
+		$list  = implode( ', ', $hosts ) . ' or ' . $last;
+
+		$this->assertStringContainsString( 'from ' . $list, self::words( PrivacyPolicy::text() ), 'The suggested text has to name every host of Url::THUMBNAIL_HOSTS.' );
+		$this->assertStringContainsString( 'only from ' . $list, self::words( self::section() ), 'The readme has to name every host of Url::THUMBNAIL_HOSTS.' );
+		foreach ( Url::THUMBNAIL_HOSTS as $host ) {
+			$this->assertStringContainsString( $host, PrivacyPolicy::text() );
+			$this->assertStringContainsString( $host, self::section() );
 		}
 	}
 

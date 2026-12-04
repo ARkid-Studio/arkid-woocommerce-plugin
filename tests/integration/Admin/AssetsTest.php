@@ -12,6 +12,7 @@ use Arkid\CatalogueLink\Admin\LinkDialog;
 use Arkid\CatalogueLink\Admin\PreviewDialog;
 use Arkid\CatalogueLink\Frontend\IframeFactory;
 use Arkid\CatalogueLink\Settings\Options;
+use Arkid\CatalogueLink\Support\Url;
 use Arkid\CatalogueLink\Tests\Integration\TestCase;
 
 final class AssetsTest extends TestCase {
@@ -39,6 +40,21 @@ final class AssetsTest extends TestCase {
 	 */
 	public function test_the_admin_script_is_told_the_hosts_a_viewer_may_load_from(): void {
 		$this->assertSame( array( 'catalogue.arkid.app' ), $this->assets()->script_data()['allowedHosts'] );
+	}
+
+	/**
+	 * The script shows a picture only from the hosts the server keeps one from, and
+	 * no filter widens them: the viewer's list is the merchant's to extend, this one
+	 * is ARkid's.
+	 */
+	public function test_the_admin_script_is_told_the_hosts_a_picture_may_come_from(): void {
+		add_filter(
+			'arkid_catalogue_link_allowed_embed_hosts',
+			static fn( array $hosts ): array => array_merge( $hosts, array( 'viewer.example.com' ) )
+		);
+
+		$this->assertSame( Url::THUMBNAIL_HOSTS, $this->assets()->script_data()['thumbnailHosts'] );
+		$this->assertSame( array( 'cloud.arkid.app', 'catalogue.arkid.app', 'arkid.app' ), $this->assets()->script_data()['thumbnailHosts'] );
 	}
 
 	public function test_a_host_added_by_the_filter_reaches_the_admin_script_too(): void {

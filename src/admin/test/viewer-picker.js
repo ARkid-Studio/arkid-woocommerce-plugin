@@ -11,6 +11,7 @@ import {
 	viewerDetail,
 	viewerTitle,
 } from '../viewer-picker';
+import vectors from '../../../tests/fixtures/urls/thumbnail-vectors.json';
 
 const EMBED = {
 	embed_id: 'abc',
@@ -108,6 +109,15 @@ describe('buildResult', () => {
 		colorHidden: '%s: versteckt',
 	};
 
+	// What the server hands the script as `thumbnailHosts`.
+	beforeEach(() => {
+		window.arkidCatalogueLinkAdmin = { thumbnailHosts: vectors.hosts };
+	});
+
+	afterEach(() => {
+		delete window.arkidCatalogueLinkAdmin;
+	});
+
 	it('keeps the loading message as it is', () => {
 		expect(buildResult({ loading: true, text: 'Searching…' })).toBe(
 			'Searching…'
@@ -183,6 +193,42 @@ describe('buildResult', () => {
 
 			expect(row.querySelector('img')).toBeNull();
 		});
+	});
+
+	it('shows no thumbnail from a host that is not ARkid\'s', () => {
+		[
+			'https://tracker.example/pixel.gif',
+			'https://evil.arkid.app/a.jpg',
+			'https://notarkid.app/a.jpg',
+			'https://arkid.app.evil.com/a.jpg',
+			'https://cloud.arkid.app@evil.com/a.jpg',
+			'https://cloud.arkid.app./a.jpg',
+		].forEach((image) => {
+			const row = buildResult({
+				embed: { ...EMBED, image },
+				text: 'x',
+			});
+
+			expect(row.querySelector('img')).toBeNull();
+			expect(row.textContent).toContain('#12 Felix Learning Tower');
+		});
+	});
+
+	it('shows a thumbnail from each of the three hosts', () => {
+		vectors.hosts.forEach((host) => {
+			const image = `https://${host}/covers/a.jpg`;
+			const row = buildResult({ embed: { ...EMBED, image }, text: 'x' });
+
+			expect(row.querySelector('img').src).toBe(image);
+		});
+	});
+
+	it('shows no thumbnail when the script was not told the hosts', () => {
+		delete window.arkidCatalogueLinkAdmin;
+
+		const row = buildResult({ embed: EMBED, text: 'x' });
+
+		expect(row.querySelector('img')).toBeNull();
 	});
 
 	it('puts what ARkid sends into the page as text, never as markup', () => {

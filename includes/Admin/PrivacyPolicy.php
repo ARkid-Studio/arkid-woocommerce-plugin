@@ -20,6 +20,8 @@ declare( strict_types = 1 );
 
 namespace Arkid\CatalogueLink\Admin;
 
+use Arkid\CatalogueLink\Support\Url;
+
 defined( 'ABSPATH' ) || exit;
 
 final class PrivacyPolicy {
@@ -47,12 +49,17 @@ final class PrivacyPolicy {
 	public static function text(): string {
 		$suggested = '<strong class="privacy-policy-text">Suggested text:</strong> ';
 
+		// The hosts a picture may come from, as the code limits them.
+		$picture_hosts = Url::THUMBNAIL_HOSTS;
+		$last_host     = array_pop( $picture_hosts );
+		$picture_hosts = implode( ', ', $picture_hosts ) . ' or ' . $last_host;
+
 		return '<div class="wp-suggested-text">'
 			. '<p class="privacy-policy-tutorial">This is suggested wording for a store that shows the 3D and augmented reality (AR) viewers of ARkid Catalogue with this plugin. It is not legal advice: check it against how you use the viewers, and have the person responsible for data protection on your site approve it. It is in English only.</p>'
 
 			. '<h2>3D and AR viewers from ARkid</h2>'
 			. '<p class="privacy-policy-tutorial">Product pages (and pages and posts that have a viewer) load each viewer from ARkid, so the visitor\'s browser contacts ARkid directly. The plugin does not send ARkid the visitor\'s name, order or account, and the viewer sets no cookies, according to ARkid. The data below is what ARkid\'s <a href="https://arkid.app/viewer-privacy/" target="_blank" rel="noopener">viewer privacy notice</a> says it receives.</p>'
-			. '<p>' . $suggested . 'Some pages of our shop show an interactive 3D viewer, with augmented reality (AR) on supported phones and tablets. The viewer is provided by ARkid Technologies GmbH (Austria) and is loaded from its servers (catalogue.arkid.app), together with the 3D model files and pictures it shows (cloud.arkid.app). When it loads, your browser contacts ARkid directly, so ARkid receives at least your IP address, your browser and operating system, your display resolution, the viewer requested, the website it was requested from and the time of the request. The viewer also reports usage events to ARkid, such as that it loaded or was viewed, how long loading took, whether and for how long AR was used, and errors, together with your browser language and whether your device has touch or AR support. ARkid uses this data to deliver the viewer and to give us aggregate view statistics. According to ARkid, the viewer sets no cookies and stores no identifiers on your device, and ARkid keeps its raw request logs for at most 14 months, for billing verification and security.</p>'
+			. '<p>' . $suggested . 'Some pages of our shop show an interactive 3D viewer, with augmented reality (AR) on supported phones and tablets. The viewer is provided by ARkid Technologies GmbH (Austria) and is loaded from its servers (catalogue.arkid.app), together with the 3D model files it shows (cloud.arkid.app) and the pictures that go with it (from ' . $picture_hosts . '). When it loads, your browser contacts ARkid directly, so ARkid receives at least your IP address, your browser and operating system, your display resolution, the viewer requested, the website it was requested from and the time of the request. The viewer also reports usage events to ARkid, such as that it loaded or was viewed, how long loading took, whether and for how long AR was used, and errors, together with your browser language and whether your device has touch or AR support. ARkid uses this data to deliver the viewer and to give us aggregate view statistics. According to ARkid, the viewer sets no cookies and stores no identifiers on your device, and ARkid keeps its raw request logs for at most 14 months, for billing verification and security.</p>'
 
 			. '<h2>Who is responsible</h2>'
 			. '<p class="privacy-policy-tutorial">According to ARkid\'s viewer privacy notice, the operator of the site is the controller of this usage measurement and ARkid acts as its processor under a data processing agreement (Art. 28 GDPR). Only use the sentence below when that agreement is in place for your ARkid account.</p>'

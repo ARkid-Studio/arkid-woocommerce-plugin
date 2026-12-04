@@ -14,6 +14,7 @@ use Arkid\CatalogueLink\Api\EnvironmentDto;
 use Arkid\CatalogueLink\Api\StatsDto;
 use Arkid\CatalogueLink\Frontend\IframeFactory;
 use Arkid\CatalogueLink\Settings\Options;
+use Arkid\CatalogueLink\Support\Url;
 use Arkid\CatalogueLink\Tests\Integration\TestCase;
 
 /**
@@ -371,6 +372,29 @@ final class EmbedSchemaTest extends TestCase {
 				$iframe->viewer_url( $row['image'] ),
 				'Image hosts are intentionally NOT allow-listed — they are not iframe sources.'
 			);
+		}
+	}
+
+	/**
+	 * What the host list of the pictures (`Url::THUMBNAIL_HOSTS`) was made from:
+	 * every picture in the recordings of the live service is on one of its hosts, so
+	 * the list hides none that ARkid sends today. The live drift test reads the same
+	 * thing from the service itself.
+	 */
+	public function test_every_recorded_picture_is_on_a_host_the_plugin_loads_pictures_from(): void {
+		$pictures = array( self::fixture( 'embed-single' )['image'] );
+		foreach ( array( 'embed-list', 'product-list' ) as $name ) {
+			foreach ( self::fixture( $name )['data'] as $row ) {
+				$pictures[] = $row['image'];
+			}
+		}
+		foreach ( self::fixture( 'stats' )['latest_products'] as $row ) {
+			$pictures[] = $row['image'];
+		}
+
+		$this->assertGreaterThan( 5, count( $pictures ) );
+		foreach ( $pictures as $picture ) {
+			$this->assertSame( $picture, Url::thumbnail( $picture ), 'The picture list rejected a recorded picture: ' . $picture );
 		}
 	}
 

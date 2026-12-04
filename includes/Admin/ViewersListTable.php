@@ -475,7 +475,7 @@ class ViewersListTable extends \WP_List_Table {
 	}
 
 	public function column_image( EmbedDto $item ): string {
-		$image = Url::https( $item->image );
+		$image = Url::thumbnail( $item->image );
 		if ( '' === $image ) {
 			return '';
 		}

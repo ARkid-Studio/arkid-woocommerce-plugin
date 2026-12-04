@@ -15,6 +15,7 @@ import {
 	rememberCreated,
 } from '../../created-memory';
 import { CreateModal } from '../CreateModal';
+import vectors from '../../../../tests/fixtures/urls/thumbnail-vectors.json';
 
 jest.mock(
 	'@wordpress/components',
@@ -227,6 +228,8 @@ beforeAll(() => {
 
 beforeEach(() => {
 	window.sessionStorage.clear();
+	// What the server hands the script as `thumbnailHosts`.
+	window.arkidCatalogueLinkAdmin = { thumbnailHosts: vectors.hosts };
 	container = document.createElement('div');
 	document.body.append(container);
 	root = createRoot(container);
@@ -235,6 +238,7 @@ beforeEach(() => {
 afterEach(async () => {
 	await act(async () => root.unmount());
 	container.remove();
+	delete window.arkidCatalogueLinkAdmin;
 });
 
 describe('choosing the model', () => {
@@ -394,6 +398,24 @@ describe('choosing the model', () => {
 		expect(
 			$('.arkid-catalogue-link__create-image').getAttribute('src')
 		).toBe('https://cloud.arkid.app/demo.webp');
+	});
+
+	it("shows the picture of a model only from one of ARkid's hosts", async () => {
+		const api = fakeApi({
+			getCatalogueProduct: jest.fn((id) =>
+				Promise.resolve({
+					...MODELS[id],
+					image: 'https://evil.arkid.app/demo.webp',
+				})
+			),
+		});
+		await show({ api, product: null, mode: 'none' });
+
+		await choose(select('Brand'), 'ARkid Studio');
+		await choose(select('Model'), 'p-demo');
+
+		expect(api.getCatalogueProduct).toHaveBeenCalledWith('p-demo');
+		expect($('.arkid-catalogue-link__create-image')).toBeNull();
 	});
 
 	it('shows what the design of a model fixes, and does not let it be set', async () => {

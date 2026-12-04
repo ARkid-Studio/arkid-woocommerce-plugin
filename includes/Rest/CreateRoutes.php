@@ -222,7 +222,7 @@ final class CreateRoutes {
 						'name'       => $product->name,
 						'brand_name' => $product->brand_name,
 						'type'       => $product->type,
-						'image'      => Url::https( $product->image ),
+						'image'      => Url::thumbnail( $product->image ),
 						'suggested'  => isset( $rank[ $product->product_id ] ),
 					),
 					$products
@@ -249,7 +249,7 @@ final class CreateRoutes {
 		}
 
 		$payload          = $product->to_array();
-		$payload['image'] = Url::https( $product->image );
+		$payload['image'] = Url::thumbnail( $product->image );
 
 		return new \WP_REST_Response( $payload );
 	}

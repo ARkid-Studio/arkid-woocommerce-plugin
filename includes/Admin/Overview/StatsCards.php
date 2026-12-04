@@ -251,7 +251,7 @@ final class StatsCards {
 			if ( '' === $brand['name'] ) {
 				continue;
 			}
-			$logo   = Url::https( $brand['logo'] );
+			$logo   = Url::thumbnail( $brand['logo'] );
 			$items .= sprintf(
 				'<li class="arkid-catalogue-link__item">%1$s<div class="arkid-catalogue-link__grow"><p class="arkid-catalogue-link__item-title">%2$s</p><p class="description">%3$s</p></div><a class="button" href="%4$s" aria-label="%5$s">%6$s</a></li>',
 				'' === $logo
@@ -314,10 +314,11 @@ final class StatsCards {
 	}
 
 	/**
-	 * A picture from ARkid, or nothing when its address is not https.
+	 * A picture from ARkid, or nothing when its address is not https on one of
+	 * ARkid's hosts.
 	 */
 	private static function image( string $url, string $css_class ): string {
-		$url = Url::https( $url );
+		$url = Url::thumbnail( $url );
 
 		return '' === $url
 			? ''

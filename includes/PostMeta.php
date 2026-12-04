@@ -155,7 +155,7 @@ final class PostMeta {
 
 		update_post_meta( $product_id, self::KEY_EMBED_ID, $embed->embed_id );
 		update_post_meta( $product_id, self::KEY_EMBED_URL, $embed->embed_url );
-		update_post_meta( $product_id, self::KEY_EMBED_IMAGE, Url::https( $embed->image ) );
+		update_post_meta( $product_id, self::KEY_EMBED_IMAGE, Url::thumbnail( $embed->image ) );
 		delete_post_meta( $product_id, self::KEY_STATUS );
 	}
 
@@ -210,13 +210,15 @@ final class PostMeta {
 
 	/**
 	 * The thumbnail of the linked viewer, or '' when there is none or it is not an
-	 * https address: the storefront loads it, so a value that was edited by hand or
-	 * came from a faulty answer must not make a visitor load an image over plain
-	 * HTTP. The host is not checked (see "Known limitations" in `docs/architecture.md`).
+	 * https address on one of `Url::THUMBNAIL_HOSTS`: the storefront loads it, so a
+	 * value that was edited by hand or came from a faulty answer must not make a
+	 * visitor load an image over plain HTTP or from a host that is not ARkid's. It is
+	 * checked when it is stored and again when it is read, so a value stored before
+	 * the list was this one is not shown either.
 	 */
 	public static function embed_image( int $product_id ): string {
 		$value = get_post_meta( $product_id, self::KEY_EMBED_IMAGE, true );
-		return is_string( $value ) ? Url::https( $value ) : '';
+		return is_string( $value ) ? Url::thumbnail( $value ) : '';
 	}
 
 	/**

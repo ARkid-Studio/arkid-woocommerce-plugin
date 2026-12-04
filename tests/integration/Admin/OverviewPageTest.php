@@ -272,6 +272,29 @@ final class OverviewPageTest extends OverviewTestCase {
 		$this->assertStringContainsString( 'arkid-catalogue-link__initials', $card );
 	}
 
+	/**
+	 * The three pictures of the Overview: the avatar of a busy viewer, the logo of a
+	 * brand and the picture of a new product. All go through the one list of hosts.
+	 */
+	public function test_a_picture_from_a_host_that_is_not_arkids_is_not_loaded(): void {
+		$this->linked( 'Chair', 'v-1' );
+		$this->stub_overview(
+			array( $this->viewer( 'v-1', 'Acme', 'Chair', 1, array( 'image' => 'https://tracker.example/avatar.gif' ) ) ),
+			array(
+				'embeds'          => array( array( 'embed_id' => 'v-1', 'impressions' => 5, 'interactions' => 5 ) ),
+				'unused_brands'   => array( array( 'name' => 'Acme', 'logo' => 'https://tracker.example/logo.gif', 'products' => 3 ) ),
+				'latest_products' => array( array( 'product_id' => 'p1', 'name' => 'Lamp X', 'brand_name' => 'Acme', 'type' => 'exp', 'image' => 'https://evil.arkid.app/x.gif', 'created' => '2026-03-01', 'embedded' => false ) ),
+			)
+		);
+
+		$html = $this->page_html();
+
+		$this->assertStringNotContainsString( 'tracker.example', $html );
+		$this->assertStringNotContainsString( 'evil.arkid.app', $html );
+		$this->assertStringContainsString( 'arkid-catalogue-link__initials', self::card( $html, 'Brands without a viewer' ), 'the initials stand where the logo is not loaded' );
+		$this->assertStringContainsString( 'Lamp X', self::card( $html, 'Latest products in the catalogue' ), 'the name still shows' );
+	}
+
 	public function test_without_unused_brands_the_card_says_there_are_none(): void {
 		$this->stub_overview();
 

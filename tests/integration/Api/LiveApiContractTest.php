@@ -8,6 +8,7 @@ declare( strict_types = 1 );
 namespace Arkid\CatalogueLink\Tests\Integration\Api;
 
 use Arkid\CatalogueLink\Api\Client;
+use Arkid\CatalogueLink\Support\Url;
 use WP_UnitTestCase;
 
 /**
@@ -133,6 +134,26 @@ final class LiveApiContractTest extends WP_UnitTestCase {
 				'catalogue.arkid.app' === $host || str_ends_with( $host, '.arkid.app' ),
 				"embed_url moved to an un-allow-listed host: {$embed->embed_url}"
 			);
+		}
+	}
+
+	/**
+	 * The assumption `Url::THUMBNAIL_HOSTS` is built on. If ARkid serves its pictures
+	 * from a new host, the plugin shows none of them until the list names it; this is
+	 * where that is found out before a merchant does.
+	 */
+	public function test_every_live_picture_is_still_on_a_host_the_plugin_loads_pictures_from(): void {
+		$client   = new Client( $this->api_key );
+		$pictures = array();
+		foreach ( $client->list_embeds() as $embed ) {
+			$pictures[] = $embed->image;
+		}
+		foreach ( $client->list_products() as $product ) {
+			$pictures[] = $product->image;
+		}
+
+		foreach ( array_filter( $pictures ) as $picture ) {
+			$this->assertSame( $picture, Url::thumbnail( $picture ), 'A live picture is not on a host of Url::THUMBNAIL_HOSTS: ' . $picture );
 		}
 	}
 

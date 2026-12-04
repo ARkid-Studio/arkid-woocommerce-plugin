@@ -352,8 +352,24 @@ test.describe('product meta box', () => {
 				.filter({ hasText: 'Acme E2E Viewer 2' })
 				.click();
 
+			const preview = page.locator(
+				'.arkid-catalogue-link__embed-preview img'
+			);
+			await expect(preview).toBeVisible();
+			await expect(preview).toHaveAttribute(
+				'src',
+				'https://cloud.arkid.app/covers/e2e-thumb.png'
+			);
+
 			await page.locator('#publish').click();
 			await page.waitForURL(/message=1/);
+
+			// The saved picture comes back from the server, checked again there.
+			await expect(preview).toBeVisible();
+			await expect(preview).toHaveAttribute(
+				'src',
+				'https://cloud.arkid.app/covers/e2e-thumb.png'
+			);
 
 			const meta = JSON.parse(
 				wp([

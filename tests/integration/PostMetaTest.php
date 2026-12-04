@@ -9,6 +9,7 @@ namespace Arkid\CatalogueLink\Tests\Integration;
 
 use Arkid\CatalogueLink\Api\EmbedDto;
 use Arkid\CatalogueLink\PostMeta;
+use Arkid\CatalogueLink\Support\Url;
 
 final class PostMetaTest extends TestCase {
 
@@ -107,11 +108,12 @@ final class PostMetaTest extends TestCase {
 	}
 
 	/**
-	 * The storefront loads the thumbnail, so it is an https address or nothing.
+	 * The storefront loads the thumbnail, so it is an https address on one of
+	 * ARkid's hosts or nothing.
 	 *
-	 * @dataProvider provide_thumbnails_that_are_not_https
+	 * @dataProvider provide_thumbnails_that_are_not_https_on_an_arkid_host
 	 */
-	public function test_a_thumbnail_that_is_not_https_is_neither_stored_nor_read( string $image ): void {
+	public function test_a_thumbnail_that_is_not_https_on_an_arkid_host_is_neither_stored_nor_read( string $image ): void {
 		$product_id = (int) self::factory()->post->create( array( 'post_type' => 'product' ) );
 
 		$payload          = $this->embed_payload( 'new-999', 'https://catalogue.arkid.app/e/new-999' );
@@ -126,14 +128,49 @@ final class PostMetaTest extends TestCase {
 	/**
 	 * @return array<string, array{0: string}>
 	 */
-	public static function provide_thumbnails_that_are_not_https(): array {
+	public static function provide_thumbnails_that_are_not_https_on_an_arkid_host(): array {
 		return array(
-			'plain http'      => array( 'http://tracker.example/pixel.gif' ),
-			'a script scheme' => array( 'javascript:alert(1)' ),
-			'a data address'  => array( 'data:image/gif;base64,R0lGODlhAQABAAAAACw=' ),
-			'no host'         => array( 'https:///covers/a.jpg' ),
-			'a relative path' => array( '/wp-content/uploads/a.jpg' ),
+			'plain http'           => array( 'http://tracker.example/pixel.gif' ),
+			'plain http on ARkid'  => array( 'http://cloud.arkid.app/covers/a.jpg' ),
+			'a script scheme'      => array( 'javascript:alert(1)' ),
+			'a data address'       => array( 'data:image/gif;base64,R0lGODlhAQABAAAAACw=' ),
+			'no host'              => array( 'https:///covers/a.jpg' ),
+			'a relative path'      => array( '/wp-content/uploads/a.jpg' ),
+			'another host'         => array( 'https://tracker.example/pixel.gif' ),
+			'a subdomain of ARkid' => array( 'https://evil.arkid.app/covers/a.jpg' ),
+			'a host ARkid is in'   => array( 'https://arkid.app.evil.com/covers/a.jpg' ),
+			'a user name'          => array( 'https://cloud.arkid.app@evil.com/covers/a.jpg' ),
 		);
+	}
+
+	/**
+	 * Every host of the list, in any case.
+	 */
+	public function test_a_thumbnail_on_each_listed_host_is_stored_and_read(): void {
+		$product_id = (int) self::factory()->post->create( array( 'post_type' => 'product' ) );
+
+		foreach ( Url::THUMBNAIL_HOSTS as $host ) {
+			$image            = 'https://' . strtoupper( $host ) . '/covers/a.jpg';
+			$payload          = $this->embed_payload( 'new-999', 'https://catalogue.arkid.app/e/new-999' );
+			$payload['image'] = $image;
+
+			PostMeta::write( $product_id, EmbedDto::from_array( $payload ), '' );
+
+			$this->assertSame( $image, get_post_meta( $product_id, PostMeta::KEY_EMBED_IMAGE, true ), $host . ' stored' );
+			$this->assertSame( $image, PostMeta::embed_image( $product_id ), $host . ' read' );
+		}
+	}
+
+	/**
+	 * A site that stored a picture from another host before the list was this one
+	 * does not show it: the value is checked when it is read, not only when it is
+	 * written.
+	 */
+	public function test_a_thumbnail_stored_before_the_host_list_is_not_shown_afterwards(): void {
+		$product_id = $this->make_product_with_embed();
+		update_post_meta( $product_id, PostMeta::KEY_EMBED_IMAGE, 'https://cdn.example/covers/old.jpg' );
+
+		$this->assertSame( '', PostMeta::embed_image( $product_id ) );
 	}
 
 	public function test_an_https_thumbnail_is_stored_and_read(): void {

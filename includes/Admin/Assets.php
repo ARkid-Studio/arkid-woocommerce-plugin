@@ -12,6 +12,7 @@ namespace Arkid\CatalogueLink\Admin;
 use Arkid\CatalogueLink\Frontend\IframeFactory;
 use Arkid\CatalogueLink\Settings\IntegrationSettings;
 use Arkid\CatalogueLink\Support\Capabilities;
+use Arkid\CatalogueLink\Support\Url;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -193,24 +194,27 @@ class Assets {
 	 */
 	public function script_data(): array {
 		return array(
-			'restUrl'      => esc_url_raw( rest_url( 'arkid-catalogue-link/v1/embeds' ) ),
-			'brandsUrl'    => esc_url_raw( rest_url( 'arkid-catalogue-link/v1/brands' ) ),
-			'productsUrl'  => esc_url_raw( rest_url( 'arkid-catalogue-link/v1/products' ) ),
-			'nonce'        => wp_create_nonce( 'wp_rest' ),
+			'restUrl'        => esc_url_raw( rest_url( 'arkid-catalogue-link/v1/embeds' ) ),
+			'brandsUrl'      => esc_url_raw( rest_url( 'arkid-catalogue-link/v1/brands' ) ),
+			'productsUrl'    => esc_url_raw( rest_url( 'arkid-catalogue-link/v1/products' ) ),
+			'nonce'          => wp_create_nonce( 'wp_rest' ),
 			// Where a script gets a new REST nonce once its own has expired, which
 			// WordPress's own scripts do too (`wp.apiFetch.nonceEndpoint`).
-			'nonceUrl'     => esc_url_raw( admin_url( 'admin-ajax.php?action=rest-nonce' ) ),
+			'nonceUrl'       => esc_url_raw( admin_url( 'admin-ajax.php?action=rest-nonce' ) ),
 			// Seconds a nonce is certain to be honoured. The script renews its own
 			// before then, so that a save made as the page is left, which cannot wait
 			// for a renewal, does not meet an expired one.
-			'nonceTtl'     => self::nonce_ttl(),
+			'nonceTtl'       => self::nonce_ttl(),
 			// Whether the person may change viewers: the dots the script draws are
 			// buttons only then. The routes check it again.
-			'canWrite'     => Capabilities::can_write(),
+			'canWrite'       => Capabilities::can_write(),
 			// The one list the server checks viewer addresses against; the preview
 			// checks the same, so the two cannot disagree.
-			'allowedHosts' => $this->iframes->allowed_hosts(),
-			'i18n'         => array(
+			'allowedHosts'   => $this->iframes->allowed_hosts(),
+			// The one list of the hosts a picture may come from, which the server
+			// checks too; the script shows only what the server would keep.
+			'thumbnailHosts' => Url::THUMBNAIL_HOSTS,
+			'i18n'           => array(
 				'searchPlaceholder'      => __( 'Search viewers…', 'arkid-catalogue-link' ),
 				'reveal'                 => __( 'Reveal', 'arkid-catalogue-link' ),
 				'hide'                   => __( 'Hide', 'arkid-catalogue-link' ),

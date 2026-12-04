@@ -17,7 +17,7 @@
  */
 import { buildColorDots } from './color-dots';
 import { request } from './rest';
-import { isHttpsUrl } from '../shared/viewer-url';
+import { isThumbnailUrl } from '../shared/viewer-url';
 
 /** The longest search the route takes. */
 const SEARCH_MAX = 200;
@@ -130,7 +130,7 @@ export function buildResult(result, i18n = {}) {
 
 	const row = element('span', 'arkid-catalogue-link__result');
 
-	if (isHttpsUrl(embed.image)) {
+	if (isThumbnailUrl(embed.image, settings().thumbnailHosts)) {
 		const image = element('img', 'arkid-catalogue-link__result-image');
 		image.src = embed.image;
 		image.alt = '';

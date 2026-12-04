@@ -129,6 +129,9 @@ class IframeFactory {
 	/**
 	 * Image-based modal trigger — renders the product/embed thumbnail with a
 	 * play icon overlay. Used as a gallery slide for the `last_image` position.
+	 *
+	 * The thumbnail is not checked here: it comes from `PostMeta::embed_image()`,
+	 * which keeps it to https on the hosts of `Url::THUMBNAIL_HOSTS`.
 	 */
 	public function build_image_trigger( string $embed_url, string $product_name, string $thumbnail_url, string $modifier = '' ): string {
 		$src = $this->viewer_url( $embed_url );

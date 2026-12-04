@@ -29,6 +29,7 @@ import { init as initDotsEditor } from './admin/dots-editor';
 import { init as initLinkDialog } from './admin/link-dialog';
 import { init as initOverview } from './admin/overview';
 import { init as initPreviewDialog } from './admin/preview-dialog';
+import { setPreviewImage } from './admin/preview-image';
 import { keepNonceFresh } from './admin/rest';
 import { bindBrands, initPicker } from './admin/viewer-picker';
 
@@ -244,23 +245,13 @@ function updateLookButton($select, embed) {
 }
 
 function updatePreview($select, imageUrl) {
-	const wrapper = $select
-		.closest('.arkid-catalogue-link__metabox')
-		.find('.arkid-catalogue-link__embed-preview')[0];
-	if (!wrapper) {
-		return;
-	}
-	const img = wrapper.querySelector('img');
-	if (!img) {
-		return;
-	}
-	if (imageUrl) {
-		img.src = imageUrl;
-		wrapper.hidden = false;
-	} else {
-		img.removeAttribute('src');
-		wrapper.hidden = true;
-	}
+	setPreviewImage(
+		$select
+			.closest('.arkid-catalogue-link__metabox')
+			.find('.arkid-catalogue-link__embed-preview')[0],
+		imageUrl,
+		config.thumbnailHosts
+	);
 }
 
 function toggleRemoveButton($select, visible) {

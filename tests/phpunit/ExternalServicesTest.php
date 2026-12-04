@@ -20,6 +20,7 @@ namespace Arkid\CatalogueLink\Tests;
 
 use Arkid\CatalogueLink\Api\Client;
 use Arkid\CatalogueLink\Api\EmbedInput;
+use Arkid\CatalogueLink\Support\Url;
 use Arkid\CatalogueLink\Tests\Api\Fixtures\ApiFixture;
 use Arkid\CatalogueLink\Tests\Api\Fixtures\FakeWpError;
 use Brain\Monkey;
@@ -342,7 +343,19 @@ final class ExternalServicesTest extends TestCase {
 			$this->assertStringContainsString( $host, self::section(), $host . ' is named in ' . implode( ', ', array_unique( $files ) ) . ' but not in the External services section of readme.txt.' );
 		}
 		$this->assertStringContainsString( 'cloud.arkid.app', self::section(), 'Preview images come from cloud.arkid.app.' );
-		$this->assertStringContainsString( 'unless ARkid has stored a full address', self::section(), 'Url::https() does not check the host of a picture (UrlTest), so the section must say that one can come from another host.' );
+	}
+
+	/**
+	 * The one list of the hosts a picture may come from is the one the section names,
+	 * in its words, and the section no longer says that a picture can come from
+	 * anywhere.
+	 */
+	public function test_the_section_names_the_hosts_a_picture_may_come_from(): void {
+		$hosts = Url::THUMBNAIL_HOSTS;
+		$last  = array_pop( $hosts );
+
+		$this->assertStringContainsString( 'only from ' . implode( ', ', $hosts ) . ' or ' . $last . ':', self::section(), 'Url::THUMBNAIL_HOSTS and "Preview images" in readme.txt must name the same hosts.' );
+		$this->assertStringNotContainsString( 'unless ARkid has stored a full address', self::section(), 'Url::thumbnail() (UrlTest) keeps a picture to those hosts, so none comes from another.' );
 	}
 
 	/**

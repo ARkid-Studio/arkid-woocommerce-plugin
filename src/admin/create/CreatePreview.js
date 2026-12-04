@@ -7,7 +7,8 @@
  * change to this component alone, and to nothing that holds it (the look dialog's
  * own preview, `../look/LookPreview.js`, is the same kind of seam).
  *
- * The picture comes from ARkid and is shown only when it is an https address.
+ * The picture comes from ARkid and is shown only when it is an https address on
+ * one of the hosts the server names (`thumbnailHosts`).
  */
 
 /**
@@ -18,7 +19,7 @@ import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
-import { isHttpsUrl } from '../../shared/viewer-url';
+import { isThumbnailUrl } from '../../shared/viewer-url';
 
 /**
  * @param {Object}      props
@@ -33,7 +34,11 @@ export function CreatePreview({ product }) {
 			<h3 id="arkid-catalogue-link-create-preview-title">
 				{__('Preview', 'arkid-catalogue-link')}
 			</h3>
-			{product && isHttpsUrl(product.image) ? (
+			{product &&
+			isThumbnailUrl(
+				product.image,
+				window.arkidCatalogueLinkAdmin?.thumbnailHosts
+			) ? (
 				<img
 					className="arkid-catalogue-link__create-image"
 					src={product.image}

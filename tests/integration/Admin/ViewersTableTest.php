@@ -14,6 +14,7 @@ use Arkid\CatalogueLink\Api\EmbedDto;
 use Arkid\CatalogueLink\Frontend\IframeFactory;
 use Arkid\CatalogueLink\Links\LinkedProduct;
 use Arkid\CatalogueLink\Settings\Options;
+use Arkid\CatalogueLink\Support\Url;
 use Arkid\CatalogueLink\Tests\Integration\TestCase;
 
 final class ViewersTableTest extends TestCase {
@@ -687,6 +688,39 @@ final class ViewersTableTest extends TestCase {
 		$http = $this->embed( 1, array( 'image' => 'http://cloud.arkid.app/x.webp' ) );
 
 		$this->assertSame( '', $this->table( array( $http ) )->column_image( $http ) );
+	}
+
+	/**
+	 * @return array<string, array{0: string}>
+	 */
+	public static function thumbnails_from_hosts_that_are_not_arkids(): array {
+		return array(
+			'another host'       => array( 'https://tracker.example/x.webp' ),
+			'a subdomain'        => array( 'https://evil.arkid.app/x.webp' ),
+			'ends in arkid.app'  => array( 'https://notarkid.app/x.webp' ),
+			'ARkid in the front' => array( 'https://cloud.arkid.app.evil.com/x.webp' ),
+			'a user name'        => array( 'https://cloud.arkid.app@evil.com/x.webp' ),
+			'a trailing dot'     => array( 'https://cloud.arkid.app./x.webp' ),
+		);
+	}
+
+	/**
+	 * @dataProvider thumbnails_from_hosts_that_are_not_arkids
+	 */
+	public function test_a_thumbnail_must_be_on_a_host_of_arkid( string $image ): void {
+		$foreign = $this->embed( 1, array( 'image' => $image ) );
+		$html    = $this->table( array( $foreign ) )->column_image( $foreign );
+
+		$this->assertStringNotContainsString( '<img', $html );
+		$this->assertStringNotContainsString( 'x.webp', $html );
+	}
+
+	public function test_a_thumbnail_is_shown_from_each_host_of_arkid(): void {
+		foreach ( Url::THUMBNAIL_HOSTS as $host ) {
+			$embed = $this->embed( 1, array( 'image' => 'https://' . $host . '/x.webp' ) );
+
+			$this->assertStringContainsString( 'src="https://' . $host . '/x.webp"', $this->table( array( $embed ) )->column_image( $embed ) );
+		}
 	}
 
 	public function test_names_in_the_preview_attributes_are_escaped(): void {

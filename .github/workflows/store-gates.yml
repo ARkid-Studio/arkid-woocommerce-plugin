@@ -1,5 +1,7 @@
 name: Store gates
 
+# Plugin Check runs on every pull request, weekly and on demand. QIT, which is
+# slow and needs credentials, runs weekly and on demand only.
 on:
   pull_request:
   workflow_dispatch:
@@ -93,11 +95,12 @@ jobs:
     name: QIT (Woo Marketplace)
     runs-on: ubuntu-latest
     # QIT runs on WooCommerce's infrastructure, needs partner credentials and is
-    # rate-limited, so it must not run on every push. Fork PRs are excluded so
-    # the secrets stay unreachable.
-    if: >-
-      github.event_name != 'pull_request' ||
-      github.event.pull_request.head.repo.full_name == github.repository
+    # rate-limited: seven managed suites in one job that may take 120 minutes. It
+    # never runs on a pull request, so a fork's cannot reach the secrets either,
+    # and the workflow has no push trigger, so it does not run on every push. It
+    # runs weekly and on demand (Actions → Store gates → Run workflow → pick the
+    # branch). A job skipped by this `if` counts as passed for a required check.
+    if: github.event_name != 'pull_request'
     timeout-minutes: 120
     env:
       QIT_DISABLE_ONBOARDING: 'yes'

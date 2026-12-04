@@ -355,6 +355,13 @@ jobs:
 
   e2e:
     name: End-to-end
+    # Not on a pull request: it took 19.4 minutes in its last run there, and no
+    # other job of this workflow took more than 74 seconds. It runs on a push to
+    # main and on demand. To run it on a branch: Actions → CI → Run workflow →
+    # pick the branch (the other jobs run with it). The condition is on the job
+    # and not in `on:`: a skipped job counts as passed for a required check,
+    # while a workflow that does not start leaves it pending.
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # The suite drives WordPress through wp-cli and the filesystem as well as

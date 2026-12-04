@@ -52,7 +52,7 @@ final class LookRoutes {
 
 	public function register_routes(): void {
 		register_rest_route(
-			Controller::NAMESPACE,
+			Controller::REST_NAMESPACE,
 			Controller::EMBED_ROUTE,
 			array(
 				'methods'             => \WP_REST_Server::EDITABLE,
@@ -91,7 +91,7 @@ final class LookRoutes {
 		);
 
 		register_rest_route(
-			Controller::NAMESPACE,
+			Controller::REST_NAMESPACE,
 			'/environments',
 			array(
 				'methods'             => \WP_REST_Server::READABLE,

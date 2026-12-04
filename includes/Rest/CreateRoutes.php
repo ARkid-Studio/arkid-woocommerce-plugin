@@ -70,7 +70,7 @@ final class CreateRoutes {
 
 	public function register_routes(): void {
 		register_rest_route(
-			Controller::NAMESPACE,
+			Controller::REST_NAMESPACE,
 			'/catalogue',
 			array(
 				'methods'             => \WP_REST_Server::READABLE,
@@ -90,7 +90,7 @@ final class CreateRoutes {
 		);
 
 		register_rest_route(
-			Controller::NAMESPACE,
+			Controller::REST_NAMESPACE,
 			'/catalogue/(?P<id>' . self::UUID . ')',
 			array(
 				'methods'             => \WP_REST_Server::READABLE,
@@ -102,7 +102,7 @@ final class CreateRoutes {
 		// The route of the viewers, which `Rest\Controller` reads from: WordPress
 		// merges the two into one route, as it does for a single viewer.
 		register_rest_route(
-			Controller::NAMESPACE,
+			Controller::REST_NAMESPACE,
 			'/embeds',
 			array(
 				'methods'             => \WP_REST_Server::CREATABLE,

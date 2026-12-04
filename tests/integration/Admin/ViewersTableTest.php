@@ -101,7 +101,6 @@ final class ViewersTableTest extends TestCase {
 	private function view_texts( ViewersListTable $table ): array {
 		$table->prepare_items();
 		$method = new \ReflectionMethod( $table, 'get_views' );
-		$method->setAccessible( true );
 
 		return array_map(
 			static fn( string $html ): string => trim( (string) preg_replace( '/\s+/', ' ', wp_strip_all_tags( $html ) ) ),

@@ -79,7 +79,7 @@ final class TrendChartTest extends TestCase {
 	}
 
 	public function test_a_path_never_writes_a_decimal_comma(): void {
-		$previous = setlocale( LC_NUMERIC, 0 );
+		$previous = setlocale( LC_NUMERIC, '0' );
 		setlocale( LC_NUMERIC, 'de_DE.UTF-8', 'de_DE', 'German_Germany' );
 
 		try {

@@ -37,7 +37,6 @@ final class PrivacyPolicyTest extends TestCase {
 	 */
 	private function forget_policy_content(): void {
 		$property = new \ReflectionProperty( \WP_Privacy_Policy_Content::class, 'policy_content' );
-		$property->setAccessible( true );
 		$property->setValue( null, array() );
 	}
 
@@ -46,7 +45,6 @@ final class PrivacyPolicyTest extends TestCase {
 	 */
 	private function added(): array {
 		$property = new \ReflectionProperty( \WP_Privacy_Policy_Content::class, 'policy_content' );
-		$property->setAccessible( true );
 
 		/** @var array<int, array{plugin_name: string, policy_text: string}> $content */
 		$content = $property->getValue();

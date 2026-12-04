@@ -35,7 +35,6 @@ final class IntegrationSettingsStatusTest extends TestCase {
 	private static function forget_messages(): void {
 		foreach ( array( 'messages', 'errors' ) as $list ) {
 			$property = new \ReflectionProperty( \WC_Admin_Settings::class, $list );
-			$property->setAccessible( true );
 			$property->setValue( null, array() );
 		}
 	}

@@ -37,7 +37,7 @@ defined( 'ABSPATH' ) || exit;
 
 class Controller {
 
-	public const NAMESPACE = 'arkid-catalogue-link/v1';
+	public const REST_NAMESPACE = 'arkid-catalogue-link/v1';
 
 	/**
 	 * The route of one viewer. `Rest\LookRoutes` registers the write on the same
@@ -66,7 +66,7 @@ class Controller {
 
 	public function register_routes(): void {
 		register_rest_route(
-			self::NAMESPACE,
+			self::REST_NAMESPACE,
 			'/embeds',
 			array(
 				'methods'             => \WP_REST_Server::READABLE,
@@ -109,7 +109,7 @@ class Controller {
 		);
 
 		register_rest_route(
-			self::NAMESPACE,
+			self::REST_NAMESPACE,
 			'/brands',
 			array(
 				'methods'             => \WP_REST_Server::READABLE,
@@ -119,7 +119,7 @@ class Controller {
 		);
 
 		register_rest_route(
-			self::NAMESPACE,
+			self::REST_NAMESPACE,
 			self::EMBED_ROUTE,
 			array(
 				'methods'             => \WP_REST_Server::READABLE,
@@ -136,7 +136,7 @@ class Controller {
 		);
 
 		register_rest_route(
-			self::NAMESPACE,
+			self::REST_NAMESPACE,
 			'/products/(?P<id>[0-9]{1,20})/link',
 			array(
 				'methods'             => \WP_REST_Server::CREATABLE,
@@ -160,7 +160,7 @@ class Controller {
 		);
 
 		register_rest_route(
-			self::NAMESPACE,
+			self::REST_NAMESPACE,
 			'/products/(?P<id>[0-9]{1,20})/unlink',
 			array(
 				'methods'             => \WP_REST_Server::CREATABLE,

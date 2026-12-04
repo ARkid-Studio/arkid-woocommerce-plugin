@@ -611,9 +611,10 @@ call is made once per request.
   `Admin\PreviewButton` makes the same data attributes for all three. The
   colour dots are buttons for whoever may change viewers, and "Edit look" sits
   beside Preview ([Changing a viewer's look](#changing-a-viewers-look)).
-- **Links, thumbnails and previews from API data must be https**
-  (`Support\Url::https()`): `esc_url()` alone also lets `http:` and `ftp:`
-  through.
+- **Links from API data must be https** (`Support\Url::https()`): `esc_url()`
+  alone also lets `http:` and `ftp:` through.
+- **Pictures from API data must be https and on one of three hosts**
+  (`Support\Url::thumbnail()`; see [Pictures](#pictures)).
 
 ## The Overview
 
@@ -651,7 +652,8 @@ place.
   longer has, and a viewer without interactions, are left out
   (`StatsCards::rank()`). Brand logos and the pictures of the newest products
   come from `cloud.arkid.app`, as the viewers' thumbnails do, so the third kind
-  of request in `readme.txt` stays true.
+  of request in `readme.txt` stays true; they are held to the same three hosts
+  ([Pictures](#pictures)).
 - **Each source fails on its own.** The viewers failing leaves the shop's own
   counts, the steps and the notice; the statistics failing leaves everything but
   the figures, the trend and the two lists; the catalogue failing leaves out the
@@ -847,7 +849,55 @@ in, so this check is what keeps an arbitrary iframe off the product page.
   `arkid_catalogue_link_allowed_embed_hosts`.
 - **Thumbnails come from `cloud.arkid.app`, which is deliberately not on the
   list.** The allow-list governs iframe sources, not images; applying it to
-  thumbnails would blank every one of them. A test pins this.
+  thumbnails would blank every one of them. A test pins this. Pictures have a
+  list of their own, [below](#pictures).
+- **The two lists are two on purpose.** The viewer list is for a frame, which
+  runs code in the page: it has a filter, takes subdomains and today names one
+  host. The picture list is for an `<img>`, has no filter and takes each host
+  exactly. They share `catalogue.arkid.app` and nothing else; one list for both
+  would either blank every picture or let a frame load from `cloud.arkid.app` and
+  `arkid.app`.
+
+### Pictures
+
+Every picture that comes from ARkid (a viewer's thumbnail, a brand's logo, the
+picture of a catalogue product) is shown or kept only when
+`Support\Url::thumbnail()` accepts its address: a literal `https://` followed
+by a host that is, exactly and in any case, one of `Url::THUMBNAIL_HOSTS`
+(`cloud.arkid.app`, `catalogue.arkid.app`, `arkid.app`), with no user name or
+password and no port but 443. The constant is the one list: the admin script is
+handed it as `thumbnailHosts`, and the privacy text and the readme's External
+services section are built from, or held by a test to, the same three names.
+
+- **Nothing is parsed.** Whatever stands before the first `/`, `?` or `#` must be
+  a bare ASCII host and perhaps `:443`; `wp_parse_url()` is not asked. A `@`, a
+  backslash, a `%`, a space, a letter that is not ASCII and a dot at the end all
+  fail, because they are how an address is made to name one host for PHP and
+  another for a browser (`https://cloud.arkid.app\@evil.com/`,
+  `https://cloud%2Earkid.app/`, an IDN look-alike, an ideographic full stop). The
+  address is returned as it came, trimmed of ASCII white space.
+- **A trailing dot is another host.** DNS reads `cloud.arkid.app.` as the same
+  machine; a browser keeps it as another origin, and ARkid never sends one. It is
+  refused, with a test of its own, like a subdomain, a port other than 443 and an
+  upper-case `HTTPS`.
+- **Where it is applied.** When a viewer is linked, `PostMeta::write()` stores the
+  picture or nothing; `PostMeta::embed_image()` checks it again when it is read,
+  so a value stored before the list was this one, or edited by hand, is not
+  printed on a product page (`EmbedResolver` is the only thing that reads it
+  there). wp-admin applies it at the `<img>` itself: the viewers list, the
+  Products list column, the three pictures of the Overview, and the two routes of
+  the create dialog (`CreateRoutes`). In the browser, `isThumbnailUrl()`
+  (`src/shared/viewer-url.js`) is the same rule, used by the picker's results, the
+  picture under the picker of the product edit screen (`admin/preview-image.js`)
+  and the create dialog's preview. Without `thumbnailHosts` it shows nothing.
+- **One list of vectors.** `tests/fixtures/urls/thumbnail-vectors.json` holds the
+  addresses that must and must not pass; `UrlTest` (PHP) and
+  `src/shared/test/viewer-url.js` (Jest) read it, and `UrlTest` holds its `hosts`
+  to the constant, so the two languages cannot drift apart. `LiveApiContractTest`
+  (opt in) checks that every picture the live service sends is still on the list.
+- **`to_array()` is not filtered.** `EmbedDto::to_array()` is documented to read
+  back without loss, so the plugin's own REST routes send a viewer's picture as
+  ARkid gave it and the script checks it, as it does every address it shows.
 
 ## Placing a viewer by hand: the block and the shortcode
 
@@ -1201,17 +1251,17 @@ next/previous.
 
 ## Known limitations
 
-- **The host of a picture is not checked.** ARkid's pictures are on `cloud.arkid.app`,
-  and "External services" says so, but ARkid's backend (`EcomProduct::imageUrl()` for
-  the catalogue's products, `EcomEmbed::finalize()` for a viewer's preview) passes a
-  row that already holds a full address through unchanged. The pictures of wp-admin go
-  through `Support\Url::https()`, which checks the scheme only, and so does the
-  thumbnail on a product page (`PostMeta::embed_image()`, on the way in and on the way
-  out). A picture can therefore come from another host, and
-  the section says so ("unless ARkid has stored a full address"). Which hosts such rows
-  hold is for ARkid to say. If they are all its own, limit pictures to them (in
-  `Url::https()`) and drop that sentence,
-  its assertion in `ExternalServicesTest` and `UrlTest::test_the_host_is_not_checked()`.
+- **A picture on a host that is not one of the three is not shown.** ARkid's
+  backend (`EcomProduct::imageUrl()` for the catalogue's products,
+  `EcomEmbed::finalize()` for a viewer's preview) passes a row that already holds a
+  full address through unchanged, so a viewer whose picture was stored with an
+  address on another host shows none of it: its name and its viewer still show, and
+  the picture stays out of wp-admin and of the product page. The same holds if ARkid
+  moves its pictures to a new host: they all vanish until `Url::THUMBNAIL_HOSTS`
+  names it, which is a release (the readme and the privacy text name the hosts
+  from the constant, and `ExternalServicesTest` and `PrivacyPolicyTest` fail until
+  they say so). There is no filter on purpose. The live contract test notices a
+  move.
 - **The privacy policy text is in English only.** The words of a legal text are
   not for a machine translation. A translation needs the approval of ARkid's data
   protection contact, and then it is `__()` and a `.po` entry like any other string

@@ -185,7 +185,7 @@ src/admin/                 the viewer picker, the Products list's link dialog an
 src/admin/look/            the Edit look dialog: React, @wordpress/components, a script of its own (build/admin-look.js)
 src/admin/create/          the dialog that creates a viewer, in the same script: the choice of model, the confirmation, the memory of a viewer that was made and not linked
 src/blocks/                the two blocks' editor scripts and styles; product-viewer has a static placeholder and shares the button's styles (src/storefront/_button.scss)
-src/shared/                the viewer address check, used by the storefront and wp-admin
+src/shared/                the viewer address check and the picture address check, used by the storefront and wp-admin
 src/                       JS / SCSS sources (built with @wordpress/scripts into build/)
 languages/                 .pot and the .po files of the eight languages (the .mo and .json are made at release)
 tests/
@@ -194,6 +194,7 @@ tests/
   e2e/                     Playwright, against an API stub; e2e/live/ writes to the live ARkid API with its public test key (not run in CI)
   fixtures/api/            ARkid API responses: recorded (viewers) and modelled (products, environments, stats)
   fixtures/matching/       what the Shopify matcher gave: the vectors the port must reproduce
+  fixtures/urls/           the picture addresses that must and must not pass, read by PHP and by Jest
   store-assets/            the WordPress.org screenshots, icon and banner, with an API stub of their own
 bin/                       release zip, test provisioning, dev-stack wrapper, the generator of the accent table, the translations tool (i18n.js) and compile step
 docs/                      architecture notes

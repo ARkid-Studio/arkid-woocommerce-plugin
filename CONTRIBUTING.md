@@ -108,6 +108,21 @@ integration job runs only WordPress nightly with the latest WooCommerce: WordPre
 7.0 calls `spl_object_hash()` and WooCommerce up to 11.0 calls `is_a()` with a
 string, both deprecated in 8.6, and the suite fails on output.
 
+### The picture hosts
+
+A picture from ARkid (a viewer's thumbnail, a brand logo, a catalogue product's
+picture) is shown or kept only when `Support\Url::thumbnail()` accepts it: https
+and, exactly, one of `Url::THUMBNAIL_HOSTS`. That constant is the one list. The
+privacy text builds its sentence from it, the readme's External services section
+has to name the same hosts (`PrivacyPolicyTest` and `ExternalServicesTest` fail
+until it does), and the admin script is handed it as `thumbnailHosts`. The
+addresses that must and must not pass are data:
+`tests/fixtures/urls/thumbnail-vectors.json`, read by `UrlTest` and by
+`src/shared/test/viewer-url.js`, so the PHP rule and `isThumbnailUrl()` cannot
+drift apart. Add an address there, in `\u` escapes when it holds a look-alike
+letter, rather than to one test. A new host is a decision of ARkid's, and a
+release.
+
 ### The name matcher
 
 `Matching\NameMatcher` is an exact port of the Shopify plugin's matcher, so a

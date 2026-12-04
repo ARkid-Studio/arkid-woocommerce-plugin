@@ -21,6 +21,17 @@ class IframeFactory {
 	private const DEFAULT_ALLOWED_HOSTS = array( 'catalogue.arkid.app' );
 
 	/**
+	 * The `sandbox` of every frame that shows the viewer: the six tokens ARkid sets
+	 * on its own embed code, in its order. The viewer needs them for its links (a
+	 * new tab), its downloads and its buy button (the page, after a tap). It submits
+	 * no form, so `allow-forms` is not one.
+	 *
+	 * The scripts keep the same list as `VIEWER_SANDBOX` in
+	 * `src/shared/viewer-sandbox.js`; `ViewerSandboxTest` fails when the two differ.
+	 */
+	public const SANDBOX = 'allow-same-origin allow-scripts allow-top-navigation-by-user-activation allow-downloads allow-popups allow-popups-to-escape-sandbox';
+
+	/**
 	 * Append `?source=woocommerce` (or merge) to the embed URL.
 	 *
 	 * Returns '' for anything that isn't an https URL on an allowed host. Embed
@@ -120,9 +131,10 @@ class IframeFactory {
 		);
 
 		return sprintf(
-			'<iframe class="arkid-catalogue-link__viewer" src="%1$s" loading="lazy" allow="xr-spatial-tracking" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-popups allow-forms" title="%2$s"></iframe>',
+			'<iframe class="arkid-catalogue-link__viewer" src="%1$s" loading="lazy" allow="xr-spatial-tracking" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" sandbox="%3$s" title="%2$s"></iframe>',
 			esc_url( $src ),
-			esc_attr( $title )
+			esc_attr( $title ),
+			esc_attr( self::SANDBOX )
 		);
 	}
 

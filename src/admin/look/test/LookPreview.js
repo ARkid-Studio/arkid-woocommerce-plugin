@@ -10,6 +10,7 @@ import { act } from 'react';
  * Internal dependencies
  */
 import { LookPreview } from '../LookPreview';
+import { VIEWER_SANDBOX } from '../../../shared/viewer-sandbox';
 
 jest.mock(
 	'@wordpress/components',
@@ -57,9 +58,7 @@ describe('the preview', () => {
 		const frame = container.querySelector('iframe');
 		expect(frame.src).toBe(URL);
 		expect(frame.title).toBe('ARkid Chair 3D viewer');
-		expect(frame.getAttribute('sandbox')).toBe(
-			'allow-scripts allow-same-origin allow-popups allow-forms'
-		);
+		expect(frame.getAttribute('sandbox')).toBe(VIEWER_SANDBOX);
 		expect(frame.getAttribute('allow')).toBe('xr-spatial-tracking');
 		expect(frame.getAttribute('referrerpolicy')).toBe(
 			'strict-origin-when-cross-origin'

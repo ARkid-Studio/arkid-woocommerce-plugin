@@ -237,6 +237,10 @@ Product pages make no API calls: each product stores its own viewer link. The vi
 
 ARkid states that the viewer sets no cookies and stores no identifiers on the visitor's device. It does load from ARkid's servers, so the visitor's IP address reaches ARkid; the "External services" part of the Description tab lists what is sent. If you need consent first, enable "Require visitor consent" in the settings (needs the WP Consent API plugin). It applies to the positions, the blocks and the shortcode. Consent is checked when the page is built, so if a caching plugin serves your product pages, make it vary on the consent cookie (`wp_consent_marketing`) or exclude those pages.
 
+= What is the viewer's frame allowed to do? =
+
+The viewer is shown in a frame that the browser sandboxes, and the plugin gives it only the permissions the viewer uses: to run its scripts and keep its own origin (catalogue.arkid.app, never your site's), to open a link in a new tab or window that is no longer sandboxed, to start a download and, only after a tap or click, to take the visitor's tab on to another page, as the buy button of a viewer does. It cannot submit a form. The previews in wp-admin have the same permissions.
+
 = Where is the privacy text for the viewer? =
 
 Under Settings → Privacy → Policy Guide, WordPress lists what each plugin suggests you say. This plugin adds a section about the 3D and AR viewer: what ARkid receives when a visitor sees it, who is responsible, AR, consent, and the plugin's own connection to ARkid. Check it against your shop and have the person responsible for data protection on your site approve it. It is in English only, for now, because it is a legal text: a translation should be read by ARkid's data protection contact before it is shown.
@@ -313,6 +317,7 @@ For the plugin, use the support forum on WordPress.org. For questions about your
 * Tweak: Someone who may edit a product but not write its viewer link (without `manage_woocommerce`, or without the capability the filter chose) now sees the product's viewer read-only in the product edit screen, and saving the product leaves it as it is. Before, saving the product could change it.
 * Tweak: The product edit screen asks ARkid for the brands of your viewers when it is opened, for the picker's brand filter.
 * Tweak: The ARkid block no longer loads an empty front-end script.
+* Tweak: Every frame that shows the viewer (inline, in the modal, the previews in wp-admin and the preview of "Edit look") has the sandbox that ARkid sets on its own embed code: its scripts and its own origin, new tabs and windows that are not sandboxed, downloads and, only after a tap or click, the visitor's tab, as a buy button needs. Forms are no longer allowed, which the viewer does not use. A host that sets `data-iframe-sandbox` on the modal can narrow the list, never widen it.
 * Fix: Removing a viewer from a product no longer discards the product's position override.
 * Fix: The "Button text" setting no longer claims to label the last-image modal button. It labels the standalone "Button only" trigger, as it always did.
 * Fix: The viewers list sorts by product and brand without regard to case or accents, and numbers in names by value, instead of putting every capital letter before every lower-case one.

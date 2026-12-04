@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { wp } = require('../helpers');
+const { viewerSandbox, wp } = require('../helpers');
 
 const fixtures = require('../.auth/fixtures.json');
 
@@ -332,10 +332,7 @@ test.describe('ARkid Viewers screen', () => {
 				'src',
 				/^https:\/\/catalogue\.arkid\.app\/e\/e2e-viewer\?source=woocommerce$/
 			);
-			await expect(frame).toHaveAttribute(
-				'sandbox',
-				'allow-scripts allow-same-origin allow-popups allow-forms'
-			);
+			await expect(frame).toHaveAttribute('sandbox', viewerSandbox());
 			await expect(frame).toHaveAttribute(
 				'title',
 				'ARkid E2E Viewer 3D viewer'

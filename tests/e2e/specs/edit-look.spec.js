@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { wp } = require('../helpers');
+const { viewerSandbox, wp } = require('../helpers');
 
 const fixtures = require('../.auth/fixtures.json');
 
@@ -139,7 +139,8 @@ test.describe('Edit look', () => {
 			'3D Environments'
 		);
 
-		// Only the plain address of the viewer, in a frame that is still sandboxed.
+		// Only the plain address of the viewer, in a sandboxed frame. It is the
+		// saved viewer itself, so the sandbox is the one of every other viewer.
 		const frame = box.locator('iframe');
 		await expect(frame).toHaveAttribute(
 			'src',
@@ -149,10 +150,7 @@ test.describe('Edit look', () => {
 			'title',
 			'ARkid E2E Viewer 3D viewer'
 		);
-		await expect(frame).toHaveAttribute(
-			'sandbox',
-			'allow-scripts allow-same-origin allow-popups allow-forms'
-		);
+		await expect(frame).toHaveAttribute('sandbox', viewerSandbox());
 	});
 
 	test('sends only what changed, says so, loads the preview again and updates the dots', async ({

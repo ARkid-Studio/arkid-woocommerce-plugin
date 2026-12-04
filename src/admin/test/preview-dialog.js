@@ -10,6 +10,7 @@ import {
 	openPreview,
 	resetState,
 } from '../preview-dialog';
+import { VIEWER_SANDBOX } from '../../shared/viewer-sandbox';
 
 const URL_OK = 'https://catalogue.arkid.app/embed/abc?source=woocommerce';
 const EDIT = 'https://catalogue.arkid.app/configure/edit/abc';
@@ -116,9 +117,7 @@ describe('openPreview', () => {
 		const frame = host.querySelector('iframe');
 		expect(frame.src).toBe(URL_OK);
 		expect(frame.title).toBe('Felix Learning Tower 3D viewer');
-		expect(frame.getAttribute('sandbox')).toBe(
-			'allow-scripts allow-same-origin allow-popups allow-forms'
-		);
+		expect(frame.getAttribute('sandbox')).toBe(VIEWER_SANDBOX);
 		expect(frame.getAttribute('allow')).toBe('xr-spatial-tracking');
 		expect(frame.getAttribute('referrerpolicy')).toBe(
 			'strict-origin-when-cross-origin'

@@ -18,6 +18,7 @@
 /**
  * Internal dependencies
  */
+import { viewerSandbox } from '../shared/viewer-sandbox';
 import { isAllowedEmbedUrl as isAllowedHostUrl } from '../shared/viewer-url';
 
 /* eslint-disable @typescript-eslint/no-use-before-define -- Function declarations are hoisted; ordering reflects call flow. */
@@ -279,11 +280,7 @@ export function mountIframe(dialog, url, productName) {
 		'allow',
 		host.dataset.iframeAllow || 'xr-spatial-tracking'
 	);
-	iframe.setAttribute(
-		'sandbox',
-		host.dataset.iframeSandbox ||
-			'allow-scripts allow-same-origin allow-popups allow-forms'
-	);
+	iframe.setAttribute('sandbox', viewerSandbox(host.dataset.iframeSandbox));
 	iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
 	iframe.setAttribute('loading', 'lazy');
 	host.appendChild(iframe);

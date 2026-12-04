@@ -352,8 +352,9 @@ are buttons, and the **Edit look** dialog. Both write through one route,
     and it takes only an address: the plain `embed_url` of the viewer as saved
     (owner decision: no call to the preview endpoint yet), checked against
     `IframeFactory::allowed_hosts()` like every other frame, in a sandboxed
-    `<iframe>` that is loaded again after a save. A live preview would replace this
-    one file. The frame is **not in the tab order**: tabbing out of an `<iframe>`
+    `<iframe>` (with the six tokens of
+    [the sandbox](#embedding-and-the-host-allow-list)) that is loaded again after a
+    save. A live preview would replace this one file. The frame is **not in the tab order**: tabbing out of an `<iframe>`
     leaves the dialog's own handling of Tab and the focus reaches the page behind
     (found in a browser; `edit-look.spec.js` presses Tab sixteen times).
   - **With the dots.** Before the dialog reads the viewer it sends
@@ -857,6 +858,35 @@ in, so this check is what keeps an arbitrary iframe off the product page.
   exactly. They share `catalogue.arkid.app` and nothing else; one list for both
   would either blank every picture or let a frame load from `cloud.arkid.app` and
   `arkid.app`.
+- **Every frame that shows the real viewer has the same sandbox: the six tokens
+  ARkid sets on its own embed code**, in its order (owner decision, the same for
+  the three plugins): `allow-same-origin allow-scripts
+  allow-top-navigation-by-user-activation allow-downloads allow-popups
+  allow-popups-to-escape-sandbox`. The frames are the inline one and the dialog of
+  the storefront, the preview of wp-admin and the preview of "Edit look". The
+  viewer uses them like this: its scripts and its own origin (`allow-scripts`,
+  `allow-same-origin`), its links open in a new tab (`allow-popups`, and the page
+  that opens is no longer sandboxed, `allow-popups-to-escape-sandbox`), its
+  downloads (`allow-downloads`), and the buy button of a viewer takes the visitor's
+  tab to its page, but only on a tap or click
+  (`allow-top-navigation-by-user-activation`). **`allow-forms` is not given**: the
+  viewer page has no form and sends its usage events with `fetch`. The preview of
+  "Edit look" has the six as well, because it loads the saved viewer itself, whose
+  links, downloads and buy button need what they need on the storefront.
+- **The list is held once per language.** PHP has `IframeFactory::SANDBOX`, which
+  the inline frame and the dialog's markup read. The scripts have `VIEWER_SANDBOX`
+  in `src/shared/viewer-sandbox.js`, which the three scripts that build a frame
+  read. `src/storefront` is a bundle of its own, so a script cannot read the PHP
+  constant: `ViewerSandboxTest` fails when the two differ, when another file lists
+  a token, or when a frame is built that it does not know, and `PrivacyPolicyTest`
+  when the readme's FAQ answer or the privacy text stops saying what a token lets
+  the frame do.
+- **A host can narrow the sandbox of the dialog, never widen it.** `Modal` prints
+  the list as `data-iframe-sandbox` on the host of the frame, and
+  `viewerSandbox()` keeps only the tokens of the six that the attribute names, in
+  their order. A token outside them is dropped; an attribute that names none of
+  the six makes a frame that may do nothing. There is no PHP filter for the
+  sandbox, as there is for the hosts.
 
 ### Pictures
 
@@ -1012,7 +1042,10 @@ the same specificity, depending on which stylesheet came last.
   one `source=woocommerce`. Pinned by a test against fixtures recorded with
   `?source=magento`.
 - **The API also sends `embed_code`**, a ready-made `<iframe>`. It is ignored:
-  ours carries a different sandbox and a `referrerpolicy`.
+  ours is built on the server from the checked address, with a `referrerpolicy`,
+  and with the sandbox of one constant. The recorded fixtures carry an older
+  sandbox (`allow-top-navigation`, with no limit to a tap); the list ARkid sets
+  today is the six tokens above.
 - `colors` lists every colour of the product, each with a `variant_id`, its
   `rgb` and an `enabled` flag. `EmbedDto` keeps all of them in `all_colors`
   (and `shown_colors()` the enabled ones). Its `colors` property and the

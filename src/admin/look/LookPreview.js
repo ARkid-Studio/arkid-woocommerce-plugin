@@ -20,6 +20,7 @@ import { __, sprintf } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
+import { VIEWER_SANDBOX } from '../../shared/viewer-sandbox';
 import { isAllowedEmbedUrl } from '../../shared/viewer-url';
 
 /**
@@ -63,7 +64,9 @@ function Frame({ embedUrl, name }) {
 				tabIndex={-1}
 				allow="xr-spatial-tracking"
 				allowFullScreen
-				sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+				// The saved viewer itself, so its links, downloads and buy button
+				// need what they need on the storefront.
+				sandbox={VIEWER_SANDBOX}
 				referrerPolicy="strict-origin-when-cross-origin"
 				onLoad={() => setLoaded(true)}
 			/>

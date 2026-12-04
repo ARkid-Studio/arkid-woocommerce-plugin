@@ -18,6 +18,7 @@
 /**
  * Internal dependencies
  */
+import { VIEWER_SANDBOX } from '../shared/viewer-sandbox';
 import { isAllowedEmbedUrl, isHttpsUrl } from '../shared/viewer-url';
 
 export const DIALOG_ID = 'arkid-catalogue-link-preview';
@@ -110,10 +111,7 @@ function mountFrame(dialog, url, name) {
 	frame.title = frameTitle(name);
 	frame.setAttribute('allowfullscreen', '');
 	frame.setAttribute('allow', 'xr-spatial-tracking');
-	frame.setAttribute(
-		'sandbox',
-		'allow-scripts allow-same-origin allow-popups allow-forms'
-	);
+	frame.setAttribute('sandbox', VIEWER_SANDBOX);
 	frame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
 	frame.addEventListener('load', () => {
 		if (status) {

@@ -15,6 +15,7 @@ declare( strict_types = 1 );
 namespace Arkid\CatalogueLink\Tests\Admin;
 
 use Arkid\CatalogueLink\Admin\PrivacyPolicy;
+use Arkid\CatalogueLink\Frontend\IframeFactory;
 use Arkid\CatalogueLink\Support\Url;
 use Brain\Monkey;
 use Brain\Monkey\Actions;
@@ -40,6 +41,18 @@ final class PrivacyPolicyTest extends TestCase {
 		$readme = file_get_contents( dirname( __DIR__, 3 ) . '/readme.txt' );
 		self::assertIsString( $readme );
 		self::assertSame( 1, preg_match( '/^== External services ==\s*$(.*?)(?=^== )/ms', $readme, $m ) );
+
+		return $m[1];
+	}
+
+	/**
+	 * One answer of the readme's FAQ: the text between its heading and the next.
+	 */
+	private static function answer( string $question ): string {
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- The plugin's own readme.
+		$readme = file_get_contents( dirname( __DIR__, 3 ) . '/readme.txt' );
+		self::assertIsString( $readme );
+		self::assertSame( 1, preg_match( '/^= ' . preg_quote( $question, '/' ) . ' =\s*$(.*?)(?=^=)/ms', $readme, $m ), 'The FAQ has no "' . $question . '".' );
 
 		return $m[1];
 	}
@@ -152,6 +165,35 @@ final class PrivacyPolicyTest extends TestCase {
 		) as $fact ) {
 			$this->assertStringContainsString( $fact, $text, '"' . $fact . '" is in the readme and not in the suggested text.' );
 		}
+	}
+
+	/**
+	 * What the sandbox of the viewer's frame lets it do, in words, for each token
+	 * of the constant. A token that is added, with no words here, fails; so does
+	 * one whose words are missing from the FAQ of the readme (the External
+	 * services section has no room left under the 2,500 words of the Description
+	 * tab) or from the suggested text.
+	 */
+	public function test_both_say_what_each_token_of_the_sandbox_lets_the_frame_do(): void {
+		$words = array(
+			'allow-same-origin'                       => 'keep its own origin',
+			'allow-scripts'                           => 'run its scripts',
+			'allow-top-navigation-by-user-activation' => 'only after a tap or click',
+			'allow-downloads'                         => 'start a download',
+			'allow-popups'                            => 'open a link in a new tab or window',
+			'allow-popups-to-escape-sandbox'          => 'no longer sandboxed',
+		);
+
+		$this->assertSame( explode( ' ', IframeFactory::SANDBOX ), array_keys( $words ), 'A token of the sandbox has no words here, or one of these is not a token.' );
+
+		$readme = self::words( self::answer( 'What is the viewer\'s frame allowed to do?' ) );
+		$text   = self::words( PrivacyPolicy::text() );
+		foreach ( $words as $token => $phrase ) {
+			$this->assertStringContainsStringIgnoringCase( $phrase, $readme, 'The readme does not say what ' . $token . ' allows.' );
+			$this->assertStringContainsStringIgnoringCase( $phrase, $text, 'The suggested text does not say what ' . $token . ' allows.' );
+		}
+		$this->assertStringContainsString( 'cannot submit a form', $readme );
+		$this->assertStringContainsString( 'cannot submit a form', $text );
 	}
 
 	public function test_it_links_the_same_pages_as_the_readme_and_only_over_https(): void {

@@ -84,6 +84,20 @@ function getSetting(key) {
 	}
 }
 
+/**
+ * The sandbox the plugin sets on every frame that shows the viewer, as PHP holds
+ * it. A spec compares what a page renders with it; that it is the six tokens of
+ * ARkid is pinned by the unit tests.
+ *
+ * @return {string} The value of the `sandbox` attribute.
+ */
+function viewerSandbox() {
+	return wp([
+		'eval',
+		'echo Arkid\\CatalogueLink\\Frontend\\IframeFactory::SANDBOX;',
+	]);
+}
+
 module.exports = {
 	WP_PATH,
 	activateTheme,
@@ -92,5 +106,6 @@ module.exports = {
 	getSetting,
 	permalink,
 	setPosition,
+	viewerSandbox,
 	wp,
 };

@@ -78,7 +78,8 @@ final class IframeFactoryTest extends TestCase {
 		$this->assertStringContainsString( 'loading="lazy"', $html );
 		$this->assertStringContainsString( 'allow="xr-spatial-tracking"', $html );
 		$this->assertStringContainsString( 'allowfullscreen', $html );
-		$this->assertStringContainsString( 'sandbox="allow-scripts allow-same-origin allow-popups allow-forms"', $html );
+		$this->assertStringContainsString( 'sandbox="' . IframeFactory::SANDBOX . '"', $html );
+		$this->assertStringNotContainsString( 'allow-forms', $html );
 		$this->assertStringContainsString( 'title="', $html );
 	}
 

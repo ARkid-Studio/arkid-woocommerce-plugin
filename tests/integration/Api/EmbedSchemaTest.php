@@ -323,9 +323,10 @@ final class EmbedSchemaTest extends TestCase {
 
 	/**
 	 * The live API also sends `embed_code` — a ready-made <iframe> string. We
-	 * deliberately ignore it and build our own element, because theirs carries a
-	 * sandbox we don't want and no `referrerpolicy`. Recorded so that the day it
-	 * becomes the only source of the URL, this test explains the decision.
+	 * deliberately ignore it and build our own element, because the plugin checks
+	 * the host, sets a `referrerpolicy` (the recorded one has none) and takes the
+	 * sandbox from one constant. Recorded so that the day it becomes the only
+	 * source of the URL, this test explains the decision.
 	 */
 	public function test_the_embed_code_field_is_present_and_deliberately_unused(): void {
 		$row = self::fixture( 'embed-list' )['data'][0];

@@ -16,6 +16,7 @@ import {
 	setTitle,
 	viewerTitle,
 } from '../index';
+import { VIEWER_SANDBOX } from '../../shared/viewer-sandbox';
 
 const EMBED_URL = 'https://catalogue.arkid.app/e/abc-123?source=woocommerce';
 
@@ -36,7 +37,7 @@ function renderPage({ withDialog = true } = {}) {
 				<button type="button" class="arkid-catalogue-link__dialog-close">x</button>
 				<div class="arkid-catalogue-link__dialog-iframe-host"
 					data-iframe-allow="xr-spatial-tracking"
-					data-iframe-sandbox="allow-scripts allow-same-origin allow-popups allow-forms"></div>
+					data-iframe-sandbox="${VIEWER_SANDBOX}"></div>
 			</div>
 		</dialog>`
 				: ''
@@ -85,14 +86,23 @@ describe('storefront dialog', () => {
 
 		const iframe = host.querySelector('iframe');
 		expect(iframe.getAttribute('src')).toBe(EMBED_URL);
-		expect(iframe.getAttribute('sandbox')).toBe(
-			'allow-scripts allow-same-origin allow-popups allow-forms'
-		);
+		expect(iframe.getAttribute('sandbox')).toBe(VIEWER_SANDBOX);
 		expect(iframe.getAttribute('allow')).toBe('xr-spatial-tracking');
 		expect(iframe.getAttribute('referrerpolicy')).toBe(
 			'strict-origin-when-cross-origin'
 		);
 		expect(iframe.getAttribute('loading')).toBe('lazy');
+	});
+
+	it('frames the viewer with the six tokens when the host says nothing', () => {
+		const { dialog, host } = renderPage();
+		host.removeAttribute('data-iframe-sandbox');
+
+		mountIframe(dialog, EMBED_URL, 'Test Chair');
+
+		expect(host.querySelector('iframe').getAttribute('sandbox')).toBe(
+			VIEWER_SANDBOX
+		);
 	});
 
 	it('honours a host that narrows the sandbox', () => {
@@ -105,6 +115,32 @@ describe('storefront dialog', () => {
 			'allow-scripts'
 		);
 	});
+
+	it.each([
+		[
+			'a token that is not one of the six',
+			'allow-scripts allow-forms allow-top-navigation',
+			'allow-scripts',
+		],
+		[
+			'tokens of the six together with one that is not',
+			`${VIEWER_SANDBOX} allow-forms`,
+			VIEWER_SANDBOX,
+		],
+		['no token of the six', 'allow-forms allow-modals', ''],
+	])(
+		'never widens the sandbox of a host that asks for %s',
+		(_label, requested, expected) => {
+			const { dialog, host } = renderPage();
+			host.dataset.iframeSandbox = requested;
+
+			mountIframe(dialog, EMBED_URL, 'Test Chair');
+
+			expect(host.querySelector('iframe').getAttribute('sandbox')).toBe(
+				expected
+			);
+		}
+	);
 
 	it('never accumulates iframes across open/close cycles', () => {
 		const { trigger, dialog, host } = renderPage();

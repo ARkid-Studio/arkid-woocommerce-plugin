@@ -11,6 +11,7 @@ namespace Arkid\CatalogueLink\Tests\Integration\Api;
 
 use Arkid\CatalogueLink\Api\Client;
 use Arkid\CatalogueLink\Api\EmbedDto;
+use Arkid\CatalogueLink\Settings\ApiKey;
 use Arkid\CatalogueLink\Settings\Options;
 use WP_UnitTestCase;
 
@@ -62,6 +63,7 @@ abstract class LiveApiTestCase extends WP_UnitTestCase {
 	public function tear_down(): void {
 		remove_action( 'http_api_debug', array( $this, 'record_exchange' ) );
 		delete_option( Options::OPTION_KEY );
+		delete_option( ApiKey::SETTING );
 		parent::tear_down();
 	}
 

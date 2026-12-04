@@ -12,6 +12,7 @@ namespace Arkid\CatalogueLink\Tests\Integration\Links;
 use Arkid\CatalogueLink\Api\AuthException;
 use Arkid\CatalogueLink\Api\ClientFactory;
 use Arkid\CatalogueLink\Links\AccountData;
+use Arkid\CatalogueLink\Settings\ApiKey;
 use Arkid\CatalogueLink\Settings\Options;
 use Arkid\CatalogueLink\Tests\Integration\TestCase;
 
@@ -19,16 +20,17 @@ final class AccountDataTest extends TestCase {
 
 	public function set_up(): void {
 		parent::set_up();
-		update_option( Options::OPTION_KEY, array( 'api_key' => 'test-key' ) );
+		$this->set_api_key( 'test-key' );
 	}
 
 	public function tear_down(): void {
 		delete_option( Options::OPTION_KEY );
+		delete_option( ApiKey::SETTING );
 		parent::tear_down();
 	}
 
 	private function account(): AccountData {
-		return new AccountData( new ClientFactory( new Options() ) );
+		return new AccountData( new ClientFactory( new ApiKey() ) );
 	}
 
 	/**
@@ -168,7 +170,7 @@ final class AccountDataTest extends TestCase {
 	}
 
 	public function test_without_a_key_nothing_is_asked_and_nothing_failed(): void {
-		delete_option( Options::OPTION_KEY );
+		delete_option( ApiKey::SETTING );
 		$account = $this->account();
 
 		$this->assertNull( $account->embeds() );

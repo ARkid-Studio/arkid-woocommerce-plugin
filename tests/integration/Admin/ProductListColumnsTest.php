@@ -12,6 +12,7 @@ namespace Arkid\CatalogueLink\Tests\Integration\Admin;
 use Arkid\CatalogueLink\Admin\ProductListColumns;
 use Arkid\CatalogueLink\Frontend\IframeFactory;
 use Arkid\CatalogueLink\PostMeta;
+use Arkid\CatalogueLink\Settings\ApiKey;
 use Arkid\CatalogueLink\Settings\Options;
 
 final class ProductListColumnsTest extends ProductListTestCase {
@@ -204,7 +205,7 @@ final class ProductListColumnsTest extends ProductListTestCase {
 	}
 
 	public function test_without_an_api_key_nothing_is_asked(): void {
-		delete_option( Options::OPTION_KEY );
+		delete_option( ApiKey::SETTING );
 		$id = $this->linked( 'Synced', 'viewer-a' );
 
 		$html = $this->column()->cell( $id );

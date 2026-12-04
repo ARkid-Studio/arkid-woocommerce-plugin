@@ -12,6 +12,7 @@ namespace Arkid\CatalogueLink\Tests\Integration\Admin;
 use Arkid\CatalogueLink\Api\ClientFactory;
 use Arkid\CatalogueLink\Links\AccountData;
 use Arkid\CatalogueLink\PostMeta;
+use Arkid\CatalogueLink\Settings\ApiKey;
 use Arkid\CatalogueLink\Settings\Options;
 use Arkid\CatalogueLink\Tests\Integration\TestCase;
 
@@ -20,13 +21,14 @@ abstract class ProductListTestCase extends TestCase {
 	public function set_up(): void {
 		parent::set_up();
 		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		update_option( Options::OPTION_KEY, array( 'api_key' => 'test-key' ) );
+		$this->set_api_key( 'test-key' );
 		set_current_screen( 'edit-product' );
 		$GLOBALS['hook_suffix'] = 'edit.php';
 	}
 
 	public function tear_down(): void {
 		delete_option( Options::OPTION_KEY );
+		delete_option( ApiKey::SETTING );
 		$_GET     = array();
 		$_REQUEST = array();
 		unset( $GLOBALS['hook_suffix'] );
@@ -35,7 +37,7 @@ abstract class ProductListTestCase extends TestCase {
 	}
 
 	protected function account(): AccountData {
-		return new AccountData( new ClientFactory( new Options() ) );
+		return new AccountData( new ClientFactory( new ApiKey() ) );
 	}
 
 	/**

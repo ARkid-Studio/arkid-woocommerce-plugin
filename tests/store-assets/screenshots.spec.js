@@ -170,7 +170,7 @@ test.describe('admin', () => {
 		await page.goto(SETTINGS_URL);
 		await page.addStyleTag({ content: CLEAN_ADMIN_CSS });
 		await expect(
-			page.locator('#woocommerce_arkid-catalogue-link_api_key')
+			page.locator('#woocommerce_arkid-catalogue-link_arkid_key')
 		).toBeVisible();
 		await shoot(page, 4);
 	});

@@ -29,7 +29,6 @@ final class OptionsTest extends TestCase {
 
 		$options = new Options();
 
-		$this->assertSame( '', $options->api_key() );
 		$this->assertSame( Options::DEFAULT_POSITION, $options->default_position() );
 		$this->assertFalse( $options->require_consent() );
 		$this->assertSame( 'See in 3D & AR', $options->button_text() );
@@ -39,7 +38,6 @@ final class OptionsTest extends TestCase {
 		Functions\expect( 'get_option' )
 			->andReturn(
 				array(
-					'api_key'          => '  my-key  ',
 					'default_position' => Options::POSITION_FIRST_IMAGE,
 					'require_consent'  => 'yes',
 					'button_text'      => 'See in 3D',
@@ -48,7 +46,6 @@ final class OptionsTest extends TestCase {
 
 		$options = new Options();
 
-		$this->assertSame( 'my-key', $options->api_key() );
 		$this->assertSame( Options::POSITION_FIRST_IMAGE, $options->default_position() );
 		$this->assertTrue( $options->require_consent() );
 		$this->assertSame( 'See in 3D', $options->button_text() );

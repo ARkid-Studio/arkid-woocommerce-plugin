@@ -52,8 +52,8 @@ final class SetupStepsTest extends TestCase {
 	public function test_off_the_settings_tab_the_links_go_there(): void {
 		$html = html_entity_decode( ( new SetupSteps( false, 'below_product', false, 0 ) )->render(), ENT_QUOTES );
 
-		$this->assertStringContainsString( 'Add your API key in the settings.', $html );
-		$this->assertStringContainsString( 'href="' . admin_url( 'admin.php?page=wc-settings&tab=integration&section=arkid-catalogue-link' ) . '"', $html );
+		$this->assertStringContainsString( 'Add your API key in Settings → Connectors.', $html );
+		$this->assertStringContainsString( 'href="' . admin_url( 'options-connectors.php' ) . '">Open Connectors<', $html );
 		$this->assertStringContainsString( 'section=arkid-catalogue-link#woocommerce_arkid-catalogue-link_default_position', $html );
 		$this->assertStringContainsString( 'href="https://catalogue.arkid.app/settings/developer"', $html );
 	}
@@ -61,9 +61,19 @@ final class SetupStepsTest extends TestCase {
 	public function test_on_the_settings_tab_the_links_stay_on_the_page(): void {
 		$html = html_entity_decode( ( new SetupSteps( false, 'below_product', false, 0, null, false, true ) )->render(), ENT_QUOTES );
 
-		$this->assertStringContainsString( 'Enter your API key below and save.', $html );
+		$this->assertStringContainsString( 'Add your API key in Settings → Connectors.', $html );
 		$this->assertStringContainsString( 'href="#woocommerce_arkid-catalogue-link_default_position"', $html );
 		$this->assertStringNotContainsString( 'Open settings', $html );
+	}
+
+	public function test_someone_who_may_not_open_connectors_is_not_offered_the_link(): void {
+		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+
+		$html = ( new SetupSteps( false, 'below_product', false, 0 ) )->render();
+
+		$this->assertStringNotContainsString( 'options-connectors.php', $html );
+		$this->assertStringContainsString( 'Add your API key in Settings → Connectors.', $html );
+		$this->assertStringContainsString( 'href="https://catalogue.arkid.app/settings/developer"', $html );
 	}
 
 	public function test_the_third_step_counts_the_products_and_offers_the_matches(): void {

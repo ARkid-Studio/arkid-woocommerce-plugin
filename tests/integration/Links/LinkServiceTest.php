@@ -13,22 +13,24 @@ use Arkid\CatalogueLink\Api\ClientFactory;
 use Arkid\CatalogueLink\Links\LinkService;
 use Arkid\CatalogueLink\Links\LinkState;
 use Arkid\CatalogueLink\PostMeta;
+use Arkid\CatalogueLink\Settings\ApiKey;
 use Arkid\CatalogueLink\Settings\Options;
 use Arkid\CatalogueLink\Tests\Integration\TestCase;
 
 final class LinkServiceTest extends TestCase {
 
 	private function service(): LinkService {
-		return new LinkService( new ClientFactory( new Options() ) );
+		return new LinkService( new ClientFactory( new ApiKey() ) );
 	}
 
 	public function set_up(): void {
 		parent::set_up();
-		update_option( Options::OPTION_KEY, array( 'api_key' => 'test-key' ) );
+		$this->set_api_key( 'test-key' );
 	}
 
 	public function tear_down(): void {
 		delete_option( Options::OPTION_KEY );
+		delete_option( ApiKey::SETTING );
 		parent::tear_down();
 	}
 

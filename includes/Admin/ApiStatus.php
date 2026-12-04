@@ -60,6 +60,22 @@ final class ApiStatus {
 	}
 
 	/**
+	 * Settings → Connectors, where WordPress keeps the API key.
+	 */
+	public static function connectors_url(): string {
+		return admin_url( 'options-connectors.php' );
+	}
+
+	/**
+	 * Where a key is put right: Connectors for whoever may open it, which is an
+	 * administrator, and for a store manager the integration settings, which say
+	 * where the key is kept and who can change it.
+	 */
+	public static function key_url(): string {
+		return current_user_can( 'manage_options' ) ? self::connectors_url() : self::settings_url();
+	}
+
+	/**
 	 * The notice, as HTML.
 	 *
 	 * The ways out are links to the settings, which only a store manager may open,
@@ -83,7 +99,7 @@ final class ApiStatus {
 			),
 			self::REJECTED => array(
 				__( 'Check your API key', 'arkid-catalogue-link' ),
-				__( 'The API key was rejected. Update it in the integration settings.', 'arkid-catalogue-link' ),
+				__( 'The API key was rejected. Check it under Settings → Connectors.', 'arkid-catalogue-link' ),
 			),
 			default        => array(
 				__( 'ARkid could not be reached', 'arkid-catalogue-link' ),
@@ -138,8 +154,8 @@ final class ApiStatus {
 		if ( self::UNREACHABLE !== $kind ) {
 			$links[] = sprintf(
 				'<a class="button button-primary" href="%s">%s</a>',
-				esc_url( self::settings_url() ),
-				esc_html__( 'Open settings', 'arkid-catalogue-link' )
+				esc_url( self::key_url() ),
+				current_user_can( 'manage_options' ) ? esc_html__( 'Open Connectors', 'arkid-catalogue-link' ) : esc_html__( 'Open settings', 'arkid-catalogue-link' )
 			);
 			$links[] = sprintf(
 				'<a class="button" href="%1$s" target="_blank" rel="noopener">%2$s<span class="screen-reader-text"> %3$s</span></a>',

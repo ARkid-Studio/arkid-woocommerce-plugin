@@ -10,6 +10,8 @@ declare( strict_types = 1 );
 namespace Arkid\CatalogueLink\Tests\Integration\Admin;
 
 use Arkid\CatalogueLink\Admin\Notices;
+use Arkid\CatalogueLink\Api\ClientFactory;
+use Arkid\CatalogueLink\Settings\ApiKey;
 use Arkid\CatalogueLink\Settings\Options;
 use Arkid\CatalogueLink\Tests\Integration\TestCase;
 
@@ -19,6 +21,7 @@ final class NoticesTest extends TestCase {
 		parent::set_up();
 		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		delete_option( Options::OPTION_KEY );
+		delete_option( ApiKey::SETTING );
 	}
 
 	public function tear_down(): void {
@@ -27,7 +30,7 @@ final class NoticesTest extends TestCase {
 	}
 
 	private function notice(): string {
-		$notices = new Notices( new Options() );
+		$notices = new Notices( new ClientFactory( new ApiKey() ) );
 
 		return $this->render( array( $notices, 'maybe_render_missing_key_notice' ) );
 	}
@@ -42,6 +45,18 @@ final class NoticesTest extends TestCase {
 
 		$this->assertStringContainsString( 'is enabled but no API key is set.', $html );
 		$this->assertStringContainsString( 'Enter your API key', $html );
+		$this->assertStringContainsString( 'href="' . admin_url( 'options-connectors.php' ) . '"', $html, 'where the key is kept' );
+	}
+
+	public function test_someone_who_may_not_open_connectors_is_sent_to_the_page_that_says_who_can(): void {
+		set_current_screen( 'plugins' );
+		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+
+		$html = $this->notice();
+
+		$this->assertStringContainsString( 'is enabled but no API key is set.', $html );
+		$this->assertStringNotContainsString( 'options-connectors.php', $html );
+		$this->assertStringContainsString( 'section=arkid-catalogue-link', $html );
 	}
 
 	/**
@@ -83,10 +98,10 @@ final class NoticesTest extends TestCase {
 
 	public function test_nothing_is_said_once_there_is_a_key_or_to_someone_who_cannot_fix_it(): void {
 		set_current_screen( 'plugins' );
-		update_option( Options::OPTION_KEY, array( 'api_key' => 'k' ) );
+		$this->set_api_key( 'k' );
 		$this->assertSame( '', $this->notice() );
 
-		delete_option( Options::OPTION_KEY );
+		delete_option( ApiKey::SETTING );
 		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'editor' ) ) );
 		$this->assertSame( '', $this->notice() );
 	}

@@ -36,7 +36,7 @@ class MetaBox {
 
 	public function __construct(
 		private readonly Options $options,
-		ClientFactory $api
+		private readonly ClientFactory $api
 	) {
 		$this->lookup  = new EmbedLookup( $api );
 		$this->iframes = new IframeFactory( $options );
@@ -152,7 +152,7 @@ class MetaBox {
 
 			<?php // A new product is not saved yet: nothing to remember a viewer for, and "Auto Draft" is not its name. ?>
 			<?php $is_draft = 'auto-draft' === $post->post_status; ?>
-			<?php if ( '' === $problem && '' !== $this->options->api_key() ) : ?>
+			<?php if ( '' === $problem && $this->api->has_key() ) : ?>
 				<p class="arkid-catalogue-link__create-row description">
 					<?php esc_html_e( 'Not in the list?', 'arkid-catalogue-link' ); ?>
 					<?php echo CreateButton::button( __( 'Create new viewer', 'arkid-catalogue-link' ), CreateButton::MODE_METABOX, 'button-link', $is_draft ? 0 : $post->ID, $is_draft ? '' : ProductScan::title( $post->post_title ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped attribute by attribute in CreateButton. ?>
@@ -280,7 +280,7 @@ class MetaBox {
 		if ( null === $lookup || ! $lookup->is_unavailable() ) {
 			return '';
 		}
-		if ( '' === $this->options->api_key() ) {
+		if ( ! $this->api->has_key() ) {
 			return ApiStatus::MISSING;
 		}
 

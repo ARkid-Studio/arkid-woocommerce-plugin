@@ -17,7 +17,7 @@ use Arkid\CatalogueLink\Links\ProductScan;
 use Arkid\CatalogueLink\Links\ProductStates;
 use Arkid\CatalogueLink\Links\ProductLinks;
 use Arkid\CatalogueLink\PostMeta;
-use Arkid\CatalogueLink\Settings\Options;
+use Arkid\CatalogueLink\Settings\ApiKey;
 
 final class ProductListViewsTest extends ProductListTestCase {
 
@@ -197,7 +197,7 @@ final class ProductListViewsTest extends ProductListTestCase {
 	}
 
 	public function test_without_an_api_key_nothing_is_asked_and_no_notice_is_added(): void {
-		delete_option( Options::OPTION_KEY );
+		delete_option( ApiKey::SETTING );
 		$this->product( 'Plain' );
 		$this->product( 'Linked', 'viewer-a' );
 		$views = $this->views();

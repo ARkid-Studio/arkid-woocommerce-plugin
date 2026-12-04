@@ -29,7 +29,7 @@ class Setup {
 	) {}
 
 	public function register(): void {
-		( new Notices( $this->options ) )->register();
+		( new Notices( $this->api ) )->register();
 		( new PrivacyPolicy() )->register();
 		( new MetaBox( $this->options, $this->api ) )->register();
 

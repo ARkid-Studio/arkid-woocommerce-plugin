@@ -90,7 +90,7 @@ class AccountData {
 	 * Whether there is an API key to ask with.
 	 */
 	public function is_configured(): bool {
-		return null !== $this->api->create();
+		return $this->api->has_key();
 	}
 
 	/**
@@ -289,7 +289,7 @@ class AccountData {
 	 */
 	private static function explain( \Throwable $failure ): string {
 		if ( $failure instanceof AuthException ) {
-			return __( 'The API key was rejected. Update it in the integration settings.', 'arkid-catalogue-link' );
+			return __( 'The API key was rejected. Check it under Settings → Connectors.', 'arkid-catalogue-link' );
 		}
 		if ( $failure instanceof ApiException ) {
 			return sprintf(

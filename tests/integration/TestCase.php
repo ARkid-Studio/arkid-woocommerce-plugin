@@ -9,6 +9,7 @@ declare( strict_types = 1 );
 
 namespace Arkid\CatalogueLink\Tests\Integration;
 
+use Arkid\CatalogueLink\Settings\ApiKey;
 use WP_UnitTestCase;
 
 abstract class TestCase extends WP_UnitTestCase {
@@ -42,6 +43,30 @@ abstract class TestCase extends WP_UnitTestCase {
 	public function tear_down(): void {
 		remove_filter( 'pre_http_request', array( $this, 'intercept_http' ), 10 );
 		parent::tear_down();
+	}
+
+	/**
+	 * Set the API key the way the Connectors screen does, without what the plugin
+	 * does when that happens (it queues a full re-sync): a test that is not about
+	 * the key does not want that job in its way.
+	 */
+	protected function set_api_key( string $key ): void {
+		global $wp_filter;
+
+		$names = array( 'add_option_' . ApiKey::SETTING, 'update_option_' . ApiKey::SETTING );
+		$saved = array();
+		foreach ( $names as $name ) {
+			if ( isset( $wp_filter[ $name ] ) ) {
+				$saved[ $name ] = clone $wp_filter[ $name ];
+			}
+			remove_all_actions( $name );
+		}
+
+		update_option( ApiKey::SETTING, $key );
+
+		foreach ( $saved as $name => $hook ) {
+			$wp_filter[ $name ] = $hook;
+		}
 	}
 
 	/**

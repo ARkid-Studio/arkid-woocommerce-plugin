@@ -74,11 +74,6 @@ final class Options {
 		);
 	}
 
-	public function api_key(): string {
-		$value = $this->raw( 'api_key' );
-		return is_string( $value ) ? trim( $value ) : '';
-	}
-
 	public function default_position(): string {
 		$value = $this->raw( 'default_position' );
 		return is_string( $value ) && in_array( $value, self::positions(), true )

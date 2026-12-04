@@ -1,7 +1,7 @@
 /* eslint-disable no-console */
 const fs = require('fs');
 const path = require('path');
-const { wp } = require('../e2e/helpers');
+const { setApiKey, wp } = require('../e2e/helpers');
 const config = require('./config');
 
 const SETTINGS_OPTION = 'woocommerce_arkid-catalogue-link_settings';
@@ -81,6 +81,11 @@ module.exports = async () => {
 			'manageedit-productcolumnshidden',
 		])
 	);
+
+	// A backup of an older run has no key in it: there is nothing to put back.
+	if (backup.apiKey !== undefined) {
+		attempt('API key', () => setApiKey(backup.apiKey));
+	}
 
 	if (backup.settings === null) {
 		attempt('settings', () => wp(['option', 'delete', SETTINGS_OPTION]));

@@ -46,13 +46,8 @@ final class LiveRestWritesTest extends LiveApiTestCase {
 		add_filter( 'pre_option_home', static fn(): string => 'https://shop.example' );
 
 		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		update_option(
-			Options::OPTION_KEY,
-			array(
-				'api_key'           => $this->api_key,
-				'fill_embedder_url' => 'yes',
-			)
-		);
+		$this->set_api_key( $this->api_key );
+		update_option( Options::OPTION_KEY, array( 'fill_embedder_url' => 'yes' ) );
 
 		global $wp_rest_server;
 		$wp_rest_server = new \WP_REST_Server();

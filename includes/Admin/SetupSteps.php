@@ -90,13 +90,9 @@ final class SetupSteps {
 			return esc_html__( 'Your ARkid account is connected.', 'arkid-catalogue-link' );
 		}
 
-		$text = $this->on_settings
-			? esc_html__( 'Enter your API key below and save.', 'arkid-catalogue-link' )
-			: esc_html__( 'Add your API key in the settings.', 'arkid-catalogue-link' );
-
 		$links = array();
-		if ( ! $this->on_settings && current_user_can( 'manage_woocommerce' ) ) {
-			$links[] = sprintf( '<a href="%s">%s</a>', esc_url( ApiStatus::settings_url() ), esc_html__( 'Open settings', 'arkid-catalogue-link' ) );
+		if ( current_user_can( 'manage_options' ) ) {
+			$links[] = sprintf( '<a href="%s">%s</a>', esc_url( ApiStatus::connectors_url() ), esc_html__( 'Open Connectors', 'arkid-catalogue-link' ) );
 		}
 		$links[] = sprintf(
 			'<a href="%1$s" target="_blank" rel="noopener">%2$s<span class="screen-reader-text"> %3$s</span></a>',
@@ -105,7 +101,7 @@ final class SetupSteps {
 			esc_html__( '(opens in a new tab)', 'arkid-catalogue-link' )
 		);
 
-		return $text . ' ' . implode( ' | ', $links );
+		return esc_html__( 'Add your API key in Settings → Connectors.', 'arkid-catalogue-link' ) . ' ' . implode( ' | ', $links );
 	}
 
 	private function position_text(): string {

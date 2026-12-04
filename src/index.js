@@ -1,7 +1,6 @@
 /**
  * ARkid Catalogue Link — admin scripts.
  *
- *  - Reveal/Hide toggle for the API key field on the integration settings page.
  *  - jQuery + Select2 ajax picker for the product edit meta box.
  *  - "Refresh" link on the Viewers list (vanilla — just a page reload).
  *  - Thumbnails, a brand filter, "Suggested" viewers and colour dots in the
@@ -34,33 +33,6 @@ import { keepNonceFresh } from './admin/rest';
 import { bindBrands, initPicker } from './admin/viewer-picker';
 
 const config = window.arkidCatalogueLinkAdmin || {};
-
-function bindRevealToggles() {
-	document
-		.querySelectorAll('.arkid-catalogue-link__reveal')
-		.forEach((button) => {
-			button.addEventListener('click', () => {
-				const targetId = button.dataset.target;
-				if (!targetId) {
-					return;
-				}
-				const input = document.getElementById(targetId);
-				if (!input) {
-					return;
-				}
-				const next = input.type === 'password' ? 'text' : 'password';
-				input.type = next;
-				button.setAttribute(
-					'aria-pressed',
-					next === 'text' ? 'true' : 'false'
-				);
-				button.textContent =
-					next === 'text'
-						? config.i18n?.hide || 'Hide'
-						: config.i18n?.reveal || 'Reveal';
-			});
-		});
-}
 
 function bindRemoveViewerButtons() {
 	const $ = window.jQuery;
@@ -320,7 +292,6 @@ function forgetLinkedCreation() {
 }
 
 function init() {
-	bindRevealToggles();
 	bindEmbedPicker();
 	bindRemoveViewerButtons();
 	document.addEventListener(CREATED_EVENT, (event) =>

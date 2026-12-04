@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ARkid Catalogue Link 1.0.0\n"
 "Report-Msgid-Bugs-To: support@arkid.app\n"
-"PO-Revision-Date: 2026-12-04 21:35+0000\n"
+"PO-Revision-Date: 2026-12-04 22:32+0000\n"
 "Last-Translator: ARkid <support@arkid.app>\n"
 "Language-Team: Spanish (Spain)\n"
 "Language: es_ES\n"
@@ -20,10 +20,10 @@ msgstr ""
 #. Plugin Name of the plugin
 #: arkid-catalogue-link.php
 #: includes/Admin/MetaBox.php:54
-#: includes/Admin/Notices.php:42
+#: includes/Admin/Notices.php:37
 #: includes/Admin/PrivacyPolicy.php:39
 #: includes/Admin/ProductListViews.php:356
-#: includes/Settings/IntegrationSettings.php:56
+#: includes/Settings/IntegrationSettings.php:47
 #: build/blocks/embed/index.js:1
 msgid "ARkid Catalogue Link"
 msgstr "ARkid Catalogue Link"
@@ -62,59 +62,64 @@ msgstr "ARkid Catalogue Link no tiene su autoloader de Composer. Ejecuta `compos
 msgid "ARkid Catalogue Link requires %s to be installed and active."
 msgstr "ARkid Catalogue Link requiere que %s esté instalado y activo."
 
-#: includes/Admin/ApiStatus.php:81
+#: includes/Admin/ApiStatus.php:97
 #: includes/Admin/SetupSteps.php:63
 msgid "Connect your ARkid account"
 msgstr "Conecta tu cuenta de ARkid"
 
-#: includes/Admin/ApiStatus.php:82
+#: includes/Admin/ApiStatus.php:98
 msgid "No API key is saved yet, so ARkid cannot be asked for your viewers."
 msgstr "Todavía no hay ninguna clave API guardada, así que no se pueden pedir tus visores a ARkid."
 
-#: includes/Admin/ApiStatus.php:85
+#: includes/Admin/ApiStatus.php:101
 msgid "Check your API key"
 msgstr "Comprueba tu clave API"
 
-#: includes/Admin/ApiStatus.php:86
+#: includes/Admin/ApiStatus.php:102
 #: includes/Links/AccountData.php:292
-msgid "The API key was rejected. Update it in the integration settings."
-msgstr "Se rechazó la clave API. Actualízala en los ajustes de la integración."
+msgid "The API key was rejected. Check it under Settings → Connectors."
+msgstr "Se rechazó la clave API. Compruébala en Ajustes → Conectores."
 
-#: includes/Admin/ApiStatus.php:89
+#: includes/Admin/ApiStatus.php:105
 msgid "ARkid could not be reached"
 msgstr "No se pudo contactar con ARkid"
 
-#: includes/Admin/ApiStatus.php:91
+#: includes/Admin/ApiStatus.php:107
 msgid "ARkid did not answer. Reload the page to try again."
 msgstr "ARkid no respondió. Recarga la página para volver a intentarlo."
 
 #. translators: %s: error message
-#: includes/Admin/ApiStatus.php:94
+#: includes/Admin/ApiStatus.php:110
 #: includes/Links/AccountData.php:297
-#: includes/Settings/IntegrationSettings.php:267
+#: includes/Settings/IntegrationSettings.php:242
 #, php-format
 msgid "Could not reach the ARkid API: %s"
 msgstr "No se pudo contactar la API de ARkid: %s"
 
-#: includes/Admin/ApiStatus.php:142
-#: includes/Admin/SetupSteps.php:99
+#: includes/Admin/ApiStatus.php:158
+#: includes/Admin/SetupSteps.php:95
+#: includes/Settings/IntegrationSettings.php:195
+msgid "Open Connectors"
+msgstr "Abrir Conectores"
+
+#: includes/Admin/ApiStatus.php:158
 msgid "Open settings"
 msgstr "Abrir ajustes"
 
-#: includes/Admin/ApiStatus.php:147
-#: includes/Admin/SetupSteps.php:104
-#: includes/Settings/IntegrationSettings.php:291
+#: includes/Admin/ApiStatus.php:163
+#: includes/Admin/SetupSteps.php:100
+#: includes/Settings/IntegrationSettings.php:266
 msgid "Get your API key"
 msgstr "Obtén tu clave API"
 
-#: includes/Admin/ApiStatus.php:148
-#: includes/Admin/SetupSteps.php:105
-#: includes/Admin/SetupSteps.php:157
-#: includes/Settings/IntegrationSettings.php:291
+#: includes/Admin/ApiStatus.php:164
+#: includes/Admin/SetupSteps.php:101
+#: includes/Admin/SetupSteps.php:153
+#: includes/Settings/IntegrationSettings.php:266
 msgid "(opens in a new tab)"
 msgstr "(se abre en una pestaña nueva)"
 
-#: includes/Admin/ApiStatus.php:154
+#: includes/Admin/ApiStatus.php:170
 msgid "Contact ARkid support"
 msgstr "Contactar con el soporte de ARkid"
 
@@ -125,145 +130,136 @@ msgid "Search viewers…"
 msgstr "Buscar visores…"
 
 #: includes/Admin/Assets.php:219
-#: includes/Settings/IntegrationSettings.php:223
-msgid "Reveal"
-msgstr "Mostrar"
-
-#: includes/Admin/Assets.php:220
-msgid "Hide"
-msgstr "Ocultar"
-
-#: includes/Admin/Assets.php:221
 msgid "No viewers found."
 msgstr "No se encontraron visores."
 
-#: includes/Admin/Assets.php:222
+#: includes/Admin/Assets.php:220
 msgid "Searching…"
 msgstr "Buscando…"
 
-#: includes/Admin/Assets.php:223
+#: includes/Admin/Assets.php:221
 #: build/blocks/embed/index.js:1
 msgid "Could not load viewers."
 msgstr "No se pudieron cargar los visores."
 
 #. translators: %s: product name
-#: includes/Admin/Assets.php:225
+#: includes/Admin/Assets.php:223
 #: includes/Frontend/ClassicGalleryInjector.php:92
 #: includes/Frontend/ClassicGalleryInjector.php:109
-#: includes/Frontend/IframeFactory.php:118
+#: includes/Frontend/IframeFactory.php:129
 #: build/admin-look.js:12
 #, php-format,js-format
 msgid "%s 3D viewer"
 msgstr "Visor 3D de %s"
 
-#: includes/Admin/Assets.php:226
+#: includes/Admin/Assets.php:224
 #: includes/Frontend/Assets.php:104
 #: build/admin-look.js:12
 msgid "3D viewer"
 msgstr "Visor 3D"
 
 #. translators: %s: colour name
-#: includes/Admin/Assets.php:228
+#: includes/Admin/Assets.php:226
 #: includes/Admin/ColorDots.php:113
 #, php-format
 msgid "%s: shown"
 msgstr "%s: visible"
 
 #. translators: %s: colour name
-#: includes/Admin/Assets.php:230
+#: includes/Admin/Assets.php:228
 #: includes/Admin/ColorDots.php:117
 #, php-format
 msgid "%s: hidden"
 msgstr "%s: oculto"
 
-#: includes/Admin/Assets.php:235
+#: includes/Admin/Assets.php:233
 msgid "Colours saved."
 msgstr "Colores guardados."
 
-#: includes/Admin/Assets.php:236
+#: includes/Admin/Assets.php:234
 msgid "The colours could not be saved, so they are back as they were."
 msgstr "No se pudieron guardar los colores, así que vuelven a estar como antes."
 
-#: includes/Admin/Assets.php:237
+#: includes/Admin/Assets.php:235
 #: build/admin-look.js:1
 #: build/admin-look.js:4
 #: build/admin-look.js:13
 msgid "A viewer has to show at least one colour."
 msgstr "Un visor tiene que mostrar al menos un color."
 
-#: includes/Admin/Assets.php:238
+#: includes/Admin/Assets.php:236
 #: build/admin-look.js:11
 msgid "Suggested"
 msgstr "Sugerido"
 
-#: includes/Admin/Assets.php:242
+#: includes/Admin/Assets.php:240
 #: includes/Admin/ProductListActions.php:116
 msgid "Unlink viewer"
 msgstr "Desvincular visor"
 
-#: includes/Admin/Assets.php:246
+#: includes/Admin/Assets.php:244
 #: build/admin-look.js:13
 msgid "Saving…"
 msgstr "Guardando…"
 
 #. translators: %s: product name
-#: includes/Admin/Assets.php:248
+#: includes/Admin/Assets.php:246
 #, php-format
 msgid "Viewer linked to “%s”."
 msgstr "Visor vinculado a “%s”."
 
 #. translators: %s: product name
-#: includes/Admin/Assets.php:250
+#: includes/Admin/Assets.php:248
 #, php-format
 msgid "Viewer linked to “%s”, but ARkid could not be reached to check it. The product page shows it once it has synced."
 msgstr "Visor vinculado a “%s”, pero no se pudo contactar con ARkid para comprobarlo. La página del producto lo mostrará cuando se haya sincronizado."
 
 #. translators: %s: product name
-#: includes/Admin/Assets.php:252
+#: includes/Admin/Assets.php:250
 #, php-format
 msgid "Viewer linked to “%s”, but it no longer exists in your ARkid account, so the product page shows nothing."
 msgstr "Visor vinculado a “%s”, pero ya no existe en tu cuenta de ARkid, así que la página del producto no muestra nada."
 
 #. translators: %s: product name
-#: includes/Admin/Assets.php:254
+#: includes/Admin/Assets.php:252
 #, php-format
 msgid "Viewer unlinked from “%s”."
 msgstr "Visor desvinculado de “%s”."
 
 #. translators: %s: product name
-#: includes/Admin/Assets.php:256
+#: includes/Admin/Assets.php:254
 #, php-format
 msgid "The change to “%s” was undone."
 msgstr "Se deshizo el cambio en “%s”."
 
-#: includes/Admin/Assets.php:257
+#: includes/Admin/Assets.php:255
 msgid "Undo"
 msgstr "Deshacer"
 
-#: includes/Admin/Assets.php:258
+#: includes/Admin/Assets.php:256
 msgid "Dismiss this notice."
 msgstr "Descartar este aviso."
 
 #. translators: %s: product name
-#: includes/Admin/Assets.php:260
+#: includes/Admin/Assets.php:258
 #, php-format
 msgid "Viewer created and linked to “%s”."
 msgstr "Visor creado y vinculado a “%s”."
 
-#: includes/Admin/Assets.php:261
+#: includes/Admin/Assets.php:259
 msgid "The viewer could not be linked."
 msgstr "No se pudo vincular el visor."
 
-#: includes/Admin/Assets.php:262
+#: includes/Admin/Assets.php:260
 msgid "The viewer could not be unlinked."
 msgstr "No se pudo desvincular el visor."
 
-#: includes/Admin/Assets.php:263
+#: includes/Admin/Assets.php:261
 msgid "The change could not be undone."
 msgstr "No se pudo deshacer el cambio."
 
 #. translators: %s: what the chart shows, for example "Interactions"
-#: includes/Admin/Assets.php:266
+#: includes/Admin/Assets.php:264
 #, php-format
 msgid "Showing %s."
 msgstr "Mostrando: %s."
@@ -408,12 +404,12 @@ msgid "Last image (gallery, modal)"
 msgstr "Última imagen (galería, modal)"
 
 #: includes/Admin/MetaBox.php:330
-#: includes/Settings/IntegrationSettings.php:103
+#: includes/Settings/IntegrationSettings.php:88
 msgid "Above product"
 msgstr "Encima del producto"
 
 #: includes/Admin/MetaBox.php:331
-#: includes/Settings/IntegrationSettings.php:104
+#: includes/Settings/IntegrationSettings.php:89
 msgid "Below product"
 msgstr "Debajo del producto"
 
@@ -422,17 +418,17 @@ msgid "Button only"
 msgstr "Solo botón"
 
 #: includes/Admin/MetaBox.php:333
-#: includes/Settings/IntegrationSettings.php:106
+#: includes/Settings/IntegrationSettings.php:91
 msgid "None (use the block or shortcode)"
 msgstr "Ninguna (usa el bloque o el shortcode)"
 
-#. translators: %s: settings page link
-#: includes/Admin/Notices.php:46
+#. translators: %s: link to the place where the API key is entered
+#: includes/Admin/Notices.php:41
 #, php-format
 msgid "is enabled but no API key is set. %s"
 msgstr "está activado pero no se ha configurado ninguna clave API. %s"
 
-#: includes/Admin/Notices.php:48
+#: includes/Admin/Notices.php:43
 msgid "Enter your API key"
 msgstr "Introduce tu clave API"
 
@@ -743,22 +739,22 @@ msgid "Refresh"
 msgstr "Actualizar"
 
 #: includes/Admin/OverviewPage.php:171
-#: includes/Settings/IntegrationSettings.php:273
+#: includes/Settings/IntegrationSettings.php:248
 msgid "Not connected"
 msgstr "No conectado"
 
 #: includes/Admin/OverviewPage.php:174
-#: includes/Settings/IntegrationSettings.php:259
+#: includes/Settings/IntegrationSettings.php:234
 msgid "API key rejected"
 msgstr "Clave API rechazada"
 
 #: includes/Admin/OverviewPage.php:174
-#: includes/Settings/IntegrationSettings.php:264
+#: includes/Settings/IntegrationSettings.php:239
 msgid "Not reachable"
 msgstr "No accesible"
 
 #: includes/Admin/OverviewPage.php:176
-#: includes/Settings/IntegrationSettings.php:250
+#: includes/Settings/IntegrationSettings.php:225
 msgid "Connected"
 msgstr "Conectado"
 
@@ -995,50 +991,46 @@ msgstr "Configura ARkid"
 msgid "Your ARkid account is connected."
 msgstr "Tu cuenta de ARkid está conectada."
 
-#: includes/Admin/SetupSteps.php:94
-msgid "Enter your API key below and save."
-msgstr "Introduce tu clave API más abajo y guarda."
+#: includes/Admin/SetupSteps.php:104
+msgid "Add your API key in Settings → Connectors."
+msgstr "Añade tu clave API en Ajustes → Conectores."
 
-#: includes/Admin/SetupSteps.php:95
-msgid "Add your API key in the settings."
-msgstr "Añade tu clave API en los ajustes."
-
-#: includes/Admin/SetupSteps.php:114
+#: includes/Admin/SetupSteps.php:110
 msgid "Viewers appear where you place the ARkid product viewer block or the [arkid_viewer] shortcode."
 msgstr "Los visores aparecen donde coloques el bloque «Visor de producto de ARkid» o el shortcode [arkid_viewer]."
 
 #. translators: %s: where viewers appear, for example "Below product"
-#: includes/Admin/SetupSteps.php:118
+#: includes/Admin/SetupSteps.php:114
 #, php-format
 msgid "Viewers appear: %s."
 msgstr "Posición de los visores: %s."
 
-#: includes/Admin/SetupSteps.php:128
+#: includes/Admin/SetupSteps.php:124
 msgid "Change where viewers appear"
 msgstr "Cambiar dónde aparecen los visores"
 
-#: includes/Admin/SetupSteps.php:135
+#: includes/Admin/SetupSteps.php:131
 msgid "Add the ARkid block in the Site Editor"
 msgstr "Añade el bloque de ARkid en el Editor del sitio"
 
-#: includes/Admin/SetupSteps.php:146
+#: includes/Admin/SetupSteps.php:142
 msgid "Your ARkid account has no viewers yet. Add one, then link it to a product."
 msgstr "Tu cuenta de ARkid todavía no tiene visores. Añade uno y luego vincúlalo a un producto."
 
-#: includes/Admin/SetupSteps.php:149
+#: includes/Admin/SetupSteps.php:145
 msgid "Add a viewer"
 msgstr "Añadir un visor"
 
-#: includes/Admin/SetupSteps.php:153
+#: includes/Admin/SetupSteps.php:149
 msgid "Your ARkid account has no viewers yet. Create one in ARkid, then link it to a product."
 msgstr "Tu cuenta de ARkid todavía no tiene visores. Crea uno en ARkid y luego vincúlalo a un producto."
 
-#: includes/Admin/SetupSteps.php:156
+#: includes/Admin/SetupSteps.php:152
 msgid "Open ARkid"
 msgstr "Abrir ARkid"
 
 #. translators: %s: how many products show a viewer
-#: includes/Admin/SetupSteps.php:164
+#: includes/Admin/SetupSteps.php:160
 #, php-format
 msgid "%s product shows a viewer."
 msgid_plural "%s products show a viewer."
@@ -1046,16 +1038,16 @@ msgstr[0] "%s producto muestra un visor."
 msgstr[1] "%s productos muestran un visor."
 
 #. translators: %s: how many products may have a viewer, for example "12" or "2,000+"
-#: includes/Admin/SetupSteps.php:175
+#: includes/Admin/SetupSteps.php:171
 #, php-format
 msgid "%s more may have a viewer in your account."
 msgstr "Otros %s podrían tener un visor en tu cuenta."
 
-#: includes/Admin/SetupSteps.php:181
+#: includes/Admin/SetupSteps.php:177
 msgid "Review the matches"
 msgstr "Revisar las coincidencias"
 
-#: includes/Admin/SetupSteps.php:187
+#: includes/Admin/SetupSteps.php:183
 msgid "Open the products"
 msgstr "Abrir los productos"
 
@@ -1191,65 +1183,65 @@ msgstr "No se pudieron cargar desde ARkid las interacciones de los últimos 30 d
 msgid "Search viewers"
 msgstr "Buscar visores"
 
-#: includes/Api/Client.php:209
+#: includes/Api/Client.php:204
 msgid "Missing API key."
 msgstr "Falta la clave API."
 
-#: includes/Api/Client.php:230
+#: includes/Api/Client.php:225
 msgid "Could not encode the request body."
 msgstr "No se pudo codificar el cuerpo de la solicitud."
 
-#: includes/Api/Client.php:249
+#: includes/Api/Client.php:244
 msgid "ARkid API returned a non-JSON body."
 msgstr "La API de ARkid devolvió un cuerpo que no es JSON."
 
 #. translators: %d: the HTTP status ARkid answered with
-#: includes/Api/Client.php:279
+#: includes/Api/Client.php:274
 #, php-format
 msgid "ARkid API rejected the request (HTTP %d)."
 msgstr "La API de ARkid rechazó la solicitud (HTTP %d)."
 
 #. translators: %d: the HTTP status ARkid answered with
-#: includes/Api/Client.php:297
+#: includes/Api/Client.php:292
 #, php-format
 msgid "ARkid refused the request (HTTP %d)."
 msgstr "ARkid rechazó la solicitud (HTTP %d)."
 
 #. translators: %d: the HTTP status ARkid answered with
-#: includes/Api/Client.php:309
+#: includes/Api/Client.php:304
 #, php-format
 msgid "Unexpected ARkid API status %d."
 msgstr "Estado inesperado de la API de ARkid: %d."
 
-#: includes/Api/Client.php:324
+#: includes/Api/Client.php:319
 msgid "Viewer not found (HTTP 404)."
 msgstr "Visor no encontrado (HTTP 404)."
 
-#: includes/Api/Client.php:325
+#: includes/Api/Client.php:320
 msgid "Viewers not found (HTTP 404)."
 msgstr "Visores no encontrados (HTTP 404)."
 
-#: includes/Api/Client.php:326
+#: includes/Api/Client.php:321
 msgid "Product not found (HTTP 404)."
 msgstr "Producto no encontrado (HTTP 404)."
 
-#: includes/Api/Client.php:327
+#: includes/Api/Client.php:322
 msgid "Products not found (HTTP 404)."
 msgstr "Productos no encontrados (HTTP 404)."
 
-#: includes/Api/Client.php:328
+#: includes/Api/Client.php:323
 msgid "Environments not found (HTTP 404)."
 msgstr "Entornos no encontrados (HTTP 404)."
 
-#: includes/Api/Client.php:329
+#: includes/Api/Client.php:324
 msgid "Statistics not found (HTTP 404)."
 msgstr "Estadísticas no encontradas (HTTP 404)."
 
-#: includes/Api/Client.php:341
+#: includes/Api/Client.php:336
 msgid "Viewer not found: not a viewer id."
 msgstr "Visor no encontrado: no es un ID de visor."
 
-#: includes/Api/Client.php:342
+#: includes/Api/Client.php:337
 msgid "Product not found: not a product id."
 msgstr "Producto no encontrado: no es un ID de producto."
 
@@ -1271,13 +1263,13 @@ msgid "%s — 3D viewer"
 msgstr "%s — visor 3D"
 
 #. translators: %s: product name
-#: includes/Frontend/IframeFactory.php:146
+#: includes/Frontend/IframeFactory.php:158
 #, php-format
 msgid "Open 3D viewer for %s"
 msgstr "Abrir el visor 3D de %s"
 
 #. translators: %s: product name
-#: includes/Frontend/IframeFactory.php:305
+#: includes/Frontend/IframeFactory.php:317
 #, php-format
 msgid "Open the 3D viewer for %s in a new window"
 msgstr "Abrir el visor 3D de %s en una nueva ventana"
@@ -1302,8 +1294,8 @@ msgstr "Ese producto no existe."
 #: includes/Rest/Controller.php:494
 #: includes/Rest/CreateRoutes.php:528
 #: includes/Rest/LookRoutes.php:434
-msgid "No ARkid API key configured. Set one under WooCommerce → Settings → Integration → ARkid Catalogue Link."
-msgstr "No hay clave API de ARkid configurada. Configura una en WooCommerce → Ajustes → Integración → ARkid Catalogue Link."
+msgid "No ARkid API key configured. Set one under Settings → Connectors."
+msgstr "No hay clave API de ARkid configurada. Configura una en Ajustes → Conectores."
 
 #: includes/Rest/CreateRoutes.php:157
 #: includes/Rest/CreateRoutes.php:412
@@ -1341,8 +1333,8 @@ msgstr "ARkid no aceptó el visor."
 
 #: includes/Rest/CreateRoutes.php:451
 #: includes/Rest/LookRoutes.php:390
-msgid "ARkid did not accept the API key. Check it in the plugin settings."
-msgstr "ARkid no aceptó la clave API. Compruébala en los ajustes del plugin."
+msgid "ARkid did not accept the API key. Check it under Settings → Connectors."
+msgstr "ARkid no aceptó la clave API. Compruébala en Ajustes → Conectores."
 
 #: includes/Rest/CreateRoutes.php:458
 msgid "That product is not in your ARkid catalogue."
@@ -1415,132 +1407,138 @@ msgstr "Ese visor no existe en tu cuenta de ARkid."
 msgid "ARkid does not allow this."
 msgstr "ARkid no permite esto."
 
-#: includes/Settings/IntegrationSettings.php:57
+#: includes/Settings/Connector.php:71
+msgid "Shows the 3D and AR viewers of your ARkid catalogue on your product pages."
+msgstr "Muestra los visores 3D y AR de tu catálogo ARkid en las páginas de tus productos."
+
+#: includes/Settings/IntegrationSettings.php:48
 msgid "Connect this store to your ARkid catalogue. The 3D / AR viewer you pick on each product is rendered on the product display page."
 msgstr "Conecta esta tienda a tu catálogo ARkid. El visor 3D/AR que elijas por producto se mostrará en la página del producto."
 
-#: includes/Settings/IntegrationSettings.php:101
+#: includes/Settings/IntegrationSettings.php:86
 msgid "First image (image gallery)"
 msgstr "Primera imagen (galería de imágenes)"
 
-#: includes/Settings/IntegrationSettings.php:102
+#: includes/Settings/IntegrationSettings.php:87
 msgid "Last image (image gallery, opens in modal)"
 msgstr "Última imagen (galería de imágenes, se abre en modal)"
 
-#: includes/Settings/IntegrationSettings.php:105
+#: includes/Settings/IntegrationSettings.php:90
 msgid "Button only (View in 3D)"
 msgstr "Solo botón (Ver en 3D)"
 
-#: includes/Settings/IntegrationSettings.php:117
+#: includes/Settings/IntegrationSettings.php:102
 msgid "Outline"
 msgstr "Contorno"
 
-#: includes/Settings/IntegrationSettings.php:118
+#: includes/Settings/IntegrationSettings.php:103
 msgid "Theme button"
 msgstr "Botón del tema"
 
-#: includes/Settings/IntegrationSettings.php:127
+#: includes/Settings/IntegrationSettings.php:112
 msgid "Connection"
 msgstr "Conexión"
 
-#: includes/Settings/IntegrationSettings.php:131
+#: includes/Settings/IntegrationSettings.php:116
 msgid "Setup"
 msgstr "Configuración"
 
-#: includes/Settings/IntegrationSettings.php:135
+#: includes/Settings/IntegrationSettings.php:120
 msgid "API key"
 msgstr "Clave API"
 
-#: includes/Settings/IntegrationSettings.php:137
-msgid "API key from your ARkid catalogue account. Used as the HTTP Basic auth password (the username is always <code>woocommerce</code>)."
-msgstr "Clave API de tu cuenta del catálogo ARkid. Se usa como contraseña de autenticación HTTP Basic (el usuario es siempre <code>woocommerce</code>)."
-
-#: includes/Settings/IntegrationSettings.php:142
+#: includes/Settings/IntegrationSettings.php:124
 msgid "Default viewer position"
 msgstr "Posición predeterminada del visor"
 
-#: includes/Settings/IntegrationSettings.php:146
+#: includes/Settings/IntegrationSettings.php:128
 msgid "Where the viewer is rendered on the product display page when no per-product override is set. \"None\" shows nothing by itself: place the ARkid product viewer block, or the [arkid_viewer] shortcode, where you want it. If the block or the shortcode shows a product's viewer, no position is used for that product, not even one in a different place."
 msgstr "Dónde se muestra el visor en la página del producto cuando no hay una posición específica para el producto. “Ninguna” no muestra nada por sí sola: coloca el bloque Visor de producto de ARkid o el shortcode [arkid_viewer] donde quieras. Si el bloque o el shortcode muestra el visor de un producto, no se usa ninguna posición para ese producto, ni siquiera una en otro lugar."
 
-#: includes/Settings/IntegrationSettings.php:150
+#: includes/Settings/IntegrationSettings.php:132
 #: build/blocks/product-viewer/index.js:1
 msgid "Button text"
 msgstr "Texto del botón"
 
-#: includes/Settings/IntegrationSettings.php:154
+#: includes/Settings/IntegrationSettings.php:136
 msgid "Label of the standalone button: the \"Button only\" trigger, and the button of the ARkid product viewer block and shortcode. Leave empty to use the localized default for each visitor."
 msgstr "Texto del botón independiente: el activador “Solo botón” y el botón del bloque y del shortcode de Visor de producto de ARkid. Déjalo vacío para usar el texto predeterminado localizado para cada visitante."
 
-#: includes/Settings/IntegrationSettings.php:158
+#: includes/Settings/IntegrationSettings.php:140
 msgid "Button style"
 msgstr "Estilo del botón"
 
-#: includes/Settings/IntegrationSettings.php:162
+#: includes/Settings/IntegrationSettings.php:144
 msgid "How the \"Button only\" trigger, and the button of the ARkid product viewer block and shortcode, look. \"Outline\" is the plugin's own thin outline. \"Theme button\" uses your theme's button style, like the Add to cart button. The block can also be given its own colours, border, spacing and text size in the editor."
 msgstr "Cómo se ven el activador “Solo botón” y el botón del bloque y del shortcode de Visor de producto de ARkid. “Contorno” es el contorno fino propio del plugin. “Botón del tema” usa el estilo de botón de tu tema, como el botón Añadir al carrito. En el editor también se pueden dar al bloque sus propios colores, borde, espaciado y tamaño de texto."
 
-#: includes/Settings/IntegrationSettings.php:166
+#: includes/Settings/IntegrationSettings.php:148
 msgid "Product page address"
 msgstr "Dirección de la página de producto"
 
-#: includes/Settings/IntegrationSettings.php:168
+#: includes/Settings/IntegrationSettings.php:150
 msgid "Tell ARkid which product page shows a viewer."
 msgstr "Indica a ARkid qué página de producto muestra un visor."
 
-#: includes/Settings/IntegrationSettings.php:170
+#: includes/Settings/IntegrationSettings.php:152
 msgid "When on, the address of a product page is sent to ARkid, once, for a viewer that has no page address yet. ARkid keeps the first address it gets and uses it, for example, to open that page from the viewer's QR code. This is the only thing that sends the address of your site to ARkid. Nothing is sent from a site that is not set up as a production site (see WP_ENVIRONMENT_TYPE), nothing for an address on localhost or with a port, and nothing for a product that is not published or has a password."
 msgstr "Si está activado, la dirección de una página de producto se envía a ARkid una sola vez, para un visor que todavía no tiene dirección de página. ARkid conserva la primera dirección que recibe y la usa, por ejemplo, para abrir esa página desde el código QR del visor. Es lo único que envía la dirección de tu sitio a ARkid. No se envía nada desde un sitio que no esté configurado como sitio de producción (consulta WP_ENVIRONMENT_TYPE), nada para una dirección en localhost o con un puerto, ni nada de un producto que no esté publicado o tenga contraseña."
 
-#: includes/Settings/IntegrationSettings.php:173
+#: includes/Settings/IntegrationSettings.php:155
 msgid "Require visitor consent"
 msgstr "Requerir consentimiento del visitante"
 
-#: includes/Settings/IntegrationSettings.php:175
+#: includes/Settings/IntegrationSettings.php:157
 msgid "Only load the viewer when the visitor has granted marketing consent (requires the WP Consent API plugin)."
 msgstr "Cargar el visor solo cuando el visitante haya dado su consentimiento de marketing (requiere el plugin WP Consent API)."
 
-#: includes/Settings/IntegrationSettings.php:177
+#: includes/Settings/IntegrationSettings.php:159
 msgid "When enabled and consent is missing, the viewer area is left empty."
 msgstr "Cuando está activado y falta el consentimiento, el área del visor queda vacía."
 
+#: includes/Settings/IntegrationSettings.php:176
+msgid "The API key is set in wp-config.php (ARKID_API_KEY)."
+msgstr "La clave API está definida en wp-config.php (ARKID_API_KEY)."
+
+#: includes/Settings/IntegrationSettings.php:177
+msgid "The API key is set in Settings → Connectors."
+msgstr "La clave API está definida en Ajustes → Conectores."
+
+#: includes/Settings/IntegrationSettings.php:178
+msgid "The API key is still in the settings of an earlier version. Save it in Settings → Connectors to move it."
+msgstr "La clave API sigue en los ajustes de una versión anterior. Guárdala en Ajustes → Conectores para trasladarla."
+
+#: includes/Settings/IntegrationSettings.php:179
+msgid "No API key is set. Add it in Settings → Connectors."
+msgstr "No hay ninguna clave API definida. Añádela en Ajustes → Conectores."
+
+#: includes/Settings/IntegrationSettings.php:197
+msgid "Only an administrator can open Connectors."
+msgstr "Solo un administrador puede abrir Conectores."
+
+#: includes/Settings/IntegrationSettings.php:200
+msgid "WordPress stores the key in your database as plain text, and shows it masked. To keep it out of the database, define ARKID_API_KEY in wp-config.php."
+msgstr "WordPress guarda la clave en tu base de datos como texto sin cifrar y la muestra enmascarada. Para mantenerla fuera de la base de datos, define ARKID_API_KEY en wp-config.php."
+
 #. translators: %s: how many viewers the ARkid account has
-#: includes/Settings/IntegrationSettings.php:253
+#: includes/Settings/IntegrationSettings.php:228
 #, php-format
 msgid "%s viewer in your ARkid account."
 msgid_plural "%s viewers in your ARkid account."
 msgstr[0] "%s visor en tu cuenta de ARkid."
 msgstr[1] "%s visores en tu cuenta de ARkid."
 
-#: includes/Settings/IntegrationSettings.php:260
+#: includes/Settings/IntegrationSettings.php:235
 msgid "ARkid did not accept this key. Check that you copied all of it."
 msgstr "ARkid no aceptó esta clave. Comprueba que la hayas copiado entera."
 
-#: includes/Settings/IntegrationSettings.php:274
-msgid "Enter your API key below and save to load your viewers."
-msgstr "Introduce tu clave API más abajo y guarda para cargar tus visores."
+#: includes/Settings/IntegrationSettings.php:249
+msgid "Add your API key in Settings → Connectors to load your viewers."
+msgstr "Añade tu clave API en Ajustes → Conectores para cargar tus visores."
 
-#: includes/Settings/IntegrationSettings.php:369
+#: includes/Settings/IntegrationSettings.php:337
 msgid "the answer could not be read"
 msgstr "no se pudo leer la respuesta"
-
-#: includes/Settings/IntegrationSettings.php:398
-msgid "ARkid Catalogue Link: the API key was removed. Your viewers cannot be loaded from ARkid until you enter a key. Product pages keep showing the viewers that were synced before."
-msgstr "ARkid Catalogue Link: se eliminó la clave API. Tus visores no se pueden cargar desde ARkid hasta que introduzcas una clave. Las páginas de producto siguen mostrando los visores que se sincronizaron antes."
-
-#: includes/Settings/IntegrationSettings.php:410
-msgid "ARkid Catalogue Link: connected successfully."
-msgstr "ARkid Catalogue Link: conectado correctamente."
-
-#: includes/Settings/IntegrationSettings.php:414
-msgid "ARkid Catalogue Link: the API key was rejected. Double-check the key."
-msgstr "ARkid Catalogue Link: se rechazó la clave API. Vuelve a comprobar la clave."
-
-#. translators: %s: error message
-#: includes/Settings/IntegrationSettings.php:421
-#, php-format
-msgid "ARkid Catalogue Link: could not reach the API (%s). The key was saved anyway."
-msgstr "ARkid Catalogue Link: no se pudo contactar la API (%s). La clave se guardó de todas formas."
 
 #: includes/Settings/Options.php:50
 #: build/blocks/product-viewer/index.js:1

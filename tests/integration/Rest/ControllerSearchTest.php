@@ -7,6 +7,7 @@ declare( strict_types = 1 );
 
 namespace Arkid\CatalogueLink\Tests\Integration\Rest;
 
+use Arkid\CatalogueLink\Settings\ApiKey;
 use Arkid\CatalogueLink\Settings\Options;
 use Arkid\CatalogueLink\Tests\Integration\TestCase;
 
@@ -26,7 +27,7 @@ final class ControllerSearchTest extends TestCase {
 		$wp_rest_server = new \WP_REST_Server();
 		do_action( 'rest_api_init', $wp_rest_server );
 
-		update_option( Options::OPTION_KEY, array( 'api_key' => 'test-key' ) );
+		$this->set_api_key( 'test-key' );
 
 		$this->stub_list(
 			array(
@@ -45,6 +46,7 @@ final class ControllerSearchTest extends TestCase {
 		global $wp_rest_server;
 		$wp_rest_server = null;
 		delete_option( Options::OPTION_KEY );
+		delete_option( ApiKey::SETTING );
 		parent::tear_down();
 	}
 

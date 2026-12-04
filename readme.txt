@@ -37,8 +37,8 @@ ARkid Catalogue Link puts interactive 3D and augmented-reality (AR) viewers from
 * **Change how a viewer looks without leaving wp-admin.** The colour dots in the viewer list, the Products list and the product edit screen are buttons: click one to show or hide that colour, saved to ARkid after your last click. "Edit look" opens a dialog for the colours, the two background colours and the environment, with the viewer beside it. A viewer is shared, so a change applies to every product that shows it.
 * **Create a viewer without leaving WordPress**: pick a model from ARkid's catalogue, set its look and confirm. It can count against your ARkid plan.
 * **Product pages make no API calls.** Each product stores its own viewer link, so your shop keeps working even if ARkid is unreachable. A daily background job keeps those links in step with your catalogue.
-* **One clear message when something is wrong with your API key**, the same on the settings, the Overview, the viewer list, the Products list and the product edit screen: what is wrong, a link to the settings, where to find your key and ARkid's support address. The settings also show whether the key is connected.
-* **Your API key is never sent to your visitors.** It is stored on your server and shown only to store managers on the settings screen, and viewers are browsed and linked in wp-admin through the plugin's own REST endpoints, restricted to store managers (and, for linking and for changing a viewer's look, to whoever the `arkid_catalogue_link_write_capability` filter allows).
+* **One clear message when something is wrong with your API key**, the same on the settings, the Overview, the viewer list, the Products list and the product edit screen: what is wrong, a link to Settings → Connectors, where to find your key and ARkid's support address. The plugin's settings also show whether the key is connected.
+* **Your API key is never sent to your visitors.** It is kept under Settings → Connectors, or in `wp-config.php` as `ARKID_API_KEY`, and no screen, REST answer or log of the plugin shows it. Viewers are browsed and linked in wp-admin through the plugin's own REST endpoints, restricted to store managers (and, for linking and for changing a viewer's look, to whoever the `arkid_catalogue_link_write_capability` filter allows).
 * **Optional WP Consent API support**: with "Require visitor consent" on, the viewer is left out for visitors who have not granted marketing consent. It is checked when the page is built, so see the FAQ if you use page caching.
 
 = What you need =
@@ -47,13 +47,13 @@ An ARkid Catalogue account and its API key. The plugin is free; ARkid Catalogue 
 
 = How it works =
 
-1. Install and activate the plugin, then enter your API key under WooCommerce → Settings → Integration → ARkid Catalogue Link.
+1. Install and activate the plugin, then enter your API key under Settings → Connectors → ARkid.
 2. Edit a product, pick a viewer in the "ARkid Catalogue Link" box and, if you like, a position for this product.
 3. Update the product and open it on your storefront.
 
 == External services ==
 
-This plugin connects to ARkid Catalogue, a service operated by ARkid Technologies GmbH (Austria), to read and change the viewers in your ARkid account and to show them to your visitors. It asks ARkid for anything only once you have entered an API key, and it shows a viewer to your visitors only on the products and pages where you have placed one. It makes three kinds of request.
+This plugin connects to ARkid Catalogue, a service operated by ARkid Technologies GmbH (Austria), to read and change the viewers in your ARkid account and to show them to your visitors. It asks ARkid for anything only once an API key is set, and it shows a viewer to your visitors only on the products and pages where you have placed one. It makes three kinds of request.
 
 **1. The ARkid Catalogue API, from your server (catalogue.arkid.app)**
 
@@ -75,12 +75,12 @@ A request is made, by someone who may manage the shop, when:
 * WooCommerce → ARkid Overview is opened: the viewers, the statistics of the period you chose (and of the last 30 days if you chose another), and the catalogue's products, to count the products that may have a viewer.
 * WooCommerce → ARkid Viewers is opened: the viewers and the statistics of the last 30 days.
 * Products → All Products is opened: the viewers and the catalogue's products, to show each product's viewer and find the names that match. Its link dialog asks for the brands of your viewers and, as you search, for the viewers. Linking or changing a viewer asks for it. Unlinking asks ARkid nothing.
-* WooCommerce → Settings → Integration → ARkid Catalogue Link is opened with a key saved, or a changed key is saved: the viewers, to say whether the key is connected. A changed key also re-syncs your products.
+* WooCommerce → Settings → Integration → ARkid Catalogue Link is opened with a key set: the viewers, to say whether the key is connected.
 * A product is opened, saved or searched in the picker: its viewer (if it has one), the viewers for the picker's brand filter and search, and the viewer chosen on save.
 * "Add viewer" or "Create new viewer" is opened: the catalogue's products, the one you choose and the environments. Creating asks for that product, and the environments if you chose one, and creates the viewer; from the Products list it is then linked.
 * A colour dot is clicked (a moment after the last click): the viewer, then the change. "Edit look" asks for the viewer and the environments, and saving asks again and sends the change.
 * A post or page with the "ARkid Catalogue Link" block is edited: the viewers, and again as you search.
-* Once a day in the background, and once after an update that needs it, for each product with a viewer: that viewer. With "Product page address" on, a link or that refresh also queues the page address.
+* Once a day in the background, once after an update that needs it, and once after a new key is saved in Connectors, for each product with a viewer: that viewer. With "Product page address" on, a link or that refresh also queues the page address.
 
 **2. The ARkid viewer, from your visitors' browsers (catalogue.arkid.app)**
 
@@ -114,7 +114,7 @@ You need an ARkid Catalogue account first; the Description tab explains how to g
 
 1. Install the plugin from Plugins → Add New (search for "ARkid Catalogue Link"), or upload the zip via Plugins → Add New → Upload Plugin, or extract it into `/wp-content/plugins/arkid-catalogue-link/`.
 2. Activate the plugin via the WordPress Plugins screen. WooCommerce must be active.
-3. Enter your API key, from your [ARkid developer settings](https://catalogue.arkid.app/settings/developer), under WooCommerce → Settings → Integration → ARkid Catalogue Link. The page says whether the key is connected.
+3. Enter your API key, from your [ARkid developer settings](https://catalogue.arkid.app/settings/developer), under Settings → Connectors → ARkid (click "Set up"). Or define it in `wp-config.php`, which keeps it out of the database: `define( 'ARKID_API_KEY', 'your key' );`. WooCommerce → Settings → Integration → ARkid Catalogue Link says where the key is kept and whether ARkid accepts it.
 4. Edit any product and pick a viewer from the "ARkid Catalogue Link" meta box, or open WooCommerce → ARkid Overview to see which products may have a viewer.
 
 == Frequently Asked Questions ==
@@ -131,6 +131,14 @@ The plugin is free. ARkid Catalogue has a free plan (currently up to 10,000 view
 
 Sign in to ARkid Catalogue and open your developer settings at [catalogue.arkid.app/settings/developer](https://catalogue.arkid.app/settings/developer). If you cannot find it there, write to support@arkid.app.
 
+= Where do I put my API key, and how is it stored? =
+
+Under Settings → Connectors → ARkid (WordPress 7.0 or later; click "Set up"). Only an administrator can open that screen. WordPress stores the key in your database, in the options table, as plain text, and shows it masked: whoever can read your database, or a backup of it, can read the key. To keep it out of the database, define it in `wp-config.php` instead, and it is used before any saved key:
+
+`define( 'ARKID_API_KEY', 'your key' );`
+
+The plugin does not read an environment variable of that name. WooCommerce → Settings → Integration → ARkid Catalogue Link says where the key of your site is kept and whether ARkid accepts it, and has a link to the Connectors screen, but it has no field for the key. A key that an earlier development build had saved in those settings is moved to Connectors when the plugin updates, and stays the key until then. On a multisite network, each site has its own key, unless the constant is defined for the whole network.
+
 = What does the Overview show? =
 
 Under WooCommerce → ARkid Overview: the number of times your viewers were shown (impressions), interacted with (turned or zoomed) and opened in AR in the last 7, 30 or 90 days, each with its change from the period of the same length before it ("No data for the period before" when there was nothing to compare with), and the average time a shopper spends with a viewer and in an AR session. The trend draws one of the three at a time, with the period before as a dashed line, and has the same numbers as a table. "Top viewers" are the viewers of your account with the most interactions. "Brands without a viewer" are brands of ARkid's catalogue that you have no viewer of: "Find products" searches your Products list for the brand. "Latest products" are the newest products of the catalogue, and whether you have made a viewer of them.
@@ -141,7 +149,7 @@ The figures come from ARkid when you open the page, nothing is kept between visi
 
 = What does "Check your API key" mean? =
 
-ARkid did not accept the API key saved in the plugin: it is wrong, or it was changed or revoked. Copy it again from your [ARkid developer settings](https://catalogue.arkid.app/settings/developer) into WooCommerce → Settings → Integration → ARkid Catalogue Link, and save. The notice says the same on every ARkid screen and has the links to do it. If the key is right, write to support@arkid.app. Product pages keep showing the viewers that were synced before, because they never ask ARkid.
+ARkid did not accept the API key of the plugin: it is wrong, or it was changed or revoked. Copy it again from your [ARkid developer settings](https://catalogue.arkid.app/settings/developer) into Settings → Connectors → ARkid (or, if you keep it in `wp-config.php`, into the constant `ARKID_API_KEY`). The notice says the same on every ARkid screen and has the links to do it. If the key is right, write to support@arkid.app. Product pages keep showing the viewers that were synced before, because they never ask ARkid.
 
 = What do the filters of the viewer list mean? =
 
@@ -197,7 +205,7 @@ The "ARkid Catalogue Link" box on the product edit screen says what is wrong wit
 
 * "This viewer no longer exists in your ARkid account" — ARkid does not have it (it was deleted, or your API key belongs to another account). It will not come back by itself unless you restore it in ARkid. Pick another viewer or remove it.
 * "This viewer has not been synced from ARkid yet" — the plugin has a viewer selected but has not been able to fetch its details, usually a wrong API key or a temporary connection problem. The plugin retries in the background, and the viewer appears once the connection succeeds.
-* "Check your API key" — ARkid did not accept the saved key, so the viewer could not be checked just now. The notice links to the settings and to where the key is found. The product page keeps showing the last synced viewer.
+* "Check your API key" — ARkid did not accept the key, so the viewer could not be checked just now. The notice links to Settings → Connectors and to where the key is found. The product page keeps showing the last synced viewer.
 * "ARkid could not be reached, so this viewer could not be checked just now" — the product page keeps showing the last synced viewer. It is a connection problem or an outage on ARkid's side; try again later.
 
 = Can I use this on a block theme? =
@@ -251,7 +259,7 @@ Yes. The viewer shows a small "3D by ARkid" credit that links to arkid.app. It i
 
 = What happens to my data if I uninstall? =
 
-The API key, the plugin's settings and its scheduled jobs are removed, and so
+The API key (the setting of the ARkid connector, not a constant in `wp-config.php`), the plugin's settings and its scheduled jobs are removed, and so
 are the page size and column choices that users made in Screen Options on the
 viewers list. The viewer chosen for each product is deliberately kept, so
 reinstalling restores every product's viewer without you re-picking them. On a
@@ -273,7 +281,7 @@ For the plugin, use the support forum on WordPress.org. For questions about your
 1. Picking a viewer from your ARkid catalogue on the product edit screen.
 2. The 3D viewer below the product on the storefront, with colour options and an AR button.
 3. The same viewer opened in a modal from the product gallery.
-4. Integration settings: API key, default viewer position, button text and consent gating.
+4. Integration settings: where the API key is kept and whether ARkid accepts it, default viewer position, button text and consent gating.
 5. The ARkid Viewers list: where each viewer is shown, its colours and interactions, with a preview and links into ARkid.
 6. The ARkid Overview: your impressions, interactions and AR sessions with their trend, how many products show a viewer, and your busiest viewers.
 7. The ARkid column on the Products list: each product's viewer, its colours and whether the link is in order, with views for products with and without a viewer.
@@ -305,11 +313,11 @@ For the plugin, use the support forum on WordPress.org. For questions about your
 * New: The Overview shows how far your shop is: how many products show a viewer against how many more may have one (a possible match is never counted as live), and what needs attention (products whose viewer the page cannot show, viewers without interactions in 30 days, viewers no product shows), each linking to the list that shows it.
 * New: The three steps from install to a viewer on a product page, as a checklist on the Overview and on the settings tab.
 * New: The settings tab says whether the API key is connected (with the number of viewers), rejected or not reachable, and links to where the key is found and to ARkid's support.
-* New: One notice for a missing or rejected API key ("Check your API key", with Open settings, Get your API key and Contact ARkid support) on the Overview, the viewers list, the Products list and the product edit screen, in place of the hand-written messages of each.
+* New: One notice for a missing or rejected API key ("Check your API key", with Open Connectors, Get your API key and Contact ARkid support) on the Overview, the viewers list, the Products list and the product edit screen, in place of the hand-written messages of each.
 * New: The plugin's row on the Plugins screen links to the Overview as well as to the settings and the viewers list. The viewers list keeps its address (`admin.php?page=arkid-viewers`).
-* Tweak: Clearing the API key now says that the viewers can no longer be loaded and that product pages keep what was synced, instead of saving silently.
+* New: The API key is kept on WordPress's Connectors screen (Settings → Connectors → ARkid, WordPress 7.0 and later), where WordPress masks it in its REST answers, or in `wp-config.php` as the constant `ARKID_API_KEY`. The integration settings have no field for it: they say where the key is kept and whether ARkid accepts it. WordPress stores a key saved on its screen in the database as plain text; the constant keeps it out. The plugin does not read an environment variable. A key saved by an earlier development build in the integration settings is moved to Connectors by the update.
 * Tweak: The product edit screen tells a rejected API key from ARkid being unreachable; before, one message said "could not be reached, or it did not accept the API key".
-* Tweak: The settings tab asks ARkid for the viewers of the saved key when it is opened, and a changed key is checked with the same request.
+* Tweak: The settings tab asks ARkid for the viewers of the key when it is opened, to say whether it is connected. A new key saved on the Connectors screen queues a re-sync of the products in the background.
 * Tweak: The Overview asks ARkid for the viewers, the statistics and the catalogue's products when it is opened. Product pages still never do.
 * New: "Link viewer", "Change viewer" and "Unlink viewer" in the row actions of Products → All Products. A dialog with the viewer picker opens, started on the viewer the product has or, for a product without one, the viewer its name matches. Unlinking needs no confirmation and keeps the product's position override. A notice after each change is announced to screen readers and has an Undo that links what was there before.
 * New: The viewer picker shows each viewer's thumbnail, number, brand, type and colours, lists the viewers whose names match the product, and the other viewers of the catalogue product of the viewer it has, first under a "Suggested" badge, and has a brand filter. The picker of the ARkid block has a search from six viewers on.

@@ -13,6 +13,7 @@ declare( strict_types = 1 );
 
 namespace Arkid\CatalogueLink\Tests\Integration\Rest;
 
+use Arkid\CatalogueLink\Settings\ApiKey;
 use Arkid\CatalogueLink\Settings\Options;
 use Arkid\CatalogueLink\Tests\Integration\TestCase;
 
@@ -58,7 +59,7 @@ final class LookRoutesTest extends TestCase {
 		$this->viewer       = $this->make_viewer();
 
 		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		update_option( Options::OPTION_KEY, array( 'api_key' => 'test-key' ) );
+		$this->set_api_key( 'test-key' );
 
 		// After the base class, whose filter fails a request nobody stubbed: a filter
 		// gets what the one before answered and may replace it.
@@ -75,6 +76,7 @@ final class LookRoutesTest extends TestCase {
 		remove_filter( 'pre_http_request', array( $this, 'answer_as_arkid' ), 20 );
 		remove_all_filters( 'arkid_catalogue_link_write_capability' );
 		delete_option( Options::OPTION_KEY );
+		delete_option( ApiKey::SETTING );
 		unset( $_GET['_locale'] );
 		parent::tear_down();
 	}
@@ -596,7 +598,7 @@ final class LookRoutesTest extends TestCase {
 	}
 
 	public function test_without_an_api_key_nothing_is_asked_and_the_answer_says_so(): void {
-		delete_option( Options::OPTION_KEY );
+		delete_option( ApiKey::SETTING );
 
 		$response = $this->call( array( 'color_a' => '#010101' ) );
 
@@ -679,7 +681,7 @@ final class LookRoutesTest extends TestCase {
 		$this->assertSame( 403, rest_do_request( new \WP_REST_Request( 'GET', '/arkid-catalogue-link/v1/environments' ) )->get_status() );
 
 		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		delete_option( Options::OPTION_KEY );
+		delete_option( ApiKey::SETTING );
 		$this->assertSame( 412, rest_do_request( new \WP_REST_Request( 'GET', '/arkid-catalogue-link/v1/environments' ) )->get_status() );
 	}
 }

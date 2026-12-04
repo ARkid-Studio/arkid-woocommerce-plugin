@@ -15,6 +15,7 @@ use Arkid\CatalogueLink\Admin\ViewersPage;
 use Arkid\CatalogueLink\Api\ClientFactory;
 use Arkid\CatalogueLink\Links\AccountData;
 use Arkid\CatalogueLink\PostMeta;
+use Arkid\CatalogueLink\Settings\ApiKey;
 use Arkid\CatalogueLink\Settings\Options;
 use Arkid\CatalogueLink\Tests\Integration\TestCase;
 
@@ -27,11 +28,12 @@ final class ViewersPageTest extends TestCase {
 		$GLOBALS['hook_suffix'] = self::HOOK;
 		set_current_screen( self::HOOK );
 		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		update_option( Options::OPTION_KEY, array( 'api_key' => 'test-key' ) );
+		$this->set_api_key( 'test-key' );
 	}
 
 	public function tear_down(): void {
 		delete_option( Options::OPTION_KEY );
+		delete_option( ApiKey::SETTING );
 		$_GET     = array();
 		$_POST    = array();
 		$_REQUEST = array();
@@ -44,7 +46,7 @@ final class ViewersPageTest extends TestCase {
 	private function page(): ViewersPage {
 		$options = new Options();
 
-		return new ViewersPage( $options, new AccountData( new ClientFactory( $options ) ) );
+		return new ViewersPage( $options, new AccountData( new ClientFactory( new ApiKey() ) ) );
 	}
 
 	/**
@@ -364,7 +366,7 @@ final class ViewersPageTest extends TestCase {
 		$this->assertStringContainsString( 'data-status="rejected"', $html );
 		$this->assertStringContainsString( 'Check your API key', $html );
 		$this->assertStringContainsString( 'The API key was rejected', $html );
-		$this->assertStringContainsString( 'page=wc-settings', $html, 'The settings are one click away.' );
+		$this->assertStringContainsString( 'options-connectors.php', $html, 'The key is one click away.' );
 		$this->assertStringContainsString( 'mailto:support@arkid.app', $html );
 		$this->assertStringNotContainsString( 'wp-list-table', $html );
 	}
@@ -392,7 +394,7 @@ final class ViewersPageTest extends TestCase {
 	}
 
 	public function test_without_a_key_nothing_is_asked(): void {
-		update_option( Options::OPTION_KEY, array( 'api_key' => '' ) );
+		delete_option( ApiKey::SETTING );
 
 		$html = $this->page_html();
 

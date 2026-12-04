@@ -11,6 +11,7 @@ namespace Arkid\CatalogueLink\Tests\Integration\Admin;
 
 use Arkid\CatalogueLink\Admin\Setup;
 use Arkid\CatalogueLink\Api\ClientFactory;
+use Arkid\CatalogueLink\Settings\ApiKey;
 use Arkid\CatalogueLink\Settings\Options;
 use Arkid\CatalogueLink\Tests\Integration\TestCase;
 
@@ -22,7 +23,7 @@ final class SetupTest extends TestCase {
 	private function links( array $others = array() ): array {
 		$options = new Options();
 
-		return ( new Setup( $options, new ClientFactory( $options ) ) )->plugin_action_links( $others );
+		return ( new Setup( $options, new ClientFactory( new ApiKey() ) ) )->plugin_action_links( $others );
 	}
 
 	public function test_the_row_has_the_settings_the_overview_and_the_viewers_before_the_rest(): void {

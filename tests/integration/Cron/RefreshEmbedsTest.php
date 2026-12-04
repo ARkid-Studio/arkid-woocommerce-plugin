@@ -12,22 +12,24 @@ use Arkid\CatalogueLink\Cron\FillEmbedderUrl;
 use Arkid\CatalogueLink\Cron\RefreshEmbeds;
 use Arkid\CatalogueLink\Links\LinkState;
 use Arkid\CatalogueLink\PostMeta;
+use Arkid\CatalogueLink\Settings\ApiKey;
 use Arkid\CatalogueLink\Settings\Options;
 use Arkid\CatalogueLink\Tests\Integration\TestCase;
 
 final class RefreshEmbedsTest extends TestCase {
 
 	private function job(): RefreshEmbeds {
-		return new RefreshEmbeds( new ClientFactory( new Options() ) );
+		return new RefreshEmbeds( new ClientFactory( new ApiKey() ) );
 	}
 
 	public function set_up(): void {
 		parent::set_up();
-		update_option( Options::OPTION_KEY, array( 'api_key' => 'test-key' ) );
+		$this->set_api_key( 'test-key' );
 	}
 
 	public function tear_down(): void {
 		delete_option( Options::OPTION_KEY );
+		delete_option( ApiKey::SETTING );
 		parent::tear_down();
 	}
 
@@ -291,7 +293,7 @@ final class RefreshEmbedsTest extends TestCase {
 	}
 
 	public function test_without_an_api_key_nothing_is_swept_or_requested(): void {
-		delete_option( Options::OPTION_KEY );
+		delete_option( ApiKey::SETTING );
 		$product_id = $this->make_product_with_embed( 'abc-123' );
 
 		$this->job()->sweep();

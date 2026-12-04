@@ -10,7 +10,7 @@ declare( strict_types = 1 );
 namespace Arkid\CatalogueLink\Tests\Integration\Admin;
 
 use Arkid\CatalogueLink\Admin\ProductListActions;
-use Arkid\CatalogueLink\Settings\Options;
+use Arkid\CatalogueLink\Settings\ApiKey;
 
 final class ProductListActionsTest extends ProductListTestCase {
 
@@ -271,7 +271,7 @@ final class ProductListActionsTest extends ProductListTestCase {
 	}
 
 	public function test_without_a_key_there_is_nothing_to_link_and_only_a_viewer_can_be_taken_off(): void {
-		delete_option( Options::OPTION_KEY );
+		delete_option( ApiKey::SETTING );
 		$plain  = $this->product( 'Garden hose' );
 		$linked = $this->linked( 'Fame stroller', 'viewer-a' );
 

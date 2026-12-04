@@ -12,6 +12,7 @@ use Arkid\CatalogueLink\Links\EmbedLookup;
 use Arkid\CatalogueLink\Links\LinkState;
 use Arkid\CatalogueLink\Links\Lookup;
 use Arkid\CatalogueLink\PostMeta;
+use Arkid\CatalogueLink\Settings\ApiKey;
 use Arkid\CatalogueLink\Settings\Options;
 use Arkid\CatalogueLink\Tests\Integration\TestCase;
 
@@ -21,16 +22,17 @@ use Arkid\CatalogueLink\Tests\Integration\TestCase;
 final class EmbedLookupTest extends TestCase {
 
 	private function lookup(): EmbedLookup {
-		return new EmbedLookup( new ClientFactory( new Options() ) );
+		return new EmbedLookup( new ClientFactory( new ApiKey() ) );
 	}
 
 	public function set_up(): void {
 		parent::set_up();
-		update_option( Options::OPTION_KEY, array( 'api_key' => 'test-key' ) );
+		$this->set_api_key( 'test-key' );
 	}
 
 	public function tear_down(): void {
 		delete_option( Options::OPTION_KEY );
+		delete_option( ApiKey::SETTING );
 		parent::tear_down();
 	}
 
@@ -145,7 +147,7 @@ final class EmbedLookupTest extends TestCase {
 	}
 
 	public function test_without_an_api_key_nothing_is_asked(): void {
-		delete_option( Options::OPTION_KEY );
+		delete_option( ApiKey::SETTING );
 
 		$result = $this->lookup()->find( 'abc-123' );
 

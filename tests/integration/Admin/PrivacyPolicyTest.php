@@ -12,6 +12,7 @@ namespace Arkid\CatalogueLink\Tests\Integration\Admin;
 use Arkid\CatalogueLink\Admin\PrivacyPolicy;
 use Arkid\CatalogueLink\Admin\Setup;
 use Arkid\CatalogueLink\Api\ClientFactory;
+use Arkid\CatalogueLink\Settings\ApiKey;
 use Arkid\CatalogueLink\Settings\Options;
 use Arkid\CatalogueLink\Tests\Integration\TestCase;
 
@@ -54,7 +55,7 @@ final class PrivacyPolicyTest extends TestCase {
 
 	public function test_the_admin_registers_it(): void {
 		$options = new Options();
-		( new Setup( $options, new ClientFactory( $options ) ) )->register();
+		( new Setup( $options, new ClientFactory( new ApiKey() ) ) )->register();
 
 		global $wp_filter;
 		$ours = array();
@@ -101,9 +102,9 @@ final class PrivacyPolicyTest extends TestCase {
 
 	public function test_the_text_does_not_depend_on_the_state_of_the_shop(): void {
 		$one = PrivacyPolicy::text();
-		update_option( Options::OPTION_KEY, array( 'api_key' => 'k' ) );
+		$this->set_api_key( 'k' );
 
 		$this->assertSame( $one, PrivacyPolicy::text() );
-		delete_option( Options::OPTION_KEY );
+		delete_option( ApiKey::SETTING );
 	}
 }

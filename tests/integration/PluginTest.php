@@ -9,8 +9,8 @@ declare( strict_types = 1 );
 
 namespace Arkid\CatalogueLink\Tests\Integration;
 
-use Arkid\CatalogueLink\Cron\RefreshEmbeds;
 use Arkid\CatalogueLink\Plugin;
+use Arkid\CatalogueLink\Settings\ApiKey;
 use Arkid\CatalogueLink\Settings\IntegrationSettings;
 use Arkid\CatalogueLink\Settings\Options;
 
@@ -18,6 +18,7 @@ final class PluginTest extends TestCase {
 
 	public function tear_down(): void {
 		delete_option( Options::OPTION_KEY );
+		delete_option( ApiKey::SETTING );
 		$_POST = array();
 		parent::tear_down();
 	}
@@ -72,7 +73,7 @@ final class PluginTest extends TestCase {
 	 */
 	public function test_the_rest_proxy_is_restricted_to_shop_managers(): void {
 		$controller = new \Arkid\CatalogueLink\Rest\Controller(
-			new \Arkid\CatalogueLink\Api\ClientFactory( new Options() )
+			new \Arkid\CatalogueLink\Api\ClientFactory( new ApiKey() )
 		);
 
 		wp_set_current_user( 0 );
@@ -90,7 +91,7 @@ final class PluginTest extends TestCase {
 	}
 
 	public function test_the_rest_proxy_reports_a_missing_key_without_leaking(): void {
-		delete_option( Options::OPTION_KEY );
+		delete_option( ApiKey::SETTING );
 		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		do_action( 'rest_api_init' );
 
@@ -110,53 +111,5 @@ final class PluginTest extends TestCase {
 
 		$this->assertSame( 404, $response->get_status() );
 		$this->assertSame( array(), $this->http_calls );
-	}
-
-	/**
-	 * process_admin_options() overwrites $this->settings from $_POST at priority
-	 * 10, so reading it at priority 20 saw the NEW key on both sides of the
-	 * comparison and the change was never detected.
-	 */
-	public function test_changing_the_api_key_queues_a_full_resync(): void {
-		update_option( Options::OPTION_KEY, array( 'api_key' => 'OLD-KEY' ) );
-		$this->stub_http( '/api/ecom/embed', array( 'data' => array() ) );
-
-		// Constructed before the save, exactly as WooCommerce does it.
-		$integration = new IntegrationSettings();
-
-		$_POST = array(
-			'woocommerce_arkid-catalogue-link_api_key'          => 'NEW-KEY',
-			'woocommerce_arkid-catalogue-link_default_position' => 'below_product',
-			'woocommerce_arkid-catalogue-link_button_text'      => '',
-		);
-		$integration->process_admin_options();
-		$integration->on_settings_saved();
-
-		$this->assertSame( 'NEW-KEY', ( new Options() )->api_key() );
-		$this->assertTrue(
-			(bool) as_has_scheduled_action( RefreshEmbeds::HOOK_SWEEP, array( 'after_id' => 0 ), RefreshEmbeds::GROUP ),
-			'A new key may point at a different ARkid account, so every snapshot must be re-checked.'
-		);
-		$this->assertNotEmpty( $this->http_calls, 'A changed key should be probed.' );
-	}
-
-	public function test_saving_without_changing_the_key_does_not_probe(): void {
-		update_option( Options::OPTION_KEY, array( 'api_key' => 'SAME-KEY' ) );
-
-		$integration = new IntegrationSettings();
-
-		$_POST = array(
-			'woocommerce_arkid-catalogue-link_api_key'          => 'SAME-KEY',
-			'woocommerce_arkid-catalogue-link_default_position' => 'below_product',
-			'woocommerce_arkid-catalogue-link_button_text'      => '',
-		);
-		$integration->process_admin_options();
-		$integration->on_settings_saved();
-
-		$this->assertSame(
-			array(),
-			$this->http_calls,
-			'An unrelated settings save must not call the API.'
-		);
 	}
 }

@@ -1,12 +1,15 @@
 const { test, expect } = require('@playwright/test');
-const { clearPosition, getSetting, wp } = require('../helpers');
+const { clearPosition, getApiKey, getSetting, wp } = require('../helpers');
 
 const SETTINGS_URL =
 	'/wp-admin/admin.php?page=wc-settings&tab=integration&section=arkid-catalogue-link';
 
+// The key that global-setup puts in the connector's setting.
+const E2E_KEY = 'e2e-key';
+
 // WooCommerce derives field ids from `woocommerce_<integration id>_<field>`.
 const FIELD = {
-	apiKey: '#woocommerce_arkid-catalogue-link_api_key',
+	key: '#woocommerce_arkid-catalogue-link_arkid_key',
 	position: '#woocommerce_arkid-catalogue-link_default_position',
 	buttonText: '#woocommerce_arkid-catalogue-link_button_text',
 	buttonStyle: '#woocommerce_arkid-catalogue-link_button_style',
@@ -18,44 +21,19 @@ const FIELD = {
  * The integration settings screen.
  *
  * These settings decide what every product display page renders, so a screen
- * that silently fails to persist is indistinguishable from a rendering bug —
- * and the API key in particular is the one field a merchant is guaranteed to
- * touch during onboarding.
+ * that silently fails to persist is indistinguishable from a rendering bug.
+ * The API key is not one of them: it is kept in Settings → Connectors, and this
+ * screen only says where (see connectors.spec.js).
  *
  * Runs under the block-theme project only; playwright.config.js narrows the
  * classic project to the front-end specs, because the admin does not vary with
  * the storefront theme.
  */
-/**
- * Type a key and save it.
- *
- * WooCommerce keeps "Save changes" disabled until the form says it changed, and
- * `fill()` sends `input` but not `change`, which only comes with a blur. The
- * page's script may not be listening yet when the field is filled right after a
- * save, so the event is sent again until the button is enabled.
- *
- * @param {import('@playwright/test').Page} page
- * @param {string}                          key
- */
-async function saveKey(page, key) {
-	const field = page.locator(FIELD.apiKey);
-	const save = page
-		.locator('button[name="save"], .woocommerce-save-button')
-		.first();
-
-	await field.fill(key);
-	await expect(async () => {
-		await field.dispatchEvent('change');
-		await expect(save).toBeEnabled({ timeout: 1_000 });
-	}).toPass({ timeout: 15_000 });
-	await save.click();
-}
-
 test.describe('integration settings', () => {
 	test('exposes every documented field', async ({ page }) => {
 		await page.goto(SETTINGS_URL);
 
-		await expect(page.locator(FIELD.apiKey)).toBeVisible();
+		await expect(page.locator(FIELD.key)).toBeVisible();
 		await expect(page.locator(FIELD.position)).toBeVisible();
 		await expect(page.locator(FIELD.buttonText)).toBeVisible();
 		await expect(page.locator(FIELD.buttonStyle)).toBeVisible();
@@ -115,26 +93,43 @@ test.describe('integration settings', () => {
 	});
 
 	/**
-	 * The key is a credential: it must not be sitting in the DOM as plain text
-	 * on a screen a merchant might be sharing.
+	 * The key is a credential: it must not be sitting in the DOM as plain text on
+	 * a screen a merchant might be sharing, so the screen does not print it at
+	 * all. It says where the key is kept and links to where it is changed.
 	 */
-	test('masks the API key behind a reveal toggle', async ({ page }) => {
+	test('says where the API key is kept and never prints it', async ({
+		page,
+	}) => {
 		await page.goto(SETTINGS_URL);
 
-		const field = page.locator(FIELD.apiKey);
-		await expect(field).toHaveAttribute('type', 'password');
+		const row = page.locator(FIELD.key);
+		await expect(row).toHaveAttribute('data-source', 'connector');
+		await expect(row).toHaveText(
+			'The API key is set in Settings → Connectors.'
+		);
+		await expect(
+			page.getByRole('link', { name: 'Open Connectors' })
+		).toHaveAttribute('href', /\/wp-admin\/options-connectors\.php$/);
+		await expect(
+			page.getByText(
+				'WordPress stores the key in your database as plain text'
+			)
+		).toBeVisible();
 
-		// The real toggle, not a `:near()` guess — a fuzzy selector here matched
-		// the Save button and silently submitted the form mid-suite.
-		const reveal = page.locator('button.arkid-catalogue-link__reveal');
-		await expect(reveal).toHaveAttribute('aria-pressed', 'false');
+		await expect(page.locator('input[type="password"]')).toHaveCount(0);
+		await expect(page.locator('input[name$="_api_key"]')).toHaveCount(0);
+		expect(await page.content()).not.toContain(E2E_KEY);
+	});
 
-		await reveal.click();
-		await expect(field).toHaveAttribute('type', 'text');
-		await expect(reveal).toHaveAttribute('aria-pressed', 'true');
+	test('the link goes to the connector, where the key is changed', async ({
+		page,
+	}) => {
+		await page.goto(SETTINGS_URL);
 
-		await reveal.click();
-		await expect(field).toHaveAttribute('type', 'password');
+		await page.getByRole('link', { name: 'Open Connectors' }).click();
+
+		await expect(page).toHaveURL(/options-connectors\.php$/);
+		await expect(page.getByText('ARkid', { exact: true })).toBeVisible();
 	});
 
 	test('persists a changed position and button text', async ({ page }) => {
@@ -263,9 +258,9 @@ test.describe('integration settings', () => {
 	/**
 	 * Where viewers appear is the second of the three steps, and it is done once
 	 * the settings were saved with a position. A merchant is never asked for one
-	 * apart from the key: WooCommerce saves every field of the form, so the first
-	 * connect finishes the step. The settings that the suite seeds hold a key and
-	 * no position, which is the state of a shop before its first save.
+	 * apart from the rest: WooCommerce saves every field of the form, so the first
+	 * save finishes the step. The settings that the suite seeds hold no position,
+	 * which is the state of a shop before its first save.
 	 */
 	test.describe('a position that was never saved', () => {
 		const OPTION = 'woocommerce_arkid-catalogue-link_settings';
@@ -283,7 +278,7 @@ test.describe('integration settings', () => {
 			wp(['option', 'update', OPTION, before, '--format=json']);
 		});
 
-		test('saving the key alone finishes the step of choosing it', async ({
+		test('saving the settings finishes the step of choosing it', async ({
 			page,
 		}) => {
 			await page.goto(SETTINGS_URL);
@@ -295,7 +290,8 @@ test.describe('integration settings', () => {
 			await expect(badge).toHaveText('To do');
 			expect(getSetting('default_position')).toBeUndefined();
 
-			await saveKey(page, 'e2e-key');
+			await page.fill(FIELD.buttonText, 'See it in 3D');
+			await page.click('button[name="save"], .woocommerce-save-button');
 			await expect(
 				page.locator('.updated, .notice-success')
 			).toBeVisible();
@@ -306,49 +302,20 @@ test.describe('integration settings', () => {
 		});
 	});
 
-	test.describe('a key that is removed and put back', () => {
-		test.afterEach(() => {
-			// Whatever the test did, the other specs need the key they were seeded with.
-			wp([
-				'eval',
-				"$o = get_option( 'woocommerce_arkid-catalogue-link_settings', array() ); $o['api_key'] = 'e2e-key'; update_option( 'woocommerce_arkid-catalogue-link_settings', $o );",
-			]);
-		});
+	test('saving the settings changes neither the key nor what is asked of ARkid', async ({
+		page,
+	}) => {
+		await page.goto(SETTINGS_URL);
 
-		test('clearing the key says what it means, and a key that ARkid rejects is told too', async ({
-			page,
-		}) => {
-			await page.goto(SETTINGS_URL);
+		await page.fill(FIELD.buttonText, 'Look in 3D');
+		await page.click('button[name="save"], .woocommerce-save-button');
+		await expect(page.locator('.updated, .notice-success')).toBeVisible();
 
-			await saveKey(page, '');
-
-			await expect(
-				page.locator('#message', { hasText: 'the API key was removed' })
-			).toBeVisible();
-			await expect(
-				page.locator('.arkid-catalogue-link__connection')
-			).toHaveAttribute('data-status', 'missing');
-
-			await saveKey(page, 'bad-key');
-
-			await expect(
-				page.locator('#message', {
-					hasText: 'the API key was rejected',
-				})
-			).toBeVisible();
-			await expect(
-				page.locator('.arkid-catalogue-link__connection')
-			).toHaveAttribute('data-status', 'rejected');
-			await expect(page.getByText('API key rejected')).toBeVisible();
-
-			await saveKey(page, 'e2e-key');
-
-			await expect(
-				page.locator('#message', { hasText: 'connected successfully' })
-			).toBeVisible();
-			await expect(
-				page.locator('.arkid-catalogue-link__connection')
-			).toHaveAttribute('data-status', 'connected');
-		});
+		expect(getApiKey()).toBe(E2E_KEY);
+		await expect(page.locator(FIELD.key)).toHaveAttribute(
+			'data-source',
+			'connector'
+		);
+		expect(getSetting('api_key')).toBeUndefined();
 	});
 });

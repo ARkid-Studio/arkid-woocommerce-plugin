@@ -57,7 +57,9 @@ boxes and the columns of the Products list (all put back by the teardown). `npm 
 
 - **Real viewer, stubbed API.** The ARkid API is answered by
   `mu-plugins/arkid-assets-api-stub.php` from a recorded catalogue, so no API
-  key is needed to *run* it (see "Recording the catalogue" below). The stub
+  key is needed to *run* it (see "Recording the catalogue" below). The run sets
+  a demo key as the plugin's key, in the setting of its connector, and the
+  teardown puts back what was there. The stub
   answers by method and path, as ARkid does: the viewers (`GET`, `PUT`, `POST`),
   the catalogue's products, the environments and the statistics of the last 7,
   30 or 90 days, which it makes up on the spot. A write is answered and not kept.

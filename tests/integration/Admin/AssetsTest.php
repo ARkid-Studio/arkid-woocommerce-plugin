@@ -354,7 +354,7 @@ final class AssetsTest extends TestCase {
 		$this->enqueue_on( 'woocommerce_page_wc-settings', 'woocommerce_page_wc-settings' );
 		unset( $_GET['tab'], $_GET['section'] );
 
-		$this->assertTrue( wp_script_is( 'arkid-catalogue-link-admin', 'enqueued' ), 'The reveal toggle of the key.' );
+		$this->assertTrue( wp_script_is( 'arkid-catalogue-link-admin', 'enqueued' ), 'The styles of the rows of the settings.' );
 		$this->assertFalse( wp_script_is( 'arkid-catalogue-link-look', 'enqueued' ) );
 		$this->assertFalse( wp_style_is( 'wp-components', 'enqueued' ) );
 	}

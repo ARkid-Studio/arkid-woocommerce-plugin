@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { wp } = require('../helpers');
+const { setApiKey, wp } = require('../helpers');
 
 const PRODUCTS = '/wp-admin/edit.php?post_type=product';
 const TITLES = '#the-list .column-name .row-title';
@@ -100,14 +100,7 @@ test.describe('ARkid on the Products list', () => {
 		wp(['post', 'delete', ...extras, '--force']);
 		extras = [];
 		// Back to the key the other specs expect.
-		wp([
-			'option',
-			'patch',
-			'update',
-			'woocommerce_arkid-catalogue-link_settings',
-			'api_key',
-			'e2e-key',
-		]);
+		setApiKey('e2e-key');
 	});
 
 	test('the ARkid column shows the viewer, its colours and the state of the link', async ({
@@ -283,20 +276,13 @@ test.describe('ARkid on the Products list', () => {
 	test('the list still renders, with a notice, when ARkid rejects the key', async ({
 		page,
 	}) => {
-		wp([
-			'option',
-			'patch',
-			'update',
-			'woocommerce_arkid-catalogue-link_settings',
-			'api_key',
-			'bad-key',
-		]);
+		setApiKey('bad-key');
 
 		await page.goto(PRODUCTS);
 
 		await expect(
 			page.getByText(
-				'The API key was rejected. Update it in the integration settings.'
+				'The API key was rejected. Check it under Settings → Connectors.'
 			)
 		).toBeVisible();
 		await expect(page.locator(TITLES)).toHaveCount(

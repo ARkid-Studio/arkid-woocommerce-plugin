@@ -9,14 +9,13 @@ declare( strict_types = 1 );
 
 namespace Arkid\CatalogueLink\Admin;
 
-use Arkid\CatalogueLink\Settings\IntegrationSettings;
-use Arkid\CatalogueLink\Settings\Options;
+use Arkid\CatalogueLink\Api\ClientFactory;
 
 defined( 'ABSPATH' ) || exit;
 
 class Notices {
 
-	public function __construct( private readonly Options $options ) {}
+	public function __construct( private readonly ClientFactory $api ) {}
 
 	public function register(): void {
 		add_action( 'admin_notices', array( $this, 'maybe_render_missing_key_notice' ) );
@@ -26,25 +25,21 @@ class Notices {
 		if ( ! current_user_can( 'manage_woocommerce' ) ) {
 			return;
 		}
-		if ( '' !== $this->options->api_key() ) {
+		if ( $this->api->has_key() ) {
 			return;
 		}
 		if ( ! $this->is_asked_for_here() ) {
 			return;
 		}
 
-		$settings_url = admin_url(
-			'admin.php?page=wc-settings&tab=integration&section=' . IntegrationSettings::ID
-		);
-
 		printf(
 			'<div class="notice notice-warning"><p><strong>%s</strong> %s</p></div>',
 			esc_html__( 'ARkid Catalogue Link', 'arkid-catalogue-link' ),
 			wp_kses_post(
 				sprintf(
-					/* translators: %s: settings page link */
+					/* translators: %s: link to the place where the API key is entered */
 					__( 'is enabled but no API key is set. %s', 'arkid-catalogue-link' ),
-					'<a href="' . esc_url( $settings_url ) . '">' .
+					'<a href="' . esc_url( ApiStatus::key_url() ) . '">' .
 					esc_html__( 'Enter your API key', 'arkid-catalogue-link' ) .
 					'</a>'
 				)

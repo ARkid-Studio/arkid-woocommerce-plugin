@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { wp } = require('../helpers');
+const { getApiKey, setApiKey, wp } = require('../helpers');
 
 const BLOCK = 'arkid-catalogue-link/embed';
 
@@ -194,20 +194,8 @@ test.describe('embed block', () => {
 	test('renders without an API key, proving no call on the render path', async ({
 		page,
 	}) => {
-		const before = wp([
-			'option',
-			'get',
-			'woocommerce_arkid-catalogue-link_settings',
-			'--format=json',
-		]);
-
-		wp([
-			'option',
-			'update',
-			'woocommerce_arkid-catalogue-link_settings',
-			JSON.stringify({ api_key: '' }),
-			'--format=json',
-		]);
+		const before = getApiKey();
+		setApiKey(null);
 
 		const id = makePostWithBlock({
 			embedId: 'e2e-viewer',
@@ -221,13 +209,7 @@ test.describe('embed block', () => {
 				page.locator('iframe.arkid-catalogue-link__viewer')
 			).toBeVisible();
 		} finally {
-			wp([
-				'option',
-				'update',
-				'woocommerce_arkid-catalogue-link_settings',
-				before,
-				'--format=json',
-			]);
+			setApiKey(before);
 			wp(['post', 'delete', String(id), '--force']);
 		}
 	});

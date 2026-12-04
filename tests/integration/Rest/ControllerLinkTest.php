@@ -10,6 +10,7 @@ declare( strict_types = 1 );
 namespace Arkid\CatalogueLink\Tests\Integration\Rest;
 
 use Arkid\CatalogueLink\PostMeta;
+use Arkid\CatalogueLink\Settings\ApiKey;
 use Arkid\CatalogueLink\Settings\Options;
 use Arkid\CatalogueLink\Tests\Integration\TestCase;
 
@@ -26,7 +27,7 @@ final class ControllerLinkTest extends TestCase {
 		$wp_rest_server = new \WP_REST_Server();
 		do_action( 'rest_api_init', $wp_rest_server );
 
-		update_option( Options::OPTION_KEY, array( 'api_key' => 'test-key' ) );
+		$this->set_api_key( 'test-key' );
 	}
 
 	public function tear_down(): void {
@@ -35,6 +36,7 @@ final class ControllerLinkTest extends TestCase {
 		unset( $GLOBALS['wp_rest_auth_cookie'], $_SERVER['HTTP_X_WP_NONCE'] );
 		remove_all_filters( 'arkid_catalogue_link_write_capability' );
 		delete_option( Options::OPTION_KEY );
+		delete_option( ApiKey::SETTING );
 		parent::tear_down();
 	}
 
@@ -172,7 +174,7 @@ final class ControllerLinkTest extends TestCase {
 	}
 
 	public function test_unlinking_needs_no_api_key_but_linking_does(): void {
-		delete_option( Options::OPTION_KEY );
+		delete_option( ApiKey::SETTING );
 		$id = $this->make_product_with_embed( 'abc-123' );
 
 		$this->assertSame( 412, $this->post( $id . '/link', array( 'embed_id' => 'new-999' ) )->get_status() );

@@ -4,6 +4,7 @@ const { execFileSync } = require('child_process');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const { getApiKey, setApiKey } = require('../helpers');
 
 const BASE_URL = process.env.WP_BASE_URL || 'http://localhost:8888';
 const WP_PATH = process.env.WP_PATH || '/var/www/html';
@@ -126,9 +127,10 @@ module.exports = async () => {
 	}
 	fs.writeFileSync(
 		path.join(AUTH_DIR, 'live-settings-backup.json'),
-		JSON.stringify({ previous })
+		JSON.stringify({ previous, previousKey: getApiKey() })
 	);
-	seedSettings({ api_key: key, fill_embedder_url: 'yes' });
+	setApiKey(key);
+	seedSettings({ fill_embedder_url: 'yes' });
 
 	fs.mkdirSync(MU_PLUGINS, { recursive: true });
 	fs.copyFileSync(

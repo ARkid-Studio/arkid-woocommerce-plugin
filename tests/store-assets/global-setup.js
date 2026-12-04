@@ -2,7 +2,7 @@
 const { chromium, request } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
-const { wp } = require('../e2e/helpers');
+const { getApiKey, setApiKey, wp } = require('../e2e/helpers');
 const config = require('./config');
 
 const SETTINGS_OPTION = 'woocommerce_arkid-catalogue-link_settings';
@@ -57,6 +57,7 @@ function backUp() {
 		displayName: wp(['user', 'get', ADMIN_USER, '--field=display_name']),
 		theme: wp(['theme', 'list', '--status=active', '--field=name']),
 		settings: optionOrNull(SETTINGS_OPTION),
+		apiKey: getApiKey(),
 	};
 	fs.writeFileSync(
 		path.join(config.STATE_DIR, 'backup.json'),
@@ -106,7 +107,7 @@ function seedStore() {
 	} catch {
 		// Absent on a fresh install.
 	}
-	settings.api_key = config.DEMO_API_KEY;
+	setApiKey(config.DEMO_API_KEY);
 	settings.default_position = 'below_product';
 	wp([
 		'option',

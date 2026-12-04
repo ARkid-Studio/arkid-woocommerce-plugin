@@ -491,7 +491,7 @@ class Controller {
 		if ( null === $client ) {
 			return new \WP_Error(
 				'arkid_catalogue_link_missing_key',
-				__( 'No ARkid API key configured. Set one under WooCommerce → Settings → Integration → ARkid Catalogue Link.', 'arkid-catalogue-link' ),
+				__( 'No ARkid API key configured. Set one under Settings → Connectors.', 'arkid-catalogue-link' ),
 				array( 'status' => 412 )
 			);
 		}

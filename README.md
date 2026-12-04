@@ -8,9 +8,13 @@ on the product display page.
 
 ## Features
 
+- **API key** under Settings → Connectors → ARkid (WordPress 7.0 and later), or
+  as the constant `ARKID_API_KEY` in `wp-config.php`. WordPress stores a key saved
+  on its screen in the database as plain text; the constant keeps it out of the
+  database. The plugin does not read an environment variable.
 - **Settings** at WooCommerce → Settings → Integration → ARkid Catalogue Link:
-  API key (with a reveal toggle), default viewer position, button text, button
-  style, and an optional WP Consent API gate.
+  where the key is kept and whether ARkid accepts it, default viewer position,
+  button text, button style, and an optional WP Consent API gate.
 - **Per-product viewer picker** on the product edit screen, fed live from the
   API — you always see the current catalogue, never a cached copy. Results show
   the thumbnail, number, brand, type and colours; the viewers whose names match
@@ -51,7 +55,7 @@ on the product display page.
   Each source fails on its own. It shows data and plugin text only, never HTML
   from ARkid.
 - **One notice for the API key**: missing or rejected, in the same words and
-  with the same ways out (settings, where to find the key, ARkid's support) on
+  with the same ways out (Connectors, where to find the key, ARkid's support) on
   the settings, the Overview, the viewer list, the Products list and the
   product screen. The settings tab shows whether the key is connected.
 - **Viewer list** at WooCommerce → ARkid Viewers, a `WP_List_Table`: the
@@ -138,8 +142,8 @@ checkout).
 
 Download `arkid-catalogue-link.zip` from the
 [Releases page](https://github.com/ARkid-Studio/arkid-woocommerce-plugin/releases)
-and upload it via Plugins → Add New → Upload Plugin, then enter your API key under WooCommerce → Settings →
-Integration → ARkid Catalogue Link. [`readme.txt`](./readme.txt) is the
+and upload it via Plugins → Add New → Upload Plugin, then enter your API key under Settings → Connectors → ARkid,
+or define `ARKID_API_KEY` in `wp-config.php`. [`readme.txt`](./readme.txt) is the
 merchant-facing documentation, including an FAQ and what data is sent to ARkid.
 
 Don't install from a clone of this repository: the compiled assets and the

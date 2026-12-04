@@ -85,7 +85,7 @@ class OverviewPage {
 		}
 
 		$days    = self::requested_days();
-		$missing = '' === $this->options->api_key();
+		$missing = ! $this->account->is_configured();
 		$health  = new Health( $this->account, $this->states, $this->matches );
 
 		// Each source is asked on its own, and what fails is left out and said so.

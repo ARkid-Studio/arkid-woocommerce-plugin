@@ -10,6 +10,7 @@ namespace Arkid\CatalogueLink\Tests\Integration\Admin;
 use Arkid\CatalogueLink\Admin\MetaBox;
 use Arkid\CatalogueLink\Api\ClientFactory;
 use Arkid\CatalogueLink\PostMeta;
+use Arkid\CatalogueLink\Settings\ApiKey;
 use Arkid\CatalogueLink\Settings\Options;
 use Arkid\CatalogueLink\Tests\Integration\TestCase;
 
@@ -18,7 +19,7 @@ final class MetaBoxTest extends TestCase {
 	private function metabox(): MetaBox {
 		$options = new Options();
 
-		return new MetaBox( $options, new ClientFactory( $options ) );
+		return new MetaBox( $options, new ClientFactory( new ApiKey() ) );
 	}
 
 	private function post_a_save( int $product_id, string $embed_id, string $position = '' ): void {
@@ -36,11 +37,12 @@ final class MetaBoxTest extends TestCase {
 	public function set_up(): void {
 		parent::set_up();
 		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		update_option( Options::OPTION_KEY, array( 'api_key' => 'test-key' ) );
+		$this->set_api_key( 'test-key' );
 	}
 
 	public function tear_down(): void {
 		delete_option( Options::OPTION_KEY );
+		delete_option( ApiKey::SETTING );
 		remove_all_filters( 'arkid_catalogue_link_write_capability' );
 		$_POST = array();
 		parent::tear_down();
@@ -282,7 +284,7 @@ final class MetaBoxTest extends TestCase {
 		$this->assertStringContainsString( 'data-status="rejected"', $html );
 		$this->assertStringContainsString( 'Check your API key', $html );
 		$this->assertStringContainsString( 'arkid-catalogue-link__api-status--compact', $html, 'The meta box is narrow.' );
-		$this->assertStringContainsString( 'page=wc-settings&#038;tab=integration&#038;section=arkid-catalogue-link', $html, 'A way to the settings.' );
+		$this->assertStringContainsString( 'options-connectors.php', $html, 'A way to the key.' );
 		$this->assertStringContainsString( 'mailto:support@arkid.app', $html );
 		$this->assertStringNotContainsString( 'no longer exists', $html );
 		$this->assertStringNotContainsString( 'could not be checked', $html, 'It was the key, not a failure to reach ARkid.' );
@@ -300,7 +302,7 @@ final class MetaBoxTest extends TestCase {
 	}
 
 	public function test_a_linked_viewer_without_a_key_is_the_shared_missing_key_notice(): void {
-		update_option( Options::OPTION_KEY, array( 'api_key' => '' ) );
+		delete_option( ApiKey::SETTING );
 		$product_id = $this->make_product_with_embed( 'abc-123' );
 
 		$html = $this->render( fn() => $this->metabox()->render( get_post( $product_id ) ) );

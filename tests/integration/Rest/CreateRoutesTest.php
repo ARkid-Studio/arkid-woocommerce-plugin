@@ -14,6 +14,7 @@ declare( strict_types = 1 );
 namespace Arkid\CatalogueLink\Tests\Integration\Rest;
 
 use Arkid\CatalogueLink\Rest\CreateRoutes;
+use Arkid\CatalogueLink\Settings\ApiKey;
 use Arkid\CatalogueLink\Settings\Options;
 use Arkid\CatalogueLink\Tests\Integration\TestCase;
 
@@ -69,7 +70,7 @@ final class CreateRoutesTest extends TestCase {
 		$this->catalogue          = $this->fixture();
 
 		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		update_option( Options::OPTION_KEY, array( 'api_key' => 'test-key' ) );
+		$this->set_api_key( 'test-key' );
 
 		// After the base class, whose filter fails a request nobody stubbed.
 		add_filter( 'pre_http_request', array( $this, 'answer_as_arkid' ), 20, 3 );
@@ -85,6 +86,7 @@ final class CreateRoutesTest extends TestCase {
 		remove_filter( 'pre_http_request', array( $this, 'answer_as_arkid' ), 20 );
 		remove_all_filters( 'arkid_catalogue_link_write_capability' );
 		delete_option( Options::OPTION_KEY );
+		delete_option( ApiKey::SETTING );
 		parent::tear_down();
 	}
 
@@ -755,7 +757,7 @@ final class CreateRoutesTest extends TestCase {
 	// Who may.
 
 	public function test_without_an_api_key_nothing_is_asked_and_the_answer_says_so(): void {
-		delete_option( Options::OPTION_KEY );
+		delete_option( ApiKey::SETTING );
 
 		$this->assertSame( 412, $this->post( array( 'product_id' => self::FAME ) )->get_status() );
 		$this->assertSame( 412, $this->get( '/catalogue' )->get_status() );

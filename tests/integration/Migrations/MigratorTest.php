@@ -11,6 +11,7 @@ use Arkid\CatalogueLink\Api\ClientFactory;
 use Arkid\CatalogueLink\Cron\RefreshEmbeds;
 use Arkid\CatalogueLink\Migrations\Migrator;
 use Arkid\CatalogueLink\PostMeta;
+use Arkid\CatalogueLink\Settings\ApiKey;
 use Arkid\CatalogueLink\Settings\Options;
 use Arkid\CatalogueLink\Tests\Integration\TestCase;
 
@@ -27,6 +28,7 @@ final class MigratorTest extends TestCase {
 		delete_option( 'arkid_catalogue_link_migrating' );
 		delete_option( 'arkid_catalogue_link_known_embed_ids' );
 		delete_option( Options::OPTION_KEY );
+		delete_option( ApiKey::SETTING );
 		as_unschedule_all_actions( RefreshEmbeds::HOOK_SWEEP );
 		as_unschedule_all_actions( RefreshEmbeds::HOOK_PRODUCT );
 		parent::tear_down();
@@ -226,14 +228,14 @@ final class MigratorTest extends TestCase {
 	 * by the sweep it queues, and the product says so.
 	 */
 	public function test_the_queued_sweep_finds_the_viewer_arkid_does_not_have(): void {
-		update_option( Options::OPTION_KEY, array( 'api_key' => 'test-key' ) );
+		$this->set_api_key( 'test-key' );
 		$product_id = $this->make_product_with_embed( 'gone-1' );
 		$this->assertSame( '', PostMeta::status( $product_id ), 'nothing is stored about it yet' );
 		$this->stub_http_status( '/api/ecom/embed/gone-1', 404 );
 		update_option( Migrator::OPTION_KEY, '0.2.0' );
 
 		( new Migrator() )->maybe_migrate();
-		$job = new RefreshEmbeds( new ClientFactory( new Options() ) );
+		$job = new RefreshEmbeds( new ClientFactory( new ApiKey() ) );
 		$job->sweep( 0 );
 
 		$this->assertTrue(
@@ -253,5 +255,61 @@ final class MigratorTest extends TestCase {
 		RefreshEmbeds::schedule_full_resync();
 
 		$this->assertSame( 1, $this->waiting_full_sweeps() );
+	}
+
+	/**
+	 * Builds before the Connectors screen kept the key among the integration
+	 * settings. The step moves it, so that the one place that is read is the one
+	 * place that has it.
+	 */
+	public function test_the_migration_moves_the_old_key_to_the_connectors_setting(): void {
+		update_option(
+			Options::OPTION_KEY,
+			array(
+				'api_key'          => 'from-the-old-settings',
+				'default_position' => 'below_product',
+			)
+		);
+		update_option( Migrator::OPTION_KEY, '0.2.0' );
+
+		( new Migrator() )->maybe_migrate();
+
+		$this->assertSame( 'from-the-old-settings', get_option( ApiKey::SETTING ) );
+		$this->assertSame( array( 'default_position' => 'below_product' ), get_option( Options::OPTION_KEY ), 'the other settings stay, the old key does not' );
+		$this->assertSame( ApiKey::SOURCE_CONNECTOR, ( new ApiKey() )->source() );
+	}
+
+	public function test_the_migration_keeps_a_key_that_was_already_chosen_in_connectors(): void {
+		$this->set_api_key( 'chosen-in-connectors' );
+		update_option( Options::OPTION_KEY, array( 'api_key' => 'from-the-old-settings' ) );
+		update_option( Migrator::OPTION_KEY, '0.2.0' );
+
+		( new Migrator() )->maybe_migrate();
+
+		$this->assertSame( 'chosen-in-connectors', get_option( ApiKey::SETTING ) );
+		$this->assertSame( array(), get_option( Options::OPTION_KEY ) );
+	}
+
+	public function test_the_migration_of_a_site_without_a_key_leaves_the_setting_unset(): void {
+		update_option( Options::OPTION_KEY, array( 'default_position' => 'below_product' ) );
+		update_option( Migrator::OPTION_KEY, '0.2.0' );
+
+		( new Migrator() )->maybe_migrate();
+
+		$this->assertSame( '', get_option( ApiKey::SETTING ) );
+		$this->assertSame( ApiKey::SOURCE_NONE, ( new ApiKey() )->source() );
+		$this->assertSame( array( 'default_position' => 'below_product' ), get_option( Options::OPTION_KEY ) );
+	}
+
+	public function test_running_the_step_again_changes_nothing(): void {
+		update_option( Options::OPTION_KEY, array( 'api_key' => 'from-the-old-settings' ) );
+		update_option( Migrator::OPTION_KEY, '0.2.0' );
+		( new Migrator() )->maybe_migrate();
+
+		update_option( Migrator::OPTION_KEY, '0.2.0' );
+		( new Migrator() )->maybe_migrate();
+
+		$this->assertSame( 'from-the-old-settings', get_option( ApiKey::SETTING ) );
+		$this->assertSame( array(), get_option( Options::OPTION_KEY ) );
 	}
 }

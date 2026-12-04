@@ -1,8 +1,9 @@
 const { test, expect } = require('@playwright/test');
-const { getSetting, wp } = require('../helpers');
+const { getApiKey, setApiKey, wp } = require('../helpers');
 
 const OVERVIEW = '/wp-admin/admin.php?page=arkid-overview';
-const SETTINGS_OPTION = 'woocommerce_arkid-catalogue-link_settings';
+const SETTINGS_URL =
+	'/wp-admin/admin.php?page=wc-settings&tab=integration&section=arkid-catalogue-link';
 
 /**
  * WooCommerce → ARkid Overview.
@@ -237,20 +238,12 @@ test.describe('ARkid Overview', () => {
 		let original;
 
 		test.beforeEach(() => {
-			original = getSetting('api_key');
-			wp([
-				'eval',
-				`$o = get_option( '${SETTINGS_OPTION}', array() ); $o['api_key'] = 'bad-key'; update_option( '${SETTINGS_OPTION}', $o );`,
-			]);
+			original = getApiKey();
+			setApiKey('bad-key');
 		});
 
 		test.afterEach(() => {
-			wp([
-				'eval',
-				`$o = get_option( '${SETTINGS_OPTION}', array() ); $o['api_key'] = ${JSON.stringify(
-					original || ''
-				)}; update_option( '${SETTINGS_OPTION}', $o );`,
-			]);
+			setApiKey(original);
 		});
 
 		test('says so once, with the ways out', async ({ page }) => {
@@ -260,11 +253,8 @@ test.describe('ARkid Overview', () => {
 			await expect(notice).toHaveCount(1);
 			await expect(notice).toContainText('Check your API key');
 			await expect(
-				notice.getByRole('link', { name: 'Open settings' })
-			).toHaveAttribute(
-				'href',
-				/tab=integration&section=arkid-catalogue-link/
-			);
+				notice.getByRole('link', { name: 'Open Connectors' })
+			).toHaveAttribute('href', /\/wp-admin\/options-connectors\.php$/);
 			await expect(
 				notice.getByRole('link', { name: /Get your API key/ })
 			).toHaveAttribute(
@@ -276,10 +266,13 @@ test.describe('ARkid Overview', () => {
 			).toHaveAttribute('href', 'mailto:support@arkid.app');
 			await expect(page.getByText('API key rejected')).toBeVisible();
 
-			await notice.getByRole('link', { name: 'Open settings' }).click();
+			await notice.getByRole('link', { name: 'Open Connectors' }).click();
+			await expect(page).toHaveURL(/options-connectors\.php$/);
 			await expect(
-				page.locator('#woocommerce_arkid-catalogue-link_api_key')
+				page.getByText('ARkid', { exact: true })
 			).toBeVisible();
+
+			await page.goto(SETTINGS_URL);
 			await expect(
 				page.locator('.arkid-catalogue-link__connection')
 			).toHaveAttribute('data-status', 'rejected');

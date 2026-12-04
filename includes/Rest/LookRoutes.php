@@ -387,7 +387,7 @@ final class LookRoutes {
 		if ( $e instanceof AuthException ) {
 			return new \WP_Error(
 				'arkid_catalogue_link_auth',
-				__( 'ARkid did not accept the API key. Check it in the plugin settings.', 'arkid-catalogue-link' ),
+				__( 'ARkid did not accept the API key. Check it under Settings → Connectors.', 'arkid-catalogue-link' ),
 				array( 'status' => 401 )
 			);
 		}
@@ -431,7 +431,7 @@ final class LookRoutes {
 		if ( null === $client ) {
 			return new \WP_Error(
 				'arkid_catalogue_link_missing_key',
-				__( 'No ARkid API key configured. Set one under WooCommerce → Settings → Integration → ARkid Catalogue Link.', 'arkid-catalogue-link' ),
+				__( 'No ARkid API key configured. Set one under Settings → Connectors.', 'arkid-catalogue-link' ),
 				array( 'status' => 412 )
 			);
 		}

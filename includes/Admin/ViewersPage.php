@@ -116,7 +116,7 @@ class ViewersPage {
 			return;
 		}
 
-		$missing_key  = '' === $this->options->api_key();
+		$missing_key  = ! $this->account->is_configured();
 		$rows         = $missing_key ? array() : ( $this->account->embeds() ?? array() );
 		$failure      = $missing_key ? null : $this->account->failure( AccountData::SOURCE_EMBEDS );
 		$interactions = null === $failure && array() !== $rows

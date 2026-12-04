@@ -182,6 +182,18 @@ runs on a checkout that has not built. CI builds in every leg and sets
 to run the suite the way CI does. A test of yours that needs the build calls
 `require_build()` of `tests/integration/TestCase.php`, not `markTestSkipped()`.
 
+The plugin keeps its API key in the setting of its connector (see
+[the API key](docs/architecture.md#the-api-key)), and a test sets it with
+`$this->set_api_key( 'KEY' )` of `tests/integration/TestCase.php`, not with
+`update_option()` of the plugin's settings, which the key left. The helper writes
+the setting without the hooks that queue a re-sync, so a test of something else is
+not disturbed by one. A test that is about those hooks calls `update_option(
+ApiKey::SETTING, … )` itself. To test where a key comes from, build
+`new ApiKey( 'A_CONSTANT_OF_THE_TEST' )`: a constant cannot be undefined, so the
+class takes the name of the one it looks at. The Connectors screen itself is
+checked in `tests/e2e/specs/connectors.spec.js`, with `setApiKey()` and
+`getApiKey()` of `tests/e2e/helpers.js` to read and set the key from the outside.
+
 ### The ARkid API contract
 
 Four layers:
@@ -341,7 +353,7 @@ npm run test:e2e
   reruns the storefront spec. Only Chromium runs: the container lacks the
   system libraries Firefox and WebKit need.
 - **The suite cleans up after itself.** Global setup seeds two products, a test
-  API key and an mu-plugin that stubs the ARkid API; teardown removes all three
+  API key (in the setting of the connector, which teardown puts back as it was) and an mu-plugin that stubs the ARkid API; teardown removes all three
   and restores the settings. If a run is killed mid-way, check
   `wp-content/mu-plugins/` for a leftover stub before trusting "live" API calls.
 - **The block editor canvas is its own iframe.** Reach inserted blocks through
@@ -399,6 +411,12 @@ the suite drives it through wp-cli and the filesystem as well as over HTTP.
 gitignored and shared out of band — never commit it. Without it nothing breaks;
 you just can't run the live contract check.
 
+- **The plugin does not read `ARKID_API_KEY` from the environment.** It is a
+  variable of these tools: the live tests put it into the plugin's own setting
+  (`set_api_key()`, `setApiKey()`), and the catalogue recorder sends it itself. The plugin's connector names no `env_var_name` for that
+  reason, and `ConnectorTest` fails if one is added, since WordPress would then
+  take the variable before the constant and a site could pick up a key it never
+  set. The *constant* `ARKID_API_KEY` in `wp-config.php` is the plugin's.
 - Only `ARKID_API_KEY` (a test-account key) is encrypted. `WP_BASE_URL`,
   `WP_PATH`, `E2E_WP_USER` and `E2E_WP_PASS` are plaintext local dev config.
 - `npm run env:set FOO bar` adds an encrypted value; add `--plain` for one that
@@ -488,6 +506,9 @@ numbers; `StoreAssetsTest` fails when they do not.
   Without it the lock resolves packages that need a newer PHP, and the jobs that
   install on 8.3 (static analysis and the release) can't. PHPStan reads the same
   pin as the PHP version it analyses for, so `phpstan.neon.dist` sets none.
+- **The connector has no `env_var_name`.** WordPress would read the environment
+  variable before the constant, and `ARKID_API_KEY` is set in the environment of
+  this repository's tests and dev containers. See [Secrets](#secrets-dotenvx).
 - **`load_plugin_textdomain()` is kept** even though Plugin Check warns about
   it. WordPress.org loads translations itself; the WooCommerce Marketplace
   build needs the call.
@@ -605,6 +626,13 @@ under the licence lines: remove that line from a language when someone who
 speaks it has read the file and fixed what needs it. Corrections are welcome as
 a pull request on the `.po` file.
 
+The name of the Connectors screen in each file is the name WordPress's own
+language pack gives its menu entry (de_DE Konnektoren, es_ES Conectores, it_IT
+Connettori, ja コネクタ, ko_KR 커넥터, nl_NL Connectoren, zh_CN 连接), so that the
+text of the plugin names what the merchant sees in the menu. WordPress has no
+`zh_HK` pack for 7.0, so `zh_HK` follows `zh_TW` (連接器). Check them against
+the packs when WordPress changes a name.
+
 The two Chinese files are written separately, not converted from one another.
 `zh_CN` is simplified with the words of mainland China, `zh_HK` is traditional
 with the words of Hong Kong, and they differ in more than the script:
@@ -617,6 +645,7 @@ with the words of Hong Kong, and they differ in more than the script:
 | plugin | 插件 | 外掛 |
 | theme | 主题 | 佈景主題 |
 | site | 站点 | 網站 |
+| Connectors (the screen) | 连接 | 連接器 |
 
 A fix to one of them is not a fix to the other, and a conversion of one into
 the other is not a translation.

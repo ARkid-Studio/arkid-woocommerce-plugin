@@ -11,6 +11,7 @@ declare( strict_types = 1 );
 namespace Arkid\CatalogueLink\Tests\Integration\Admin;
 
 use Arkid\CatalogueLink\Admin\OverviewPage;
+use Arkid\CatalogueLink\Settings\ApiKey;
 use Arkid\CatalogueLink\Settings\Options;
 
 final class OverviewPageTest extends OverviewTestCase {
@@ -583,7 +584,7 @@ final class OverviewPageTest extends OverviewTestCase {
 	}
 
 	public function test_without_a_key_nothing_is_asked_and_the_first_step_is_open(): void {
-		delete_option( Options::OPTION_KEY );
+		delete_option( ApiKey::SETTING );
 		$this->product( 'Plain' );
 
 		$html = $this->page_html();
@@ -592,7 +593,7 @@ final class OverviewPageTest extends OverviewTestCase {
 		$this->assertStringContainsString( 'data-status="missing"', $html );
 		$this->assertStringContainsString( 'Not connected', $html );
 		$this->assertStringContainsString( 'Set up ARkid', $html );
-		$this->assertStringContainsString( 'Add your API key in the settings.', $html );
+		$this->assertStringContainsString( 'Add your API key in Settings → Connectors.', $html );
 		$this->assertStringNotContainsString( 'arkid-catalogue-link__period', $html, 'a period of what' );
 		$this->assertStringNotContainsString( 'arkid-catalogue-link__kpis', $html );
 	}
@@ -621,13 +622,8 @@ final class OverviewPageTest extends OverviewTestCase {
 	}
 
 	public function test_the_steps_go_away_when_every_one_is_done(): void {
-		update_option(
-			Options::OPTION_KEY,
-			array(
-				'api_key'          => 'test-key',
-				'default_position' => 'above_product',
-			)
-		);
+		$this->set_api_key( 'test-key' );
+		update_option( Options::OPTION_KEY, array( 'default_position' => 'above_product' ) );
 		$this->linked( 'Chair', 'v-1' );
 		$this->stub_overview( array( $this->viewer( 'v-1', 'Acme', 'Chair', 1 ) ) );
 
@@ -648,9 +644,9 @@ final class OverviewPageTest extends OverviewTestCase {
 	}
 
 	public function test_the_global_missing_key_notice_is_not_printed_twice_on_this_screen(): void {
-		delete_option( Options::OPTION_KEY );
+		delete_option( ApiKey::SETTING );
 
-		$notices = new \Arkid\CatalogueLink\Admin\Notices( new Options() );
+		$notices = new \Arkid\CatalogueLink\Admin\Notices( new \Arkid\CatalogueLink\Api\ClientFactory( new ApiKey() ) );
 		$out     = $this->render( array( $notices, 'maybe_render_missing_key_notice' ) );
 
 		$this->assertSame( '', $out, 'the page has its own' );

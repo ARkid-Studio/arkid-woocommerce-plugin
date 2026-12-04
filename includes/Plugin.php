@@ -32,6 +32,8 @@ use Arkid\CatalogueLink\Migrations\Migrator;
 use Arkid\CatalogueLink\Rest\Controller as RestController;
 use Arkid\CatalogueLink\Rest\CreateRoutes;
 use Arkid\CatalogueLink\Rest\LookRoutes;
+use Arkid\CatalogueLink\Settings\ApiKey;
+use Arkid\CatalogueLink\Settings\Connector;
 use Arkid\CatalogueLink\Settings\IntegrationSettings;
 use Arkid\CatalogueLink\Settings\Options;
 
@@ -75,7 +77,9 @@ final class Plugin {
 		( new Migrator() )->register();
 		( new PostMeta() )->register();
 
-		$api = new ClientFactory( $this->options );
+		$key = new ApiKey();
+		( new Connector( $key ) )->register();
+		$api = new ClientFactory( $key );
 
 		add_filter(
 			'woocommerce_integrations',

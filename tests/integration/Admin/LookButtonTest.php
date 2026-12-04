@@ -17,6 +17,7 @@ use Arkid\CatalogueLink\Api\ClientFactory;
 use Arkid\CatalogueLink\Api\EmbedDto;
 use Arkid\CatalogueLink\Frontend\IframeFactory;
 use Arkid\CatalogueLink\Links\AccountData;
+use Arkid\CatalogueLink\Settings\ApiKey;
 use Arkid\CatalogueLink\Settings\Options;
 use Arkid\CatalogueLink\Tests\Integration\TestCase;
 
@@ -25,12 +26,13 @@ final class LookButtonTest extends TestCase {
 	public function set_up(): void {
 		parent::set_up();
 		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		update_option( Options::OPTION_KEY, array( 'api_key' => 'test-key' ) );
+		$this->set_api_key( 'test-key' );
 	}
 
 	public function tear_down(): void {
 		remove_all_filters( 'arkid_catalogue_link_write_capability' );
 		delete_option( Options::OPTION_KEY );
+		delete_option( ApiKey::SETTING );
 		parent::tear_down();
 	}
 
@@ -137,7 +139,7 @@ final class LookButtonTest extends TestCase {
 		update_post_meta( $id, '_arkid_embed_id', 'abc-123' );
 		update_post_meta( $id, '_arkid_embed_url', 'https://catalogue.arkid.app/embed/xyz?source=woocommerce' );
 
-		$column = new ProductListColumns( new AccountData( new ClientFactory( new Options() ) ), new IframeFactory( new Options() ) );
+		$column = new ProductListColumns( new AccountData( new ClientFactory( new ApiKey() ) ), new IframeFactory( new Options() ) );
 
 		return $column->cell( $id, $embed, false );
 	}
@@ -158,7 +160,7 @@ final class LookButtonTest extends TestCase {
 	// ---- The product edit screen ---------------------------------------------
 
 	private function box( int $product_id ): string {
-		return $this->render( fn() => ( new MetaBox( new Options(), new ClientFactory( new Options() ) ) )->render( get_post( $product_id ) ) );
+		return $this->render( fn() => ( new MetaBox( new Options(), new ClientFactory( new ApiKey() ) ) )->render( get_post( $product_id ) ) );
 	}
 
 	public function test_the_meta_box_has_it_for_the_viewer_of_the_product(): void {

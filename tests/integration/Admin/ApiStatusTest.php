@@ -35,12 +35,23 @@ final class ApiStatusTest extends TestCase {
 		$this->assertStringContainsString( 'notice notice-error inline', $html );
 		$this->assertStringContainsString( 'data-status="rejected"', $html );
 		$this->assertStringContainsString( '<strong>Check your API key</strong>', $html );
-		$this->assertStringContainsString( 'The API key was rejected. Update it in the integration settings.', $html );
-		$this->assertStringContainsString( 'href="' . admin_url( 'admin.php?page=wc-settings&tab=integration&section=arkid-catalogue-link' ) . '"', $html );
+		$this->assertStringContainsString( 'The API key was rejected. Check it under Settings → Connectors.', $html );
+		$this->assertStringContainsString( 'href="' . admin_url( 'options-connectors.php' ) . '"', $html );
+		$this->assertStringContainsString( '>Open Connectors<', $html, 'the button says where it goes' );
 		$this->assertStringContainsString( 'href="https://catalogue.arkid.app/settings/developer"', $html );
 		$this->assertStringContainsString( 'target="_blank" rel="noopener"', $html );
 		$this->assertStringContainsString( '(opens in a new tab)', $html, 'a link that opens another tab says so' );
 		$this->assertStringContainsString( 'href="mailto:support@arkid.app"', $html );
+	}
+
+	public function test_someone_who_may_not_open_connectors_is_sent_to_the_integration_settings(): void {
+		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+
+		$html = html_entity_decode( ApiStatus::render( ApiStatus::REJECTED ), ENT_QUOTES );
+
+		$this->assertStringNotContainsString( 'options-connectors.php', $html );
+		$this->assertStringContainsString( 'href="' . admin_url( 'admin.php?page=wc-settings&tab=integration&section=arkid-catalogue-link' ) . '"', $html );
+		$this->assertStringContainsString( '>Open settings<', $html );
 	}
 
 	public function test_a_missing_key_is_a_first_step_and_not_an_error(): void {

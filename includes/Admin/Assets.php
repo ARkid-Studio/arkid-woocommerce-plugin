@@ -216,8 +216,6 @@ class Assets {
 			'thumbnailHosts' => Url::THUMBNAIL_HOSTS,
 			'i18n'           => array(
 				'searchPlaceholder'      => __( 'Search viewers…', 'arkid-catalogue-link' ),
-				'reveal'                 => __( 'Reveal', 'arkid-catalogue-link' ),
-				'hide'                   => __( 'Hide', 'arkid-catalogue-link' ),
 				'noResults'              => __( 'No viewers found.', 'arkid-catalogue-link' ),
 				'searching'              => __( 'Searching…', 'arkid-catalogue-link' ),
 				'loadError'              => __( 'Could not load viewers.', 'arkid-catalogue-link' ),
@@ -339,7 +337,7 @@ class Assets {
 			return true;
 		}
 
-		// WC settings → Integration → ARkid (for the reveal toggle).
+		// WC settings → Integration → ARkid (for the styles of its rows).
 		if ( 'woocommerce_page_wc-settings' === $hook_suffix ) {
 			// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only screen detection.
 			$tab     = isset( $_GET['tab'] ) && is_string( $_GET['tab'] )

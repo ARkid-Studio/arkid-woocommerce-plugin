@@ -14,6 +14,41 @@ function wp(args) {
 	}).trim();
 }
 
+/**
+ * Where WordPress keeps the API key: the setting of the plugin's connector (see
+ * Settings → Connectors). The plugin is skipped while it is written, so that
+ * seeding a key does not queue the re-sync that saving one does.
+ */
+const API_KEY_OPTION = 'arkid_catalogue_link_api_key';
+const SKIP_PLUGIN = '--skip-plugins=arkid-catalogue-link';
+
+/**
+ * @return {string|null} The API key of the site, or null when there is none.
+ */
+function getApiKey() {
+	try {
+		return wp(['option', 'get', API_KEY_OPTION, SKIP_PLUGIN]);
+	} catch {
+		return null;
+	}
+}
+
+/**
+ * @param {string|null} key The API key to keep, or null to remove it.
+ */
+function setApiKey(key) {
+	if (key === null) {
+		try {
+			wp(['option', 'delete', API_KEY_OPTION, SKIP_PLUGIN]);
+		} catch {
+			// There was none.
+		}
+		return;
+	}
+
+	wp(['option', 'update', API_KEY_OPTION, key, SKIP_PLUGIN]);
+}
+
 function permalink(postId) {
 	return wp(['post', 'url', String(postId)]);
 }
@@ -99,12 +134,15 @@ function viewerSandbox() {
 }
 
 module.exports = {
+	API_KEY_OPTION,
 	WP_PATH,
 	activateTheme,
 	clearPosition,
 	activeTheme,
+	getApiKey,
 	getSetting,
 	permalink,
+	setApiKey,
 	setPosition,
 	viewerSandbox,
 	wp,

@@ -10,6 +10,7 @@ declare( strict_types = 1 );
 namespace Arkid\CatalogueLink\Migrations;
 
 use Arkid\CatalogueLink\Cron\RefreshEmbeds;
+use Arkid\CatalogueLink\Settings\ApiKey;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -111,10 +112,15 @@ final class Migrator {
 
 	/**
 	 * Runs on a fresh install as well as on an upgrade, so that both end the same:
-	 * the old cache gone and one sweep queued, which finds no product on a new site.
+	 * the old cache gone, the key where WordPress keeps the keys of a service and
+	 * one sweep queued, which finds no product on a new site.
 	 */
 	private function migrate_to_1_0_0(): void {
 		$this->drop_legacy_transient_cache();
+
+		// Builds before the Connectors screen kept the key among the WooCommerce
+		// integration settings. A key that was typed there is not lost.
+		( new ApiKey() )->migrate_legacy();
 
 		// One sweep does two jobs for older data. It replaces a snapshot that
 		// 0.2.x left describing another viewer. It also stores what ARkid says

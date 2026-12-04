@@ -14,7 +14,6 @@ use Arkid\CatalogueLink\Admin\SetupSteps;
 use Arkid\CatalogueLink\Api\ApiException;
 use Arkid\CatalogueLink\Api\ClientFactory;
 use Arkid\CatalogueLink\Api\EmbedDto;
-use Arkid\CatalogueLink\Cron\RefreshEmbeds;
 use Arkid\CatalogueLink\Links\ProductStates;
 
 defined( 'ABSPATH' ) || exit;
@@ -23,25 +22,13 @@ class IntegrationSettings extends \WC_Integration {
 
 	public const ID = 'arkid-catalogue-link';
 
-	/**
-	 * The API key as it was when WooCommerce constructed this integration —
-	 * i.e. before any save hook has run. Captured here rather than in the save
-	 * hook because `process_admin_options()` (priority 10) overwrites
-	 * `$this->settings` from $_POST before our priority-20 callback can read
-	 * it, which made every comparison see new === new and never fire.
-	 *
-	 * @var string
-	 */
-	private string $key_on_load = '';
-
 	private ?ClientFactory $api = null;
 
 	/**
-	 * What ARkid said about the saved key during this request, and for which key.
-	 * Asked once: the answer to the probe of a key that was just saved is the one
-	 * the page shows after it.
+	 * What ARkid said about the key during this request. Asked once: the status
+	 * and the steps share the answer.
 	 *
-	 * @var array{kind: string, key: string, embeds: array<int, EmbedDto>|null, detail: string}|null
+	 * @var array{kind: string, embeds: array<int, EmbedDto>|null, detail: string}|null
 	 */
 	private ?array $connection = null;
 
@@ -49,9 +36,13 @@ class IntegrationSettings extends \WC_Integration {
 	private const CONNECTED = 'connected';
 
 	/** Fields that only show something and must never be saved as settings. */
-	private const DISPLAY_FIELDS = array( 'arkid_status', 'arkid_steps' );
+	private const DISPLAY_FIELDS = array( 'arkid_status', 'arkid_steps', 'arkid_key' );
 
-	public function __construct() {
+	/**
+	 * WooCommerce constructs its integrations itself, so the key is not an
+	 * argument it can pass; a test passes one.
+	 */
+	public function __construct( private readonly ApiKey $key = new ApiKey() ) {
 		$this->id                 = self::ID;
 		$this->method_title       = __( 'ARkid Catalogue Link', 'arkid-catalogue-link' );
 		$this->method_description = __(
@@ -61,7 +52,6 @@ class IntegrationSettings extends \WC_Integration {
 
 		$this->init_form_fields();
 		$this->init_settings();
-		$this->key_on_load = trim( $this->get_option( 'api_key', '' ) );
 
 		add_action(
 			'woocommerce_update_options_integration_' . $this->id,
@@ -69,13 +59,8 @@ class IntegrationSettings extends \WC_Integration {
 				$this->process_admin_options();
 			}
 		);
-		add_action(
-			'woocommerce_update_options_integration_' . $this->id,
-			array( $this, 'on_settings_saved' ),
-			20
-		);
 		// WooCommerce saves every field that is not a heading, which would leave an
-		// empty value in the option for each of the two that only show something.
+		// empty value in the option for each of the three that only show something.
 		add_filter(
 			'woocommerce_settings_api_sanitized_fields_' . $this->id,
 			array( $this, 'without_display_fields' )
@@ -131,12 +116,9 @@ class IntegrationSettings extends \WC_Integration {
 				'title' => __( 'Setup', 'arkid-catalogue-link' ),
 				'type'  => 'arkid_steps',
 			),
-			'api_key'                  => array(
-				'title'       => __( 'API key', 'arkid-catalogue-link' ),
-				'type'        => 'password_with_reveal',
-				'description' => __( 'API key from your ARkid catalogue account. Used as the HTTP Basic auth password (the username is always <code>woocommerce</code>).', 'arkid-catalogue-link' ),
-				'desc_tip'    => false,
-				'default'     => '',
+			'arkid_key'                => array(
+				'title' => __( 'API key', 'arkid-catalogue-link' ),
+				'type'  => 'arkid_key',
 			),
 			'default_position'         => array(
 				'title'       => __( 'Default viewer position', 'arkid-catalogue-link' ),
@@ -180,50 +162,43 @@ class IntegrationSettings extends \WC_Integration {
 	}
 
 	/**
-	 * Custom field type: password input + Reveal toggle.
+	 * Custom field type: where the API key is kept, and the way to change it.
 	 *
-	 * @param string                                $key
-	 * @param array<string, mixed>                  $data
+	 * It never prints the key, or a part of it: the key is a credential, and what
+	 * is on this page is in the page's HTML for anyone who may open it.
+	 *
+	 * @param string               $key
+	 * @param array<string, mixed> $data
 	 */
-	public function generate_password_with_reveal_html( string $key, array $data ): string {
+	public function generate_arkid_key_html( string $key, array $data ): string {
+		$source = $this->key->source();
+		$text   = match ( $source ) {
+			ApiKey::SOURCE_CONSTANT  => __( 'The API key is set in wp-config.php (ARKID_API_KEY).', 'arkid-catalogue-link' ),
+			ApiKey::SOURCE_CONNECTOR => __( 'The API key is set in Settings → Connectors.', 'arkid-catalogue-link' ),
+			ApiKey::SOURCE_LEGACY    => __( 'The API key is still in the settings of an earlier version. Save it in Settings → Connectors to move it.', 'arkid-catalogue-link' ),
+			default                  => __( 'No API key is set. Add it in Settings → Connectors.', 'arkid-catalogue-link' ),
+		};
+
 		$field_key = $this->get_field_key( $key );
-		$defaults  = array(
-			'title'             => '',
-			'description'       => '',
-			'css'               => '',
-			'placeholder'       => '',
-			'class'             => '',
-			'desc_tip'          => false,
-			'custom_attributes' => array(),
-		);
-		$data      = wp_parse_args( $data, $defaults );
-		$value     = $this->get_option( $key );
+		$title     = isset( $data['title'] ) && is_string( $data['title'] ) ? $data['title'] : '';
+		$by_config = ApiKey::SOURCE_CONSTANT === $source;
 
 		ob_start();
 		?>
 		<tr valign="top">
-			<th scope="row" class="titledesc">
-				<label for="<?php echo esc_attr( $field_key ); ?>"><?php echo esc_html( (string) $data['title'] ); ?> <?php echo wp_kses_post( $this->get_tooltip_html( $data ) ); ?></label>
-			</th>
+			<th scope="row" class="titledesc"><?php echo esc_html( $title ); ?></th>
 			<td class="forminp">
-				<fieldset>
-					<legend class="screen-reader-text"><span><?php echo esc_html( (string) $data['title'] ); ?></span></legend>
-					<input
-						class="input-text regular-input <?php echo esc_attr( (string) $data['class'] ); ?>"
-						type="password"
-						name="<?php echo esc_attr( $field_key ); ?>"
-						id="<?php echo esc_attr( $field_key ); ?>"
-						style="<?php echo esc_attr( (string) $data['css'] ); ?>"
-						value="<?php echo esc_attr( $value ); ?>"
-						placeholder="<?php echo esc_attr( (string) $data['placeholder'] ); ?>"
-						autocomplete="off"
-						<?php echo $this->get_custom_attribute_html( $data ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-					/>
-					<button type="button" class="button arkid-catalogue-link__reveal" data-target="<?php echo esc_attr( $field_key ); ?>" aria-pressed="false">
-						<?php esc_html_e( 'Reveal', 'arkid-catalogue-link' ); ?>
-					</button>
-					<?php echo wp_kses_post( $this->get_description_html( $data ) ); ?>
-				</fieldset>
+				<p class="arkid-catalogue-link__key" id="<?php echo esc_attr( $field_key ); ?>" data-source="<?php echo esc_attr( $source ); ?>"><?php echo esc_html( $text ); ?></p>
+				<?php if ( ! $by_config ) : ?>
+					<p>
+						<?php if ( current_user_can( 'manage_options' ) ) : ?>
+							<a class="button" href="<?php echo esc_url( ApiStatus::connectors_url() ); ?>"><?php esc_html_e( 'Open Connectors', 'arkid-catalogue-link' ); ?></a>
+						<?php else : ?>
+							<span class="description"><?php esc_html_e( 'Only an administrator can open Connectors.', 'arkid-catalogue-link' ); ?></span>
+						<?php endif; ?>
+					</p>
+					<p class="description"><?php esc_html_e( 'WordPress stores the key in your database as plain text, and shows it masked. To keep it out of the database, define ARKID_API_KEY in wp-config.php.', 'arkid-catalogue-link' ); ?></p>
+				<?php endif; ?>
 			</td>
 		</tr>
 		<?php
@@ -271,7 +246,7 @@ class IntegrationSettings extends \WC_Integration {
 			default                => array(
 				'warning',
 				__( 'Not connected', 'arkid-catalogue-link' ),
-				__( 'Enter your API key below and save to load your viewers.', 'arkid-catalogue-link' ),
+				__( 'Add your API key in Settings → Connectors to load your viewers.', 'arkid-catalogue-link' ),
 			),
 		};
 
@@ -324,29 +299,24 @@ class IntegrationSettings extends \WC_Integration {
 	}
 
 	/**
-	 * What ARkid says about the saved key, asked once per request.
+	 * What ARkid says about the key that counts, asked once per request.
 	 *
-	 * @return array{kind: string, key: string, embeds: array<int, EmbedDto>|null, detail: string} `kind` is `CONNECTED` or one of `ApiStatus`'s.
+	 * @return array{kind: string, embeds: array<int, EmbedDto>|null, detail: string} `kind` is `CONNECTED` or one of `ApiStatus`'s.
 	 */
 	private function connection(): array {
-		$key = trim( $this->get_option( 'api_key', '' ) );
-		if ( null === $this->connection || $key !== $this->connection['key'] ) {
-			$this->connection = $this->ask( $key );
-		}
-
-		return $this->connection;
+		return $this->connection ??= $this->ask();
 	}
 
 	/**
-	 * Ask ARkid for the viewers of a key.
+	 * Ask ARkid for the viewers of the key.
 	 *
-	 * @return array{kind: string, key: string, embeds: array<int, EmbedDto>|null, detail: string}
+	 * @return array{kind: string, embeds: array<int, EmbedDto>|null, detail: string}
 	 */
-	private function ask( string $key ): array {
-		if ( '' === $key ) {
+	private function ask(): array {
+		$client = $this->api()->create();
+		if ( null === $client ) {
 			return array(
 				'kind'   => ApiStatus::MISSING,
-				'key'    => $key,
 				'embeds' => null,
 				'detail' => '',
 			);
@@ -355,82 +325,25 @@ class IntegrationSettings extends \WC_Integration {
 		try {
 			return array(
 				'kind'   => self::CONNECTED,
-				'key'    => $key,
-				'embeds' => $this->api()->create_for_key( $key )->list_embeds(),
+				'embeds' => $client->list_embeds(),
 				'detail' => '',
 			);
 		} catch ( \Throwable $e ) {
 			// Whatever goes wrong while asking must not take the settings page down:
-			// it is where the key is fixed.
+			// it is where the connection is fixed.
 			return array(
 				'kind'   => ApiStatus::kind_of( $e ),
-				'key'    => $key,
 				'embeds' => null,
 				'detail' => $e instanceof ApiException ? $e->getMessage() : __( 'the answer could not be read', 'arkid-catalogue-link' ),
 			);
 		}
 	}
 
-	public function validate_password_with_reveal_field( string $key, ?string $value ): string {
-		return null === $value ? '' : trim( wp_unslash( $value ) );
-	}
-
 	/**
-	 * Hook: after settings save. Asks ARkid about the key only when it actually
-	 * changed, and re-syncs every product snapshot because the new key may belong
-	 * to a different ARkid account. The answer is kept for the status the page
-	 * shows next, so that ARkid is asked once.
-	 */
-	public function on_settings_saved(): void {
-		$this->init_settings();
-		$new_key = trim( $this->get_option( 'api_key', '' ) );
-
-		$changed           = ( $new_key !== $this->key_on_load );
-		$this->key_on_load = $new_key;
-
-		if ( ! $changed ) {
-			return;
-		}
-
-		if ( '' === $new_key ) {
-			// The key is gone and nothing says so: the product pages look the same.
-			\WC_Admin_Settings::add_message(
-				__( 'ARkid Catalogue Link: the API key was removed. Your viewers cannot be loaded from ARkid until you enter a key. Product pages keep showing the viewers that were synced before.', 'arkid-catalogue-link' )
-			);
-			return;
-		}
-
-		// A new key can point at a different ARkid account, which makes every
-		// stored per-product snapshot suspect. Re-replicate them all.
-		RefreshEmbeds::schedule_full_resync();
-
-		$this->connection = $this->ask( $new_key );
-		if ( self::CONNECTED === $this->connection['kind'] ) {
-			\WC_Admin_Settings::add_message(
-				__( 'ARkid Catalogue Link: connected successfully.', 'arkid-catalogue-link' )
-			);
-		} elseif ( ApiStatus::REJECTED === $this->connection['kind'] ) {
-			\WC_Admin_Settings::add_error(
-				__( 'ARkid Catalogue Link: the API key was rejected. Double-check the key.', 'arkid-catalogue-link' )
-			);
-		} else {
-			// Plain text: WooCommerce escapes what it prints of an error.
-			\WC_Admin_Settings::add_error(
-				sprintf(
-					/* translators: %s: error message */
-					__( 'ARkid Catalogue Link: could not reach the API (%s). The key was saved anyway.', 'arkid-catalogue-link' ),
-					$this->connection['detail']
-				)
-			);
-		}
-	}
-
-	/**
-	 * WooCommerce constructs integrations itself, so this can't be a constructor
-	 * argument. Lazily built, and swappable for tests.
+	 * Lazily built, and swappable for tests.
 	 */
 	private function api(): ClientFactory {
-		return $this->api ??= new ClientFactory( new Options() );
+		return $this->api ??= new ClientFactory( $this->key );
 	}
 
 	public function set_client_factory( ClientFactory $factory ): void {

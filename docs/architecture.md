@@ -29,7 +29,7 @@ post meta snapshot  ────────────────────
         ▲
         └── Action Scheduler: a daily sweep fans out one async task per linked
             product (`arkid_catalogue_link_refresh_interval` filters the period).
-            Changing the API key queues a full re-sync, because a new key can
+            Saving a new API key in Connectors queues a full re-sync, because a new key can
             belong to a different ARkid account, and so does an upgrade that
             needs every snapshot looked at (see [Upgrades](#upgrades)). With "Product page address" on,
             a link (or the sweep) also queues the page of a product to be sent
@@ -93,7 +93,9 @@ read the account's viewers, a link to a viewer the account does not list
   own meta cache, because the save happened in another process) before it writes
   anything, so neither a 404 nor a found viewer of the old choice lands under
   the new one.
-- **A changed API key** queues a full resync. The viewers of the old account
+- **A changed API key** queues a full resync (`Settings\Connector`, on the
+  `add_option_` and `update_option_` hooks of the setting, since WordPress saves
+  it itself and tells the plugin nothing). The viewers of the old account
   answer 404 for the new key (verified in ARkid's source: an id of another
   organisation is a 404, not a 403), so they become `Missing`; a rejected key
   leaves everything as it is.
@@ -694,31 +696,34 @@ place.
   default applies until then), and how many products show a viewer. They show on
   the Overview until all are done, and always on the settings tab. The second
   step needs no choice of its own: WooCommerce saves every field of the
-  integration form, so saving the key saves the position with it (the form's
-  default, unless it was changed), and the step is done at the first connect
-  (`settings.spec.js` checks this in a browser). Only a key that reached the
-  option another way, such as WP-CLI, leaves it open, which is true: nothing was
-  saved, and one "Save changes" closes it.
+  integration form, so one "Save changes" saves the position (the form's
+  default, unless it was changed) and closes it (`settings.spec.js` checks this
+  in a browser). The key is not in that form, so setting it, in Connectors, in
+  `wp-config.php` or with WP-CLI, leaves the step open until the form has been
+  saved once, which is true: nothing was saved.
 - **The key notice.** `Admin\ApiStatus` is the one place that says the key is
   missing (`MISSING`, a first step), rejected (`REJECTED`) or that ARkid could not
   be reached (`UNREACHABLE`, with ARkid's reason, and not blamed on the key).
   The viewers list, the Overview, the Products list (`ProductListViews::notice`)
   and the product meta box (`Links\Lookup::$key_rejected`) all print it, with the
-  settings, `catalogue.arkid.app/settings/developer` and `support@arkid.app` as
-  ways out for whoever may open the settings. Notices WordPress moves to the top
+  Connectors screen, `catalogue.arkid.app/settings/developer` and `support@arkid.app` as
+  ways out for whoever may open it (`ApiStatus::key_url()` sends a store manager,
+  who may not, to the integration screen, which says where the key is kept). Notices WordPress moves to the top
   of `.wrap` are kept where they are with `inline`; the Products list prints it
   on `admin_notices`, where WordPress places it. `Admin\Notices`, the missing-key
   notice that cannot be dismissed, is printed only on the Plugins screen and the
   Products list: a notice on every screen of wp-admin is a nag, which
   WordPress.org asks plugins not to put there. The screens of ARkid, the settings
   and a product's edit screen print the `ApiStatus` notice themselves.
-- **The settings tab** has two rows that only show something (`arkid_status`
-  and `arkid_steps`, custom field types of the `WC_Integration`). WooCommerce
-  saves every field that is not a heading, so `woocommerce_settings_api_sanitized_fields_arkid-catalogue-link`
-  drops them from what is stored. The status asks `GET embed` for the saved key
-  once per request. A key that was just saved is probed with the same request
-  (`on_settings_saved()` keeps the answer), so a save is one request and the page
-  after it reuses it.
+- **The settings tab** has three rows that only show something (`arkid_status`,
+  `arkid_steps` and `arkid_key`, custom field types of the `WC_Integration`).
+  WooCommerce saves every field that is not a heading, so
+  `woocommerce_settings_api_sanitized_fields_arkid-catalogue-link` drops them from
+  what is stored. The tab has no field for the key (see [the API key](#the-api-key)):
+  `arkid_key` says where it is kept and links to Connectors. The status asks
+  `GET embed` once per request, when the tab is opened. Saving the form asks
+  nothing, and neither does saving the key in Connectors, which is WordPress's
+  own REST request: the tab says what ARkid answers the next time it is opened.
 
 ## The Products list
 
@@ -1027,7 +1032,60 @@ the same specificity, depending on which stylesheet came last.
   shares with `Frontend\Setup` (the dialog, the assets, the record of what was
   placed by hand). See [placing a viewer by hand](#placing-a-viewer-by-hand-the-block-and-the-shortcode).
 - **Settings** are a `WC_Integration`, so they live on WooCommerce's
-  Integration tab.
+  Integration tab. The API key is not among them: it is a connector of
+  WordPress (see [the API key](#the-api-key)).
+
+## The API key
+
+One class answers "what is the API key": `Settings\ApiKey`. The client factory, the
+settings tab, the REST routes, the notices, the Overview and the viewer list, and
+the live tests all ask it, and nothing reads the option or the constant itself.
+It looks, in this order, at
+
+1. the constant `ARKID_API_KEY` (`wp-config.php`), which keeps the key out of the
+   database;
+2. the setting of the connector, `arkid_catalogue_link_api_key`, which is what the
+   Connectors screen saves;
+3. until it has been moved, the key that an earlier build kept in the integration
+   settings (`woocommerce_arkid-catalogue-link_settings`, `api_key`).
+
+A value that is not a string is no key, and a space or line break around a pasted
+key is not part of it. `source()` says which of the four answers (`constant`,
+`connector`, `legacy`, `none`) the key came from, for the settings tab.
+
+**The connector** (`Settings\Connector`, on `wp_connectors_init`) registers `arkid_catalogue_link`
+with the `api_key` method, so WordPress 7.0 and later give it a card on Settings →
+Connectors, register the setting, and mask the value in the REST answers of
+`/wp/v2/settings` (a key goes in, and only a masked copy comes out). It names the
+constant and the plugin's main file and has no `env_var_name`: WordPress would take
+an environment variable of that name before the constant, and `ARKID_API_KEY` is the
+variable that dotenvx, the live tests and the dev containers set for their own use,
+which a site must not pick up. On a WordPress without the registry the action never
+fires, and `add()` returns when it is handed anything but a `WP_Connector_Registry`.
+The plugin then keeps working with the constant and the legacy copy, and nothing
+else can set the key. It calls no function of WordPress that starts with an
+underscore.
+
+**What WordPress does not do** is encrypt: the value is a plain `wp_options` row
+(core's own text says "stored securely", which is not so), so whoever can read the
+database or a backup of it can read the key. The plugin says so in the readme, on
+the settings tab and in the privacy text, and recommends the constant. The key never
+appears in the HTML of a page, in a REST answer of this plugin, in a log line or in
+an error message.
+
+**Saving** is WordPress's, over REST, by an administrator (`manage_options`). The
+plugin does not see the request, only the option changing: `Connector::key_changed()`
+queues the full resync when the new value is not empty, and always clears the legacy copy, so that
+"Remove and replace" in Connectors cannot bring the old copy back. A store manager
+who may not open the screen gets the integration tab, whose key row says an
+administrator must do it.
+
+**Multisite**: the setting is a per-site option, as the settings were. Nothing changes
+but the option's name. A constant in `wp-config.php` is shared by every site of the
+network, as any constant is.
+
+**Uninstall** deletes the setting from every site, and not the constant, which is not
+the plugin's. See [Upgrades](#upgrades) for the move of an older key.
 
 ## The ARkid API contract
 
@@ -1226,7 +1284,7 @@ as an upgrade: the version stored, nothing left of the old cache and one sweep q
 
 | Step | What it does |
 | --- | --- |
-| `1.0.0` | Removes the transients, index and lock of the cache that 0.2.x kept, and queues a full sweep. The sweep replaces a snapshot that 0.2.x left describing another viewer. It also asks ARkid about each linked product, which stores the link status (`_arkid_embed_status`) and, when the site asks for it, the page address, neither of which older data has. |
+| `1.0.0` | Removes the transients, index and lock of the cache that 0.2.x kept, and queues a full sweep. The sweep replaces a snapshot that 0.2.x left describing another viewer. It also asks ARkid about each linked product, which stores the link status (`_arkid_embed_status`) and, when the site asks for it, the page address, neither of which older data has. It moves the API key from the integration settings to the setting of the connector (`ApiKey::migrate_legacy()`): copied only when the setting is empty, and cleared from the old place only once the copy reads back, so a key that was chosen in Connectors stays and a write that failed loses nothing. |
 
 A sweep is `Cron\RefreshEmbeds::schedule_full_resync()`, which asks for one only
 when none is waiting, so a migration and a changed key that ask together do not queue
@@ -1238,7 +1296,9 @@ again, because its stored version is the code's. A product of it that was linked
 before the link status existed gets one from the daily sweep, within a day. To run the
 step on such a site at once, delete the stored version and load any page:
 `wp option delete arkid_catalogue_link_db_version`. Deactivating and activating the
-plugin does not do it, since neither hook reads or writes the version.
+plugin does not do it, since neither hook reads or writes the version. Such a site
+still works: `ApiKey` falls back to the key of the integration settings, which saving
+a key in Connectors clears. The same command moves it.
 
 ## Block themes: two contracts that are easy to get wrong
 

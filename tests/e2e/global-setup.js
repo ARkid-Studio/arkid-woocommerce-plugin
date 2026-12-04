@@ -3,6 +3,7 @@ const { chromium, request } = require('@playwright/test');
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const { getApiKey, setApiKey } = require('./helpers');
 
 const BASE_URL = process.env.WP_BASE_URL || 'http://localhost:8888';
 const WP_PATH = process.env.WP_PATH || '/var/www/html';
@@ -15,28 +16,6 @@ function wp(args) {
 	return execFileSync('wp', [`--path=${WP_PATH}`, ...args], {
 		encoding: 'utf8',
 	}).trim();
-}
-
-// The WooCommerce settings option is only written once a merchant saves the
-// settings screen, so on a fresh install `wp option patch` fails outright with
-// "No data exists for key". Read-merge-write works whether or not the option
-// exists, and preserves any keys an earlier run set.
-function seedSetting(key, value) {
-	let settings = {};
-	try {
-		const raw = JSON.parse(
-			wp(['option', 'get', SETTINGS_OPTION, '--format=json'])
-		);
-		// An empty option round-trips as [], which would swallow the key.
-		if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
-			settings = raw;
-		}
-	} catch {
-		// Option absent on a fresh install — start from an empty object.
-	}
-
-	settings[key] = value;
-	wp(['option', 'update', SETTINGS_OPTION, JSON.stringify(settings), '--format=json']);
 }
 
 async function waitForSite() {
@@ -99,10 +78,16 @@ function seedFixtures() {
 	}
 	fs.writeFileSync(
 		path.join(AUTH_DIR, 'settings-backup.json'),
-		JSON.stringify({ previous })
+		JSON.stringify({ previous, previousKey: getApiKey() })
 	);
 
-	seedSetting('api_key', 'e2e-key');
+	setApiKey('e2e-key');
+
+	// The specs read the settings before any of them has saved the form, and
+	// `wp option get` fails for an option that does not exist.
+	if (previous === null) {
+		wp(['option', 'update', SETTINGS_OPTION, '[]', '--format=json']);
+	}
 
 	const withViewer = wp([
 		'post',

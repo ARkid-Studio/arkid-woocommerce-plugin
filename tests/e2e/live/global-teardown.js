@@ -2,6 +2,7 @@
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const { setApiKey } = require('../helpers');
 
 const WP_PATH = process.env.WP_PATH || '/var/www/html';
 const SETTINGS_OPTION = 'woocommerce_arkid-catalogue-link_settings';
@@ -40,7 +41,12 @@ module.exports = async () => {
 	if (!fs.existsSync(backup)) {
 		return;
 	}
-	const { previous } = JSON.parse(fs.readFileSync(backup, 'utf8'));
+	const { previous, previousKey } = JSON.parse(
+		fs.readFileSync(backup, 'utf8')
+	);
+	if (previousKey !== undefined) {
+		setApiKey(previousKey);
+	}
 	if (previous === null) {
 		try {
 			wp(['option', 'delete', SETTINGS_OPTION]);

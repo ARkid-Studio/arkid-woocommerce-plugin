@@ -28,6 +28,7 @@ use Arkid\CatalogueLink\Links\AccountData;
 use Arkid\CatalogueLink\Links\ProductMatches;
 use Arkid\CatalogueLink\Links\ProductScan;
 use Arkid\CatalogueLink\Links\ProductStates;
+use Arkid\CatalogueLink\Settings\ApiKey;
 use Arkid\CatalogueLink\Settings\IntegrationSettings;
 use Arkid\CatalogueLink\Settings\Options;
 
@@ -61,7 +62,7 @@ final class ExternalServicesRequestsTest extends TestCase {
 		$this->sent      = array();
 		$this->addresses = array();
 		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		update_option( Options::OPTION_KEY, array( 'api_key' => 'test-key' ) );
+		$this->set_api_key( 'test-key' );
 
 		// After the base class, whose filter fails a request nobody stubbed.
 		add_filter( 'pre_http_request', array( $this, 'answer_as_arkid' ), 20, 3 );
@@ -78,6 +79,7 @@ final class ExternalServicesRequestsTest extends TestCase {
 		remove_all_filters( 'pre_option_home' );
 		remove_all_filters( 'arkid_catalogue_link_embedder_url_environments' );
 		delete_option( Options::OPTION_KEY );
+		delete_option( ApiKey::SETTING );
 		$_GET     = array();
 		$_REQUEST = array();
 		unset( $GLOBALS['hook_suffix'] );
@@ -247,7 +249,7 @@ final class ExternalServicesRequestsTest extends TestCase {
 			'a changed look'                                      => array( 'look', array( 'GET /embed/' . self::EMBED, 'GET /environment?lang=en', 'PUT /embed/' . self::EMBED ) ),
 			'a new viewer'                                        => array( 'create', array( 'GET /product/' . self::PRODUCT, 'GET /environment?lang=en', 'POST /embed' ) ),
 			'a product saved with a viewer'                       => array( 'product-save', array( 'GET /embed/' . self::EMBED ) ),
-			'a changed API key, saved'                            => array( 'key-save', array( 'GET /embed' ) ),
+			'a changed API key, saved in Connectors'              => array( 'key-save', array() ),
 			'the daily refresh of one product'                    => array( 'refresh', array( 'GET /embed/' . self::EMBED ) ),
 			'a product page address, sent to a viewer without one' => array( 'page-address', array( 'GET /embed/' . self::EMBED, 'PUT /embed/' . self::EMBED ) ),
 		);
@@ -383,7 +385,7 @@ final class ExternalServicesRequestsTest extends TestCase {
 	 * Without a key nothing is asked, whatever is opened.
 	 */
 	public function test_without_a_key_no_moment_asks_anything(): void {
-		delete_option( Options::OPTION_KEY );
+		delete_option( ApiKey::SETTING );
 
 		foreach ( array( 'settings', 'overview', 'viewers', 'products', 'product-with-viewer', 'picker', 'brands' ) as $moment ) {
 			$this->assertSame( array(), $this->asked( fn() => $this->do_moment( $moment ) ), $moment );
@@ -392,7 +394,7 @@ final class ExternalServicesRequestsTest extends TestCase {
 
 	private function do_moment( string $moment ): void {
 		$options = new Options();
-		$api     = new ClientFactory( $options );
+		$api     = new ClientFactory( new ApiKey() );
 
 		switch ( $moment ) {
 			case 'settings':
@@ -502,16 +504,8 @@ final class ExternalServicesRequestsTest extends TestCase {
 				break;
 
 			case 'key-save':
-				update_option( Options::OPTION_KEY, array( 'api_key' => 'OLD-KEY' ) );
-				$settings = new IntegrationSettings();
-				$_POST    = array(
-					'woocommerce_arkid-catalogue-link_api_key'          => 'NEW-KEY',
-					'woocommerce_arkid-catalogue-link_default_position' => 'below_product',
-					'woocommerce_arkid-catalogue-link_button_text'      => '',
-				);
-				$settings->process_admin_options();
-				$settings->on_settings_saved();
-				$_POST = array();
+				$this->set_api_key( 'OLD-KEY' );
+				update_option( ApiKey::SETTING, 'NEW-KEY' );
 				break;
 
 			case 'refresh':
@@ -540,6 +534,6 @@ final class ExternalServicesRequestsTest extends TestCase {
 		$this->site_is( self::SHOP );
 
 		$options = new Options();
-		( new FillEmbedderUrl( new ClientFactory( $options ), $options ) )->fill( $this->linked_product() );
+		( new FillEmbedderUrl( new ClientFactory( new ApiKey() ), $options ) )->fill( $this->linked_product() );
 	}
 }

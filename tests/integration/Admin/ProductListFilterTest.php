@@ -15,6 +15,7 @@ use Arkid\CatalogueLink\Admin\Setup;
 use Arkid\CatalogueLink\Api\ClientFactory;
 use Arkid\CatalogueLink\Links\ProductLinks;
 use Arkid\CatalogueLink\PostMeta;
+use Arkid\CatalogueLink\Settings\ApiKey;
 use Arkid\CatalogueLink\Settings\Options;
 use Arkid\CatalogueLink\Tests\Integration\TestCase;
 
@@ -246,7 +247,7 @@ final class ProductListFilterTest extends TestCase {
 		remove_all_actions( 'pre_get_posts' );
 		remove_all_actions( 'admin_notices' );
 		$options = new Options();
-		( new Setup( $options, new ClientFactory( $options ) ) )->register();
+		( new Setup( $options, new ClientFactory( new ApiKey() ) ) )->register();
 		$this->product( 'Chair', 'viewer-a' );
 		$this->product( 'Table', 'viewer-b' );
 		$this->ask_for( 'viewer-a' );

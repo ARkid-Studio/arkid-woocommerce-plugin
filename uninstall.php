@@ -1,7 +1,7 @@
 <?php
 /**
- * Uninstall: remove the settings option, the schema-version marker, any leftover
- * 0.2.x cache rows, and our scheduled actions.
+ * Uninstall: remove the settings option, the API key, the schema-version
+ * marker, any leftover 0.2.x cache rows, and our scheduled actions.
  *
  * Per-product post meta is deliberately KEPT so that reinstalling restores every
  * product's viewer without re-picking it. The users' preferences for the viewers
@@ -26,6 +26,7 @@ function arkid_catalogue_link_uninstall_site(): void {
 	global $wpdb;
 
 	delete_option( 'woocommerce_arkid-catalogue-link_settings' );
+	delete_option( 'arkid_catalogue_link_api_key' );
 	delete_option( 'arkid_catalogue_link_db_version' );
 	delete_option( 'arkid_catalogue_link_migrating' );
 

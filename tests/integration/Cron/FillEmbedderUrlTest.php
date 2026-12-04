@@ -19,6 +19,7 @@ use Arkid\CatalogueLink\Cron\FillEmbedderUrl;
 use Arkid\CatalogueLink\Cron\RefreshEmbeds;
 use Arkid\CatalogueLink\Links\LinkService;
 use Arkid\CatalogueLink\PostMeta;
+use Arkid\CatalogueLink\Settings\ApiKey;
 use Arkid\CatalogueLink\Settings\Options;
 use Arkid\CatalogueLink\Tests\Integration\TestCase;
 
@@ -78,7 +79,7 @@ final class FillEmbedderUrlTest extends TestCase {
 			)
 		);
 
-		update_option( Options::OPTION_KEY, array( 'api_key' => 'test-key' ) );
+		$this->set_api_key( 'test-key' );
 		$this->site_is( self::SHOP );
 		add_filter( 'pre_http_request', array( $this, 'answer_as_arkid' ), 20, 3 );
 		// WooCommerce's logger asks this before it writes, and a filter that answers
@@ -92,6 +93,7 @@ final class FillEmbedderUrlTest extends TestCase {
 		remove_all_filters( 'arkid_catalogue_link_embedder_url_environments' );
 		remove_all_filters( 'pre_option_home' );
 		delete_option( Options::OPTION_KEY );
+		delete_option( ApiKey::SETTING );
 		as_unschedule_all_actions( FillEmbedderUrl::HOOK );
 		as_unschedule_all_actions( RefreshEmbeds::HOOK_PRODUCT );
 		parent::tear_down();
@@ -180,19 +182,12 @@ final class FillEmbedderUrlTest extends TestCase {
 	}
 
 	private function worker(): FillEmbedderUrl {
-		$options = new Options();
-
-		return new FillEmbedderUrl( new ClientFactory( $options ), $options );
+		return new FillEmbedderUrl( new ClientFactory( new ApiKey() ), new Options() );
 	}
 
 	private function turn_on(): void {
-		update_option(
-			Options::OPTION_KEY,
-			array(
-				'api_key'           => 'test-key',
-				'fill_embedder_url' => 'yes',
-			)
-		);
+		$this->set_api_key( 'test-key' );
+		update_option( Options::OPTION_KEY, array( 'fill_embedder_url' => 'yes' ) );
 	}
 
 	private function product( string $status = 'publish', string $password = '' ): int {
@@ -226,7 +221,7 @@ final class FillEmbedderUrlTest extends TestCase {
 		$this->assertFalse( ( new Options() )->fill_embedder_url() );
 
 		foreach ( array( 'no', '', 'on', '1', true, array( 'yes' ) ) as $value ) {
-			update_option( Options::OPTION_KEY, array( 'api_key' => 'k', 'fill_embedder_url' => $value ) );
+			update_option( Options::OPTION_KEY, array( 'fill_embedder_url' => $value ) );
 			$this->assertFalse( ( new Options() )->fill_embedder_url(), 'Only "yes" is yes: ' . wp_json_encode( $value ) );
 		}
 
@@ -247,7 +242,7 @@ final class FillEmbedderUrlTest extends TestCase {
 	public function test_with_the_setting_off_linking_a_viewer_queues_nothing_and_asks_for_nothing_more(): void {
 		$product_id = (int) self::factory()->post->create( array( 'post_type' => 'product', 'post_status' => 'publish' ) );
 
-		( new LinkService( new ClientFactory( new Options() ) ) )->link( $product_id, self::EMBED );
+		( new LinkService( new ClientFactory( new ApiKey() ) ) )->link( $product_id, self::EMBED );
 
 		$this->assertFalse( $this->queued( $product_id ) );
 		$this->assertSame( array( 'GET' ), array_column( $this->sent, 'method' ), 'Only the read that linking has always made.' );
@@ -259,7 +254,7 @@ final class FillEmbedderUrlTest extends TestCase {
 		$this->turn_on();
 		$product_id = (int) self::factory()->post->create( array( 'post_type' => 'product', 'post_status' => 'publish' ) );
 
-		( new LinkService( new ClientFactory( new Options() ) ) )->link( $product_id, self::EMBED );
+		( new LinkService( new ClientFactory( new ApiKey() ) ) )->link( $product_id, self::EMBED );
 
 		$this->assertTrue( $this->queued( $product_id ) );
 		$this->assertSame( array( 'GET' ), array_column( $this->sent, 'method' ), 'The save waits for no write: it is queued.' );
@@ -270,7 +265,7 @@ final class FillEmbedderUrlTest extends TestCase {
 		$this->viewer['embedder_url'] = 'https://shop.example/first-product/';
 		$product_id                   = (int) self::factory()->post->create( array( 'post_type' => 'product', 'post_status' => 'publish' ) );
 
-		( new LinkService( new ClientFactory( new Options() ) ) )->link( $product_id, self::EMBED );
+		( new LinkService( new ClientFactory( new ApiKey() ) ) )->link( $product_id, self::EMBED );
 
 		$this->assertFalse( $this->queued( $product_id ) );
 	}
@@ -280,7 +275,7 @@ final class FillEmbedderUrlTest extends TestCase {
 		$this->viewer['embedder_url'] = "  \n ";
 		$product_id                   = (int) self::factory()->post->create( array( 'post_type' => 'product', 'post_status' => 'publish' ) );
 
-		( new LinkService( new ClientFactory( new Options() ) ) )->link( $product_id, self::EMBED );
+		( new LinkService( new ClientFactory( new ApiKey() ) ) )->link( $product_id, self::EMBED );
 
 		$this->assertTrue( $this->queued( $product_id ), 'ARkid counts it as none too.' );
 	}
@@ -290,7 +285,7 @@ final class FillEmbedderUrlTest extends TestCase {
 		$this->viewer['can_edit'] = false;
 		$product_id               = (int) self::factory()->post->create( array( 'post_type' => 'product', 'post_status' => 'publish' ) );
 
-		( new LinkService( new ClientFactory( new Options() ) ) )->link( $product_id, self::EMBED );
+		( new LinkService( new ClientFactory( new ApiKey() ) ) )->link( $product_id, self::EMBED );
 
 		$this->assertFalse( $this->queued( $product_id ) );
 	}
@@ -305,7 +300,7 @@ final class FillEmbedderUrlTest extends TestCase {
 		);
 		$product_id = (int) self::factory()->post->create( array( 'post_type' => 'product', 'post_status' => 'publish' ) );
 
-		( new LinkService( new ClientFactory( new Options() ) ) )->link( $product_id, self::EMBED );
+		( new LinkService( new ClientFactory( new ApiKey() ) ) )->link( $product_id, self::EMBED );
 
 		$this->assertFalse( $this->queued( $product_id ) );
 	}
@@ -313,7 +308,7 @@ final class FillEmbedderUrlTest extends TestCase {
 	public function test_a_product_is_queued_once(): void {
 		$this->turn_on();
 		$product_id = (int) self::factory()->post->create( array( 'post_type' => 'product', 'post_status' => 'publish' ) );
-		$service    = new LinkService( new ClientFactory( new Options() ) );
+		$service    = new LinkService( new ClientFactory( new ApiKey() ) );
 
 		$service->link( $product_id, self::EMBED );
 		$service->link( $product_id, self::EMBED );
@@ -334,7 +329,7 @@ final class FillEmbedderUrlTest extends TestCase {
 		$product_id = $this->product( 'draft' );
 		$this->assertFalse( $this->queued( $product_id ) );
 
-		( new RefreshEmbeds( new ClientFactory( new Options() ) ) )->refresh_product( $product_id );
+		( new RefreshEmbeds( new ClientFactory( new ApiKey() ) ) )->refresh_product( $product_id );
 
 		$this->assertTrue( $this->queued( $product_id ) );
 	}
@@ -344,7 +339,7 @@ final class FillEmbedderUrlTest extends TestCase {
 		add_filter( 'arkid_catalogue_link_embedder_url_environments', static fn(): array => array( 'staging' ) );
 		$product_id = (int) self::factory()->post->create( array( 'post_type' => 'product', 'post_status' => 'publish' ) );
 
-		( new LinkService( new ClientFactory( new Options() ) ) )->link( $product_id, self::EMBED );
+		( new LinkService( new ClientFactory( new ApiKey() ) ) )->link( $product_id, self::EMBED );
 
 		$this->assertFalse( $this->queued( $product_id ) );
 	}
@@ -500,7 +495,7 @@ final class FillEmbedderUrlTest extends TestCase {
 		$this->worker()->fill( $bare );
 		$this->assertSame( array(), $this->sent );
 
-		update_option( Options::OPTION_KEY, array( 'fill_embedder_url' => 'yes' ) );
+		delete_option( ApiKey::SETTING );
 		$this->worker()->fill( $this->product() );
 		$this->assertSame( array(), $this->sent );
 	}
@@ -608,7 +603,7 @@ final class FillEmbedderUrlTest extends TestCase {
 		$this->turn_on();
 		$product_id = (int) self::factory()->post->create( array( 'post_type' => 'product', 'post_status' => 'publish' ) );
 
-		( new LinkService( new ClientFactory( new Options() ) ) )->link( $product_id, self::EMBED );
+		( new LinkService( new ClientFactory( new ApiKey() ) ) )->link( $product_id, self::EMBED );
 		$this->assertTrue( $this->queued( $product_id ) );
 		$this->site_is( 'http://localhost:8888' );
 
@@ -621,7 +616,7 @@ final class FillEmbedderUrlTest extends TestCase {
 		$this->turn_on();
 		$product_id = (int) self::factory()->post->create( array( 'post_type' => 'product', 'post_status' => 'publish' ) );
 
-		( new LinkService( new ClientFactory( new Options() ) ) )->link( $product_id, self::EMBED );
+		( new LinkService( new ClientFactory( new ApiKey() ) ) )->link( $product_id, self::EMBED );
 		$this->assertSame( 1, $this->run_pending_actions( FillEmbedderUrl::HOOK ) );
 
 		$this->assertSame( array( 'embedder_url' => get_permalink( $product_id ) ), $this->writes()[0]['body'] ?? null );
@@ -691,7 +686,7 @@ final class FillEmbedderUrlTest extends TestCase {
 		$this->write_status = 503;
 		$product_id         = (int) self::factory()->post->create( array( 'post_type' => 'product', 'post_status' => 'publish' ) );
 
-		$result = ( new LinkService( new ClientFactory( new Options() ) ) )->link( $product_id, self::EMBED );
+		$result = ( new LinkService( new ClientFactory( new ApiKey() ) ) )->link( $product_id, self::EMBED );
 		$this->worker()->fill( $product_id );
 
 		$this->assertSame( self::EMBED, PostMeta::embed_id( $product_id ) );

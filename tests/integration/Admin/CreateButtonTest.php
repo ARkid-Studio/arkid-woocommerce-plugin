@@ -15,6 +15,7 @@ use Arkid\CatalogueLink\Admin\MetaBox;
 use Arkid\CatalogueLink\Admin\ViewersPage;
 use Arkid\CatalogueLink\Api\ClientFactory;
 use Arkid\CatalogueLink\Links\AccountData;
+use Arkid\CatalogueLink\Settings\ApiKey;
 use Arkid\CatalogueLink\Settings\Options;
 
 final class CreateButtonTest extends OverviewTestCase {
@@ -73,7 +74,7 @@ final class CreateButtonTest extends OverviewTestCase {
 	// ---- The product edit screen -----------------------------------------------
 
 	private function box( int $product_id ): string {
-		return $this->render( fn() => ( new MetaBox( new Options(), new ClientFactory( new Options() ) ) )->render( get_post( $product_id ) ) );
+		return $this->render( fn() => ( new MetaBox( new Options(), new ClientFactory( new ApiKey() ) ) )->render( get_post( $product_id ) ) );
 	}
 
 	public function test_the_meta_box_offers_it_for_its_product(): void {
@@ -109,7 +110,7 @@ final class CreateButtonTest extends OverviewTestCase {
 	}
 
 	public function test_the_meta_box_has_none_without_an_api_key(): void {
-		delete_option( Options::OPTION_KEY );
+		delete_option( ApiKey::SETTING );
 
 		$this->assertStringNotContainsString( 'create-viewer', $this->box( $this->product( 'Chair' ) ) );
 	}
@@ -135,7 +136,7 @@ final class CreateButtonTest extends OverviewTestCase {
 
 	private function viewers_page(): string {
 		$options = new Options();
-		$page    = new ViewersPage( $options, new AccountData( new ClientFactory( $options ) ) );
+		$page    = new ViewersPage( $options, new AccountData( new ClientFactory( new ApiKey() ) ) );
 
 		return $this->render( array( $page, 'render' ) );
 	}
@@ -159,10 +160,10 @@ final class CreateButtonTest extends OverviewTestCase {
 	}
 
 	public function test_the_viewers_list_has_none_without_a_key_or_when_arkid_says_no(): void {
-		delete_option( Options::OPTION_KEY );
+		delete_option( ApiKey::SETTING );
 		$this->assertStringNotContainsString( 'Add viewer', $this->viewers_page() );
 
-		update_option( Options::OPTION_KEY, array( 'api_key' => 'test-key' ) );
+		$this->set_api_key( 'test-key' );
 		$this->stub_http_status( '/api/ecom/embed', 503 );
 		$this->assertStringNotContainsString( 'Add viewer', $this->viewers_page() );
 	}
@@ -184,10 +185,10 @@ final class CreateButtonTest extends OverviewTestCase {
 	}
 
 	public function test_the_overview_has_none_without_a_key_when_arkid_says_no_or_for_someone_who_may_not(): void {
-		delete_option( Options::OPTION_KEY );
+		delete_option( ApiKey::SETTING );
 		$this->assertStringNotContainsString( 'Add viewer', $this->page_html() );
 
-		update_option( Options::OPTION_KEY, array( 'api_key' => 'test-key' ) );
+		$this->set_api_key( 'test-key' );
 		$this->stub_http_status( '/api/ecom/embed', 503 );
 		$this->assertStringNotContainsString( 'Add viewer', $this->page_html() );
 

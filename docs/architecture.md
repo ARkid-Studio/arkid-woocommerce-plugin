@@ -1086,8 +1086,14 @@ background job: a request to a storefront page calls none of them.
   `days` is whitelisted, and `lang` is reduced to the two or three letters of a
   WordPress locale (`de_DE` gives `de`) or left out, so a locale can never add
   a parameter. A test pins that `de&source=magento` sends no `lang` at all.
-  WordPress's two Norwegians (`nb`, `nn`) are sent as `no`, the one ARkid has:
-  ARkid answers a language it does not know in English, without an error.
+  WordPress's two Norwegians (`nb`, `nn`) go out as they are: ARkid reads both
+  as its one Norwegian, `no` (its `Locale::languageId()` lower-cases the first two
+  letters and maps `nb` and `nn`), once its fix of `lang` is deployed. Until then
+  it answers them in English (see "Known limitations"). ARkid answers a language
+  it does not know in English, without an error. The reduction to a bare code
+  stays after that fix, which would also read `nb-NO` or `NO`: the API in
+  production reads only the bare code, and the plugin does not depend on which
+  version it talks to.
 - **Ids in a path** are 1 to 64 characters of `A-Za-z0-9_-` (a UUID, or the
   22-character form of viewer URLs) and are `rawurlencode`d. Anything else
   throws `NotFoundException` without a request. `product_id` and variant ids in
@@ -1156,8 +1162,10 @@ no longer sends such an address, so the live tests now put the shop at
   products. Where one refuses, the other does, except where only ARkid can know
   (an environment that does not exist, a colour that is not the product's); the
   routes check those against ARkid's own lists before they write.
-- **One difference was found and fixed**: `lang=nb` and `lang=nn`, which ARkid
-  answers in English.
+- **One difference was found**: `lang=nb` and `lang=nn`, which ARkid answers in
+  English on 2026-12-04 while it answers `lang=no` in Norwegian. The plugin sent
+  `no` for both. ARkid has fixed that on its side and not deployed it, so the
+  plugin sends `nb` and `nn` as they are (see "Known limitations").
 - **Not checked**: 403 "may not do this", 402, 429 and a skin that fixes a look
   (nothing in the fixtures provokes them), a rejected key (the proxy of the
   sandbox signs every request with the fixture key), and that a write is stored.
@@ -1295,6 +1303,15 @@ next/previous.
   from the constant, and `ExternalServicesTest` and `PrivacyPolicyTest` fail until
   they say so). There is no filter on purpose. The live contract test notices a
   move.
+- **A Norwegian admin sees English environment names until ARkid's fix is
+  deployed.** WordPress's Norwegians are `nb_NO` and `nn_NO`, the plugin asks for
+  `lang=nb` and `lang=nn`, and ARkid's API deployed on 2026-12-04 answers both in
+  English (only `lang=no` is Norwegian), as it did before the plugin had a special
+  case for it. ARkid's fix reads `lang` through `Locale::languageId()`, which
+  maps `nb` and `nn` to `no`; it is made and not deployed. The plugin says
+  nothing about it to the admin. The live check of the Norwegians skips while the
+  answer to `lang=nb` is English and asserts that `nb`, `nn` and `no` answer alike
+  once it is not, so this entry is removed on the day it passes.
 - **The privacy policy text is in English only.** The words of a legal text are
   not for a machine translation. A translation needs the approval of ARkid's data
   protection contact, and then it is `__()` and a `.po` entry like any other string

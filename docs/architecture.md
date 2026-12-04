@@ -510,15 +510,25 @@ address** (`fill_embedder_url`, a checkbox, **off**) sends it.
   brings the shop's queued jobs with it. `is_sendable()` takes an `http(s)`
   address of at most 510 characters (ARkid's rule) when
   - the host is not `localhost` (in any case, with or without a trailing dot), a
-    name that ends in `.localhost`, or a loopback address (`127.0.0.0/8`, `::1`,
-    and `::ffff:` followed by a 127 address, in any spelling of IPv6);
+    name that ends in `.localhost`, a loopback address (`127.0.0.0/8`, `::1`, and
+    `::ffff:` followed by a 127 address, in any spelling of IPv6) or an address
+    that a machine takes for itself (`0.0.0.0/8`, `::`);
   - it has no port, whichever (`:443` too: an online shop needs none), and no user
-    name or password, which must not leave the site either.
+    name or password, which must not leave the site either;
+  - a browser reads it as this plugin does. A host with a character that is no
+    part of a name (a percent sign, a backslash) is refused. So is a host whose
+    last part is a number and that is not four decimal parts (`127.1`,
+    `2130706433`, `0x7f.0.0.1`, `127.0.0.1.`): a browser reads every such host as
+    an IPv4 address, and a name never ends in a number. A name in another script
+    is turned into ASCII first, as a browser does it, so that `localhost。` and
+    the full-width `ｌｏｃａｌｈｏｓｔ` are `localhost`; that needs ext-intl, and
+    without it the name is judged as it is written.
 
   The text between `//` and the path has to be the host and nothing else, so an
   address that two parsers read differently (`example.com\@localhost`) is refused
   too. The jobs are queued all the same and end with no request, not even the read
-  of the viewer. `.test`, `.local` and the private ranges are not refused.
+  of the viewer. `.test`, `.local`, the private ranges and a name that points to a
+  loopback address (`127.0.0.1.nip.io`) are not refused.
 - **Failure** is a line in WooCommerce's log (source `arkid-catalogue-link`; the
   API key is never in a message) and nothing else: the link that queued it was
   saved before. A viewer that is gone, or a key that ARkid does not accept, is not

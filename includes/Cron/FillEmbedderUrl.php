@@ -177,8 +177,12 @@ class FillEmbedderUrl {
 	 * `http(s)` address of at most 510 characters that other people can open.
 	 *
 	 * Refused: `localhost`, a name ending in `.localhost`, a loopback address
-	 * (`127.0.0.0/8`, `::1`), any port (a development copy runs on one), and a user
-	 * name or password. `.test`, `.local` and private networks are not looked at.
+	 * (`127.0.0.0/8`, `::1`), the address `0.0.0.0/8` or `::` that means this
+	 * machine, any port (a development copy runs on one), a user name or password,
+	 * and a host that a browser would read differently from this plugin: one with a
+	 * character that is no part of a name, or one whose last part is a number that
+	 * is not written as four decimal parts (`127.1`, `2130706433`, `0x7f.0.0.1`).
+	 * `.test`, `.local` and private networks are not looked at.
 	 */
 	public static function is_sendable( string $url ): bool {
 		if ( 1 !== preg_match( '~^https?://([^/?#\s]+)\S*$~iD', $url, $found ) || mb_strlen( $url ) > self::URL_MAX ) {
@@ -192,34 +196,79 @@ class FillEmbedderUrl {
 			return false;
 		}
 
-		return ! self::is_on_this_machine( $host );
+		$ascii = self::ascii_host( $host );
+
+		return null !== $ascii && ! self::is_on_this_machine( $ascii );
 	}
 
 	/**
-	 * Whether a host, as `wp_parse_url()` gives it (an IPv6 address in brackets),
-	 * can only be reached from the machine it is named on.
+	 * The host as a browser reads it, in ASCII, or null when no browser would open
+	 * it as written: a character that is no part of a name or an address, such as a
+	 * percent sign or a backslash, which a browser decodes or reads as a slash.
+	 *
+	 * A name in another script goes through IDNA as a browser does it, which turns
+	 * the full-width `ｌｏｃａｌｈｏｓｔ` and `localhost。` into `localhost` and
+	 * `localhost.`. Without ext-intl it is judged as it is written.
+	 */
+	private static function ascii_host( string $host ): ?string {
+		if ( 1 === preg_match( '~^\[[0-9a-f:.]+\]$~iD', $host ) ) {
+			return false === filter_var( substr( $host, 1, -1 ), FILTER_VALIDATE_IP, FILTER_FLAG_IPV6 ) ? null : $host;
+		}
+		if ( 1 !== preg_match( '~^[a-z0-9._\x80-\xff-]+$~iD', $host ) ) {
+			return null;
+		}
+		if ( 1 !== preg_match( '~[\x80-\xff]~', $host ) || ! function_exists( 'idn_to_ascii' ) ) {
+			return $host;
+		}
+
+		$ascii = idn_to_ascii( $host, IDNA_NONTRANSITIONAL_TO_ASCII, INTL_IDNA_VARIANT_UTS46 );
+
+		return false === $ascii ? null : $ascii;
+	}
+
+	/**
+	 * Whether a host, as `ascii_host()` gives it (an IPv6 address in brackets), can
+	 * only be reached from the machine it is named on, or is written in a way that
+	 * this plugin does not judge.
 	 */
 	private static function is_on_this_machine( string $host ): bool {
 		if ( 1 === preg_match( '~(?:^|\.)localhost\.?$~iD', $host ) ) {
 			return true;
 		}
 
-		$ip     = 1 === preg_match( '~^\[(.+)\]$~', $host, $found ) ? $found[1] : $host;
-		$packed = false === filter_var( $ip, FILTER_VALIDATE_IP ) ? false : inet_pton( $ip );
-		if ( false === $packed ) {
-			return false;
-		}
-
-		if ( 16 === strlen( $packed ) ) {
-			// An IPv6 address is a loopback address when it is ::1, or when it holds
-			// one (::ffff:127.0.0.1).
-			if ( ! str_starts_with( $packed, str_repeat( "\0", 10 ) . "\xff\xff" ) ) {
-				return str_repeat( "\0", 15 ) . "\x01" === $packed;
+		if ( 1 === preg_match( '~^\[(.+)\]$~D', $host, $found ) ) {
+			$packed = inet_pton( $found[1] );
+			if ( false === $packed || 16 !== strlen( $packed ) ) {
+				return true;
 			}
-			$packed = substr( $packed, 12 );
+			// An IPv6 address is this machine when it is :: or ::1, or when it holds an
+			// IPv4 address that is (::ffff:127.0.0.1).
+			if ( str_starts_with( $packed, str_repeat( "\0", 10 ) . "\xff\xff" ) ) {
+				return self::is_ipv4_of_this_machine( substr( $packed, 12 ) );
+			}
+
+			return str_repeat( "\0", 15 ) === substr( $packed, 0, 15 ) && ord( $packed[15] ) <= 1;
 		}
 
-		return 127 === ord( $packed[0] );
+		// A browser reads a host that ends in a number as an IPv4 address, whatever
+		// the spelling. Only four decimal parts are told apart here, so every other
+		// spelling is refused: 127.1 and 2130706433 are this machine, and a name never
+		// ends in a number.
+		if ( 1 === preg_match( '~(?:^|\.)(?:\d+|0x[0-9a-f]*)\.?$~iD', $host ) ) {
+			$packed = false === filter_var( $host, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4 ) ? false : inet_pton( $host );
+
+			return false === $packed || self::is_ipv4_of_this_machine( $packed );
+		}
+
+		return false;
+	}
+
+	/**
+	 * Whether an IPv4 address, as four bytes, is a loopback address (`127.0.0.0/8`)
+	 * or in `0.0.0.0/8`, which a machine takes for itself.
+	 */
+	private static function is_ipv4_of_this_machine( string $packed ): bool {
+		return in_array( ord( $packed[0] ), array( 0, 127 ), true );
 	}
 
 	/**

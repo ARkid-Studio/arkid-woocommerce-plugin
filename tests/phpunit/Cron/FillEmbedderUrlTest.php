@@ -115,6 +115,14 @@ final class FillEmbedderUrlTest extends TestCase {
 				'[0000:0000:0000:0000:0000:0000:0000:0001]/p/',
 				'[::ffff:127.0.0.1]/p/',
 				'[::ffff:7f01:203]/p/',
+				// What a machine takes for itself: a browser opens these on it too.
+				'0.0.0.0/p/',
+				'0.0.0.0',
+				'0.255.255.255/p/',
+				'[::]/p/',
+				'[0:0:0:0:0:0:0:0]/p/',
+				'[::ffff:0.0.0.0]/p/',
+				'[::ffff:0:0]/p/',
 			)
 		);
 	}
@@ -124,6 +132,119 @@ final class FillEmbedderUrlTest extends TestCase {
 	 */
 	public function test_an_address_on_this_machine_is_not_sent( string $url ): void {
 		$this->assertFalse( FillEmbedderUrl::is_sendable( $url ) );
+	}
+
+	/**
+	 * A browser reads a host that ends in a number as an IPv4 address, in whatever
+	 * spelling: `127.1` is `127.0.0.1`. Only four decimal parts are told apart, so
+	 * the others are refused, public or not, and a name never ends in a number.
+	 *
+	 * @return array<string, array{0: string}>
+	 */
+	public static function addresses_written_as_a_number(): array {
+		return self::with_both_schemes(
+			array(
+				'127.1/p/',
+				'127.0.1/p/',
+				'2130706433/p/',
+				'0x7f000001/p/',
+				'0X7F000001/p/',
+				'0x7f.0.0.1/p/',
+				'0177.0.0.1/p/',
+				'0/p/',
+				'0x0/p/',
+				'0x/p/',
+				'127.0.0.1./p/',
+				'203.0.113.9./p/',
+				'203.0.113/p/',
+				'1.2.3.4.5/p/',
+				'example.123/p/',
+			)
+		);
+	}
+
+	/**
+	 * @dataProvider addresses_written_as_a_number
+	 */
+	public function test_a_host_written_as_a_number_other_than_four_decimal_parts_is_not_sent( string $url ): void {
+		$this->assertFalse( FillEmbedderUrl::is_sendable( $url ) );
+	}
+
+	/**
+	 * A browser decodes a percent sign in the host and reads a backslash as a
+	 * slash, so this plugin cannot tell which machine such a host names.
+	 *
+	 * @return array<string, array{0: string}>
+	 */
+	public static function hosts_that_no_browser_reads_as_written(): array {
+		return self::with_both_schemes(
+			array(
+				'%6cocalhost/p/',
+				'%6Cocalhost/p/',
+				'localhost%2e/p/',
+				'example.com%2e/p/',
+				'%31%32%37.0.0.1/p/',
+				'localhost\\.example.com/p/',
+				'example.com\\.localhost/p/',
+				'exa!mple.com/p/',
+				'exa*mple.com/p/',
+				'exa;mple.com/p/',
+				'[1.2.3.4]/p/',
+				'[::1%25eth0]/p/',
+				'[::ffff:]/p/',
+				'[example]/p/',
+			)
+		);
+	}
+
+	/**
+	 * @dataProvider hosts_that_no_browser_reads_as_written
+	 */
+	public function test_a_host_that_no_browser_reads_as_written_is_not_sent( string $url ): void {
+		$this->assertFalse( FillEmbedderUrl::is_sendable( $url ) );
+	}
+
+	/**
+	 * IDNA maps the full-width letters and the ideographic full stops to ASCII, as
+	 * a browser does, so these are `localhost`, `localhost.` and `127.0.0.1`.
+	 *
+	 * @return array<string, array{0: string}>
+	 */
+	public static function names_in_another_script_that_are_this_machine(): array {
+		return self::with_both_schemes(
+			array(
+				'localhost。/p/',
+				'localhost．/p/',
+				'localhost｡/p/',
+				'ｌｏｃａｌｈｏｓｔ/p/',
+				'ＬＯＣＡＬＨＯＳＴ/p/',
+				'shop.ｌｏｃａｌｈｏｓｔ/p/',
+				'127。0。0。1/p/',
+				'１２７.０.０.１/p/',
+				'０.０.０.０/p/',
+			)
+		);
+	}
+
+	/**
+	 * @dataProvider names_in_another_script_that_are_this_machine
+	 */
+	public function test_a_name_in_another_script_that_a_browser_reads_as_this_machine_is_not_sent( string $url ): void {
+		if ( ! function_exists( 'idn_to_ascii' ) ) {
+			$this->markTestSkipped( 'ext-intl is not available.' );
+		}
+
+		$this->assertFalse( FillEmbedderUrl::is_sendable( $url ) );
+	}
+
+	public function test_a_name_in_another_script_that_is_not_this_machine_is_sent(): void {
+		if ( ! function_exists( 'idn_to_ascii' ) ) {
+			$this->markTestSkipped( 'ext-intl is not available.' );
+		}
+
+		foreach ( array( 'http://ｅｘａｍｐｌｅ.com/p/', 'https://bücher.example/p/', 'https://xn--bcher-kva.example/p/', 'https://例え.jp/p/' ) as $url ) {
+			$this->assertTrue( FillEmbedderUrl::is_sendable( $url ), $url );
+		}
 	}
 
 	/**

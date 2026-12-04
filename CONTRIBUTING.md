@@ -33,8 +33,9 @@ server and wp-cli (see how CI provisions them in `.github/workflows/ci.yml`).
 
 ## Checks
 
-Everything below runs in CI on every pull request. Run the relevant ones before
-pushing.
+Everything below runs in CI on every pull request, except the end-to-end suite,
+which is slow: see [What runs when](#what-runs-when). Run the relevant ones
+before pushing.
 
 | Command | What it does |
 | --- | --- |
@@ -46,7 +47,7 @@ pushing.
 | `npm run lint:css` | Stylelint. |
 | `npm run test:js` | Jest + jsdom. |
 | `npm run i18n:check` | Every language has every string of the `.pot`, translated. See [Translations](#translations). |
-| `npm run test:e2e` | Playwright, against both theme families. See below. |
+| `npm run test:e2e` | Playwright, against both theme families. See below. CI runs it on `main`, not on a pull request. |
 | `npm run check` | PHPStan, PHPCS, unit, integration, ESLint, Stylelint and the translations check in one go. |
 
 `npm run format` applies Prettier to JS.
@@ -63,6 +64,25 @@ the ones that compare the matcher's fallback with `Normalizer`) skip themselves
 on a PHP without `intl`, so `composer test` there reports them as skipped. To run
 the fallback locally, point `PHP_INI_SCAN_DIR` at a copy of your `conf.d`
 directory without the `intl` ini file.
+
+### What runs when
+
+A pull request runs the cheap checks. The heavy ones run on a push to `main` and
+on demand, and never on a pull request. The end-to-end and QIT jobs are skipped
+by a condition on the job, which counts as passed for a required check. Store
+assets does not start on a pull request at all, so it cannot be a required check.
+
+| Job | Pull request | Push to `main` | Run workflow | Weekly |
+| --- | --- | --- | --- | --- |
+| CI: static analysis, unit, integration, JavaScript, translations | yes | yes | yes | no |
+| CI: end-to-end | no | yes | yes | no |
+| Store assets: screenshots, icon and banner | no | yes, if `tests/store-assets/`, `playwright.assets.config.js` or the workflow changed | yes | no |
+| Store gates: Plugin Check | yes | no | yes | yes |
+| Store gates: QIT | no | no | yes | yes |
+
+To run a heavy job on a branch, open Actions, pick the workflow (CI, Store assets
+or Store gates), choose **Run workflow** and pick the branch. CI and Store gates
+run all their jobs then, and QIT can take up to two hours.
 
 ### The name matcher
 
@@ -339,12 +359,16 @@ you just can't run the live contract check.
 
 ## Plugin Check
 
-The weekly **Store gates** workflow runs WordPress.org's
+The **Store gates** workflow runs WordPress.org's
 [Plugin Check](https://wordpress.org/plugins/plugin-check/) across every
-category against the staged release payload. To run it locally, check the
-**artifact**, not the repo — the repo contains dev files the zip never ships —
-and pass `--slug`, because Plugin Check derives the expected text domain from
-the directory name:
+category against the staged release payload, on every pull request and weekly.
+Its other job, QIT (the WooCommerce Marketplace's managed tests, which need
+partner credentials), is slow and rate-limited, and runs weekly and on demand
+only.
+
+To run Plugin Check locally, check the **artifact**, not the repo — the repo
+contains dev files the zip never ships — and pass `--slug`, because Plugin Check
+derives the expected text domain from the directory name:
 
 ```bash
 npm run plugin-zip
@@ -367,8 +391,10 @@ today, which leaves little room). Put new explanations in the FAQ, whose limit i
 ## WordPress.org listing assets
 
 The screenshots, icon and banner on the plugin page are generated, not
-committed — run the **Store assets** workflow, or `npm run assets` against a
-throwaway site. See [tests/store-assets/README.md](tests/store-assets/README.md).
+committed — run the **Store assets** workflow (Actions → Store assets → Run
+workflow, on a branch or on `main`), or `npm run assets` against a throwaway
+site. It also runs on a push to `main` that changes the pipeline, and not on a
+pull request. See [tests/store-assets/README.md](tests/store-assets/README.md).
 If you change a screen they show (the meta box, the settings, the viewer list,
 the Overview, the Products list, the look and create dialogs, the modal),
 regenerate them.

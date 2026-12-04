@@ -28,12 +28,13 @@ their numbers.
 ## Getting the files
 
 **In CI** — the easy way. Run the **Store assets** workflow (Actions → Store
-assets → Run workflow) and download the `wordpress-org-assets` artifact. It also
-runs on a pull request that touches this folder.
+assets → Run workflow → pick a branch) and download the `wordpress-org-assets`
+artifact. It also runs on a push to `main` that touches this folder, and not on a
+pull request: it loads the real viewer and takes a long time.
 
-> `workflow_dispatch` only shows a *Run workflow* button once the workflow file
-> is on the default branch. Until then, a pull request that changes anything
-> under `tests/store-assets/` runs it.
+> The button runs the workflow file of the branch you pick, so a change under
+> `tests/store-assets/` or to the workflow can be tried on its branch before it is
+> merged.
 
 **Locally** — needs a throwaway WordPress + WooCommerce site, because the run
 renames the shop, adds a demo product and installs an API stub (global-teardown

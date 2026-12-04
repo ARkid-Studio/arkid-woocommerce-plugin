@@ -8,7 +8,8 @@
  * it on a small tree of its own. They need bash and node, as the runners have.
  * Where either is missing they skip themselves, so the suite runs on any machine,
  * and fail on CI, where a skip would let the step go unchecked with the run green.
- * The others read the file.
+ * The others read the file, and so do the tests of which events start which job,
+ * which read the three workflows that run on pull requests or on the default branch.
  *
  * @package Arkid\CatalogueLink
  */
@@ -22,6 +23,12 @@ use PHPUnit\Framework\SkippedTest;
 use PHPUnit\Framework\TestCase;
 
 final class CiWorkflowTest extends TestCase {
+
+	/**
+	 * The events a workflow can start on, as the tests name them. A push is two
+	 * events, because the trigger of a workflow may name the branches it starts on.
+	 */
+	private const EVENTS = array( 'pull_request', 'push to main', 'push to a feature branch', 'workflow_dispatch', 'schedule' );
 
 	/**
 	 * The directory of the tree the step runs in.
@@ -178,6 +185,120 @@ final class CiWorkflowTest extends TestCase {
 	}
 
 	/**
+	 * A heavy job runs on the default branch and on demand, and nowhere else: not
+	 * on a pull request and not on a push to a feature branch, so that a pull
+	 * request pays for the cheap jobs only. The events listed are the ones it runs
+	 * on; the test holds it to them on every event, so one that is added shows up
+	 * as a failure and is a decision.
+	 *
+	 * What starts a job is the trigger of its workflow and the `if` of the job.
+	 * The trigger is read from the line that sets it, so a comment that names it
+	 * does not count.
+	 *
+	 * @dataProvider heavy_jobs
+	 *
+	 * @param array<int, string> $runs_on The events that start it.
+	 */
+	public function test_a_heavy_job_runs_on_main_and_on_demand_and_never_on_a_pull_request( string $file, string $job, array $runs_on ): void {
+		foreach ( self::EVENTS as $event ) {
+			$expected = in_array( $event, $runs_on, true );
+
+			$this->assertSame( $expected, $this->runs_on( $file, $job, $event ), "The $job job of $file " . ( $expected ? 'has to run' : 'must not run' ) . " on $event." );
+		}
+	}
+
+	/**
+	 * @return array<string, array{string, string, array<int, string>}>
+	 */
+	public static function heavy_jobs(): array {
+		return array(
+			'end-to-end'   => array( 'ci.yml', 'e2e', array( 'push to main', 'workflow_dispatch' ) ),
+			'store assets' => array( 'store-assets.yml', 'assets', array( 'push to main', 'workflow_dispatch' ) ),
+			'QIT'          => array( 'store-gates.yml', 'qit', array( 'workflow_dispatch', 'schedule' ) ),
+		);
+	}
+
+	/**
+	 * What stays cheap stays on a pull request. A heavy job is kept off it by an
+	 * `if` of its own, so these jobs have to start without one that holds them back.
+	 *
+	 * @dataProvider cheap_jobs
+	 */
+	public function test_a_cheap_job_runs_on_a_pull_request( string $file, string $job ): void {
+		$this->assertTrue( $this->runs_on( $file, $job, 'pull_request' ), "The $job job of $file has to run on a pull request." );
+	}
+
+	/**
+	 * @return array<string, array{string, string}>
+	 */
+	public static function cheap_jobs(): array {
+		return array(
+			'static analysis' => array( 'ci.yml', 'static' ),
+			'unit'            => array( 'ci.yml', 'unit' ),
+			'integration'     => array( 'ci.yml', 'integration' ),
+			'JavaScript'      => array( 'ci.yml', 'js' ),
+			'translations'    => array( 'ci.yml', 'translations' ),
+			'Plugin Check'    => array( 'store-gates.yml', 'plugin-check' ),
+		);
+	}
+
+	/**
+	 * Whether a job of a workflow starts on an event: the workflow has the trigger,
+	 * and the `if` of the job, which GitHub evaluates for that event, holds.
+	 */
+	private function runs_on( string $file, string $job, string $event ): bool {
+		return $this->triggered_by( $file, $event ) && $this->condition_holds( $this->job( $job, $file ), $event );
+	}
+
+	/**
+	 * Whether the `on:` of a workflow names the event. Each trigger is matched
+	 * from the start of its line, at the indent of the key.
+	 */
+	private function triggered_by( string $file, string $event ): bool {
+		$this->assertSame( 1, preg_match( '/^on:\R((?:[ ]+\S.*\R)+)/m', $this->workflow( $file ), $on ), "$file has no on: block." );
+		preg_match_all( '/^  ([\w-]+):[ ]*\R((?:    .*\R)*)/m', $on[1], $found, PREG_SET_ORDER );
+		$triggers = array_column( $found, 2, 1 );
+
+		$name = $this->event_name( $event );
+		if ( ! isset( $triggers[ $name ] ) ) {
+			return false;
+		}
+		if ( 'push' !== $name ) {
+			return true;
+		}
+
+		// With no branch filter a push to any branch starts the workflow.
+		$main_only = 1 === preg_match( '/^    branches: \[main\]$/m', $triggers['push'] );
+		$this->assertTrue( $main_only || ! str_contains( $triggers['push'], 'branches' ), "The push trigger of $file filters branches in a way this test cannot read." );
+
+		return 'push to main' === $event || ! $main_only;
+	}
+
+	/**
+	 * What GitHub calls the event in `github.event_name`, which does not say on
+	 * which branch a push was made.
+	 */
+	private function event_name( string $event ): string {
+		return str_starts_with( $event, 'push' ) ? 'push' : $event;
+	}
+
+	/**
+	 * Whether the `if` of a job, at the indent of the job, holds for the event. A
+	 * job without one starts. A condition other than a test of the name of the
+	 * event fails the test, since it cannot be told here what it does.
+	 */
+	private function condition_holds( string $job, string $event ): bool {
+		if ( 0 === preg_match( '/^    if: (.*)$/m', $job, $found ) ) {
+			return true;
+		}
+
+		$this->assertSame( 1, preg_match( '/^github\.event_name (==|!=) \'(\w+)\'$/', trim( $found[1] ), $parts ), "This test reads one line, github.event_name == or != 'name', and cannot tell what this condition of the job does: {$found[1]}" );
+		$name = $this->event_name( $event );
+
+		return '==' === $parts[1] ? $name === $parts[2] : $name !== $parts[2];
+	}
+
+	/**
 	 * Whether the env of the job, which every step of it has, sets the variable to
 	 * 1, and no other place in the job sets it again.
 	 */
@@ -189,10 +310,10 @@ final class CiWorkflowTest extends TestCase {
 	}
 
 	/**
-	 * The text of one job of ci.yml, from its key to the next job.
+	 * The text of one job of a workflow, from its key to the next job.
 	 */
-	private function job( string $id ): string {
-		$this->assertSame( 1, preg_match( '/^  ' . preg_quote( $id, '/' ) . ':\R(.*?)(?=^  [\w-]+:\R|\z)/ms', $this->workflow(), $found ), "ci.yml has no job $id." );
+	private function job( string $id, string $file = 'ci.yml' ): string {
+		$this->assertSame( 1, preg_match( '/^  ' . preg_quote( $id, '/' ) . ':\R(.*?)(?=^  [\w-]+:\R|\z)/ms', $this->workflow( $file ), $found ), "$file has no job $id." );
 
 		return $found[1];
 	}
@@ -325,10 +446,10 @@ final class CiWorkflowTest extends TestCase {
 		return $run( $script, $dir );
 	}
 
-	private function workflow(): string {
+	private function workflow( string $file = 'ci.yml' ): string {
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- The plugin's own file.
-		$text = file_get_contents( dirname( __DIR__, 2 ) . '/.github/workflows/ci.yml' );
-		$this->assertIsString( $text, 'ci.yml cannot be read.' );
+		$text = file_get_contents( dirname( __DIR__, 2 ) . '/.github/workflows/' . $file );
+		$this->assertIsString( $text, "$file cannot be read." );
 
 		return $text;
 	}

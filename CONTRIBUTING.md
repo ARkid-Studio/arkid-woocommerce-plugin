@@ -67,10 +67,11 @@ directory without the `intl` ini file.
 
 ### What runs when
 
-A pull request runs the cheap checks. The heavy ones run on a push to `main` and
-on demand, and never on a pull request. The end-to-end and QIT jobs are skipped
-by a condition on the job, which counts as passed for a required check. Store
-assets does not start on a pull request at all, so it cannot be a required check.
+A pull request runs the cheap checks. The heavy ones never run on a pull request.
+End-to-end and Store assets run on a push to `main`, QIT runs weekly, and all
+three run on demand. The end-to-end and QIT jobs are skipped by a condition on
+the job, which counts as passed for a required check. Store assets does not start
+on a pull request at all, so it cannot be a required check.
 
 | Job | Pull request | Push to `main` | Run workflow | Weekly |
 | --- | --- | --- | --- | --- |

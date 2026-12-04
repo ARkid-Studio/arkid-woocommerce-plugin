@@ -185,21 +185,23 @@ final class CiWorkflowTest extends TestCase {
 	}
 
 	/**
-	 * A heavy job runs on the default branch and on demand, and nowhere else: not
-	 * on a pull request and not on a push to a feature branch, so that a pull
-	 * request pays for the cheap jobs only. The events listed are the ones it runs
-	 * on; the test holds it to them on every event, so one that is added shows up
-	 * as a failure and is a decision.
+	 * A heavy job never runs on a pull request or on a push to a feature branch,
+	 * so that a pull request pays for the cheap jobs only. It runs on demand, and
+	 * on the events listed for it: a push to main for the jobs that are cheap
+	 * enough to run on every merge, the weekly schedule for QIT, which is not. The
+	 * test holds it to that list on each of the events in EVENTS, so a job that
+	 * gains an event shows up as a failure and is a decision.
 	 *
 	 * What starts a job is the trigger of its workflow and the `if` of the job.
 	 * The trigger is read from the line that sets it, so a comment that names it
-	 * does not count.
+	 * does not count, and a workflow that starts on an event outside EVENTS fails
+	 * the test, since the test cannot say which of its jobs that event starts.
 	 *
 	 * @dataProvider heavy_jobs
 	 *
 	 * @param array<int, string> $runs_on The events that start it.
 	 */
-	public function test_a_heavy_job_runs_on_main_and_on_demand_and_never_on_a_pull_request( string $file, string $job, array $runs_on ): void {
+	public function test_a_heavy_job_runs_on_demand_and_on_its_own_events_and_never_on_a_pull_request( string $file, string $job, array $runs_on ): void {
 		foreach ( self::EVENTS as $event ) {
 			$expected = in_array( $event, $runs_on, true );
 
@@ -251,13 +253,16 @@ final class CiWorkflowTest extends TestCase {
 	}
 
 	/**
-	 * Whether the `on:` of a workflow names the event. Each trigger is matched
-	 * from the start of its line, at the indent of the key.
+	 * Whether the `on:` of a workflow names the event. The test knows the events
+	 * of EVENTS only, so a workflow that has a trigger for another one fails here,
+	 * for every job it has, and not only for the job that someone had in mind.
 	 */
 	private function triggered_by( string $file, string $event ): bool {
-		$this->assertSame( 1, preg_match( '/^on:\R((?:[ ]+\S.*\R)+)/m', $this->workflow( $file ), $on ), "$file has no on: block." );
-		preg_match_all( '/^  ([\w-]+):[ ]*\R((?:    .*\R)*)/m', $on[1], $found, PREG_SET_ORDER );
-		$triggers = array_column( $found, 2, 1 );
+		$triggers = $this->triggers( $file );
+
+		$known   = array_map( fn ( string $known_event ): string => $this->event_name( $known_event ), self::EVENTS );
+		$unknown = array_diff( array_keys( $triggers ), $known );
+		$this->assertSame( array(), array_values( $unknown ), "$file starts on an event that this test does not know, so it cannot say which jobs that event starts. Add the event to EVENTS and decide which jobs may run on it." );
 
 		$name = $this->event_name( $event );
 		if ( ! isset( $triggers[ $name ] ) ) {
@@ -272,6 +277,43 @@ final class CiWorkflowTest extends TestCase {
 		$this->assertTrue( $main_only || ! str_contains( $triggers['push'], 'branches' ), "The push trigger of $file filters branches in a way this test cannot read." );
 
 		return 'push to main' === $event || ! $main_only;
+	}
+
+	/**
+	 * The triggers of a workflow, by the name of the event, each with the lines
+	 * under it. The `on:` block runs to the next key at the left margin. Blank
+	 * lines and comments in it are skipped, and a line that is neither a trigger at
+	 * two spaces nor under one at four fails the test, so that a trigger written in
+	 * a shape this reader does not know is not left out unseen.
+	 *
+	 * @return array<string, string>
+	 */
+	private function triggers( string $file ): array {
+		$lines = preg_split( '/\R/', $this->workflow( $file ) );
+		$this->assertIsArray( $lines );
+		$start = array_search( 'on:', $lines, true );
+		$this->assertNotFalse( $start, "$file has no on: block." );
+
+		$triggers = array();
+		$name     = '';
+		foreach ( array_slice( $lines, $start + 1 ) as $line ) {
+			if ( '' !== $line && ' ' !== $line[0] && '#' !== $line[0] ) {
+				break;
+			}
+			if ( '' === trim( $line ) || 1 === preg_match( '/^\s*#/', $line ) ) {
+				continue;
+			}
+			if ( 1 === preg_match( '/^  ([\w-]+):[ ]*(?:#.*)?$/', $line, $key ) ) {
+				$name              = $key[1];
+				$triggers[ $name ] = '';
+				continue;
+			}
+
+			$this->assertTrue( '' !== $name && str_starts_with( $line, '    ' ), "$file has a line in on: that this test cannot read as a trigger or as part of one: $line" );
+			$triggers[ $name ] .= $line . "\n";
+		}
+
+		return $triggers;
 	}
 
 	/**

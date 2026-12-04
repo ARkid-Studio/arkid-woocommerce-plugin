@@ -129,34 +129,88 @@ final class MigratorTest extends TestCase {
 	}
 
 	/**
-	 * 1.1.0 stores what ARkid said about a link. A site that stored 1.0.0 has
-	 * products whose viewer ARkid does not have and nothing saying so, which the
-	 * Products list would count as in order until the next daily sweep.
+	 * Data that an older build wrote has no stored link status: a product whose
+	 * viewer ARkid does not have would count as in order until the next daily
+	 * sweep, so the 1.0.0 step queues the sweep at once.
 	 */
-	public function test_a_site_that_is_older_than_1_1_0_queues_a_sweep_from_the_first_product(): void {
-		update_option( Migrator::OPTION_KEY, '1.0.0' );
-
-		( new Migrator( '1.1.0' ) )->maybe_migrate();
-
-		$this->assertSame( 1, $this->waiting_full_sweeps() );
-		$this->assertSame( '1.1.0', get_option( Migrator::OPTION_KEY ) );
-	}
-
-	public function test_a_site_that_is_at_1_1_0_is_not_swept_again(): void {
-		update_option( Migrator::OPTION_KEY, '1.1.0' );
-
-		( new Migrator( '1.2.0' ) )->maybe_migrate();
-
-		$this->assertSame( 0, $this->waiting_full_sweeps() );
-		$this->assertSame( '1.2.0', get_option( Migrator::OPTION_KEY ) );
-	}
-
-	public function test_a_site_that_skipped_releases_gets_every_step_but_one_sweep(): void {
+	public function test_a_site_older_than_1_0_0_queues_a_sweep_from_the_first_product(): void {
 		update_option( Migrator::OPTION_KEY, '0.2.0' );
 
-		( new Migrator( '1.1.0' ) )->maybe_migrate();
+		( new Migrator() )->maybe_migrate();
 
-		$this->assertSame( 1, $this->waiting_full_sweeps(), 'the 1.0.0 step and the 1.1.0 step ask for the same sweep' );
+		$this->assertSame( 1, $this->waiting_full_sweeps() );
+		$this->assertSame( ARKID_CATALOGUE_LINK_VERSION, get_option( Migrator::OPTION_KEY ) );
+	}
+
+	/**
+	 * What a fresh install and an upgrade have after the step.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function state_after_migration(): array {
+		return array(
+			'version'      => get_option( Migrator::OPTION_KEY ),
+			'sweeps'       => $this->waiting_full_sweeps(),
+			'legacy_index' => get_option( 'arkid_catalogue_link_known_embed_ids', false ),
+			'lock'         => get_option( 'arkid_catalogue_link_migrating', false ),
+		);
+	}
+
+	public function test_a_fresh_install_and_an_upgrade_end_in_the_same_state(): void {
+		delete_option( Migrator::OPTION_KEY );
+		( new Migrator() )->maybe_migrate();
+		$fresh = $this->state_after_migration();
+
+		as_unschedule_all_actions( RefreshEmbeds::HOOK_SWEEP );
+		update_option( Migrator::OPTION_KEY, '0.2.0' );
+		update_option( 'arkid_catalogue_link_known_embed_ids', array( 'abc-123' ) );
+		( new Migrator() )->maybe_migrate();
+
+		$this->assertSame( $fresh, $this->state_after_migration() );
+		$this->assertSame( 1, $fresh['sweeps'] );
+	}
+
+	/**
+	 * A later release has no step of its own yet, so a site that stored 1.0.0 is
+	 * not swept again, and the version it stores moves on.
+	 */
+	public function test_a_site_that_stored_1_0_0_is_not_swept_by_a_later_release(): void {
+		update_option( Migrator::OPTION_KEY, '1.0.0' );
+
+		( new Migrator( '1.0.1' ) )->maybe_migrate();
+
+		$this->assertSame( 0, $this->waiting_full_sweeps() );
+		$this->assertSame( '1.0.1', get_option( Migrator::OPTION_KEY ) );
+	}
+
+	/**
+	 * A site that ran an earlier 1.0.0 stored 1.0.0, which is the code's version,
+	 * so the step does not run for it. A developer runs it by deleting the stored
+	 * version.
+	 */
+	public function test_a_site_that_stored_1_0_0_runs_the_step_once_its_version_is_deleted(): void {
+		update_option( Migrator::OPTION_KEY, '1.0.0' );
+		( new Migrator( '1.0.0' ) )->maybe_migrate();
+		$this->assertSame( 0, $this->waiting_full_sweeps(), 'a site at 1.0.0 does not run the 1.0.0 step again' );
+
+		delete_option( Migrator::OPTION_KEY );
+		( new Migrator( '1.0.0' ) )->maybe_migrate();
+
+		$this->assertSame( 1, $this->waiting_full_sweeps() );
+		$this->assertSame( '1.0.0', get_option( Migrator::OPTION_KEY ) );
+	}
+
+	/**
+	 * A request that dies before it writes the version runs the step again.
+	 */
+	public function test_the_step_run_twice_queues_one_sweep(): void {
+		update_option( Migrator::OPTION_KEY, '0.2.0' );
+		( new Migrator() )->maybe_migrate();
+		delete_option( Migrator::OPTION_KEY );
+		( new Migrator() )->maybe_migrate();
+
+		$this->assertSame( 1, $this->waiting_full_sweeps() );
+		$this->assertSame( ARKID_CATALOGUE_LINK_VERSION, get_option( Migrator::OPTION_KEY ) );
 	}
 
 	public function test_a_site_that_is_current_is_not_swept(): void {
@@ -176,9 +230,9 @@ final class MigratorTest extends TestCase {
 		$product_id = $this->make_product_with_embed( 'gone-1' );
 		$this->assertSame( '', PostMeta::status( $product_id ), 'nothing is stored about it yet' );
 		$this->stub_http_status( '/api/ecom/embed/gone-1', 404 );
-		update_option( Migrator::OPTION_KEY, '1.0.0' );
+		update_option( Migrator::OPTION_KEY, '0.2.0' );
 
-		( new Migrator( '1.1.0' ) )->maybe_migrate();
+		( new Migrator() )->maybe_migrate();
 		$job = new RefreshEmbeds( new ClientFactory( new Options() ) );
 		$job->sweep( 0 );
 

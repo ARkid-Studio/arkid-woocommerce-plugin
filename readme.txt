@@ -278,7 +278,8 @@ For the plugin, use the support forum on WordPress.org. For questions about your
 
 == Changelog ==
 
-= Unreleased =
+= 1.0.0 =
+* Initial release.
 * New: The "ARkid product viewer" block shows the viewer of the product the page is about, wherever a block theme's template, a template part, a product loop or a post puts it: the viewer itself, a button that opens it in the modal, or a button that scrolls to the next viewer on the page. In the editor it is a placeholder that asks ARkid for nothing. Its colour, typography, spacing, border and alignment settings are WordPress's own, and they style the button.
 * New: The `[arkid_viewer]` shortcode, for classic content, widgets and page builders, with `product`, `mode` and `label`. It shows what the block shows. Like the block and every position it makes no API call, and it asks for the visitor's consent when "Require visitor consent" is on.
 * New: The position "None", as the site default or for one product, shows nothing by itself, for a store that places its viewers with the block or the shortcode.
@@ -336,9 +337,6 @@ For the plugin, use the support forum on WordPress.org. For questions about your
 * Fix: The viewers list says that your ARkid account has no viewers, and where to make one, instead of telling you to add one in ARkid's own catalogue.
 * New: Suggested text for your privacy policy under Settings → Privacy → Policy Guide: what the viewer sends to ARkid when a visitor sees it, who is responsible, AR, consent and the plugin's connection to ARkid. It is in English only.
 * Tweak: The External services section lists every request the plugin makes to ARkid, with what it sends and when. Tests compare it with the code, so a release that sends more fails until the section says so.
-* Tweak: After the update, the products that already have a viewer are checked against ARkid once, in the background, so that a viewer ARkid no longer has is flagged in the Products list and the Overview at once, not at the next daily check.
+* Tweak: When a site is updated from a version before 1.0.0, the products that already have a viewer are checked against ARkid once, in the background, so that a viewer ARkid no longer has is flagged in the Products list and the Overview at once, not at the next daily check.
 * Tweak: The strings added since the plugin's first translations are now translated into the eight languages it ships in: German, Spanish, Italian, Japanese, Korean, Dutch and Chinese (simplified and traditional, each written for its readers). They are machine translations that no native speaker has read yet. The suggested privacy text stays in English.
 * Tweak: The plugin needs PHP 8.3 or later (before: 8.1) and WooCommerce 9.6 or later (before: 8.0). WordPress 7.0 is still the lowest WordPress. WordPress itself recommends PHP 8.3.
-
-= 1.0.0 =
-* Initial release.

@@ -99,9 +99,9 @@ read the account's viewers, a link to a viewer the account does not list
   leaves everything as it is.
 - **A site that had links before this status existed** has some that were already
   deleted upstream, and nothing says so: they read as `NotSynced` until a refresh
-  finds the 404. The `1.1.0` step of the [migrator](#upgrades) queues one sweep
-  when the site first loads the new code, so they are found in the background at
-  once and not at the next daily run.
+  finds the 404. The `1.0.0` step of the [migrator](#upgrades) queues one sweep
+  when such a site first loads the new code, so they are found in the background
+  at once and not at the next daily run.
 
 ## Linking a viewer
 
@@ -1104,22 +1104,26 @@ differs from the code's, it takes a lock (an `add_option()` row, so that two req
 cannot both run it), runs every step in `STEPS` whose version is higher than the
 stored one, and stores the code's version. A step is named for the release that needs
 it and must be safe to run twice: a request that dies before the version is written
-runs it again. A site that skips releases still gets every step in between, and a
-fresh install, whose stored version is empty, gets all of them (they find nothing to
-do).
+runs it again. A site that skips releases still gets every step in between. A fresh
+install, whose stored version is empty, gets all of them, and so ends in the same state
+as an upgrade: the version stored, nothing left of the old cache and one sweep queued
+(which finds no product on a new site).
 
 | Step | What it does |
 | --- | --- |
-| `1.0.0` | Removes the transients, index and lock of the cache that 0.2.x kept, and queues a full sweep, because 0.2.x could leave a snapshot that described another viewer. |
-| `1.1.0` | Queues a full sweep so that the products linked before `_arkid_embed_status` existed are checked against ARkid at once. |
+| `1.0.0` | Removes the transients, index and lock of the cache that 0.2.x kept, and queues a full sweep. The sweep replaces a snapshot that 0.2.x left describing another viewer. It also asks ARkid about each linked product, which stores the link status (`_arkid_embed_status`) and, when the site asks for it, the page address, neither of which older data has. |
 
 A sweep is `Cron\RefreshEmbeds::schedule_full_resync()`, which asks for one only
-when none is waiting, so two steps (or a changed key) do not queue it twice. Nothing
-the migrator does calls ARkid itself: the sweep is Action Scheduler's, in the
-background. The version of this tree is still `1.0.0`, so a site that stored `1.0.0`
-runs the `1.1.0` step on the first request after the release that bumps the version,
-whichever number that gets; a site with no stored version or an older one runs it now,
-with the `1.0.0` step, and the two ask for the same sweep.
+when none is waiting, so a migration and a changed key that ask together do not queue
+it twice. Nothing the migrator does calls ARkid itself: the sweep is Action
+Scheduler's, in the background.
+
+A site that stored `1.0.0` from an earlier build of this tree does not run the step
+again, because its stored version is the code's. A product of it that was linked
+before the link status existed gets one from the daily sweep, within a day. To run the
+step on such a site at once, delete the stored version and load any page:
+`wp option delete arkid_catalogue_link_db_version`. Deactivating and activating the
+plugin does not do it, since neither hook reads or writes the version.
 
 ## Block themes: two contracts that are easy to get wrong
 

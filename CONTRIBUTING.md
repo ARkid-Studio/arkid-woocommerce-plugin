@@ -623,15 +623,11 @@ translation of it in a `.po` file before it has been approved.
    `run_step()`. A site runs the steps whose version is higher than the one it
    has stored, once, on the first request after the code changed, and a step must
    be safe to run twice. A step that only needs every product looked at again can
-   queue the sweep with `Cron\RefreshEmbeds::schedule_full_resync()`: the `1.1.0`
-   step does that to give the products linked before it a link status. It is in the
-   list already, so it runs on the release that bumps the version, whichever number
-   that gets. Renaming `= Unreleased =` is where that number is chosen. The `1.1.0`
-   step is for a site that stored `1.0.0` from a build of this tree before the release.
-   If the first release is `1.0.0` itself, no site has such data, and the `1.0.0` step
-   already queues the same sweep for a site with older data: delete the `1.1.0` step
-   (its entry in `STEPS`, its case in `run_step()`, `backfill_link_status()`, its tests
-   and its row in `docs/architecture.md`), or leave it, which is harmless.
+   queue the sweep with `Cron\RefreshEmbeds::schedule_full_resync()`, which queues
+   one only when none is waiting. The `1.0.0` step does that, to give the products
+   linked before the plugin stored a link status one. A site that stored `1.0.0`
+   from an earlier build does not run that step again; `docs/architecture.md`
+   ("Upgrades") says what it gets instead and how to run the step on it.
 3. Tag `vX.Y.Z` on `main` and push the tag. The **Release** workflow reruns
    the gates, checks the tag matches the plugin version, builds the zip with
    `bin/build-plugin-zip.sh` and publishes it with a checksum to GitHub

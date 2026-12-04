@@ -118,8 +118,8 @@ on the product display page.
   code sends something it does not say. See "The disclosure gate" in
   [CONTRIBUTING.md](./CONTRIBUTING.md).
 - **Upgrades from older versions.** `Migrations\Migrator` runs a data step once on
-  a site that has an older version stored: the 1.0.0 step drops the old transient
-  cache, and the 1.1.0 step queues one sweep so that the products that were linked
+  a site that has an older version stored, or none: the 1.0.0 step drops the old
+  transient cache and queues one sweep, so that the products that were linked
   before link status existed are checked against ARkid at once.
 
 ## Requirements

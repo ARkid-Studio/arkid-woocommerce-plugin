@@ -34,14 +34,11 @@ final class Migrator {
 	/**
 	 * Versions that carry a data step, in order.
 	 *
-	 * 1.1.0 is the release that stores what ARkid said about a link
-	 * (`PostMeta::KEY_STATUS`) and the page address of a product. This tree has
-	 * not bumped its version, so a site that stored 1.0.0 does not run the step
-	 * until a release changes the version, whatever number that is. A site with
-	 * no version or an older one runs it now, together with the 1.0.0 step, and
-	 * the two ask for the same sweep.
+	 * 1.0.0 is the first release, so its step is for data that an older build
+	 * wrote. A site that already stored 1.0.0 does not run it again: only one with
+	 * a lower version stored, or none, does.
 	 */
-	private const STEPS = array( '1.0.0', '1.1.0' );
+	private const STEPS = array( '1.0.0' );
 
 	/**
 	 * @param string $target The version the code is at; the plugin's own unless a test says otherwise.
@@ -107,20 +104,23 @@ final class Migrator {
 
 	private function run_step( string $version ): void {
 		match ( $version ) {
-			'1.0.0' => $this->drop_legacy_transient_cache(),
-			'1.1.0' => $this->backfill_link_status(),
+			'1.0.0' => $this->migrate_to_1_0_0(),
 			default => null,
 		};
 	}
 
 	/**
-	 * A product whose viewer ARkid does not have was found out by a refresh that
-	 * has not run yet: before 1.1.0 nothing was stored about it, so the Products
-	 * list and the Overview would count it as in order until the next daily sweep
-	 * got to it, up to a day later. Queue the sweep now, which also queues the
-	 * page address of a product for a site that has asked for that.
+	 * Runs on a fresh install as well as on an upgrade, so that both end the same:
+	 * the old cache gone and one sweep queued, which finds no product on a new site.
 	 */
-	private function backfill_link_status(): void {
+	private function migrate_to_1_0_0(): void {
+		$this->drop_legacy_transient_cache();
+
+		// One sweep does two jobs for older data. It replaces a snapshot that
+		// 0.2.x left describing another viewer. It also stores what ARkid says
+		// about each link (`PostMeta::KEY_STATUS`) and, when the site asks for it,
+		// the page address, which older data has neither of. Without it, a viewer
+		// ARkid does not have counts as in order until the next daily sweep.
 		RefreshEmbeds::schedule_full_resync();
 	}
 
@@ -155,11 +155,5 @@ final class Migrator {
 			   OR option_name LIKE '\\_transient\\_timeout\\_arkid\\_embed\\_%'"
 		);
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-
-		// 0.2.x could leave a product pointing at a new embed id while its
-		// url/image snapshot still described the previous one. Re-sync so those
-		// products heal on upgrade instead of rendering the wrong viewer until
-		// someone re-saves them.
-		RefreshEmbeds::schedule_full_resync();
 	}
 }

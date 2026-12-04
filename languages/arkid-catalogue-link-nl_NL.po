@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ARkid Catalogue Link 1.0.0\n"
 "Report-Msgid-Bugs-To: support@arkid.app\n"
-"PO-Revision-Date: 2026-12-04 20:35+0000\n"
+"PO-Revision-Date: 2026-12-04 21:35+0000\n"
 "Last-Translator: ARkid <support@arkid.app>\n"
 "Language-Team: Dutch\n"
 "Language: nl_NL\n"
@@ -21,7 +21,7 @@ msgstr ""
 #: arkid-catalogue-link.php
 #: includes/Admin/MetaBox.php:54
 #: includes/Admin/Notices.php:42
-#: includes/Admin/PrivacyPolicy.php:37
+#: includes/Admin/PrivacyPolicy.php:39
 #: includes/Admin/ProductListViews.php:356
 #: includes/Settings/IntegrationSettings.php:56
 #: build/blocks/embed/index.js:1
@@ -118,36 +118,36 @@ msgstr "(opent in een nieuw tabblad)"
 msgid "Contact ARkid support"
 msgstr "Neem contact op met de ARkid-support"
 
-#: includes/Admin/Assets.php:214
+#: includes/Admin/Assets.php:218
 #: includes/Admin/LinkDialog.php:54
 #: includes/Admin/MetaBox.php:112
 msgid "Search viewers…"
 msgstr "Viewers zoeken…"
 
-#: includes/Admin/Assets.php:215
+#: includes/Admin/Assets.php:219
 #: includes/Settings/IntegrationSettings.php:223
 msgid "Reveal"
 msgstr "Tonen"
 
-#: includes/Admin/Assets.php:216
+#: includes/Admin/Assets.php:220
 msgid "Hide"
 msgstr "Verbergen"
 
-#: includes/Admin/Assets.php:217
+#: includes/Admin/Assets.php:221
 msgid "No viewers found."
 msgstr "Geen viewers gevonden."
 
-#: includes/Admin/Assets.php:218
+#: includes/Admin/Assets.php:222
 msgid "Searching…"
 msgstr "Bezig met zoeken…"
 
-#: includes/Admin/Assets.php:219
+#: includes/Admin/Assets.php:223
 #: build/blocks/embed/index.js:1
 msgid "Could not load viewers."
 msgstr "Kon de viewers niet laden."
 
 #. translators: %s: product name
-#: includes/Admin/Assets.php:221
+#: includes/Admin/Assets.php:225
 #: includes/Frontend/ClassicGalleryInjector.php:92
 #: includes/Frontend/ClassicGalleryInjector.php:109
 #: includes/Frontend/IframeFactory.php:118
@@ -156,114 +156,114 @@ msgstr "Kon de viewers niet laden."
 msgid "%s 3D viewer"
 msgstr "3D-viewer voor %s"
 
-#: includes/Admin/Assets.php:222
+#: includes/Admin/Assets.php:226
 #: includes/Frontend/Assets.php:104
 #: build/admin-look.js:12
 msgid "3D viewer"
 msgstr "3D-viewer"
 
 #. translators: %s: colour name
-#: includes/Admin/Assets.php:224
+#: includes/Admin/Assets.php:228
 #: includes/Admin/ColorDots.php:113
 #, php-format
 msgid "%s: shown"
 msgstr "%s: getoond"
 
 #. translators: %s: colour name
-#: includes/Admin/Assets.php:226
+#: includes/Admin/Assets.php:230
 #: includes/Admin/ColorDots.php:117
 #, php-format
 msgid "%s: hidden"
 msgstr "%s: verborgen"
 
-#: includes/Admin/Assets.php:231
+#: includes/Admin/Assets.php:235
 msgid "Colours saved."
 msgstr "Kleuren opgeslagen."
 
-#: includes/Admin/Assets.php:232
+#: includes/Admin/Assets.php:236
 msgid "The colours could not be saved, so they are back as they were."
 msgstr "De kleuren konden niet worden opgeslagen en zijn weer zoals ze waren."
 
-#: includes/Admin/Assets.php:233
+#: includes/Admin/Assets.php:237
 #: build/admin-look.js:1
 #: build/admin-look.js:4
 #: build/admin-look.js:13
 msgid "A viewer has to show at least one colour."
 msgstr "Een viewer moet minstens één kleur tonen."
 
-#: includes/Admin/Assets.php:234
+#: includes/Admin/Assets.php:238
 #: build/admin-look.js:11
 msgid "Suggested"
 msgstr "Voorgesteld"
 
-#: includes/Admin/Assets.php:238
+#: includes/Admin/Assets.php:242
 #: includes/Admin/ProductListActions.php:116
 msgid "Unlink viewer"
 msgstr "Viewer ontkoppelen"
 
-#: includes/Admin/Assets.php:242
+#: includes/Admin/Assets.php:246
 #: build/admin-look.js:13
 msgid "Saving…"
 msgstr "Bezig met opslaan…"
 
 #. translators: %s: product name
-#: includes/Admin/Assets.php:244
+#: includes/Admin/Assets.php:248
 #, php-format
 msgid "Viewer linked to “%s”."
 msgstr "Viewer gekoppeld aan “%s”."
 
 #. translators: %s: product name
-#: includes/Admin/Assets.php:246
+#: includes/Admin/Assets.php:250
 #, php-format
 msgid "Viewer linked to “%s”, but ARkid could not be reached to check it. The product page shows it once it has synced."
 msgstr "Viewer gekoppeld aan “%s”, maar ARkid kon niet worden bereikt om dit te controleren. De productpagina toont hem zodra hij is gesynchroniseerd."
 
 #. translators: %s: product name
-#: includes/Admin/Assets.php:248
+#: includes/Admin/Assets.php:252
 #, php-format
 msgid "Viewer linked to “%s”, but it no longer exists in your ARkid account, so the product page shows nothing."
 msgstr "Viewer gekoppeld aan “%s”, maar hij bestaat niet meer in je ARkid-account, dus de productpagina toont niets."
 
 #. translators: %s: product name
-#: includes/Admin/Assets.php:250
+#: includes/Admin/Assets.php:254
 #, php-format
 msgid "Viewer unlinked from “%s”."
 msgstr "Viewer ontkoppeld van “%s”."
 
 #. translators: %s: product name
-#: includes/Admin/Assets.php:252
+#: includes/Admin/Assets.php:256
 #, php-format
 msgid "The change to “%s” was undone."
 msgstr "De wijziging van “%s” is ongedaan gemaakt."
 
-#: includes/Admin/Assets.php:253
+#: includes/Admin/Assets.php:257
 msgid "Undo"
 msgstr "Ongedaan maken"
 
-#: includes/Admin/Assets.php:254
+#: includes/Admin/Assets.php:258
 msgid "Dismiss this notice."
 msgstr "Deze melding sluiten."
 
 #. translators: %s: product name
-#: includes/Admin/Assets.php:256
+#: includes/Admin/Assets.php:260
 #, php-format
 msgid "Viewer created and linked to “%s”."
 msgstr "Viewer aangemaakt en gekoppeld aan “%s”."
 
-#: includes/Admin/Assets.php:257
+#: includes/Admin/Assets.php:261
 msgid "The viewer could not be linked."
 msgstr "De viewer kon niet worden gekoppeld."
 
-#: includes/Admin/Assets.php:258
+#: includes/Admin/Assets.php:262
 msgid "The viewer could not be unlinked."
 msgstr "De viewer kon niet worden ontkoppeld."
 
-#: includes/Admin/Assets.php:259
+#: includes/Admin/Assets.php:263
 msgid "The change could not be undone."
 msgstr "De wijziging kon niet ongedaan worden gemaakt."
 
 #. translators: %s: what the chart shows, for example "Interactions"
-#: includes/Admin/Assets.php:262
+#: includes/Admin/Assets.php:266
 #, php-format
 msgid "Showing %s."
 msgstr "Weergegeven: %s."
@@ -1271,13 +1271,13 @@ msgid "%s — 3D viewer"
 msgstr "%s — 3D-viewer"
 
 #. translators: %s: product name
-#: includes/Frontend/IframeFactory.php:143
+#: includes/Frontend/IframeFactory.php:146
 #, php-format
 msgid "Open 3D viewer for %s"
 msgstr "3D-viewer voor %s openen"
 
 #. translators: %s: product name
-#: includes/Frontend/IframeFactory.php:302
+#: includes/Frontend/IframeFactory.php:305
 #, php-format
 msgid "Open the 3D viewer for %s in a new window"
 msgstr "3D-viewer voor %s in een nieuw venster openen"
@@ -1460,8 +1460,8 @@ msgid "Default viewer position"
 msgstr "Standaardpositie van de viewer"
 
 #: includes/Settings/IntegrationSettings.php:146
-msgid "Where the viewer is rendered on the product display page when no per-product override is set. \"None\" shows nothing by itself: place the ARkid product viewer block, or the [arkid_viewer] shortcode, where you want it. A viewer that the block or the shortcode already shows on a product page is not shown a second time at a position."
-msgstr "Waar de viewer op de productpagina wordt getoond als er geen eigen instelling voor het product is. “Geen” toont zelf niets: plaats het blok “ARkid-productviewer” of de shortcode [arkid_viewer] waar je de viewer wilt hebben. Een viewer die het blok of de shortcode al op een productpagina toont, wordt niet nog een keer op een positie getoond."
+msgid "Where the viewer is rendered on the product display page when no per-product override is set. \"None\" shows nothing by itself: place the ARkid product viewer block, or the [arkid_viewer] shortcode, where you want it. If the block or the shortcode shows a product's viewer, no position is used for that product, not even one in a different place."
+msgstr "Waar de viewer op de productpagina wordt getoond als er geen eigen instelling voor het product is. “Geen” toont zelf niets: plaats het blok “ARkid-productviewer” of de shortcode [arkid_viewer] waar je de viewer wilt hebben. Als het blok of de shortcode de viewer van een product toont, wordt voor dat product geen positie gebruikt, ook niet een op een andere plek."
 
 #: includes/Settings/IntegrationSettings.php:150
 #: build/blocks/product-viewer/index.js:1

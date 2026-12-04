@@ -223,7 +223,7 @@ The block takes WordPress's own colour, typography, spacing, border and alignmen
 
 = Will the viewer show twice if I use the block and a position? =
 
-No. A position stands down for a product whose viewer the block or the shortcode shows: when the block theme's template (or a template part, pattern or synced pattern in it) has the block outside a product loop, when the product's description or short description has the block or the shortcode, and when one has already been shown. A button that scrolls to the next viewer is no viewer, so it leaves the position alone. Where the plugin cannot see (a shortcode printed by a theme file, a widget), choose the position "None" in the settings, or for one product: it shows nothing by itself.
+No. A position stands down for a product whose viewer the block or the shortcode shows: when the block theme's template (or a template part, pattern or synced pattern in it) has the block outside a product loop, when the product's description or short description has the block or the shortcode, and when one has already been shown. Every position stands down, not only the one in the same place as the block, so a product has its viewer from the block or the shortcode, or from a position, not from both. A button that scrolls to the next viewer is no viewer, so it leaves the position alone. Where the plugin cannot see (a shortcode printed by a theme file, a widget), choose the position "None" in the settings, or for one product: it shows nothing by itself.
 
 = How do I change the look of the button? =
 

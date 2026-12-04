@@ -143,7 +143,7 @@ class IntegrationSettings extends \WC_Integration {
 				'type'        => 'select',
 				'options'     => $position_choices,
 				'default'     => Options::DEFAULT_POSITION,
-				'description' => __( 'Where the viewer is rendered on the product display page when no per-product override is set. "None" shows nothing by itself: place the ARkid product viewer block, or the [arkid_viewer] shortcode, where you want it. A viewer that the block or the shortcode already shows on a product page is not shown a second time at a position.', 'arkid-catalogue-link' ),
+				'description' => __( 'Where the viewer is rendered on the product display page when no per-product override is set. "None" shows nothing by itself: place the ARkid product viewer block, or the [arkid_viewer] shortcode, where you want it. If the block or the shortcode shows a product\'s viewer, no position is used for that product, not even one in a different place.', 'arkid-catalogue-link' ),
 				'desc_tip'    => false,
 			),
 			'button_text'              => array(

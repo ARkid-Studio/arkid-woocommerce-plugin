@@ -275,7 +275,7 @@ test.describe('Writes to the live ARkid API', () => {
 		expect(post.status).toBe(201);
 		expect(post.sent).toMatchObject({
 			product_id: '761023ba-4d2e-11f1-fc62-e0c83dd5547a',
-			name: 'Created via WooCommerce plugin',
+			name: 'Created via WooCommerce extension',
 			color_a: '#aabbcc',
 			environment: 'env0',
 		});

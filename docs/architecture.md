@@ -399,12 +399,15 @@ list's link dialog. All of them are for whoever may write
   be sent only as it already is, and is then left out), and creates the viewer with
   `variants` (the colours to show, in order; all of them unless the form said
   otherwise), the look, and `name`.
-- **The name.** Every viewer made here is called `Created via WooCommerce plugin`
+- **The name.** Every viewer made here is called `Created via WooCommerce extension`
   (`CreateRoutes::CREATED_NAME`), whatever the request says. ARkid's `name` is the
   viewer's note, which its app and the viewer list show; ARkid also marks the viewer
   as made by this shop system by itself, from the `source` that every request of the
-  client carries. Shopify's plugin does the same with "Created via Shopify
-  extension"; WordPress calls what this is a plugin.
+  client carries. The note says "extension", not "plugin": WooCommerce's own admin,
+  marketplace and developer documentation call an add-on an extension, and WordPress.org
+  calls it a plugin. Shopify's plugin does the same with "Created via Shopify
+  extension". The name is a constant sent to ARkid as it is; it is not translated, so
+  it is in no `.pot` or `.po` file.
 - **It counts.** Creating can count against the plan of the ARkid account, which
   the backend does not say in advance. The dialog says so on its first screen,
   asks "Create this viewer?" with the model, the colours and the environment on its

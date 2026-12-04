@@ -88,7 +88,7 @@ on the product display page.
   dialog is the "Edit look" form behind a choice of type (product, experience,
   assembly), brand and model, the model the product's name matches first, and a
   confirmation that says a viewer can count against the ARkid plan. The viewer is
-  made under the note "Created via WooCommerce plugin". Creating and linking are
+  made under the note "Created via WooCommerce extension". Creating and linking are
   two requests: a viewer that was made and could not be linked is remembered for
   the product and linked on the next try, never made again. What ARkid says (a
   plan with no room, a refused colour) is shown as plain text. Same write

@@ -208,7 +208,7 @@ test.describe('Create a viewer from the ARkid catalogue', () => {
 		expect(sent).toHaveLength(1);
 		expect(sent[0]).toEqual({
 			product_id: LOUNGER,
-			name: 'Created via WooCommerce plugin',
+			name: 'Created via WooCommerce extension',
 			variants: [GRAPHITE],
 			color_a: '#ffffff',
 			color_b: '#ededed',
@@ -223,7 +223,9 @@ test.describe('Create a viewer from the ARkid catalogue', () => {
 			.locator('#the-list tr')
 			.filter({ hasText: 'E2E Lounger' });
 		await expect(created).toBeVisible();
-		await expect(created).toContainText('Created via WooCommerce plugin');
+		await expect(created).toContainText(
+			'Created via WooCommerce extension'
+		);
 	});
 
 	test('is offered on the Overview too, and closes without making anything', async ({

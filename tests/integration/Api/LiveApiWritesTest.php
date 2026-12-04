@@ -132,7 +132,7 @@ final class LiveApiWritesTest extends LiveApiTestCase {
 		$full = $this->client()->create_embed(
 			new EmbedInput(
 				product_id:   strtoupper( $product->product_id ),
-				name:         'Created via WooCommerce plugin',
+				name:         'Created via WooCommerce extension',
 				color_a:      '#101010',
 				color_b:      '#202020',
 				environment:  'env0',
@@ -145,7 +145,7 @@ final class LiveApiWritesTest extends LiveApiTestCase {
 		$this->assertSame( '#202020', $full->color_b );
 		$this->assertSame( 'env0', $full->environment );
 		$this->assertSame( 'https://shop.example/p/2', $full->embedder_url );
-		$this->assertSame( 'Created via WooCommerce plugin', $full->internal_note );
+		$this->assertSame( 'Created via WooCommerce extension', $full->internal_note );
 
 		$post = $this->sent( 'POST' )[1];
 		$this->assertSame( 201, $post['status'] );
@@ -376,7 +376,7 @@ final class LiveApiWritesTest extends LiveApiTestCase {
 			$cases[ 'embedder_url ' . mb_substr( (string) wp_json_encode( $value ), 0, 60 ) . ' (' . mb_strlen( $value ) . ')' ] = array( 'embedder_url', $value, 'neither' );
 		}
 
-		foreach ( array( 'x', '', str_repeat( 'a', 255 ), str_repeat( 'ü', 255 ), 'Created via WooCommerce plugin' ) as $value ) {
+		foreach ( array( 'x', '', str_repeat( 'a', 255 ), str_repeat( 'ü', 255 ), 'Created via WooCommerce extension' ) as $value ) {
 			$cases[ 'name ' . mb_strlen( $value ) . ' ' . mb_substr( $value, 0, 12 ) ] = array( 'name', $value, 'both' );
 		}
 		foreach ( array( str_repeat( 'a', 256 ), str_repeat( 'ü', 256 ) ) as $value ) {

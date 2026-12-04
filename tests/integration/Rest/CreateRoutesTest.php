@@ -409,7 +409,7 @@ final class CreateRoutesTest extends TestCase {
 		$this->assertSame(
 			array(
 				'product_id' => self::FAME,
-				'name'       => 'Created via WooCommerce plugin',
+				'name'       => 'Created via WooCommerce extension',
 				'color_a'    => '#a1b2c3',
 				'color_b'    => '#000000',
 				'variants'   => array( self::SAPPHIRE, self::COPPER ),
@@ -418,7 +418,7 @@ final class CreateRoutesTest extends TestCase {
 			'A colour goes in lower case, as ARkid stores it, and only what the form set goes along.'
 		);
 		$this->assertSame( 'f0000000-0000-11f1-0000-000000000001', $data['embed']['embed_id'] );
-		$this->assertSame( 'Created via WooCommerce plugin', $data['embed']['internal_note'] );
+		$this->assertSame( 'Created via WooCommerce extension', $data['embed']['internal_note'] );
 		$this->assertNotSame( '', $data['label'] );
 	}
 

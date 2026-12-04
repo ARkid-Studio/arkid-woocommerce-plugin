@@ -53,9 +53,11 @@ final class CreateRoutes {
 	/**
 	 * What every viewer made here is called in ARkid (its note, the API's `name`),
 	 * so that a viewer that came from a shop can be told from one made in the
-	 * ARkid app. The shop system is also in the `source` ARkid keeps for it.
+	 * ARkid app. The shop system is also in the `source` ARkid keeps for it. It
+	 * says "extension", as WooCommerce calls an add-on, and is sent as it is, not
+	 * translated.
 	 */
-	public const CREATED_NAME = 'Created via WooCommerce plugin';
+	public const CREATED_NAME = 'Created via WooCommerce extension';
 
 	/** The fields of a viewer that the create route reads from the request; nothing else is ever forwarded. */
 	private const FIELDS = array( 'variants', 'color_a', 'color_b', 'environment' );

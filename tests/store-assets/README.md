@@ -11,7 +11,7 @@ re-run after a redesign is one click.
 | `screenshot-3.png` | `screenshots.spec.js` | The viewer open in a modal from the gallery |
 | `screenshot-4.png` | `screenshots.spec.js` | Integration settings |
 | `screenshot-5.png` | `screenshots.spec.js` | The ARkid Viewers list |
-| `screenshot-6.png` | `screenshots.spec.js` | The ARkid Overview: figures, trend, busiest viewers |
+| `screenshot-6.png` | `screenshots.spec.js` | The ARkid Overview, whole page: figures, trend, coverage, busiest viewers |
 | `screenshot-7.png` | `screenshots.spec.js` | The ARkid column and views of the Products list |
 | `screenshot-8.png` | `screenshots.spec.js` | The "Edit look" dialog, with the real viewer beside the form |
 | `screenshot-9.png` | `screenshots.spec.js` | The "Create a viewer" dialog |
@@ -75,6 +75,10 @@ boxes and the columns of the Products list (all put back by the teardown). `npm 
 - **A blank viewer fails the run.** After the viewer's `load`, the shot waits for
   its model to draw, then refuses to continue if the iframe is almost uniform
   (`MIN_VIEWER_PNG_BYTES`). Better a red job than a white box on the plugin page.
+- **The whole Overview.** Shot 6 is as tall as the page, so that the cards at
+  the foot are not cut off. The admin bar's update count and avatar are hidden
+  in every admin shot (`CLEAN_ADMIN_CSS`): the first dates the picture, and the
+  second shows as a broken picture on a machine that cannot reach Gravatar.
 - **The real flow.** Shot 1 attaches the viewer through the actual meta box and
   Update button, so the later shots show what that save produced. The other rows of
   the Products list in shot 7 are linked the way a link is stored (the viewer's id,

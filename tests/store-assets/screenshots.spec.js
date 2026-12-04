@@ -20,15 +20,19 @@ const OVERVIEW_URL = '/wp-admin/admin.php?page=arkid-overview';
 const PRODUCTS_URL = '/wp-admin/edit.php?post_type=product';
 
 /**
- * Hides the admin furniture that is not about this plugin: update nags,
- * WooCommerce promos, the "Screen Options" tabs and the footer. A screenshot
- * with "WordPress 7.1 is available!" across the top dates itself in a week.
+ * Hides the admin furniture that is not about this plugin: update nags and the
+ * admin bar's update count, WooCommerce promos, the "Screen Options" tabs and
+ * the footer. A screenshot with "WordPress 7.1 is available!" across the top
+ * dates itself in a week. The admin bar's avatar comes from Gravatar, which a
+ * machine without a route to it never gets, and it shows as a broken picture.
  */
 const CLEAN_ADMIN_CSS = `
 	#wpbody-content .notice,
 	#wpbody-content .updated,
 	#wpbody-content .error,
 	.woocommerce-message,
+	#wp-admin-bar-updates,
+	#wp-admin-bar-my-account .avatar,
 	#screen-meta-links,
 	#wpfooter,
 	#adminmenu .update-plugins,
@@ -207,6 +211,16 @@ test.describe('admin', () => {
 				})
 				.first()
 		).toBeVisible();
+		// As tall as the page, or the foot of the cards (the five busiest viewers)
+		// is cut off. The pictures of the rows that come into view load after
+		// the page has grown, so they are waited for below.
+		const overview = await page
+			.locator('.arkid-catalogue-link__overview')
+			.boundingBox();
+		await page.setViewportSize({
+			width: TALL_VIEWPORT.width,
+			height: Math.ceil(overview.y + overview.height + 24),
+		});
 		await picturesLoaded(page);
 		await shoot(page, 6);
 	});

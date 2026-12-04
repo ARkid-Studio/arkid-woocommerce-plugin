@@ -27,6 +27,12 @@ final class FillEmbedderUrlTest extends TestCase {
 	private const EMBED = '0af0878e-61df-11f0-f6a5-59a3f4f8cd3e';
 
 	/**
+	 * The address the shop answers on in these tests. The test site itself is
+	 * `localhost`, which is never sent.
+	 */
+	private const SHOP = 'https://shop.example';
+
+	/**
 	 * What reached ARkid: method, path and decoded JSON body.
 	 *
 	 * @var array<int, array{method: string, path: string, body: array<string, mixed>}>
@@ -73,6 +79,7 @@ final class FillEmbedderUrlTest extends TestCase {
 		);
 
 		update_option( Options::OPTION_KEY, array( 'api_key' => 'test-key' ) );
+		$this->site_is( self::SHOP );
 		add_filter( 'pre_http_request', array( $this, 'answer_as_arkid' ), 20, 3 );
 		// WooCommerce's logger asks this before it writes, and a filter that answers
 		// null keeps the line out of the files of the test site.
@@ -83,6 +90,7 @@ final class FillEmbedderUrlTest extends TestCase {
 		remove_filter( 'pre_http_request', array( $this, 'answer_as_arkid' ), 20 );
 		remove_filter( 'woocommerce_logger_log_message', array( $this, 'catch_log' ), 10 );
 		remove_all_filters( 'arkid_catalogue_link_embedder_url_environments' );
+		remove_all_filters( 'pre_option_home' );
 		delete_option( Options::OPTION_KEY );
 		as_unschedule_all_actions( FillEmbedderUrl::HOOK );
 		as_unschedule_all_actions( RefreshEmbeds::HOOK_PRODUCT );
@@ -163,6 +171,14 @@ final class FillEmbedderUrlTest extends TestCase {
 		);
 	}
 
+	/**
+	 * Put the shop at an address, which is where the permalink of a product is made.
+	 */
+	private function site_is( string $address ): void {
+		remove_all_filters( 'pre_option_home' );
+		add_filter( 'pre_option_home', static fn(): string => $address );
+	}
+
 	private function worker(): FillEmbedderUrl {
 		$options = new Options();
 
@@ -225,6 +241,7 @@ final class FillEmbedderUrlTest extends TestCase {
 		$this->assertSame( 'no', $field['default'] );
 		$this->assertStringContainsString( 'address of your site', (string) $field['description'] );
 		$this->assertStringContainsString( 'WP_ENVIRONMENT_TYPE', (string) $field['description'] );
+		$this->assertStringContainsString( 'localhost or with a port', (string) $field['description'] );
 	}
 
 	public function test_with_the_setting_off_linking_a_viewer_queues_nothing_and_asks_for_nothing_more(): void {
@@ -343,6 +360,7 @@ final class FillEmbedderUrlTest extends TestCase {
 		$this->assertSame( array( 'GET', 'PUT' ), array_column( $this->sent, 'method' ), 'The viewer is read afresh, then written.' );
 		$this->assertSame( '/api/ecom/embed/' . self::EMBED, $this->sent[1]['path'] );
 		$this->assertSame( array( 'embedder_url' => get_permalink( $product_id ) ), $this->sent[1]['body'] );
+		$this->assertStringStartsWith( self::SHOP . '/', get_permalink( $product_id ) );
 		$this->assertSame( array(), $this->logged );
 	}
 
@@ -510,6 +528,103 @@ final class FillEmbedderUrlTest extends TestCase {
 		$this->worker()->fill( $product_id );
 
 		$this->assertSame( array(), $this->writes(), 'The page of this product does not belong to the viewer it no longer shows.' );
+	}
+
+	// ---- Addresses that are not sent ------------------------------------------
+
+	/**
+	 * Where a shop can be, and ARkid must not be given its address. Each is the
+	 * site address of WordPress (`home`), which every permalink starts with.
+	 *
+	 * @return array<string, array{0: string}>
+	 */
+	public static function sites_that_are_not_named(): array {
+		return array(
+			'localhost'                     => array( 'http://localhost' ),
+			'localhost over https'          => array( 'https://localhost' ),
+			'LOCALHOST'                     => array( 'https://LOCALHOST' ),
+			'localhost in a folder'         => array( 'http://localhost/shop' ),
+			'localhost with a port'         => array( 'http://localhost:8888' ),
+			'a name under .localhost'       => array( 'https://shop.localhost' ),
+			'a loopback address'            => array( 'http://127.0.0.1' ),
+			'another loopback address'      => array( 'http://127.1.2.3' ),
+			'the IPv6 loopback address'     => array( 'http://[::1]' ),
+			'a name with port 8443'         => array( 'https://shop.example:8443' ),
+			'a name with the port of https' => array( 'https://shop.example:443' ),
+			'a name with the port of http'  => array( 'http://shop.example:80' ),
+			'a user name and a password'    => array( 'https://admin:secret@shop.example' ),
+		);
+	}
+
+	/**
+	 * @dataProvider sites_that_are_not_named
+	 */
+	public function test_the_worker_sends_nothing_for_a_site_that_cannot_be_named( string $site ): void {
+		$this->turn_on();
+		$this->site_is( $site );
+		$product_id = $this->product();
+
+		$this->worker()->fill( $product_id );
+
+		$this->assertSame( '', FillEmbedderUrl::page_of( $product_id ) );
+		$this->assertSame( array(), $this->sent, 'Not even the read: there is nothing to send.' );
+		$this->assertSame( array(), $this->logged, 'It is not a failure, so the log stays quiet.' );
+	}
+
+	/**
+	 * @return array<string, array{0: string}>
+	 */
+	public static function sites_that_are_named(): array {
+		return array(
+			'https'                  => array( 'https://shop.example' ),
+			'http'                   => array( 'http://shop.example' ),
+			'a folder'               => array( 'https://shop.example/blog' ),
+			'www'                    => array( 'https://www.shop.example' ),
+			'a name with localhost in it' => array( 'https://localhost.shop.example' ),
+			'an address that is not loopback' => array( 'http://128.0.0.1' ),
+		);
+	}
+
+	/**
+	 * @dataProvider sites_that_are_named
+	 */
+	public function test_a_site_with_a_name_of_its_own_still_sends_the_page( string $site ): void {
+		$this->turn_on();
+		$this->site_is( $site );
+		$product_id = $this->product();
+
+		$this->worker()->fill( $product_id );
+
+		$this->assertCount( 1, $this->writes() );
+		$this->assertSame( array( 'embedder_url' => get_permalink( $product_id ) ), $this->writes()[0]['body'] );
+		$this->assertStringStartsWith( $site . '/', get_permalink( $product_id ) );
+	}
+
+	/**
+	 * What decides is the address when the job runs. A copy of the shop on a
+	 * developer's machine has the jobs of the shop in its queue, and runs them.
+	 */
+	public function test_a_job_queued_on_the_shop_sends_nothing_when_it_runs_on_a_copy_on_localhost(): void {
+		$this->turn_on();
+		$product_id = (int) self::factory()->post->create( array( 'post_type' => 'product', 'post_status' => 'publish' ) );
+
+		( new LinkService( new ClientFactory( new Options() ) ) )->link( $product_id, self::EMBED );
+		$this->assertTrue( $this->queued( $product_id ) );
+		$this->site_is( 'http://localhost:8888' );
+
+		$this->assertSame( 1, $this->run_pending_actions( FillEmbedderUrl::HOOK ) );
+
+		$this->assertSame( array( 'GET' ), array_column( $this->sent, 'method' ), 'Only the read of the link.' );
+	}
+
+	public function test_a_job_queued_on_the_shop_is_sent_when_the_shop_runs_it(): void {
+		$this->turn_on();
+		$product_id = (int) self::factory()->post->create( array( 'post_type' => 'product', 'post_status' => 'publish' ) );
+
+		( new LinkService( new ClientFactory( new Options() ) ) )->link( $product_id, self::EMBED );
+		$this->assertSame( 1, $this->run_pending_actions( FillEmbedderUrl::HOOK ) );
+
+		$this->assertSame( array( 'embedder_url' => get_permalink( $product_id ) ), $this->writes()[0]['body'] ?? null );
 	}
 
 	// ---- When it fails -------------------------------------------------------

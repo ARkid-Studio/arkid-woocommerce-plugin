@@ -41,6 +41,10 @@ final class LiveRestWritesTest extends LiveApiTestCase {
 			$this->markTestSkipped( 'The page address is sent from a production site only, and this is a ' . wp_get_environment_type() . ' site.' );
 		}
 
+		// The test site is localhost, whose address the plugin never sends: put the
+		// shop at a name of its own, so that the page address is a real one to send.
+		add_filter( 'pre_option_home', static fn(): string => 'https://shop.example' );
+
 		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		update_option(
 			Options::OPTION_KEY,
@@ -61,6 +65,7 @@ final class LiveRestWritesTest extends LiveApiTestCase {
 		as_unschedule_all_actions( FillEmbedderUrl::HOOK );
 		as_unschedule_all_actions( RefreshEmbeds::HOOK_PRODUCT );
 		remove_all_filters( 'http_request_args' );
+		remove_all_filters( 'pre_option_home' );
 		parent::tear_down();
 	}
 

@@ -34,6 +34,8 @@ use Arkid\CatalogueLink\Settings\Options;
 final class ExternalServicesRequestsTest extends TestCase {
 
 	private const EMBED   = 'e2e-viewer';
+	private const OTHER   = 'other-viewer';
+	private const SHOP    = 'https://shop.example';
 	private const PRODUCT = '761023ba-4d2e-11f1-fc62-e0c83dd5547a';
 
 	private const COLOR_ONE = 'acdff9b4-5e37-11f0-8d1e-3b6c2a9f0e11';
@@ -46,10 +48,18 @@ final class ExternalServicesRequestsTest extends TestCase {
 	 */
 	private array $sent = array();
 
+	/**
+	 * The page addresses among what was sent, in the order they went.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $addresses = array();
+
 	public function set_up(): void {
 		parent::set_up();
 
-		$this->sent = array();
+		$this->sent      = array();
+		$this->addresses = array();
 		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		update_option( Options::OPTION_KEY, array( 'api_key' => 'test-key' ) );
 
@@ -65,6 +75,8 @@ final class ExternalServicesRequestsTest extends TestCase {
 		global $wp_rest_server;
 		$wp_rest_server = null;
 		remove_filter( 'pre_http_request', array( $this, 'answer_as_arkid' ), 20 );
+		remove_all_filters( 'pre_option_home' );
+		remove_all_filters( 'arkid_catalogue_link_embedder_url_environments' );
 		delete_option( Options::OPTION_KEY );
 		$_GET     = array();
 		$_REQUEST = array();
@@ -117,6 +129,9 @@ final class ExternalServicesRequestsTest extends TestCase {
 			if ( 'PUT' === $method ) {
 				$sent = json_decode( (string) ( $args['body'] ?? '' ), true );
 				$body = array_merge( $body, is_array( $sent ) ? $sent : array() );
+				if ( is_array( $sent ) && is_string( $sent['embedder_url'] ?? null ) ) {
+					$this->addresses[] = $sent['embedder_url'];
+				}
 			}
 		} elseif ( '/api/ecom/embed' === $path ) {
 			$body   = 'POST' === $method ? $this->recording( 'embed-single' ) : $this->recording( 'embed-list' );
@@ -223,6 +238,7 @@ final class ExternalServicesRequestsTest extends TestCase {
 			'the picker, opened or searched'                      => array( 'picker', array( 'GET /embed' ) ),
 			'the brands of the picker'                            => array( 'brands', array( 'GET /embed' ) ),
 			'a link'                                              => array( 'link', array( 'GET /embed/' . self::EMBED ) ),
+			'a replaced viewer'                                   => array( 'replace', array( 'GET /embed/' . self::OTHER ) ),
 			'an unlink'                                           => array( 'unlink', array() ),
 			'the products of the catalogue'                       => array( 'catalogue', array( 'GET /product' ) ),
 			'one product of the catalogue'                        => array( 'catalogue-one', array( 'GET /product/' . self::PRODUCT ) ),
@@ -249,6 +265,118 @@ final class ExternalServicesRequestsTest extends TestCase {
 		sort( $sent );
 		sort( $expected );
 		$this->assertSame( $expected, $sent );
+	}
+
+	/**
+	 * The moments after which a page address may go to ARkid, with what each asks
+	 * when the address is sent (its own requests, then the read and the write of
+	 * the job) and when it is not (its own requests alone, the first column of
+	 * the table above).
+	 *
+	 * @return array<string, array{0: string, 1: array<int, string>, 2: array<int, string>, 3: int}> The moment, what it asks when the address is sent, what it asks otherwise, and the jobs it queues.
+	 */
+	public static function moments_that_may_send_an_address(): array {
+		$job = array( 'GET /embed/' . self::EMBED, 'PUT /embed/' . self::EMBED );
+
+		return array(
+			'a link'                        => array( 'link', array_merge( array( 'GET /embed/' . self::EMBED ), $job ), array( 'GET /embed/' . self::EMBED ), 1 ),
+			'a replaced viewer'             => array( 'replace', array( 'GET /embed/' . self::OTHER, 'GET /embed/' . self::OTHER, 'PUT /embed/' . self::OTHER ), array( 'GET /embed/' . self::OTHER ), 1 ),
+			'a product saved with a viewer' => array( 'product-save', array_merge( array( 'GET /embed/' . self::EMBED ), $job ), array( 'GET /embed/' . self::EMBED ), 1 ),
+			'the daily refresh'             => array( 'refresh', array_merge( array( 'GET /embed/' . self::EMBED ), $job ), array( 'GET /embed/' . self::EMBED ), 1 ),
+			'a colour dot'                  => array( 'dot', array( 'GET /embed/' . self::EMBED, 'PUT /embed/' . self::EMBED ), array( 'GET /embed/' . self::EMBED, 'PUT /embed/' . self::EMBED ), 0 ),
+			'a changed look'                => array( 'look', array( 'GET /embed/' . self::EMBED, 'GET /environment?lang=en', 'PUT /embed/' . self::EMBED ), array( 'GET /embed/' . self::EMBED, 'GET /environment?lang=en', 'PUT /embed/' . self::EMBED ), 0 ),
+		);
+	}
+
+	/**
+	 * @return array<string, array{0: string}>
+	 */
+	public static function sites_that_are_not_named(): array {
+		return array(
+			'localhost'                 => array( 'http://localhost' ),
+			'localhost with a port'     => array( 'http://localhost:8888' ),
+			'a name under .localhost'   => array( 'https://shop.localhost' ),
+			'a loopback address'        => array( 'http://127.0.0.1' ),
+			'the IPv6 loopback address' => array( 'http://[::1]' ),
+			'a name with a port'        => array( 'https://shop.example:8443' ),
+		);
+	}
+
+	/**
+	 * A moment, then the jobs it queued, run by Action Scheduler.
+	 *
+	 * @return array{0: array<int, string>, 1: int} What was asked, and how many jobs ran.
+	 */
+	private function moment_and_its_jobs( string $moment ): array {
+		$this->addresses = array();
+		$jobs            = 0;
+		$asked           = $this->asked(
+			function () use ( $moment, &$jobs ): void {
+				$this->do_moment( $moment );
+				$jobs = $this->run_pending_actions( FillEmbedderUrl::HOOK );
+			}
+		);
+
+		return array( $asked, $jobs );
+	}
+
+	private function site_is( string $address ): void {
+		remove_all_filters( 'pre_option_home' );
+		add_filter( 'pre_option_home', static fn(): string => $address );
+	}
+
+	private function turn_on_page_address(): void {
+		$settings = get_option( Options::OPTION_KEY );
+		update_option( Options::OPTION_KEY, array_merge( is_array( $settings ) ? $settings : array(), array( 'fill_embedder_url' => 'yes' ) ) );
+		add_filter( 'arkid_catalogue_link_embedder_url_environments', static fn(): array => array( wp_get_environment_type() ) );
+	}
+
+	/**
+	 * @dataProvider moments_that_may_send_an_address
+	 *
+	 * @param array<int, string> $with_address
+	 * @param array<int, string> $without
+	 */
+	public function test_a_moment_that_queues_the_page_address_sends_it_from_a_shop_that_has_one( string $moment, array $with_address, array $without, int $queues ): void {
+		$this->turn_on_page_address();
+		$this->site_is( self::SHOP );
+
+		list( $asked, $jobs ) = $this->moment_and_its_jobs( $moment );
+
+		$this->assertSame( $queues, $jobs );
+		$this->assertCount( $queues, $this->addresses );
+		foreach ( $this->addresses as $address ) {
+			$this->assertStringStartsWith( self::SHOP . '/', $address );
+		}
+		sort( $asked );
+		sort( $with_address );
+		$this->assertSame( $with_address, $asked );
+	}
+
+	/**
+	 * The decision is made in one place, where the job reads the page of the
+	 * product, so it holds after every moment that queues one. The jobs are
+	 * queued all the same and run, and ask ARkid for nothing.
+	 *
+	 * @dataProvider moments_that_may_send_an_address
+	 *
+	 * @param array<int, string> $with_address
+	 * @param array<int, string> $without
+	 */
+	public function test_no_moment_sends_an_address_from_a_site_that_cannot_be_named( string $moment, array $with_address, array $without, int $queues ): void {
+		$this->turn_on_page_address();
+
+		foreach ( self::sites_that_are_not_named() as $name => list( $site ) ) {
+			$this->site_is( $site );
+
+			list( $asked, $jobs ) = $this->moment_and_its_jobs( $moment );
+
+			$this->assertSame( $queues, $jobs, $name . ': the job runs.' );
+			$this->assertSame( array(), $this->addresses, $name . ': no address is sent.' );
+			sort( $asked );
+			sort( $without );
+			$this->assertSame( $without, $asked, $name . ': ARkid is asked what the moment asks with the setting off.' );
+		}
 	}
 
 	/**
@@ -314,6 +442,10 @@ final class ExternalServicesRequestsTest extends TestCase {
 
 			case 'link':
 				$this->rest( 'POST', '/products/' . $this->product_id() . '/link', array( 'embed_id' => self::EMBED ) );
+				break;
+
+			case 'replace':
+				$this->rest( 'POST', '/products/' . $this->linked_product() . '/link', array( 'embed_id' => self::OTHER ) );
 				break;
 
 			case 'unlink':
@@ -401,12 +533,11 @@ final class ExternalServicesRequestsTest extends TestCase {
 
 	/**
 	 * The worker that sends the page of a product to a viewer that has none: the
-	 * setting on, a production site, a published product.
+	 * setting on, a production site, a published product, on a shop with an address.
 	 */
 	private function queue_page_address(): void {
-		$settings = get_option( Options::OPTION_KEY );
-		update_option( Options::OPTION_KEY, array_merge( is_array( $settings ) ? $settings : array(), array( 'fill_embedder_url' => 'yes' ) ) );
-		add_filter( 'arkid_catalogue_link_embedder_url_environments', static fn(): array => array( wp_get_environment_type() ) );
+		$this->turn_on_page_address();
+		$this->site_is( self::SHOP );
 
 		$options = new Options();
 		( new FillEmbedderUrl( new ClientFactory( $options ), $options ) )->fill( $this->linked_product() );

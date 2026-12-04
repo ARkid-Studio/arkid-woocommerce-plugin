@@ -18,12 +18,24 @@
  * job and an empty queue, or a write it did not expect. Nothing that goes to
  * ARkid is changed by this.
  *
+ * Under wp-cli, where the specs read the address of a product (`wp post url`) and
+ * run the queued page address jobs, the shop is at a name of its own. The site is
+ * at localhost:8888, whose address the plugin never sends, so the job would send
+ * nothing, and the spec and the job still agree on the address.
+ *
  * @package Arkid\CatalogueLink
  */
 
 declare( strict_types = 1 );
 
 add_filter( 'action_scheduler_allow_async_request_runner', '__return_false' );
+
+if ( defined( 'WP_CLI' ) && WP_CLI ) {
+	add_filter(
+		'home_url',
+		static fn( $url ) => is_string( $url ) ? preg_replace( '~^https?://[^/]+~', 'https://shop.example', $url ) : $url
+	);
+}
 
 add_action(
 	'http_api_debug',

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ARkid Catalogue Link 1.0.0\n"
 "Report-Msgid-Bugs-To: support@arkid.app\n"
-"PO-Revision-Date: 2026-12-03 16:10+0000\n"
+"PO-Revision-Date: 2026-12-04 20:35+0000\n"
 "Last-Translator: ARkid <support@arkid.app>\n"
 "Language-Team: German\n"
 "Language: de_DE\n"
@@ -1191,65 +1191,65 @@ msgstr "Die Interaktionen der letzten 30 Tage konnten nicht von ARkid geladen we
 msgid "Search viewers"
 msgstr "Viewer suchen"
 
-#: includes/Api/Client.php:201
+#: includes/Api/Client.php:209
 msgid "Missing API key."
 msgstr "API-Schlüssel fehlt."
 
-#: includes/Api/Client.php:222
+#: includes/Api/Client.php:230
 msgid "Could not encode the request body."
 msgstr "Der Anfragetext konnte nicht kodiert werden."
 
-#: includes/Api/Client.php:241
+#: includes/Api/Client.php:249
 msgid "ARkid API returned a non-JSON body."
 msgstr "Die ARkid-API hat einen Text zurückgegeben, der kein JSON ist."
 
 #. translators: %d: the HTTP status ARkid answered with
-#: includes/Api/Client.php:271
+#: includes/Api/Client.php:279
 #, php-format
 msgid "ARkid API rejected the request (HTTP %d)."
 msgstr "Die ARkid-API hat die Anfrage abgelehnt (HTTP %d)."
 
 #. translators: %d: the HTTP status ARkid answered with
-#: includes/Api/Client.php:289
+#: includes/Api/Client.php:297
 #, php-format
 msgid "ARkid refused the request (HTTP %d)."
 msgstr "ARkid hat die Anfrage verweigert (HTTP %d)."
 
 #. translators: %d: the HTTP status ARkid answered with
-#: includes/Api/Client.php:301
+#: includes/Api/Client.php:309
 #, php-format
 msgid "Unexpected ARkid API status %d."
 msgstr "Unerwarteter Status der ARkid-API: %d."
 
-#: includes/Api/Client.php:316
+#: includes/Api/Client.php:324
 msgid "Viewer not found (HTTP 404)."
 msgstr "Viewer nicht gefunden (HTTP 404)."
 
-#: includes/Api/Client.php:317
+#: includes/Api/Client.php:325
 msgid "Viewers not found (HTTP 404)."
 msgstr "Viewer nicht gefunden (HTTP 404)."
 
-#: includes/Api/Client.php:318
+#: includes/Api/Client.php:326
 msgid "Product not found (HTTP 404)."
 msgstr "Produkt nicht gefunden (HTTP 404)."
 
-#: includes/Api/Client.php:319
+#: includes/Api/Client.php:327
 msgid "Products not found (HTTP 404)."
 msgstr "Produkte nicht gefunden (HTTP 404)."
 
-#: includes/Api/Client.php:320
+#: includes/Api/Client.php:328
 msgid "Environments not found (HTTP 404)."
 msgstr "Umgebungen nicht gefunden (HTTP 404)."
 
-#: includes/Api/Client.php:321
+#: includes/Api/Client.php:329
 msgid "Statistics not found (HTTP 404)."
 msgstr "Statistiken nicht gefunden (HTTP 404)."
 
-#: includes/Api/Client.php:333
+#: includes/Api/Client.php:341
 msgid "Viewer not found: not a viewer id."
 msgstr "Viewer nicht gefunden: keine Viewer-ID."
 
-#: includes/Api/Client.php:334
+#: includes/Api/Client.php:342
 msgid "Product not found: not a product id."
 msgstr "Produkt nicht gefunden: keine Produkt-ID."
 
@@ -1295,87 +1295,87 @@ msgid "You do not have permission to access the ARkid Catalogue Link API."
 msgstr "Du hast keine Berechtigung, auf die ARkid-Catalogue-Link-API zuzugreifen."
 
 #: includes/Rest/Controller.php:380
-#: includes/Rest/CreateRoutes.php:403
+#: includes/Rest/CreateRoutes.php:405
 msgid "That product does not exist."
 msgstr "Dieses Produkt existiert nicht."
 
 #: includes/Rest/Controller.php:494
-#: includes/Rest/CreateRoutes.php:526
+#: includes/Rest/CreateRoutes.php:528
 #: includes/Rest/LookRoutes.php:434
 msgid "No ARkid API key configured. Set one under WooCommerce → Settings → Integration → ARkid Catalogue Link."
 msgstr "Kein ARkid-API-Schlüssel konfiguriert. Stelle einen unter WooCommerce → Einstellungen → Integration → ARkid Catalogue Link ein."
 
-#: includes/Rest/CreateRoutes.php:155
-#: includes/Rest/CreateRoutes.php:410
+#: includes/Rest/CreateRoutes.php:157
+#: includes/Rest/CreateRoutes.php:412
 msgid "You do not have permission to create ARkid viewers."
 msgstr "Du hast keine Berechtigung, ARkid-Viewer zu erstellen."
 
-#: includes/Rest/CreateRoutes.php:172
+#: includes/Rest/CreateRoutes.php:174
 msgid "That is not the id of a product of the ARkid catalogue."
 msgstr "Das ist nicht die ID eines Produkts des ARkid-Katalogs."
 
-#: includes/Rest/CreateRoutes.php:342
+#: includes/Rest/CreateRoutes.php:344
 msgid "This product has no colours to show, so a viewer cannot be made of it."
 msgstr "Dieses Produkt hat keine Farben zum Anzeigen, daher kann daraus kein Viewer erstellt werden."
 
-#: includes/Rest/CreateRoutes.php:344
+#: includes/Rest/CreateRoutes.php:346
 msgid "That is not a colour of this product."
 msgstr "Das ist keine Farbe dieses Produkts."
 
-#: includes/Rest/CreateRoutes.php:353
-#: includes/Rest/CreateRoutes.php:361
+#: includes/Rest/CreateRoutes.php:355
+#: includes/Rest/CreateRoutes.php:363
 #: includes/Rest/LookRoutes.php:333
 #: includes/Rest/LookRoutes.php:340
 #: build/admin-look.js:1
 msgid "Set by the design of the viewer."
 msgstr "Durch das Design des Viewers festgelegt."
 
-#: includes/Rest/CreateRoutes.php:368
+#: includes/Rest/CreateRoutes.php:370
 #: includes/Rest/LookRoutes.php:347
 msgid "That is not an environment ARkid offers."
 msgstr "Das ist keine Umgebung, die ARkid anbietet."
 
-#: includes/Rest/CreateRoutes.php:428
+#: includes/Rest/CreateRoutes.php:430
 msgid "ARkid did not accept the viewer."
 msgstr "ARkid hat den Viewer nicht akzeptiert."
 
-#: includes/Rest/CreateRoutes.php:449
+#: includes/Rest/CreateRoutes.php:451
 #: includes/Rest/LookRoutes.php:390
 msgid "ARkid did not accept the API key. Check it in the plugin settings."
 msgstr "ARkid hat den API-Schlüssel nicht akzeptiert. Prüfe ihn in den Plugin-Einstellungen."
 
-#: includes/Rest/CreateRoutes.php:456
+#: includes/Rest/CreateRoutes.php:458
 msgid "That product is not in your ARkid catalogue."
 msgstr "Dieses Produkt ist nicht in deinem ARkid-Katalog."
 
-#: includes/Rest/CreateRoutes.php:463
+#: includes/Rest/CreateRoutes.php:465
 #: includes/Rest/LookRoutes.php:404
 msgid "ARkid could not be reached. Try again in a moment."
 msgstr "ARkid war nicht erreichbar. Versuche es gleich noch einmal."
 
-#: includes/Rest/CreateRoutes.php:477
+#: includes/Rest/CreateRoutes.php:479
 msgid "ARkid did not confirm the viewer, so it may have been created. Check WooCommerce → ARkid Viewers before you try again: a second try can make a second viewer."
 msgstr "ARkid hat den Viewer nicht bestätigt, daher wurde er möglicherweise erstellt. Prüfe WooCommerce → ARkid-Viewer, bevor du es erneut versuchst: Ein zweiter Versuch kann einen zweiten Viewer erzeugen."
 
-#: includes/Rest/CreateRoutes.php:492
+#: includes/Rest/CreateRoutes.php:494
 #: includes/Rest/LookRoutes.php:414
 msgid "ARkid is receiving too many requests. Try again in a moment."
 msgstr "ARkid erhält zu viele Anfragen. Versuche es gleich noch einmal."
 
-#: includes/Rest/CreateRoutes.php:494
+#: includes/Rest/CreateRoutes.php:496
 msgid "Your ARkid plan does not allow another viewer. Check your plan in ARkid, or remove a viewer you no longer use."
 msgstr "Dein ARkid-Tarif erlaubt keinen weiteren Viewer. Prüfe deinen Tarif in ARkid oder entferne einen Viewer, den du nicht mehr verwendest."
 
-#: includes/Rest/CreateRoutes.php:496
+#: includes/Rest/CreateRoutes.php:498
 msgid "ARkid does not let this API key create viewers. The key needs the permission to write."
 msgstr "ARkid erlaubt diesem API-Schlüssel nicht, Viewer zu erstellen. Der Schlüssel benötigt die Schreibberechtigung."
 
-#: includes/Rest/CreateRoutes.php:498
+#: includes/Rest/CreateRoutes.php:500
 msgid "ARkid did not create the viewer."
 msgstr "ARkid hat den Viewer nicht erstellt."
 
 #. translators: %s: what ARkid said, as plain text
-#: includes/Rest/CreateRoutes.php:505
+#: includes/Rest/CreateRoutes.php:507
 #, php-format
 msgid "ARkid says: %s"
 msgstr "ARkid meldet: %s"
@@ -1489,8 +1489,8 @@ msgid "Tell ARkid which product page shows a viewer."
 msgstr "ARkid mitteilen, welche Produktseite einen Viewer zeigt."
 
 #: includes/Settings/IntegrationSettings.php:170
-msgid "When on, the address of a product page is sent to ARkid, once, for a viewer that has no page address yet. ARkid keeps the first address it gets and uses it, for example, to open that page from the viewer's QR code. This is the only thing that sends the address of your site to ARkid. Nothing is sent from a site that is not set up as a production site (see WP_ENVIRONMENT_TYPE), and nothing for a product that is not published or has a password."
-msgstr "Wenn aktiviert, wird die Adresse einer Produktseite einmalig an ARkid gesendet, und zwar für einen Viewer, der noch keine Seitenadresse hat. ARkid behält die erste Adresse, die es erhält, und verwendet sie zum Beispiel, um diese Seite über den QR-Code des Viewers zu öffnen. Das ist das Einzige, was die Adresse deiner Website an ARkid sendet. Von einer Website, die nicht als Produktivumgebung eingerichtet ist (siehe WP_ENVIRONMENT_TYPE), wird nichts gesendet, ebenso nichts für ein Produkt, das nicht veröffentlicht oder passwortgeschützt ist."
+msgid "When on, the address of a product page is sent to ARkid, once, for a viewer that has no page address yet. ARkid keeps the first address it gets and uses it, for example, to open that page from the viewer's QR code. This is the only thing that sends the address of your site to ARkid. Nothing is sent from a site that is not set up as a production site (see WP_ENVIRONMENT_TYPE), nothing for an address on localhost or with a port, and nothing for a product that is not published or has a password."
+msgstr "Wenn aktiviert, wird die Adresse einer Produktseite einmalig an ARkid gesendet, und zwar für einen Viewer, der noch keine Seitenadresse hat. ARkid behält die erste Adresse, die es erhält, und verwendet sie zum Beispiel, um diese Seite über den QR-Code des Viewers zu öffnen. Das ist das Einzige, was die Adresse deiner Website an ARkid sendet. Von einer Website, die nicht als Produktivumgebung eingerichtet ist (siehe WP_ENVIRONMENT_TYPE), wird nichts gesendet, ebenso nichts für eine Adresse auf localhost oder mit einem Port und nichts für ein Produkt, das nicht veröffentlicht oder passwortgeschützt ist."
 
 #: includes/Settings/IntegrationSettings.php:173
 msgid "Require visitor consent"

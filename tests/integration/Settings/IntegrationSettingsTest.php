@@ -67,6 +67,7 @@ final class IntegrationSettingsTest extends TestCase {
 		$this->assertStringContainsString( 'once', (string) $field['description'] );
 		$this->assertStringContainsString( 'first address', (string) $field['description'] );
 		$this->assertStringContainsString( 'only thing that sends the address of your site', (string) $field['description'] );
+		$this->assertStringContainsString( 'nothing for an address on localhost or with a port', (string) $field['description'] );
 	}
 
 	public function test_the_checkbox_is_on_the_settings_screen(): void {

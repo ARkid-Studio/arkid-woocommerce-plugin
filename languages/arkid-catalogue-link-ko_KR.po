@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ARkid Catalogue Link 1.0.0\n"
 "Report-Msgid-Bugs-To: support@arkid.app\n"
-"PO-Revision-Date: 2026-12-03 16:10+0000\n"
+"PO-Revision-Date: 2026-12-04 20:35+0000\n"
 "Last-Translator: ARkid <support@arkid.app>\n"
 "Language-Team: Korean\n"
 "Language: ko_KR\n"
@@ -1176,65 +1176,65 @@ msgstr "지난 30일간의 상호작용을 ARkid에서 불러올 수 없어 상�
 msgid "Search viewers"
 msgstr "뷰어 검색"
 
-#: includes/Api/Client.php:201
+#: includes/Api/Client.php:209
 msgid "Missing API key."
 msgstr "API 키가 없습니다."
 
-#: includes/Api/Client.php:222
+#: includes/Api/Client.php:230
 msgid "Could not encode the request body."
 msgstr "요청 본문을 인코딩할 수 없습니다."
 
-#: includes/Api/Client.php:241
+#: includes/Api/Client.php:249
 msgid "ARkid API returned a non-JSON body."
 msgstr "ARkid API가 JSON이 아닌 본문을 반환했습니다."
 
 #. translators: %d: the HTTP status ARkid answered with
-#: includes/Api/Client.php:271
+#: includes/Api/Client.php:279
 #, php-format
 msgid "ARkid API rejected the request (HTTP %d)."
 msgstr "ARkid API가 요청을 거부했습니다(HTTP %d)."
 
 #. translators: %d: the HTTP status ARkid answered with
-#: includes/Api/Client.php:289
+#: includes/Api/Client.php:297
 #, php-format
 msgid "ARkid refused the request (HTTP %d)."
 msgstr "ARkid가 요청을 거부했습니다(HTTP %d)."
 
 #. translators: %d: the HTTP status ARkid answered with
-#: includes/Api/Client.php:301
+#: includes/Api/Client.php:309
 #, php-format
 msgid "Unexpected ARkid API status %d."
 msgstr "ARkid API의 예기치 않은 상태: %d."
 
-#: includes/Api/Client.php:316
+#: includes/Api/Client.php:324
 msgid "Viewer not found (HTTP 404)."
 msgstr "뷰어를 찾을 수 없습니다(HTTP 404)."
 
-#: includes/Api/Client.php:317
+#: includes/Api/Client.php:325
 msgid "Viewers not found (HTTP 404)."
 msgstr "뷰어를 찾을 수 없습니다(HTTP 404)."
 
-#: includes/Api/Client.php:318
+#: includes/Api/Client.php:326
 msgid "Product not found (HTTP 404)."
 msgstr "제품을 찾을 수 없습니다(HTTP 404)."
 
-#: includes/Api/Client.php:319
+#: includes/Api/Client.php:327
 msgid "Products not found (HTTP 404)."
 msgstr "제품을 찾을 수 없습니다(HTTP 404)."
 
-#: includes/Api/Client.php:320
+#: includes/Api/Client.php:328
 msgid "Environments not found (HTTP 404)."
 msgstr "환경을 찾을 수 없습니다(HTTP 404)."
 
-#: includes/Api/Client.php:321
+#: includes/Api/Client.php:329
 msgid "Statistics not found (HTTP 404)."
 msgstr "통계를 찾을 수 없습니다(HTTP 404)."
 
-#: includes/Api/Client.php:333
+#: includes/Api/Client.php:341
 msgid "Viewer not found: not a viewer id."
 msgstr "뷰어를 찾을 수 없습니다: 뷰어 ID가 아닙니다."
 
-#: includes/Api/Client.php:334
+#: includes/Api/Client.php:342
 msgid "Product not found: not a product id."
 msgstr "제품을 찾을 수 없습니다: 제품 ID가 아닙니다."
 
@@ -1280,87 +1280,87 @@ msgid "You do not have permission to access the ARkid Catalogue Link API."
 msgstr "ARkid Catalogue Link API에 접근할 권한이 없습니다."
 
 #: includes/Rest/Controller.php:380
-#: includes/Rest/CreateRoutes.php:403
+#: includes/Rest/CreateRoutes.php:405
 msgid "That product does not exist."
 msgstr "해당 제품이 존재하지 않습니다."
 
 #: includes/Rest/Controller.php:494
-#: includes/Rest/CreateRoutes.php:526
+#: includes/Rest/CreateRoutes.php:528
 #: includes/Rest/LookRoutes.php:434
 msgid "No ARkid API key configured. Set one under WooCommerce → Settings → Integration → ARkid Catalogue Link."
 msgstr "ARkid API 키가 설정되지 않았습니다. WooCommerce → 설정 → 통합 → ARkid Catalogue Link에서 설정하세요."
 
-#: includes/Rest/CreateRoutes.php:155
-#: includes/Rest/CreateRoutes.php:410
+#: includes/Rest/CreateRoutes.php:157
+#: includes/Rest/CreateRoutes.php:412
 msgid "You do not have permission to create ARkid viewers."
 msgstr "ARkid 뷰어를 만들 권한이 없습니다."
 
-#: includes/Rest/CreateRoutes.php:172
+#: includes/Rest/CreateRoutes.php:174
 msgid "That is not the id of a product of the ARkid catalogue."
 msgstr "ARkid 카탈로그 제품의 ID가 아닙니다."
 
-#: includes/Rest/CreateRoutes.php:342
+#: includes/Rest/CreateRoutes.php:344
 msgid "This product has no colours to show, so a viewer cannot be made of it."
 msgstr "이 제품에는 표시할 색상이 없어 뷰어를 만들 수 없습니다."
 
-#: includes/Rest/CreateRoutes.php:344
+#: includes/Rest/CreateRoutes.php:346
 msgid "That is not a colour of this product."
 msgstr "이 제품의 색상이 아닙니다."
 
-#: includes/Rest/CreateRoutes.php:353
-#: includes/Rest/CreateRoutes.php:361
+#: includes/Rest/CreateRoutes.php:355
+#: includes/Rest/CreateRoutes.php:363
 #: includes/Rest/LookRoutes.php:333
 #: includes/Rest/LookRoutes.php:340
 #: build/admin-look.js:1
 msgid "Set by the design of the viewer."
 msgstr "뷰어의 디자인에 따라 정해집니다."
 
-#: includes/Rest/CreateRoutes.php:368
+#: includes/Rest/CreateRoutes.php:370
 #: includes/Rest/LookRoutes.php:347
 msgid "That is not an environment ARkid offers."
 msgstr "ARkid가 제공하는 환경이 아닙니다."
 
-#: includes/Rest/CreateRoutes.php:428
+#: includes/Rest/CreateRoutes.php:430
 msgid "ARkid did not accept the viewer."
 msgstr "ARkid가 뷰어를 받아들이지 않았습니다."
 
-#: includes/Rest/CreateRoutes.php:449
+#: includes/Rest/CreateRoutes.php:451
 #: includes/Rest/LookRoutes.php:390
 msgid "ARkid did not accept the API key. Check it in the plugin settings."
 msgstr "ARkid가 API 키를 받아들이지 않았습니다. 플러그인 설정에서 확인하세요."
 
-#: includes/Rest/CreateRoutes.php:456
+#: includes/Rest/CreateRoutes.php:458
 msgid "That product is not in your ARkid catalogue."
 msgstr "해당 제품은 ARkid 카탈로그에 없습니다."
 
-#: includes/Rest/CreateRoutes.php:463
+#: includes/Rest/CreateRoutes.php:465
 #: includes/Rest/LookRoutes.php:404
 msgid "ARkid could not be reached. Try again in a moment."
 msgstr "ARkid에 연결할 수 없습니다. 잠시 후 다시 시도하세요."
 
-#: includes/Rest/CreateRoutes.php:477
+#: includes/Rest/CreateRoutes.php:479
 msgid "ARkid did not confirm the viewer, so it may have been created. Check WooCommerce → ARkid Viewers before you try again: a second try can make a second viewer."
 msgstr "ARkid가 뷰어를 확인해 주지 않았으므로 뷰어가 이미 만들어졌을 수 있습니다. 다시 시도하기 전에 WooCommerce → ARkid 뷰어를 확인하세요. 다시 시도하면 뷰어가 하나 더 만들어질 수 있습니다."
 
-#: includes/Rest/CreateRoutes.php:492
+#: includes/Rest/CreateRoutes.php:494
 #: includes/Rest/LookRoutes.php:414
 msgid "ARkid is receiving too many requests. Try again in a moment."
 msgstr "ARkid에 요청이 너무 많습니다. 잠시 후 다시 시도하세요."
 
-#: includes/Rest/CreateRoutes.php:494
+#: includes/Rest/CreateRoutes.php:496
 msgid "Your ARkid plan does not allow another viewer. Check your plan in ARkid, or remove a viewer you no longer use."
 msgstr "현재 ARkid 요금제로는 뷰어를 더 만들 수 없습니다. ARkid에서 요금제를 확인하거나 더 이상 사용하지 않는 뷰어를 제거하세요."
 
-#: includes/Rest/CreateRoutes.php:496
+#: includes/Rest/CreateRoutes.php:498
 msgid "ARkid does not let this API key create viewers. The key needs the permission to write."
 msgstr "ARkid에서 이 API 키로는 뷰어를 만들 수 없습니다. 키에 쓰기 권한이 필요합니다."
 
-#: includes/Rest/CreateRoutes.php:498
+#: includes/Rest/CreateRoutes.php:500
 msgid "ARkid did not create the viewer."
 msgstr "ARkid가 뷰어를 만들지 않았습니다."
 
 #. translators: %s: what ARkid said, as plain text
-#: includes/Rest/CreateRoutes.php:505
+#: includes/Rest/CreateRoutes.php:507
 #, php-format
 msgid "ARkid says: %s"
 msgstr "ARkid 메시지: %s"
@@ -1474,8 +1474,8 @@ msgid "Tell ARkid which product page shows a viewer."
 msgstr "어느 제품 페이지에 뷰어가 표시되는지 ARkid에 알려 줍니다."
 
 #: includes/Settings/IntegrationSettings.php:170
-msgid "When on, the address of a product page is sent to ARkid, once, for a viewer that has no page address yet. ARkid keeps the first address it gets and uses it, for example, to open that page from the viewer's QR code. This is the only thing that sends the address of your site to ARkid. Nothing is sent from a site that is not set up as a production site (see WP_ENVIRONMENT_TYPE), and nothing for a product that is not published or has a password."
-msgstr "켜면 아직 페이지 주소가 없는 뷰어에 대해 제품 페이지의 주소가 ARkid로 한 번만 전송됩니다. ARkid는 처음 받은 주소를 보관하며, 예를 들어 뷰어의 QR 코드에서 해당 페이지를 열 때 사용합니다. 사이트 주소가 ARkid로 전송되는 경우는 이것뿐입니다. 운영 사이트로 설정되지 않은 사이트(WP_ENVIRONMENT_TYPE 참조)에서는 아무것도 전송되지 않으며, 게시되지 않았거나 비밀번호가 설정된 제품에 대해서도 전송되지 않습니다."
+msgid "When on, the address of a product page is sent to ARkid, once, for a viewer that has no page address yet. ARkid keeps the first address it gets and uses it, for example, to open that page from the viewer's QR code. This is the only thing that sends the address of your site to ARkid. Nothing is sent from a site that is not set up as a production site (see WP_ENVIRONMENT_TYPE), nothing for an address on localhost or with a port, and nothing for a product that is not published or has a password."
+msgstr "켜면 아직 페이지 주소가 없는 뷰어에 대해 제품 페이지의 주소가 ARkid로 한 번만 전송됩니다. ARkid는 처음 받은 주소를 보관하며, 예를 들어 뷰어의 QR 코드에서 해당 페이지를 열 때 사용합니다. 사이트 주소가 ARkid로 전송되는 경우는 이것뿐입니다. 운영 사이트로 설정되지 않은 사이트(WP_ENVIRONMENT_TYPE 참조)에서는 아무것도 전송되지 않으며, localhost 주소나 포트가 붙은 주소, 게시되지 않았거나 비밀번호가 설정된 제품에 대해서도 전송되지 않습니다."
 
 #: includes/Settings/IntegrationSettings.php:173
 msgid "Require visitor consent"

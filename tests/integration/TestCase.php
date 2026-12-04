@@ -120,6 +120,29 @@ abstract class TestCase extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Run the pending jobs of a hook the way Action Scheduler does, oldest first.
+	 *
+	 * @return int How many there were.
+	 */
+	protected function run_pending_actions( string $hook ): int {
+		$ids = as_get_scheduled_actions(
+			array(
+				'hook'     => $hook,
+				'status'   => \ActionScheduler_Store::STATUS_PENDING,
+				'per_page' => -1,
+				'orderby'  => 'date',
+				'order'    => 'ASC',
+			),
+			'ids'
+		);
+		foreach ( $ids as $id ) {
+			\ActionScheduler::runner()->process_action( $id );
+		}
+
+		return count( $ids );
+	}
+
+	/**
 	 * Capture output from the many render methods that echo rather than return.
 	 *
 	 * phpunit.xml sets beStrictAboutOutputDuringTests, so any test that calls one

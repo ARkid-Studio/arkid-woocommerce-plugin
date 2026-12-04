@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ARkid Catalogue Link 1.0.0\n"
 "Report-Msgid-Bugs-To: support@arkid.app\n"
-"PO-Revision-Date: 2026-12-03 16:10+0000\n"
+"PO-Revision-Date: 2026-12-04 20:35+0000\n"
 "Last-Translator: ARkid <support@arkid.app>\n"
 "Language-Team: Chinese (Traditional, HK)\n"
 "Language: zh_HK\n"
@@ -1176,65 +1176,65 @@ msgstr "無法從 ARkid 載入過去 30 天的互動資料，因此互動欄和�
 msgid "Search viewers"
 msgstr "搜尋檢視器"
 
-#: includes/Api/Client.php:201
+#: includes/Api/Client.php:209
 msgid "Missing API key."
 msgstr "缺少 API 金鑰。"
 
-#: includes/Api/Client.php:222
+#: includes/Api/Client.php:230
 msgid "Could not encode the request body."
 msgstr "無法對請求內容進行編碼。"
 
-#: includes/Api/Client.php:241
+#: includes/Api/Client.php:249
 msgid "ARkid API returned a non-JSON body."
 msgstr "ARkid API 傳回的內容不是 JSON。"
 
 #. translators: %d: the HTTP status ARkid answered with
-#: includes/Api/Client.php:271
+#: includes/Api/Client.php:279
 #, php-format
 msgid "ARkid API rejected the request (HTTP %d)."
 msgstr "ARkid API 拒絕了該請求（HTTP %d）。"
 
 #. translators: %d: the HTTP status ARkid answered with
-#: includes/Api/Client.php:289
+#: includes/Api/Client.php:297
 #, php-format
 msgid "ARkid refused the request (HTTP %d)."
 msgstr "ARkid 拒絕了該請求（HTTP %d）。"
 
 #. translators: %d: the HTTP status ARkid answered with
-#: includes/Api/Client.php:301
+#: includes/Api/Client.php:309
 #, php-format
 msgid "Unexpected ARkid API status %d."
 msgstr "ARkid API 傳回了非預期的狀態：%d。"
 
-#: includes/Api/Client.php:316
+#: includes/Api/Client.php:324
 msgid "Viewer not found (HTTP 404)."
 msgstr "找不到檢視器（HTTP 404）。"
 
-#: includes/Api/Client.php:317
+#: includes/Api/Client.php:325
 msgid "Viewers not found (HTTP 404)."
 msgstr "找不到檢視器（HTTP 404）。"
 
-#: includes/Api/Client.php:318
+#: includes/Api/Client.php:326
 msgid "Product not found (HTTP 404)."
 msgstr "找不到產品（HTTP 404）。"
 
-#: includes/Api/Client.php:319
+#: includes/Api/Client.php:327
 msgid "Products not found (HTTP 404)."
 msgstr "找不到產品（HTTP 404）。"
 
-#: includes/Api/Client.php:320
+#: includes/Api/Client.php:328
 msgid "Environments not found (HTTP 404)."
 msgstr "找不到環境（HTTP 404）。"
 
-#: includes/Api/Client.php:321
+#: includes/Api/Client.php:329
 msgid "Statistics not found (HTTP 404)."
 msgstr "找不到統計資料（HTTP 404）。"
 
-#: includes/Api/Client.php:333
+#: includes/Api/Client.php:341
 msgid "Viewer not found: not a viewer id."
 msgstr "找不到檢視器：不是檢視器 ID。"
 
-#: includes/Api/Client.php:334
+#: includes/Api/Client.php:342
 msgid "Product not found: not a product id."
 msgstr "找不到產品：不是產品 ID。"
 
@@ -1280,87 +1280,87 @@ msgid "You do not have permission to access the ARkid Catalogue Link API."
 msgstr "您無權存取 ARkid Catalogue Link API。"
 
 #: includes/Rest/Controller.php:380
-#: includes/Rest/CreateRoutes.php:403
+#: includes/Rest/CreateRoutes.php:405
 msgid "That product does not exist."
 msgstr "該產品不存在。"
 
 #: includes/Rest/Controller.php:494
-#: includes/Rest/CreateRoutes.php:526
+#: includes/Rest/CreateRoutes.php:528
 #: includes/Rest/LookRoutes.php:434
 msgid "No ARkid API key configured. Set one under WooCommerce → Settings → Integration → ARkid Catalogue Link."
 msgstr "未設定 ARkid API 金鑰。請在 WooCommerce → 設定 → 整合 → ARkid Catalogue Link 中設定。"
 
-#: includes/Rest/CreateRoutes.php:155
-#: includes/Rest/CreateRoutes.php:410
+#: includes/Rest/CreateRoutes.php:157
+#: includes/Rest/CreateRoutes.php:412
 msgid "You do not have permission to create ARkid viewers."
 msgstr "您無權建立 ARkid 檢視器。"
 
-#: includes/Rest/CreateRoutes.php:172
+#: includes/Rest/CreateRoutes.php:174
 msgid "That is not the id of a product of the ARkid catalogue."
 msgstr "這不是 ARkid 目錄中產品的 ID。"
 
-#: includes/Rest/CreateRoutes.php:342
+#: includes/Rest/CreateRoutes.php:344
 msgid "This product has no colours to show, so a viewer cannot be made of it."
 msgstr "該產品沒有可顯示的顏色，因此無法為其建立檢視器。"
 
-#: includes/Rest/CreateRoutes.php:344
+#: includes/Rest/CreateRoutes.php:346
 msgid "That is not a colour of this product."
 msgstr "這不是該產品的顏色。"
 
-#: includes/Rest/CreateRoutes.php:353
-#: includes/Rest/CreateRoutes.php:361
+#: includes/Rest/CreateRoutes.php:355
+#: includes/Rest/CreateRoutes.php:363
 #: includes/Rest/LookRoutes.php:333
 #: includes/Rest/LookRoutes.php:340
 #: build/admin-look.js:1
 msgid "Set by the design of the viewer."
 msgstr "由檢視器的設計決定。"
 
-#: includes/Rest/CreateRoutes.php:368
+#: includes/Rest/CreateRoutes.php:370
 #: includes/Rest/LookRoutes.php:347
 msgid "That is not an environment ARkid offers."
 msgstr "這不是 ARkid 提供的環境。"
 
-#: includes/Rest/CreateRoutes.php:428
+#: includes/Rest/CreateRoutes.php:430
 msgid "ARkid did not accept the viewer."
 msgstr "ARkid 未接受該檢視器。"
 
-#: includes/Rest/CreateRoutes.php:449
+#: includes/Rest/CreateRoutes.php:451
 #: includes/Rest/LookRoutes.php:390
 msgid "ARkid did not accept the API key. Check it in the plugin settings."
 msgstr "ARkid 未接受該 API 金鑰。請在外掛設定中檢查。"
 
-#: includes/Rest/CreateRoutes.php:456
+#: includes/Rest/CreateRoutes.php:458
 msgid "That product is not in your ARkid catalogue."
 msgstr "該產品不在您的 ARkid 目錄中。"
 
-#: includes/Rest/CreateRoutes.php:463
+#: includes/Rest/CreateRoutes.php:465
 #: includes/Rest/LookRoutes.php:404
 msgid "ARkid could not be reached. Try again in a moment."
 msgstr "無法連線到 ARkid。請稍後再試。"
 
-#: includes/Rest/CreateRoutes.php:477
+#: includes/Rest/CreateRoutes.php:479
 msgid "ARkid did not confirm the viewer, so it may have been created. Check WooCommerce → ARkid Viewers before you try again: a second try can make a second viewer."
 msgstr "ARkid 沒有確認該檢視器，因此它可能已經建立。重試之前請先查看 WooCommerce → ARkid 檢視器：再次嘗試可能會建立出第二個檢視器。"
 
-#: includes/Rest/CreateRoutes.php:492
+#: includes/Rest/CreateRoutes.php:494
 #: includes/Rest/LookRoutes.php:414
 msgid "ARkid is receiving too many requests. Try again in a moment."
 msgstr "ARkid 收到的請求過多。請稍後再試。"
 
-#: includes/Rest/CreateRoutes.php:494
+#: includes/Rest/CreateRoutes.php:496
 msgid "Your ARkid plan does not allow another viewer. Check your plan in ARkid, or remove a viewer you no longer use."
 msgstr "您的 ARkid 方案不允許再建立檢視器。請在 ARkid 中查看您的方案，或移除不再使用的檢視器。"
 
-#: includes/Rest/CreateRoutes.php:496
+#: includes/Rest/CreateRoutes.php:498
 msgid "ARkid does not let this API key create viewers. The key needs the permission to write."
 msgstr "ARkid 不允許此 API 金鑰建立檢視器。該金鑰需要寫入權限。"
 
-#: includes/Rest/CreateRoutes.php:498
+#: includes/Rest/CreateRoutes.php:500
 msgid "ARkid did not create the viewer."
 msgstr "ARkid 沒有建立該檢視器。"
 
 #. translators: %s: what ARkid said, as plain text
-#: includes/Rest/CreateRoutes.php:505
+#: includes/Rest/CreateRoutes.php:507
 #, php-format
 msgid "ARkid says: %s"
 msgstr "ARkid 提示：%s"
@@ -1474,8 +1474,8 @@ msgid "Tell ARkid which product page shows a viewer."
 msgstr "告知 ARkid 哪個產品頁面顯示了檢視器。"
 
 #: includes/Settings/IntegrationSettings.php:170
-msgid "When on, the address of a product page is sent to ARkid, once, for a viewer that has no page address yet. ARkid keeps the first address it gets and uses it, for example, to open that page from the viewer's QR code. This is the only thing that sends the address of your site to ARkid. Nothing is sent from a site that is not set up as a production site (see WP_ENVIRONMENT_TYPE), and nothing for a product that is not published or has a password."
-msgstr "啟用後，對於尚無頁面位址的檢視器，會將產品頁面的位址傳送給 ARkid，且只傳送一次。ARkid 會保留收到的第一個位址，例如用它從檢視器的 QR 碼開啟該頁面。只有這種情況才會將您網站的位址傳送給 ARkid。未設定為正式環境的網站（參見 WP_ENVIRONMENT_TYPE）不會傳送任何內容，未發佈或設有密碼的產品也不會傳送。"
+msgid "When on, the address of a product page is sent to ARkid, once, for a viewer that has no page address yet. ARkid keeps the first address it gets and uses it, for example, to open that page from the viewer's QR code. This is the only thing that sends the address of your site to ARkid. Nothing is sent from a site that is not set up as a production site (see WP_ENVIRONMENT_TYPE), nothing for an address on localhost or with a port, and nothing for a product that is not published or has a password."
+msgstr "啟用後，對於尚無頁面位址的檢視器，會將產品頁面的位址傳送給 ARkid，且只傳送一次。ARkid 會保留收到的第一個位址，例如用它從檢視器的 QR 碼開啟該頁面。只有這種情況才會將您網站的位址傳送給 ARkid。未設定為正式環境的網站（參見 WP_ENVIRONMENT_TYPE）不會傳送任何內容，位於 localhost 或帶有連接埠的位址也不會傳送，未發佈或設有密碼的產品同樣不會傳送。"
 
 #: includes/Settings/IntegrationSettings.php:173
 msgid "Require visitor consent"

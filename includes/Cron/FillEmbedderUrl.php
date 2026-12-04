@@ -14,7 +14,9 @@
  * opt-in and the "External services" text says so, and why it does nothing on a
  * site that is not a production site: a copy for staging or development that uses
  * the live API key would otherwise write an address that is gone tomorrow into the
- * live account.
+ * live account. For the same reason it sends no address on `localhost` or with a
+ * port (see `is_sendable()`): a shop that is online answers on its own name, and
+ * the first address ARkid gets is the one it keeps.
  *
  * It runs in the background (Action Scheduler, as the refresh of a product does),
  * so saving a product never waits for it, and a failure is logged and stops there:
@@ -155,9 +157,9 @@ class FillEmbedderUrl {
 	}
 
 	/**
-	 * The address of a product's page, or '' when it has none that a visitor can
-	 * open: it is not published, it is behind a password, or the address is not one
-	 * ARkid takes.
+	 * The address of a product's page, or '' when it has none that may be sent: the
+	 * product is not published or has a password, or `is_sendable()` refuses the
+	 * address. The one place that decides, and the job asks it when it runs.
 	 */
 	public static function page_of( int $product_id ): string {
 		$post = get_post( $product_id );
@@ -166,11 +168,58 @@ class FillEmbedderUrl {
 		}
 
 		$url = get_permalink( $post );
-		if ( 1 !== preg_match( '~^https?://\S+$~iD', $url ) || mb_strlen( $url ) > self::URL_MAX ) {
-			return '';
+
+		return self::is_sendable( $url ) ? $url : '';
+	}
+
+	/**
+	 * Whether an address may go to ARkid, which keeps the first one it gets: an
+	 * `http(s)` address of at most 510 characters that other people can open.
+	 *
+	 * Refused: `localhost`, a name ending in `.localhost`, a loopback address
+	 * (`127.0.0.0/8`, `::1`), any port (a development copy runs on one), and a user
+	 * name or password. `.test`, `.local` and private networks are not looked at.
+	 */
+	public static function is_sendable( string $url ): bool {
+		if ( 1 !== preg_match( '~^https?://([^/?#\s]+)\S*$~iD', $url, $found ) || mb_strlen( $url ) > self::URL_MAX ) {
+			return false;
 		}
 
-		return $url;
+		// The part before the path is the host and nothing else: a port or a user name
+		// makes it differ, and so does an address that two parsers read differently.
+		$host = wp_parse_url( $url, PHP_URL_HOST );
+		if ( ! is_string( $host ) || 0 !== strcasecmp( $host, $found[1] ) ) {
+			return false;
+		}
+
+		return ! self::is_on_this_machine( $host );
+	}
+
+	/**
+	 * Whether a host, as `wp_parse_url()` gives it (an IPv6 address in brackets),
+	 * can only be reached from the machine it is named on.
+	 */
+	private static function is_on_this_machine( string $host ): bool {
+		if ( 1 === preg_match( '~(?:^|\.)localhost\.?$~iD', $host ) ) {
+			return true;
+		}
+
+		$ip     = 1 === preg_match( '~^\[(.+)\]$~', $host, $found ) ? $found[1] : $host;
+		$packed = false === filter_var( $ip, FILTER_VALIDATE_IP ) ? false : inet_pton( $ip );
+		if ( false === $packed ) {
+			return false;
+		}
+
+		if ( 16 === strlen( $packed ) ) {
+			// An IPv6 address is a loopback address when it is ::1, or when it holds
+			// one (::ffff:127.0.0.1).
+			if ( ! str_starts_with( $packed, str_repeat( "\0", 10 ) . "\xff\xff" ) ) {
+				return str_repeat( "\0", 15 ) . "\x01" === $packed;
+			}
+			$packed = substr( $packed, 12 );
+		}
+
+		return 127 === ord( $packed[0] );
 	}
 
 	/**

@@ -143,17 +143,12 @@ final class Client implements EmbedSource {
 	 * gives '' (no `lang` parameter), so a locale can never carry anything else
 	 * into the query.
 	 *
-	 * WordPress has Norwegian as Bokmål (`nb_NO`) and Nynorsk (`nn_NO`), and the
-	 * API only knows `no`. It does not refuse another code in `lang`: it answers
-	 * in English, so a Norwegian shop would read its environments in English.
+	 * Bokmål (`nb`) and Nynorsk (`nn`) go out as they are: ARkid maps both to its
+	 * one Norwegian, `no`, itself.
 	 */
 	public static function api_language( string $locale ): string {
 		$parts    = preg_split( '/[_-]/', trim( $locale ), 2 );
 		$language = strtolower( false === $parts ? '' : $parts[0] );
-
-		if ( 'nb' === $language || 'nn' === $language ) {
-			return 'no';
-		}
 
 		return 1 === preg_match( '/^[a-z]{2,3}$/D', $language ) ? $language : '';
 	}

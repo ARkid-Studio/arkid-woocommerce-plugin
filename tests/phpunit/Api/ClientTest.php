@@ -259,6 +259,8 @@ final class ClientTest extends TestCase {
 	public function test_a_language_is_normalised_the_way_the_api_takes_it(): void {
 		$this->assertSame( 'de', Client::api_language( 'de_DE' ) );
 		$this->assertSame( 'de', Client::api_language( 'de-AT' ) );
+		$this->assertSame( 'de', Client::api_language( 'de_DE_formal' ) );
+		$this->assertSame( 'en', Client::api_language( 'en_US' ) );
 		$this->assertSame( 'pt', Client::api_language( 'PT_br' ) );
 		$this->assertSame( 'ja', Client::api_language( 'ja' ) );
 		$this->assertSame( 'haw', Client::api_language( 'haw' ) );
@@ -266,14 +268,29 @@ final class ClientTest extends TestCase {
 	}
 
 	/**
-	 * ARkid's `lang` takes `no`. It does not refuse `nb` or `nn`, it answers in
-	 * English, which is how a Norwegian shop got its environments in English.
+	 * ARkid reads `nb` and `nn` as its one Norwegian, `no`, so the plugin sends
+	 * both the way WordPress writes them.
+	 *
+	 * @dataProvider norwegian_locales
 	 */
-	public function test_both_written_forms_of_norwegian_are_the_one_language_the_api_has(): void {
-		$this->assertSame( 'no', Client::api_language( 'nb_NO' ) );
-		$this->assertSame( 'no', Client::api_language( 'nn_NO' ) );
-		$this->assertSame( 'no', Client::api_language( 'no' ) );
-		$this->assertSame( 'no', Client::api_language( 'NB' ) );
+	public function test_the_two_norwegians_are_sent_as_they_are( string $locale, string $lang ): void {
+		$seen = $this->capture( $this->ok_response( array( 'data' => array() ) ) );
+
+		( new Client( 'k' ) )->list_environments( $locale );
+
+		$this->assertSame( 'https://catalogue.arkid.app/api/ecom/environment?source=woocommerce&lang=' . $lang, $seen->requests[0]['url'] );
+	}
+
+	/**
+	 * @return array<string, array{string, string}>
+	 */
+	public static function norwegian_locales(): array {
+		return array(
+			'Bokmål'     => array( 'nb_NO', 'nb' ),
+			'Nynorsk'    => array( 'nn_NO', 'nn' ),
+			'Norwegian'  => array( 'no', 'no' ),
+			'upper case' => array( 'NB', 'nb' ),
+		);
 	}
 
 	/**

@@ -203,6 +203,24 @@ final class MigratorTest extends TestCase {
 	}
 
 	/**
+	 * What the readme says of a key in the old place: an update from a version
+	 * before 1.0.0 moves it (the tests below), and a site that stored 1.0.0 keeps it
+	 * working where it is, until a key is saved on the Connectors screen.
+	 */
+	public function test_a_site_that_stored_1_0_0_keeps_a_key_of_the_old_settings_working_where_it_is(): void {
+		update_option( Options::OPTION_KEY, array( 'api_key' => 'from-the-old-settings' ) );
+		update_option( Migrator::OPTION_KEY, '1.0.0' );
+
+		( new Migrator() )->maybe_migrate();
+
+		$key = new ApiKey();
+		$this->assertSame( ApiKey::SOURCE_LEGACY, $key->source() );
+		$this->assertSame( 'from-the-old-settings', $key->value() );
+		$this->assertSame( '', get_option( ApiKey::SETTING ), 'nothing was moved' );
+		$this->assertSame( array( 'api_key' => 'from-the-old-settings' ), get_option( Options::OPTION_KEY ) );
+	}
+
+	/**
 	 * A request that dies before it writes the version runs the step again.
 	 */
 	public function test_the_step_run_twice_queues_one_sweep(): void {

@@ -9,7 +9,7 @@ re-run after a redesign is one click.
 | `screenshot-1.png` | `screenshots.spec.js` | Picking a viewer in the product edit screen |
 | `screenshot-2.png` | `screenshots.spec.js` | The viewer below the product, storefront |
 | `screenshot-3.png` | `screenshots.spec.js` | The viewer open in a modal from the gallery |
-| `screenshot-4.png` | `screenshots.spec.js` | Integration settings |
+| `screenshot-4.png` | `screenshots.spec.js` | Integration settings, to the Save button: key, position, button text, consent |
 | `screenshot-5.png` | `screenshots.spec.js` | The ARkid Viewers list |
 | `screenshot-6.png` | `screenshots.spec.js` | The ARkid Overview, whole page: figures, trend, coverage, busiest viewers |
 | `screenshot-7.png` | `screenshots.spec.js` | The ARkid column and views of the Products list |

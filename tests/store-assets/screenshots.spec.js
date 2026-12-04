@@ -171,11 +171,22 @@ test.describe('admin', () => {
 	});
 
 	test('screenshot 4: integration settings', async ({ page }) => {
+		await page.setViewportSize(TALL_VIEWPORT);
 		await page.goto(SETTINGS_URL);
 		await page.addStyleTag({ content: CLEAN_ADMIN_CSS });
 		await expect(
 			page.locator('#woocommerce_arkid-catalogue-link_arkid_key')
 		).toBeVisible();
+		// As tall as the form, to its Save button: the caption names the default
+		// position, the button text and the consent setting, which are below the
+		// key and are cut off by a screen's height.
+		const save = await page
+			.locator('#mainform .woocommerce-save-button')
+			.boundingBox();
+		await page.setViewportSize({
+			width: TALL_VIEWPORT.width,
+			height: Math.ceil(save.y + save.height + 24),
+		});
 		await shoot(page, 4);
 	});
 

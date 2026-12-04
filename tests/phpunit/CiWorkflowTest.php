@@ -468,11 +468,53 @@ final class CiWorkflowTest extends TestCase {
 		);
 	}
 
-	public function test_the_qit_job_takes_both_secrets_from_the_env_of_the_job(): void {
+	/**
+	 * The user name is not the secret to keep from the build: the conditions of
+	 * every step read it, so the env of the job has it. The password is read by one
+	 * step, and the steps that build the zip run the scripts of the repository and
+	 * of its dependencies, which could read it from the env of the job.
+	 */
+	public function test_the_qit_job_has_the_user_name_in_its_env_and_the_password_in_the_step_that_signs_in(): void {
 		$job = $this->job( 'qit', 'store-gates.yml' );
 
 		$this->assertTrue( $this->sets_the_secret_in_the_env_of_the_job( $job, 'QIT_PARTNER_USER' ), 'The conditions of the steps read QIT_PARTNER_USER from the env of the job.' );
-		$this->assertTrue( $this->sets_the_secret_in_the_env_of_the_job( $job, 'QIT_PARTNER_PASSWORD' ), 'The step that authenticates reads QIT_PARTNER_PASSWORD from the env of the job.' );
+		$this->assertTrue( $this->sets_the_secret_in_the_env_of_one_step( $job, 'QIT_PARTNER_PASSWORD', 'Authenticate QIT' ), 'Only the step that authenticates has QIT_PARTNER_PASSWORD, in its own env.' );
+	}
+
+	/**
+	 * What counts as a secret that one step alone has: that step takes it from the
+	 * secret of the same name in its own env, and no other place in the job, the env
+	 * of the job included, sets it.
+	 *
+	 * @dataProvider qit_jobs_by_step_env
+	 */
+	public function test_a_qit_secret_is_set_by_the_env_of_one_step_and_by_nothing_else( string $job, bool $set ): void {
+		$this->assertSame( $set, $this->sets_the_secret_in_the_env_of_one_step( $job, 'QIT_PARTNER_PASSWORD', 'Authenticate' ) );
+	}
+
+	/**
+	 * @return array<string, array{string, bool}>
+	 */
+	public static function qit_jobs_by_step_env(): array {
+		$secret    = '${{ secrets.QIT_PARTNER_PASSWORD }}';
+		$job_env   = "    env:\n      QIT_PARTNER_PASSWORD: $secret\n";
+		$step      = "      - name: Authenticate\n        env:\n          QIT_PARTNER_PASSWORD: $secret\n        run: true\n";
+		$other     = "      - name: Build\n        run: true\n";
+		$other_env = "      - name: Build\n        env:\n          QIT_PARTNER_PASSWORD: $secret\n        run: true\n";
+
+		return array(
+			'in the env of the step'            => array( "    steps:\n$step", true ),
+			'after another step'                => array( "    steps:\n$other$step", true ),
+			'after other variables'             => array( "    steps:\n      - name: Authenticate\n        env:\n          OTHER: 'x'\n          QIT_PARTNER_PASSWORD: $secret\n        run: true\n", true ),
+			'in the env of the job'             => array( "{$job_env}    steps:\n$step", false ),
+			'in the env of the job only'        => array( "{$job_env}    steps:\n      - name: Authenticate\n        run: true\n", false ),
+			'in the env of another step'        => array( "    steps:\n$other_env$step", false ),
+			'in the env of another step only'   => array( "    steps:\n$other_env      - name: Authenticate\n        run: true\n", false ),
+			'only named in a comment'           => array( "    steps:\n      - name: Authenticate\n        env:\n          # QIT_PARTNER_PASSWORD: $secret\n        run: true\n", false ),
+			'taken from another secret'         => array( "    steps:\n      - name: Authenticate\n        env:\n          QIT_PARTNER_PASSWORD: \${{ secrets.OTHER }}\n        run: true\n", false ),
+			'set to a value'                    => array( "    steps:\n      - name: Authenticate\n        env:\n          QIT_PARTNER_PASSWORD: 'x'\n        run: true\n", false ),
+			'not set at all'                    => array( "    steps:\n      - name: Authenticate\n        run: true\n", false ),
+		);
 	}
 
 	/**
@@ -674,6 +716,22 @@ final class CiWorkflowTest extends TestCase {
 		$set_once              = 1 === preg_match_all( '/^\s*' . $name . ':/m', $job );
 
 		return $in_the_env_of_the_job && $set_once;
+	}
+
+	/**
+	 * Whether the step with this label, and no other part of the job, takes the
+	 * variable from the secret of the same name in its own env. The env of the job
+	 * is a part of the job: a secret set there is seen by every step.
+	 */
+	private function sets_the_secret_in_the_env_of_one_step( string $job, string $name, string $label ): bool {
+		$quoted = preg_quote( $name, '/' );
+		$holds  = array_filter(
+			$this->steps( $job ),
+			fn ( string $step ): bool => 1 === preg_match( '/^        env:\R(?:(?:          .*)?\R)*?          ' . $quoted . ': \$\{\{ secrets\.' . $quoted . ' \}\}\R/m', $step )
+		);
+		$set_once = 1 === preg_match_all( '/^\s*' . $quoted . ':/m', $job );
+
+		return $set_once && array( $label ) === array_map( fn ( string $step ): string => $this->step_label( $step ), array_values( $holds ) );
 	}
 
 	/**

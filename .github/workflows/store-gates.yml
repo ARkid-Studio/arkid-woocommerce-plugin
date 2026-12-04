@@ -139,13 +139,14 @@ jobs:
     # says so and every other step has the same condition on the secret, so the
     # job takes seconds and ends green, not as skipped. A job-level `if` cannot
     # read secrets, which is why the condition is on the steps, and why the env of
-    # the job holds the secrets that they read it from.
+    # the job holds the user name that they read it from. The password is in the
+    # env of the one step that needs it: the steps that build the zip run the
+    # repository's and its dependencies' scripts, and must not see it.
     if: github.event_name != 'pull_request'
     timeout-minutes: 120
     env:
       QIT_DISABLE_ONBOARDING: 'yes'
       QIT_PARTNER_USER: ${{ secrets.QIT_PARTNER_USER }}
-      QIT_PARTNER_PASSWORD: ${{ secrets.QIT_PARTNER_PASSWORD }}
     steps:
       - name: Say that QIT is skipped
         if: env.QIT_PARTNER_USER == ''
@@ -181,6 +182,8 @@ jobs:
 
       - name: Authenticate QIT
         if: env.QIT_PARTNER_USER != ''
+        env:
+          QIT_PARTNER_PASSWORD: ${{ secrets.QIT_PARTNER_PASSWORD }}
         run: vendor/bin/qit partner:add --user="$QIT_PARTNER_USER" --application_password="$QIT_PARTNER_PASSWORD"
 
       - name: Managed tests

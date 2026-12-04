@@ -79,7 +79,10 @@ because the QIT_PARTNER_USER secret is not set") and skips every other step, the
 checkout and the build of the zip included, so it takes seconds. It ends
 **green, not skipped**: a condition on the job cannot read a secret, so the steps
 make the skip, and a job whose steps are skipped has passed. Setting the secrets
-turns QIT on with no change to the workflow.
+turns QIT on with no change to the workflow. The user name is in the env of the
+job, for those conditions. The password is in the env of the one step that signs
+in to QIT, so that the steps that build the zip, which run the scripts of the
+repository and of its dependencies, never see it.
 
 | Job | Pull request | Push to `main` | Run workflow | Weekly |
 | --- | --- | --- | --- | --- |

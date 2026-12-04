@@ -3,8 +3,8 @@ Contributors: arkid
 Tags: 3d, ar, augmented-reality, woocommerce, product-viewer
 Requires at least: 7.0
 Tested up to: 7.1
-Requires PHP: 8.1
-WC requires at least: 8.0
+Requires PHP: 8.3
+WC requires at least: 9.6
 WC tested up to: 11.0
 Stable tag: 1.0.0
 License: GPL-3.0-or-later
@@ -338,6 +338,7 @@ For the plugin, use the support forum on WordPress.org. For questions about your
 * Tweak: The External services section lists every request the plugin makes to ARkid, with what it sends and when. Tests compare it with the code, so a release that sends more fails until the section says so.
 * Tweak: After the update, the products that already have a viewer are checked against ARkid once, in the background, so that a viewer ARkid no longer has is flagged in the Products list and the Overview at once, not at the next daily check.
 * Tweak: The strings added since the plugin's first translations are now translated into the eight languages it ships in: German, Spanish, Italian, Japanese, Korean, Dutch and Chinese (simplified and traditional, each written for its readers). They are machine translations that no native speaker has read yet. The suggested privacy text stays in English.
+* Tweak: The plugin needs PHP 8.3 or later (before: 8.1) and WooCommerce 9.6 or later (before: 8.0). WordPress 7.0 is still the lowest WordPress. WordPress itself recommends PHP 8.3.
 
 = 1.0.0 =
 * Initial release.

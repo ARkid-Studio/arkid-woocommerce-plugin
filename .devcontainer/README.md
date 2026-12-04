@@ -33,7 +33,7 @@ service; you exec in to build, lint and test.
   user ↔ container `www-data`) + `security_opt: label=disable`, so the containers read the
   repo bind without relabelling it. **SELinux stays enforcing on the host.**
 - **`Dockerfile`**: one PHP 8.4 image for runtime *and* tooling. (`composer.lock` is
-  resolved for the plugin's PHP 8.1 minimum, so it installs on 8.4 as well.)
+  resolved for the plugin's PHP 8.3 minimum, so it installs on 8.4 as well.)
 - **`provision.sh`**: idempotent first-run installer — `wp core install`, install +
   activate WooCommerce and the plugin, permalinks, disable WooCommerce "Coming soon".
   Runs `wp` **directly** inside the `wordpress` service (no compose/socket).

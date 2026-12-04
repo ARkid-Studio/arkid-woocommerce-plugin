@@ -194,7 +194,7 @@ final class NameMatcher {
 				$scored[] = array( $score, $candidate );
 			}
 		}
-		// `usort()` is stable since PHP 8.0, as `Array.prototype.sort()` is.
+		// `usort()` is stable, as `Array.prototype.sort()` is.
 		usort( $scored, static fn( array $a, array $b ): int => $b[0] <=> $a[0] );
 
 		return array_column( $scored, 1 );
@@ -217,9 +217,10 @@ final class NameMatcher {
 
 	/**
 	 * Lower-case like `String.prototype.toLowerCase()`: a capital sigma that ends a
-	 * word becomes the final sigma, which PHP's `mb_strtolower()` does only from
-	 * PHP 8.3, and which the same Greek word needs to be one word whichever case
-	 * it is typed in.
+	 * word becomes the final sigma, which the same Greek word needs to be one word
+	 * whichever case it is typed in. `mb_strtolower()` does it too, but the table
+	 * that `Text::lower()` falls back to without mbstring does not, so it is done
+	 * here first, on every host.
 	 *
 	 * The rule is Unicode's Final_Sigma: a cased letter before, skipping the
 	 * characters that are ignored when casing (apostrophes, full stops, colons and

@@ -1,6 +1,6 @@
 # Combined runtime + dev image. FROM the official WordPress image (php8.4-apache,
 # Debian bookworm) so the live site and the dev tooling share ONE PHP. (The lock
-# is resolved for the plugin's PHP 8.1 minimum via composer.json's
+# is resolved for the plugin's PHP 8.3 minimum via composer.json's
 # config.platform, so it installs here too.) Apache + the WP entrypoint come from
 # the base; we add Node 24, Composer, wp-cli, git and Playwright's system libraries.
 # NO devcontainer Features (they fail to build under rootless podman/buildah).

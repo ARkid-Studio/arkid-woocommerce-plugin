@@ -84,9 +84,9 @@ final class Text {
 	 * Without mbstring, which many WordPress hosts are, a table of every character
 	 * that JavaScript's `toLowerCase()` changes gives the same answer, so that a
 	 * name is the same words on every host. The table does not look at the
-	 * characters around a letter, and `mb_strtolower()` does so only from PHP 8.3
-	 * and only for a capital sigma that ends a word: a caller that needs the final
-	 * sigma on every host puts it there first, as `Matching\NameMatcher` does.
+	 * characters around a letter, and `mb_strtolower()` does so only for a capital
+	 * sigma that ends a word: a caller that needs the final sigma on every host
+	 * puts it there first, as `Matching\NameMatcher` does.
 	 */
 	public static function lower( string $value ): string {
 		return self::has_mbstring()
@@ -112,13 +112,12 @@ final class Text {
 	 * The same result without mbstring.
 	 *
 	 * A byte that is no UTF-8 stays as it is, where `mb_strtolower()` turns it into
-	 * "?". Not `strtolower()`: before PHP 8.2 that follows the locale, and in a
-	 * single-byte one it changes the bytes of a multibyte character.
+	 * "?".
 	 */
 	public static function lower_with_table( string $value ): string {
 		// Plain ASCII needs no table: most names, and cheap.
 		if ( 1 !== preg_match( '/[^\x00-\x7F]/', $value ) ) {
-			return strtr( $value, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz' );
+			return strtolower( $value );
 		}
 
 		return strtr( $value, self::lower_table() );

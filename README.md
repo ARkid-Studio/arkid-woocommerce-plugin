@@ -127,8 +127,8 @@ on the product display page.
 | | Minimum |
 | --- | --- |
 | WordPress | 7.0 |
-| WooCommerce | 8.0 |
-| PHP | 8.1 |
+| WooCommerce | 9.6 |
+| PHP | 8.3 |
 
 Tested up to WordPress 7.1 and WooCommerce 11.0. HPOS and the Cart/Checkout
 blocks are declared compatible (the plugin touches neither orders nor

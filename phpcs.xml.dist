@@ -17,7 +17,7 @@
     <arg value="sp"/>
 
     <config name="minimum_supported_wp_version" value="7.0"/>
-    <config name="testVersion" value="8.1-"/>
+    <config name="testVersion" value="8.3-"/>
 
     <rule ref="WordPress">
         <!-- File-naming rules don't make sense for our PSR-4 layout. -->

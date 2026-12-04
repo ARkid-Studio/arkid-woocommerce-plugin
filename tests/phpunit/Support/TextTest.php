@@ -105,8 +105,6 @@ final class TextTest extends TestCase {
 	}
 
 	/**
-	 * `strtolower()` before PHP 8.2 follows the locale, and in a single-byte one it
-	 * changes the bytes of a multibyte character; the table does not look at one.
 	 * A byte that is no UTF-8 stays where `mb_strtolower()` makes a "?" of it.
 	 */
 	public function test_lower_with_the_table_leaves_bytes_it_does_not_know_alone(): void {
@@ -122,7 +120,7 @@ final class TextTest extends TestCase {
 	 *
 	 * Block by block, so that all of Unicode is compared in a fraction of a second;
 	 * a block that differs is then taken apart. A capital sigma is left out of the
-	 * blocks, which mbstring lower-cases by what stands next to it from PHP 8.3 on.
+	 * blocks, which mbstring lower-cases by what stands next to it.
 	 */
 	public function test_the_table_lower_cases_every_character_as_mb_strtolower_does(): void {
 		if ( ! function_exists( 'mb_strtolower' ) ) {

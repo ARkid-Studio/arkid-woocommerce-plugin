@@ -23,7 +23,7 @@ plugin is bind-mounted, so PHP edits are live; `npm run start` watches the JS
 and SCSS. See [.devcontainer/README.md](.devcontainer/README.md) for podman,
 SELinux and editor specifics, and for facts about the container itself.
 
-Without the container you need PHP 8.1+, Composer 2, Node 24 and npm; the
+Without the container you need PHP 8.3+, Composer 2, Node 24 and npm; the
 integration and E2E suites additionally need a WordPress install, a MariaDB
 server and wp-cli (see how CI provisions them in `.github/workflows/ci.yml`).
 
@@ -39,7 +39,7 @@ before pushing.
 
 | Command | What it does |
 | --- | --- |
-| `composer lint` | PHPCS: WordPress, WordPress-Extra and PHPCompatibilityWP (8.1+). `composer lint:fix` autofixes. |
+| `composer lint` | PHPCS: WordPress, WordPress-Extra and PHPCompatibilityWP (8.3+). `composer lint:fix` autofixes. |
 | `composer phpstan` | PHPStan level 9 with strict and deprecation rules. |
 | `composer test` | Unit tests (Brain Monkey — no WordPress needed). |
 | `composer test:integration` | Integration tests against real WordPress + WooCommerce. See below. |
@@ -57,9 +57,9 @@ When fixing a bug, add a test that fails on the code before the fix.
 `ext-intl` is optional on WordPress hosts, and `Support\Text` sorts and
 searches names differently without it (ICU collation with it, a folded natural
 order without). CI therefore names the extension instead of trusting the runner
-image: the unit job runs on every PHP version with `intl` and once more on PHP
-8.3 with it switched off, and a step fails the leg if the extension is not in
-the state its name claims. The unit tests that need ICU (the collation tests, and
+image: the unit job runs on every PHP version of its matrix with `intl` and once
+more on PHP 8.4 with it switched off, and a step fails the leg if the extension
+is not in the state its name claims. The unit tests that need ICU (the collation tests, and
 the ones that compare the matcher's fallback with `Normalizer`) skip themselves
 on a PHP without `intl`, so `composer test` there reports them as skipped. To run
 the fallback locally, point `PHP_INI_SCAN_DIR` at a copy of your `conf.d`
@@ -84,6 +84,29 @@ on a pull request at all, so it cannot be a required check.
 To run a heavy job on a branch, open Actions, pick the workflow (CI, Store assets
 or Store gates), choose **Run workflow** and pick the branch. CI and Store gates
 run all their jobs then, and QIT can take up to two hours.
+
+### Which PHP CI runs on
+
+The plugin needs PHP 8.3 or later. The unit and integration matrices run on 8.4,
+8.5 and 8.6, **not on 8.3**: the minimum itself is covered only by the static
+analysis job (install, PHPCS, PHPStan and the two disclosure test classes, with
+`composer.json` pinned to 8.3) and, on a tag, by the release job, which runs the
+whole unit suite. No integration test and no test of the whole unit suite runs on
+8.3 for a pull request. A change that breaks only on 8.3 is found by a person
+running the suite on 8.3 (`composer test` and `composer test:integration` on a
+PHP 8.3) or, late, by the release. To cover the minimum on every pull request,
+add a leg with `php: '8.3'` to the `unit` matrix and an entry to the
+`integration` list in `.github/workflows/ci.yml`, and change
+`tests/phpunit/CiWorkflowTest.php`, which pins both lists.
+
+PHP 8.6 is **experimental**: its legs have `continue-on-error`, so they may fail
+without failing the run. The workflow pins setup-php 2.40.0, which installs 8.6 as
+a nightly build of the PHP-8.6 branch (its README calls 8.6 "Nightly"; the
+repository's main branch lists it as stable, in no release yet). Move the pin to
+the first release that installs 8.6 as stable, then drop the flags. With 8.6, the
+integration job runs only WordPress nightly with the latest WooCommerce: WordPress
+7.0 calls `spl_object_hash()` and WooCommerce up to 11.0 calls `is_a()` with a
+string, both deprecated in 8.6, and the suite fails on output.
 
 ### The name matcher
 
@@ -132,8 +155,10 @@ from the dev store: `bin/install-wp-tests.sh` and
 `wordpress_test` alone.
 
 CI runs the suite across a WordPress/WooCommerce/PHP matrix (including the
-declared WordPress and PHP minimums, and a multisite leg); bump its 7.x legs
-whenever `Tested up to` in `readme.txt` moves.
+declared WordPress and WooCommerce minimums, 7.0 and 9.6, on PHP 8.4, and a
+multisite leg; the PHP minimum is not in it, see
+[Which PHP CI runs on](#which-php-ci-runs-on)); bump its 7.x legs whenever
+`Tested up to` in `readme.txt` moves.
 
 The tests of how the admin scripts are enqueued and how the block is registered
 read what `npm run build` makes. Where there is no build they skip, so the suite
@@ -432,9 +457,10 @@ numbers; `StoreAssetsTest` fails when they do not.
   needs ESLint 9+. Dependabot ignores 4.x and later; it moves when
   `@wordpress/scripts` reaches the line with ESLint 10 (32.x, past the `wp-7.0`
   dist-tag).
-- **`composer.json` pins `config.platform.php` to 8.1**, the declared minimum.
-  Without it the lock resolves packages that need a newer PHP, and the 8.1 CI
-  leg can't install.
+- **`composer.json` pins `config.platform.php` to 8.3**, the declared minimum.
+  Without it the lock resolves packages that need a newer PHP, and the jobs that
+  install on 8.3 (static analysis and the release) can't. PHPStan reads the same
+  pin as the PHP version it analyses for, so `phpstan.neon.dist` sets none.
 - **`load_plugin_textdomain()` is kept** even though Plugin Check warns about
   it. WordPress.org loads translations itself; the WooCommerce Marketplace
   build needs the call.

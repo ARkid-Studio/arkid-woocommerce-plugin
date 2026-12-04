@@ -160,8 +160,8 @@ final class NameMatcherTest extends TestCase {
 
 	/**
 	 * What JavaScript's `toLowerCase()` gives (ICU's Final_Sigma): "cased" is more
-	 * than the letters that have a case. PHP before 8.3 does not know the rule at
-	 * all, so these are what `NameMatcher` itself has to get right there.
+	 * than the letters that have a case. A host without mbstring does not know the
+	 * rule at all, so these are what `NameMatcher` itself has to get right there.
 	 */
 	public function test_a_capital_sigma_after_a_cased_character_that_is_no_letter_of_a_case_is_final(): void {
 		$this->assertSame( array( 'ⅷς' ), NameMatcher::words( 'ⅷΣ' ), 'a Roman numeral is cased' );

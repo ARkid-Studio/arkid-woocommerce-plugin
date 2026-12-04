@@ -9,7 +9,9 @@
  * Where either is missing they skip themselves, so the suite runs on any machine,
  * and fail on CI, where a skip would let the step go unchecked with the run green.
  * The others read the file, and so do the tests of which events start which job,
- * which read the three workflows that run on pull requests or on the default branch.
+ * which read the three workflows that run on pull requests or on the default branch,
+ * and those of the test matrix: which PHP, WordPress and WooCommerce it runs on,
+ * and that its oldest and newest are the versions the plugin declares.
  *
  * @package Arkid\CatalogueLink
  */
@@ -245,6 +247,138 @@ final class CiWorkflowTest extends TestCase {
 	}
 
 	/**
+	 * The PHP versions of the unit job. The declared minimum is not among them, and
+	 * CONTRIBUTING.md says so; a leg for it is a decision, so the list is pinned.
+	 * PHP 8.6 may fail without failing the run, because the setup-php that the
+	 * workflow pins installs it as a nightly build, and nothing else may.
+	 */
+	public function test_the_unit_job_runs_on_php_8_4_to_8_6_and_only_8_6_may_fail(): void {
+		$job = $this->job( 'unit' );
+
+		$this->assertSame( array( '8.4', '8.5', '8.6' ), $this->matrix_list( $job, 'php' ) );
+		$this->assertSame( array( 'true' ), $this->matrix_list( $job, 'intl' ) );
+		$this->assertSame(
+			array(
+				array(
+					'php'          => '8.6',
+					'experimental' => true,
+				),
+				array(
+					'php'  => '8.4',
+					'intl' => false,
+				),
+			),
+			$this->matrix_include( $job ),
+			'PHP 8.6 is the one experimental leg, and the leg without intl is on 8.4.'
+		);
+		$this->assertTrue( $this->may_fail( $job ), 'The job has to let an experimental leg fail without failing the run.' );
+	}
+
+	/**
+	 * The WordPress, WooCommerce and PHP of each integration leg. PHP 8.6 runs with
+	 * the nightly WordPress and the latest WooCommerce only, for the reason the
+	 * workflow gives, and that leg is the one that may fail.
+	 */
+	public function test_the_integration_job_runs_these_legs_and_only_the_nightly_one_may_fail(): void {
+		$job = $this->job( 'integration' );
+
+		$this->assertSame(
+			array(
+				array(
+					'wp'  => '7.1',
+					'wc'  => '11.0',
+					'php' => '8.4',
+				),
+				array(
+					'wp'  => '7.1',
+					'wc'  => '10.9',
+					'php' => '8.5',
+				),
+				array(
+					'wp'  => '7.0',
+					'wc'  => '11.0',
+					'php' => '8.5',
+				),
+				array(
+					'wp'  => '7.0',
+					'wc'  => '9.6',
+					'php' => '8.4',
+				),
+				array(
+					'wp'           => 'nightly',
+					'wc'           => 'latest',
+					'php'          => '8.6',
+					'experimental' => true,
+				),
+			),
+			$this->matrix_include( $job )
+		);
+		$this->assertTrue( $this->may_fail( $job ), 'The job has to let an experimental leg fail without failing the run.' );
+	}
+
+	/**
+	 * The matrix is what backs the compatibility claims of the headers: its oldest
+	 * WordPress and WooCommerce are the ones the plugin says it needs, in one leg,
+	 * and its newest are the ones it says it was tested up to. The legs that may
+	 * fail back nothing.
+	 */
+	public function test_the_oldest_and_the_newest_of_the_integration_legs_are_what_the_plugin_declares(): void {
+		$legs        = array_filter( $this->matrix_include( $this->job( 'integration' ) ), static fn ( array $leg ): bool => empty( $leg['experimental'] ) );
+		$wordpress   = array_column( $legs, 'wp' );
+		$woocommerce = array_column( $legs, 'wc' );
+		usort( $wordpress, 'version_compare' );
+		usort( $woocommerce, 'version_compare' );
+
+		$oldest_wordpress   = $this->declared( 'arkid-catalogue-link.php', 'Requires at least' );
+		$oldest_woocommerce = $this->declared( 'arkid-catalogue-link.php', 'WC requires at least' );
+
+		$this->assertSame( $oldest_wordpress, reset( $wordpress ), 'The oldest WordPress of the legs is the `Requires at least`.' );
+		$this->assertSame( $oldest_woocommerce, reset( $woocommerce ), 'The oldest WooCommerce of the legs is the `WC requires at least`.' );
+		$this->assertContains( array( $oldest_wordpress, $oldest_woocommerce ), array_map( static fn ( array $leg ): array => array( $leg['wp'], $leg['wc'] ), array_values( $legs ) ), 'The oldest WordPress and the oldest WooCommerce run together in one leg.' );
+		$this->assertSame( $this->declared( 'readme.txt', 'Tested up to' ), end( $wordpress ), 'The newest WordPress of the legs is the `Tested up to`.' );
+		$this->assertSame( $this->declared( 'arkid-catalogue-link.php', 'WC tested up to' ), end( $woocommerce ), 'The newest WooCommerce of the legs is the `WC tested up to`.' );
+	}
+
+	public function test_no_test_leg_runs_on_a_php_below_the_declared_minimum(): void {
+		$minimum  = $this->declared( 'arkid-catalogue-link.php', 'Requires PHP' );
+		$unit     = $this->job( 'unit' );
+		$versions = array_merge(
+			$this->matrix_list( $unit, 'php' ),
+			array_column( $this->matrix_include( $unit ), 'php' ),
+			array_column( $this->matrix_include( $this->job( 'integration' ) ), 'php' )
+		);
+
+		foreach ( array_unique( $versions ) as $version ) {
+			$this->assertTrue( version_compare( (string) $version, $minimum, '>=' ), "A leg runs on PHP $version, below the minimum $minimum." );
+		}
+	}
+
+	/**
+	 * The jobs that are not in the matrix and run on the minimum, which is the only
+	 * place it runs, say so by the version they set up, so that a raised minimum
+	 * moves them too and a job does not check a PHP the plugin no longer supports.
+	 *
+	 * @dataProvider jobs_on_the_minimum
+	 */
+	public function test_a_job_that_runs_on_the_minimum_sets_up_that_php( string $file, string $job ): void {
+		preg_match_all( "/^ +php-version: '([\d.]+)'$/m", $this->job( $job, $file ), $found );
+
+		$this->assertSame( array( $this->declared( 'arkid-catalogue-link.php', 'Requires PHP' ) ), $found[1], "The $job job of $file sets up one PHP, the minimum." );
+	}
+
+	/**
+	 * @return array<string, array{string, string}>
+	 */
+	public static function jobs_on_the_minimum(): array {
+		return array(
+			'static analysis' => array( 'ci.yml', 'static' ),
+			'release'         => array( 'release.yml', 'release' ),
+			'Plugin Check'    => array( 'store-gates.yml', 'plugin-check' ),
+			'QIT'             => array( 'store-gates.yml', 'qit' ),
+		);
+	}
+
+	/**
 	 * Whether a job of a workflow starts on an event: the workflow has the trigger,
 	 * and the `if` of the job, which GitHub evaluates for that event, holds.
 	 */
@@ -349,6 +483,87 @@ final class CiWorkflowTest extends TestCase {
 		$set_once              = 1 === preg_match_all( '/^\s*ARKID_REQUIRE_BUILD:/m', $job );
 
 		return $in_the_env_of_the_job && $set_once;
+	}
+
+	/**
+	 * Whether the matrix of a job marks a leg as experimental, and the job lets
+	 * such a leg fail without failing the run.
+	 */
+	private function may_fail( string $job ): bool {
+		return 1 === preg_match( '/^    continue-on-error: \$\{\{ matrix\.experimental \|\| false \}\}$/m', $job );
+	}
+
+	/**
+	 * The values of a list of the matrix, such as `php: ['8.4', '8.5']`.
+	 *
+	 * @return array<int, string>
+	 */
+	private function matrix_list( string $job, string $key ): array {
+		$this->assertSame( 1, preg_match( '/^        ' . preg_quote( $key, '/' ) . ': \[(.*)\]$/m', $job, $found ), "The matrix of the job has no list $key that this test can read." );
+
+		return array_map( static fn ( string $item ): string => trim( $item, " '" ), explode( ',', $found[1] ) );
+	}
+
+	/**
+	 * The `include:` list of the matrix of a job: a flow mapping for each entry,
+	 * such as `- { php: '8.6', experimental: true }`. Comments and blank lines
+	 * between the entries are skipped; a line of another shape ends the list.
+	 *
+	 * @return array<int, array<string, string|bool>>
+	 */
+	private function matrix_include( string $job ): array {
+		$entries = array();
+		$inside  = false;
+		foreach ( (array) preg_split( '/\R/', $job ) as $line ) {
+			$line = (string) $line;
+			if ( 1 === preg_match( '/^        include:$/', $line ) ) {
+				$inside = true;
+				continue;
+			}
+			if ( ! $inside || 1 === preg_match( '/^\s*(?:#.*)?$/', $line ) ) {
+				continue;
+			}
+			if ( 1 !== preg_match( '/^          - \{ (.+) \}$/', $line, $found ) ) {
+				break;
+			}
+
+			$entries[] = $this->flow_mapping( $found[1] );
+		}
+
+		$this->assertNotSame( array(), $entries, 'The matrix of the job has no include list that this test can read.' );
+
+		return $entries;
+	}
+
+	/**
+	 * The pairs of `php: '8.6', experimental: true`: a quoted string, or true or
+	 * false. Anything else fails the test, so that an entry in a shape this reader
+	 * does not know is not read wrongly.
+	 *
+	 * @return array<string, string|bool>
+	 */
+	private function flow_mapping( string $text ): array {
+		$pairs = array();
+		foreach ( explode( ',', $text ) as $pair ) {
+			$this->assertSame( 1, preg_match( "/^\s*(\w+): (?:'([^']*)'|(true|false))\s*\$/", $pair, $found ), "A pair of a matrix entry that this test cannot read: $pair" );
+
+			$pairs[ $found[1] ] = isset( $found[3] ) ? 'true' === $found[3] : $found[2];
+		}
+
+		return $pairs;
+	}
+
+	/**
+	 * What the plugin declares: the value of a header line of the plugin file or of
+	 * readme.txt.
+	 */
+	private function declared( string $file, string $name ): string {
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- The plugin's own file.
+		$text = file_get_contents( dirname( __DIR__, 2 ) . '/' . $file );
+		$this->assertIsString( $text, "$file cannot be read." );
+		$this->assertSame( 1, preg_match( '/^(?: \* )?' . preg_quote( $name, '/' ) . ':[ \t]*(\S+)/m', $text, $found ), "$file has no $name." );
+
+		return $found[1];
 	}
 
 	/**

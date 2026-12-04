@@ -11,7 +11,8 @@
  * The others read the file, and so do the tests of which events start which job,
  * which read the three workflows that run on pull requests or on the default branch,
  * and those of the test matrix: which PHP, WordPress and WooCommerce it runs on,
- * and that its oldest and newest are the versions the plugin declares.
+ * and that its oldest and newest are the versions the plugin declares. The QIT job
+ * is read for the steps that it runs with its secret set and with it not set.
  *
  * @package Arkid\CatalogueLink
  */
@@ -243,6 +244,7 @@ final class CiWorkflowTest extends TestCase {
 			'JavaScript'      => array( 'ci.yml', 'js' ),
 			'translations'    => array( 'ci.yml', 'translations' ),
 			'Plugin Check'    => array( 'store-gates.yml', 'plugin-check' ),
+			'release zip'     => array( 'store-gates.yml', 'package' ),
 		);
 	}
 
@@ -374,8 +376,148 @@ final class CiWorkflowTest extends TestCase {
 			'static analysis' => array( 'ci.yml', 'static' ),
 			'release'         => array( 'release.yml', 'release' ),
 			'Plugin Check'    => array( 'store-gates.yml', 'plugin-check' ),
+			'release zip'     => array( 'store-gates.yml', 'package' ),
 			'QIT'             => array( 'store-gates.yml', 'qit' ),
 		);
+	}
+
+	/**
+	 * QIT never runs on a pull request, so the release zip would not be built on
+	 * one. The package job is the check that builds it: it starts on the events of
+	 * Plugin Check, runs the script that the release job and QIT run, and, since any
+	 * pull request starts it, asks for no secret and keeps nothing.
+	 */
+	public function test_the_package_job_builds_the_release_zip_on_a_pull_request_and_needs_no_secret(): void {
+		$on = array( 'pull_request', 'workflow_dispatch', 'schedule' );
+		foreach ( self::EVENTS as $event ) {
+			$expected = in_array( $event, $on, true );
+
+			$this->assertSame( $expected, $this->runs_on( 'store-gates.yml', 'package', $event ), 'The package job ' . ( $expected ? 'has to run' : 'must not run' ) . " on $event." );
+		}
+
+		$job = $this->job( 'package', 'store-gates.yml' );
+
+		$this->assertSame( 1, preg_match( '/^ +npm run plugin-zip$/m', $job ), 'The job builds the zip with the script of the release job.' );
+		$this->assertSame( 1, preg_match( '/^ +tools: composer:v2, wp-cli$/m', $job ), 'The zip script refuses to start without wp-cli.' );
+		$this->assertStringNotContainsString( 'secrets.', $job, 'A pull request runs the job, so it cannot hold a secret.' );
+		$this->assertStringNotContainsString( 'upload-artifact', $job, 'The job checks that the zip builds and keeps nothing.' );
+	}
+
+	/**
+	 * While the secret is not set QIT is skipped, and the job costs the seconds of
+	 * one step that says so. The conditions of the steps read the user secret from
+	 * the env of the job, where a step can see it, and a job-level `if` cannot read
+	 * a secret at all. Every step but the notice has to wait for it, the checkout
+	 * and the build of the zip included: a step that runs without it costs minutes,
+	 * or fails, for a run that cannot use its result.
+	 */
+	public function test_without_the_qit_secret_the_job_runs_one_step_and_it_says_that_qit_is_skipped(): void {
+		$job    = $this->job( 'qit', 'store-gates.yml' );
+		$steps  = $this->steps( $job );
+		$notice = $steps[0];
+
+		$this->assertSame( array( $this->step_label( $notice ) ), $this->steps_that_run( $job, false ), 'The first step says that QIT is skipped, and no other step runs without the secret.' );
+		$this->assertStringContainsString( '::notice', $notice );
+		$this->assertStringContainsString( 'QIT is skipped because', $notice );
+		$this->assertStringContainsString( 'is not set', $notice );
+		$this->assertStringNotContainsString( '$', $notice, 'The notice says that the secret is not set, and does not print it.' );
+	}
+
+	/**
+	 * With the secret set the job is what it was: the notice is silent and every
+	 * other step runs, in the order of the file.
+	 */
+	public function test_with_the_qit_secret_every_step_runs_but_the_notice(): void {
+		$job    = $this->job( 'qit', 'store-gates.yml' );
+		$labels = array_map( fn ( string $step ): string => $this->step_label( $step ), $this->steps( $job ) );
+
+		$this->assertGreaterThan( 1, count( $labels ) );
+		$this->assertSame( array_slice( $labels, 1 ), $this->steps_that_run( $job, true ) );
+	}
+
+	/**
+	 * What counts as a secret being in the env of the QIT job: the env of the job,
+	 * which every step has, takes it from the secret of the same name, and no other
+	 * place in the job sets it again. A step that sets it in an env of its own
+	 * leaves the conditions of the other steps blind to it.
+	 *
+	 * @dataProvider qit_jobs_by_env
+	 */
+	public function test_a_qit_secret_is_set_by_the_env_of_the_job_and_by_nothing_else( string $job, bool $set ): void {
+		$this->assertSame( $set, $this->sets_the_secret_in_the_env_of_the_job( $job, 'QIT_PARTNER_USER' ) );
+	}
+
+	/**
+	 * @return array<string, array{string, bool}>
+	 */
+	public static function qit_jobs_by_env(): array {
+		$secret = '${{ secrets.QIT_PARTNER_USER }}';
+		$steps  = "    steps:\n      - name: Authenticate\n        run: true\n";
+
+		return array(
+			'set in the env of the job'       => array( "    env:\n      QIT_PARTNER_USER: $secret\n$steps", true ),
+			'set after other variables'       => array( "    env:\n      OTHER: 'x'\n      QIT_PARTNER_USER: $secret\n$steps", true ),
+			'set after a comment'             => array( "    env:\n      # Why.\n\n      QIT_PARTNER_USER: $secret\n$steps", true ),
+			'only named in a comment'         => array( "    env:\n      # QIT_PARTNER_USER: $secret\n$steps", false ),
+			'not set at all'                  => array( "    env:\n      OTHER: 'x'\n$steps", false ),
+			'no env at all'                   => array( $steps, false ),
+			'set to a value'                  => array( "    env:\n      QIT_PARTNER_USER: 'yes'\n$steps", false ),
+			'taken from another secret'       => array( "    env:\n      QIT_PARTNER_USER: \${{ secrets.OTHER }}\n$steps", false ),
+			'set only in the env of one step' => array( "$steps        env:\n          QIT_PARTNER_USER: $secret\n", false ),
+			'set again by a step'             => array( "    env:\n      QIT_PARTNER_USER: $secret\n$steps        env:\n          QIT_PARTNER_USER: $secret\n", false ),
+		);
+	}
+
+	public function test_the_qit_job_takes_both_secrets_from_the_env_of_the_job(): void {
+		$job = $this->job( 'qit', 'store-gates.yml' );
+
+		$this->assertTrue( $this->sets_the_secret_in_the_env_of_the_job( $job, 'QIT_PARTNER_USER' ), 'The conditions of the steps read QIT_PARTNER_USER from the env of the job.' );
+		$this->assertTrue( $this->sets_the_secret_in_the_env_of_the_job( $job, 'QIT_PARTNER_PASSWORD' ), 'The step that authenticates reads QIT_PARTNER_PASSWORD from the env of the job.' );
+	}
+
+	/**
+	 * The test of the steps reads the condition of each one, so that a step without
+	 * a guard fails it by name. It reads the `if` at the indent of the keys of the
+	 * step and nowhere else: a comment, a `with:` and a script that spell a guard
+	 * do not give a step one.
+	 *
+	 * @dataProvider qit_steps
+	 *
+	 * @param array<int, string> $without_secret What runs with the secret not set.
+	 * @param array<int, string> $with_secret    What runs with the secret set.
+	 */
+	public function test_the_steps_that_run_are_read_from_the_condition_of_each_step( string $steps, array $without_secret, array $with_secret ): void {
+		$job = "    steps:\n$steps";
+
+		$this->assertSame( $without_secret, $this->steps_that_run( $job, false ), 'With the secret not set.' );
+		$this->assertSame( $with_secret, $this->steps_that_run( $job, true ), 'With the secret set.' );
+	}
+
+	/**
+	 * @return array<string, array{string, array<int, string>, array<int, string>}>
+	 */
+	public static function qit_steps(): array {
+		$guard = "env.QIT_PARTNER_USER != ''";
+
+		return array(
+			'guarded, the if first'             => array( "      - if: $guard\n        uses: a/b@1\n", array(), array( 'a/b@1' ) ),
+			'guarded, the if after the name'    => array( "      - name: Build\n        if: $guard\n        run: true\n", array(), array( 'Build' ) ),
+			'the notice, guarded the other way' => array( "      - name: Say\n        if: env.QIT_PARTNER_USER == ''\n        run: true\n", array( 'Say' ), array() ),
+			'not guarded'                       => array( "      - name: Build\n        run: true\n", array( 'Build' ), array( 'Build' ) ),
+			'a guard named by a comment'        => array( "      - name: A\n        if: $guard\n        run: true\n\n      # if: $guard\n      - name: B\n        run: true\n", array( 'B' ), array( 'A', 'B' ) ),
+			'a guard in the with of a step'     => array( "      - name: Build\n        with:\n          if: $guard\n", array( 'Build' ), array( 'Build' ) ),
+			'a guard in a script'               => array( "      - name: Build\n        run: |\n          echo \"if: $guard\"\n", array( 'Build' ), array( 'Build' ) ),
+		);
+	}
+
+	/**
+	 * A condition that is not a test of the user secret against an empty string
+	 * fails the test, since it cannot be told here what it does.
+	 */
+	public function test_a_condition_on_something_else_fails_the_reading_of_the_qit_steps(): void {
+		$this->expectException( AssertionFailedError::class );
+
+		$this->steps_that_run( "    steps:\n      - if: github.event_name == 'schedule'\n        run: true\n", true );
 	}
 
 	/**
@@ -472,6 +614,66 @@ final class CiWorkflowTest extends TestCase {
 		$name = $this->event_name( $event );
 
 		return '==' === $parts[1] ? $name === $parts[2] : $name !== $parts[2];
+	}
+
+	/**
+	 * The steps of a job, each with its own lines. A step starts at a `- ` six
+	 * spaces in, the indent of the list under `steps:`; what comes before the first
+	 * one is a comment and is left out.
+	 *
+	 * @return array<int, string>
+	 */
+	private function steps( string $job ): array {
+		$this->assertSame( 1, preg_match( '/^    steps:\R(.*)\z/ms', $job, $found ), 'The job has no steps list at the indent this test reads.' );
+
+		$steps = preg_split( '/^(?=      - )/m', $found[1], -1, PREG_SPLIT_NO_EMPTY );
+		$this->assertIsArray( $steps );
+
+		return array_values( array_filter( $steps, static fn ( string $step ): bool => str_starts_with( $step, '      - ' ) ) );
+	}
+
+	/**
+	 * What names a step: its name, or what it uses or runs.
+	 */
+	private function step_label( string $step ): string {
+		return 1 === preg_match( '/^(?:      - |        )(?:name|uses|run): (.+)$/m', $step, $found ) ? trim( $found[1] ) : trim( (string) strtok( $step, "\n" ) );
+	}
+
+	/**
+	 * The steps of a job that run when the QIT secret is set, or not set, by label.
+	 * A step without an `if` runs either way. The `if` is read at the indent of the
+	 * keys of the step, and has to be a test of the user secret against an empty
+	 * string, which is all that the QIT job says, or the test fails: it cannot be
+	 * told here what another condition does.
+	 *
+	 * @return array<int, string>
+	 */
+	private function steps_that_run( string $job, bool $secret_is_set ): array {
+		$ran = array();
+		foreach ( $this->steps( $job ) as $step ) {
+			if ( 1 === preg_match( '/^(?:      - |        )if: (.*)$/m', $step, $condition ) ) {
+				$this->assertSame( 1, preg_match( '/^env\.QIT_PARTNER_USER (==|!=) \'\'$/', trim( $condition[1] ), $parts ), "This test reads a test of env.QIT_PARTNER_USER against an empty string, and cannot tell what this condition does: {$condition[1]}" );
+				if ( ( '!=' === $parts[1] ) !== $secret_is_set ) {
+					continue;
+				}
+			}
+
+			$ran[] = $this->step_label( $step );
+		}
+
+		return $ran;
+	}
+
+	/**
+	 * Whether the env of the job, which every step of it has, takes the variable
+	 * from the secret of the same name, and no other place in the job sets it again.
+	 */
+	private function sets_the_secret_in_the_env_of_the_job( string $job, string $name ): bool {
+		$name                  = preg_quote( $name, '/' );
+		$in_the_env_of_the_job = 1 === preg_match( '/^    env:\R(?:(?:      .*)?\R)*?      ' . $name . ': \$\{\{ secrets\.' . $name . ' \}\}\R/m', $job );
+		$set_once              = 1 === preg_match_all( '/^\s*' . $name . ':/m', $job );
+
+		return $in_the_env_of_the_job && $set_once;
 	}
 
 	/**

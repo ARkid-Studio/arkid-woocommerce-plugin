@@ -222,7 +222,7 @@ readme.txt                 the WordPress.org plugin readme
       [tests/store-assets/README.md](./tests/store-assets/README.md). The
       `== Screenshots ==` captions in `readme.txt` match the images; a test checks it.
 - [ ] **Store gates is green** on the commit you submit (Plugin Check, every
-      category, against the release payload).
+      category, against the release payload, and the release zip builds).
 
 ### Submitting
 

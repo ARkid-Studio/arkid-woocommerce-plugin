@@ -73,17 +73,26 @@ three run on demand. The end-to-end and QIT jobs are skipped by a condition on
 the job, which counts as passed for a required check. Store assets does not start
 on a pull request at all, so it cannot be a required check.
 
+QIT also needs the `QIT_PARTNER_USER` and `QIT_PARTNER_PASSWORD` secrets. While
+`QIT_PARTNER_USER` is not set, the job starts, prints a notice ("QIT is skipped
+because the QIT_PARTNER_USER secret is not set") and skips every other step, the
+checkout and the build of the zip included, so it takes seconds. It ends
+**green, not skipped**: a condition on the job cannot read a secret, so the steps
+make the skip, and a job whose steps are skipped has passed. Setting the secrets
+turns QIT on with no change to the workflow.
+
 | Job | Pull request | Push to `main` | Run workflow | Weekly |
 | --- | --- | --- | --- | --- |
 | CI: static analysis, unit, integration, JavaScript, translations | yes | yes | yes | no |
 | CI: end-to-end | no | yes | yes | no |
 | Store assets: screenshots, icon and banner | no | yes, if `tests/store-assets/`, `playwright.assets.config.js` or the workflow changed | yes | no |
 | Store gates: Plugin Check | yes | no | yes | yes |
-| Store gates: QIT | no | no | yes | yes |
+| Store gates: release zip (`npm run plugin-zip`) | yes | no | yes | yes |
+| Store gates: QIT, only with its secrets set | no | no | yes | yes |
 
 To run a heavy job on a branch, open Actions, pick the workflow (CI, Store assets
 or Store gates), choose **Run workflow** and pick the branch. CI and Store gates
-run all their jobs then, and QIT can take up to two hours.
+run all their jobs then, and QIT can take up to two hours once its secrets are set.
 
 ### Which PHP CI runs on
 
@@ -433,9 +442,13 @@ you just can't run the live contract check.
 The **Store gates** workflow runs WordPress.org's
 [Plugin Check](https://wordpress.org/plugins/plugin-check/) across every
 category against the staged release payload, on every pull request and weekly.
-Its other job, QIT (the WooCommerce Marketplace's managed tests, which need
-partner credentials), is slow and rate-limited, and runs weekly and on demand
-only.
+A second job, **Release zip**, builds the zip with `npm run plugin-zip` on the same
+events and uploads nothing: it is the check on a pull request that the release
+script still works (it fails when a script has lost its translations, for one),
+since QIT, which builds the zip as well, does not run on one. The third job, QIT
+(the WooCommerce Marketplace's managed tests, which need partner credentials), is
+slow and rate-limited, and runs weekly and on demand only. See
+[What runs when](#what-runs-when) for what it does while its secrets are not set.
 
 To run Plugin Check locally, check the **artifact**, not the repo — the repo
 contains dev files the zip never ships — and pass `--slug`, because Plugin Check

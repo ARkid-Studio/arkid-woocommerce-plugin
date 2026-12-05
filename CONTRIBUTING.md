@@ -164,7 +164,15 @@ without it. The table is held to `mb_strtolower()` on every character of Unicode
 process of its own, which has neither `mbstring` nor `intl` (it skips itself on a
 PHP that has them built in, as the official Docker images do). The table may
 lower-case a character that `mb_strtolower()` leaves alone only when the
-character is newer than the PHP's Unicode.
+character is newer than the PHP's Unicode, and `mb_strtolower()` may lower-case
+one that the table leaves alone only when the table's Unicode has not assigned it.
+Both happen: `mbstring` is Unicode 15.0 or older on PHP 8.3, 16.0 on 8.4, 17.0
+on 8.5 and 18.0 on 8.6, and the table is 17.0 (Node 22). The second kind is
+decided by `tests/fixtures/unicode/unassigned.json`, the code points that the
+table's Unicode has not assigned, so a PHP with a newer Unicode needs no change in
+the test. Make it with the table and the same Node:
+`node bin/generate-lowercase-table.js --unassigned > tests/fixtures/unicode/unassigned.json`
+(`TextTest` fails if it is of another Unicode than the table).
 
 ### Integration tests
 

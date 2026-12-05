@@ -113,10 +113,12 @@ final class TextTest extends TestCase {
 	}
 
 	/**
-	 * The table is JavaScript's `toLowerCase()` of Unicode 17 and mbstring's is
-	 * Unicode 15 to 16 on the PHP versions this plugin runs on, so the table must
-	 * give every lower-case that mbstring gives, and may give more only for the
-	 * characters mbstring is too old to know.
+	 * The table is JavaScript's `toLowerCase()` of the Unicode that its header names,
+	 * and mbstring's is that of its PHP: 15.0 or older on 8.3, 16.0 on 8.4, 17.0 on
+	 * 8.5 and 18.0 on 8.6. So the table must give every lower-case that mbstring
+	 * gives, except for a character that its Unicode has not assigned, which only a
+	 * newer mbstring knows. It may give more only for the characters that an older
+	 * mbstring is too old to know.
 	 *
 	 * Block by block, so that all of Unicode is compared in a fraction of a second;
 	 * a block that differs is then taken apart. A capital sigma is left out of the
@@ -127,8 +129,9 @@ final class TextTest extends TestCase {
 			$this->markTestSkipped( 'mbstring is not loaded: nothing to compare with.' );
 		}
 
-		$missing = array();
-		$invented = array();
+		$unassigned = self::unassigned()['ranges'];
+		$missing    = array();
+		$invented   = array();
 		for ( $first = 0; $first <= 0x10FFFF; $first += 4096 ) {
 			$block = '';
 			for ( $code_point = $first; $code_point < $first + 4096 && $code_point <= 0x10FFFF; $code_point++ ) {
@@ -148,7 +151,10 @@ final class TextTest extends TestCase {
 					continue;
 				}
 				if ( $char === $by_table ) {
-					$missing[] = sprintf( 'U+%04X', mb_ord( $char, 'UTF-8' ) );
+					// A newer mbstring knows what the table's Unicode has not assigned yet.
+					if ( ! self::is_in( $unassigned, (int) mb_ord( $char, 'UTF-8' ) ) ) {
+						$missing[] = sprintf( 'U+%04X', mb_ord( $char, 'UTF-8' ) );
+					}
 				} elseif ( $char === $by_mbstring ) {
 					$invented[ mb_ord( $char, 'UTF-8' ) ] = $char;
 				} else {
@@ -157,7 +163,7 @@ final class TextTest extends TestCase {
 			}
 		}
 
-		$this->assertSame( array(), $missing, 'characters that mb_strtolower() lower-cases and the table does not, or lower-cases differently' );
+		$this->assertSame( array(), $missing, 'characters of the table\'s Unicode that mb_strtolower() lower-cases and the table does not, or lower-cases differently' );
 
 		// What the table lower-cases and mbstring does not has to be a character
 		// that mbstring's Unicode is too old for. Without ICU the age is not known.
@@ -171,6 +177,31 @@ final class TextTest extends TestCase {
 			}
 			$this->assertSame( array(), $old, 'characters of Unicode 15.1 or older that only the table lower-cases' );
 		}
+	}
+
+	/**
+	 * What lets a character pass in the test above is a file the generator made, so
+	 * the file has to be of the table's Unicode, and has to agree with the table: a
+	 * character that the table lower-cases is one that its Unicode has assigned.
+	 */
+	public function test_the_unassigned_code_points_are_those_of_the_unicode_of_the_table(): void {
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- The plugin's own file.
+		$source = file_get_contents( dirname( __DIR__, 3 ) . '/includes/Support/lowercase-table.php' );
+		$this->assertIsString( $source );
+		$this->assertSame( 1, preg_match( '/^ \* bin\/generate-lowercase-table\.js from Node \S+, Unicode (\d+\.\d+)\.$/m', $source, $found ), 'The header of the table does not name its Unicode.' );
+
+		$unassigned = self::unassigned();
+		$this->assertSame( $found[1], $unassigned['unicode'], 'tests/fixtures/unicode/unassigned.json is of another Unicode than the table: make it again, with --unassigned and the Node of the table.' );
+
+		$table    = require dirname( __DIR__, 3 ) . '/includes/Support/lowercase-table.php';
+		$assigned = array();
+		foreach ( array_keys( $table ) as $char ) {
+			if ( self::is_in( $unassigned['ranges'], (int) mb_ord( (string) $char, 'UTF-8' ) ) ) {
+				$assigned[] = sprintf( 'U+%04X', mb_ord( (string) $char, 'UTF-8' ) );
+			}
+		}
+
+		$this->assertSame( array(), $assigned, 'characters that the table lower-cases and the list calls unassigned' );
 	}
 
 	/**
@@ -315,5 +346,45 @@ final class TextTest extends TestCase {
 			'accent sorts as base' => array( 'Äpfel', 'Apfel', 0 ),
 			'natural numbers'      => array( 'Chair 2', 'Chair 10', -1 ),
 		);
+	}
+
+	/**
+	 * The Unicode of the table, and the code points that it has not assigned (from
+	 * `bin/generate-lowercase-table.js --unassigned`), as pairs of the first and the
+	 * last of each run.
+	 *
+	 * @return array{unicode: string, ranges: array<int, array{0: int, 1: int}>}
+	 */
+	private static function unassigned(): array {
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A local test fixture, not a remote URL.
+		$json = file_get_contents( dirname( __DIR__, 2 ) . '/fixtures/unicode/unassigned.json' );
+		$data = is_string( $json ) ? json_decode( $json, true ) : null;
+		self::assertIsArray( $data, 'The list of unassigned code points is unreadable.' );
+		self::assertIsString( $data['unicode'] ?? null );
+		self::assertIsArray( $data['unassigned'] ?? null );
+
+		$ranges = array();
+		foreach ( $data['unassigned'] as $run ) {
+			$bounds   = explode( '..', (string) $run );
+			$ranges[] = array( (int) hexdec( $bounds[0] ), (int) hexdec( $bounds[1] ?? $bounds[0] ) );
+		}
+
+		return array(
+			'unicode' => $data['unicode'],
+			'ranges'  => $ranges,
+		);
+	}
+
+	/**
+	 * @param array<int, array{0: int, 1: int}> $ranges
+	 */
+	private static function is_in( array $ranges, int $code_point ): bool {
+		foreach ( $ranges as [ $first, $last ] ) {
+			if ( $code_point >= $first && $code_point <= $last ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 }

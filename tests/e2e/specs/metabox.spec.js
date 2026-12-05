@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { setPosition, wp } = require('../helpers');
+const { saveProduct, setPosition, wp } = require('../helpers');
 
 const fixtures = require('../.auth/fixtures.json');
 
@@ -89,8 +89,7 @@ test.describe('product meta box', () => {
 
 			await page.locator(REMOVE).click();
 			await expect(page.locator(REMOVE)).toBeHidden();
-			await page.locator('#publish').click();
-			await page.waitForURL(/message=1/);
+			await saveProduct(page);
 
 			const meta = JSON.parse(
 				wp([
@@ -243,8 +242,7 @@ test.describe('product meta box', () => {
 
 			try {
 				await page.goto(`/wp-admin/post.php?post=${id}&action=edit`);
-				await page.locator('#publish').click();
-				await page.waitForURL(/message=1/);
+				await saveProduct(page);
 
 				const meta = JSON.parse(
 					wp([
@@ -361,8 +359,7 @@ test.describe('product meta box', () => {
 				'https://cloud.arkid.app/covers/e2e-thumb.png'
 			);
 
-			await page.locator('#publish').click();
-			await page.waitForURL(/message=1/);
+			await saveProduct(page);
 
 			// The saved picture comes back from the server, checked again there.
 			await expect(preview).toBeVisible();

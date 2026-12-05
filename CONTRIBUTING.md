@@ -409,6 +409,13 @@ npm run test:e2e
   say): find them by their markup. And the words of a notice can be in other
   places too (`getByText('Saved.')` also matches "as it is saved."): use `exact`
   or the notice's class.
+- **WordPress rewrites the address of an admin screen as it loads.** A script
+  in the page head (`wp_admin_canonical_url()`) replaces the address with its own
+  spelling: a space in the query becomes `+`, and an argument such as `message`
+  is dropped. A test that waits for the address after a click races that script,
+  so it checks what the plugin wrote (an `href`) and what the screen shows
+  instead, and waits for the notice of a save, not for `message=1`
+  (`saveProduct()` in `tests/e2e/helpers.js`).
 
 ### Testing React code
 

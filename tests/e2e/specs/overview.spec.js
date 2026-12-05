@@ -182,12 +182,25 @@ test.describe('ARkid Overview', () => {
 	}) => {
 		await page.goto(OVERVIEW);
 
-		await page
-			.getByRole('link', { name: 'Find products of Acme & Sons' })
-			.click();
+		const link = page.getByRole('link', {
+			name: 'Find products of Acme & Sons',
+		});
+		// What the plugin writes: the ampersand is encoded, so it does not end
+		// the search.
+		await expect(link).toHaveAttribute(
+			'href',
+			/\/wp-admin\/edit\.php\?post_type=product&s=Acme%20%26%20Sons$/
+		);
+		await link.click();
 
+		// Read the search the way the screen does, not the spelling of the
+		// address: WordPress rewrites the address of every admin screen as the
+		// page loads (`wp_admin_canonical_url()`), and writes a space as "+".
 		await expect(page).toHaveURL(
-			/edit\.php\?post_type=product&s=Acme%20%26%20Sons/
+			(url) =>
+				url.pathname.endsWith('/wp-admin/edit.php') &&
+				url.searchParams.get('post_type') === 'product' &&
+				url.searchParams.get('s') === 'Acme & Sons'
 		);
 		await expect(page.locator('#post-search-input')).toHaveValue(
 			'Acme & Sons'

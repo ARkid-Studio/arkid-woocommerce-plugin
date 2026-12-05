@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
-const { permalink, setPosition, wp } = require('../e2e/helpers');
+const { permalink, saveProduct, setPosition, wp } = require('../e2e/helpers');
 const config = require('./config');
 
 const { productId, listProductIds, hero } = JSON.parse(
@@ -163,8 +163,7 @@ test.describe('admin', () => {
 		// so the real save path (REST fetch, snapshot into post meta) is what
 		// attaches it.
 		await heroOption.click();
-		await page.click('#publish');
-		await page.waitForURL(/message=1/);
+		await saveProduct(page);
 		expect(
 			wp(['post', 'meta', 'get', String(productId), '_arkid_embed_id'])
 		).toBe(hero.embed_id);

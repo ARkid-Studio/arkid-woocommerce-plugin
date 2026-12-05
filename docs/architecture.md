@@ -1083,11 +1083,12 @@ serves (`https://downloads.wordpress.org/plugin/woocommerce.<version>.zip`).
 | `FeaturesUtil::declare_compatibility()` | `before_woocommerce_init`, guarded by `class_exists()` | 7.1 |
 | The `cart_checkout_blocks` feature id | the same declaration | in 8.0.5; the blocks are the default from 8.3 |
 | The `woocommerce/product-gallery` block | `Frontend\BlockGalleryInjector` | 8.6 (the Product Gallery block, Beta in 9.6) |
-| The `woocommerce/product-details` block | `Frontend\Renderer` | 9.4 at the latest |
+| The `woocommerce/product-details` block | `Frontend\Renderer` | in 8.0.5 (the `ProductDetails` block type of its `packages/woocommerce-blocks`); no later release is needed |
 | `wc_get_product()` | everywhere a product is read | 2.2 (`@since 2.2.0`) |
 | `wc_get_logger()` | `Cron\FillEmbedderUrl`, behind `function_exists()` | 3.2 (`@since 3.2.0`) |
-| `WC_Integration` and its settings hooks | `Settings\IntegrationSettings` | 3.4 (`@since 3.4.0` of `woocommerce_settings_api_sanitized_fields_{id}`); the class and `woocommerce_integrations` have no `@since`, and are in 8.0.5 |
+| `WC_Integration` and its settings hooks | `Settings\IntegrationSettings` | 3.4 (`@since 3.4.0` of `WC_Settings_API::update_option()`, which applies `woocommerce_settings_api_sanitized_fields_{id}`); the filter, the class and `woocommerce_integrations` have no `@since` of their own, and are in 8.0.5 |
 | The hooks of the classic single product page | `Frontend\ClassicGalleryInjector`, the placements | no `@since`; in the templates of 8.0.5 |
+| Helpers, screens and the loop block: `is_product()`, `WC_Product`, the `woocommerce` menu and the `manage_woocommerce` capability, the `wc-settings` screen, the `wc-enhanced-select` script and the `woocommerce_admin_styles` style, the `woocommerce/product-template` block | `Frontend\Assets`, `Admin\Assets`, `Admin\ViewersPage`, `Frontend\ExplicitPlacements` | in 8.0.5, the oldest release read; no later release is needed |
 | A table of WooCommerce | none: the queries read `wp_posts` and `wp_postmeta` (a product is a post), and terms are read through WordPress's own functions | |
 
 **The highest bound that WooCommerce documents is 9.6**, for two things at once:
@@ -1116,16 +1117,20 @@ The sources, with what each says:
   ([Enabling Brands](https://developer.woocommerce.com/2025/01/17/enabling-brands-update-for-woocommerce-9-6/)).
   The 9.6.0 changelog says "Update - Enabled Brands to all users. #53083", and
   `is_enabled()` of 9.6.4 is `return true;`. A store below 9.6 has the taxonomy
-  only where it is among the 5%, or has set the two options that the post names.
+  only where it is among the 5%, or has set `woocommerce_remote_variant_assignment`
+  to 6 or less. The post also names `wc_feature_woocommerce_brands_enabled`, which
+  the code of 9.4.5 and 9.5.4 does not read.
   `ProductScan` asks `taxonomy_exists( 'product_brand' )` before it reads a
   brand, so a store without the taxonomy works and matches by the name of the
-  product alone.
+  product alone. The Brands page of the documentation on woocommerce.com names no
+  release.
 - **Action Scheduler.** The 5.8.0 changelog says "Dev - Action Scheduler updated
   to 3.3.0. #30719", and `as_has_scheduled_action()` is documented `@since 3.3.0`
-  in `packages/action-scheduler/functions.php`. WooCommerce itself guards its own
-  calls against "an Action Scheduler older than 3.3.0" (11.2.0 changelog). The
-  changelog of that release says "Enhancement - Adds as_has_scheduled_action()
-  to provide a performant way to test for existing actions. #645". The other
+  in `packages/action-scheduler/functions.php`. The same section of the 5.8.0
+  changelog lists the entry of Action Scheduler 3.3.0 itself: "Enhancement -
+  Adds as_has_scheduled_action() to provide a performant way to test for
+  existing actions. #645". WooCommerce guards its own calls against "an Action
+  Scheduler older than 3.3.0" (11.2.0 changelog). The other
   three functions have no `@since`, and are in the copy of 8.0.5 (Action
   Scheduler 3.6.1). The 9.6.0 changelog says "Add -
   Updates the Action Scheduler library to 3.9.0. #52857", and the changelog of

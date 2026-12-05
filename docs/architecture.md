@@ -831,24 +831,27 @@ the viewers screen does): a column, four views and two dropdowns.
   knows characters that the table does not**: PHP 8.6 lower-cases 20 capital
   Latin letters that Unicode 18.0 added (U+A7DD, U+A7E2, U+AB6C, U+AB6D and 16
   of U+1DF40 to U+1DF7E), and Node 22 and the table leave them alone. A name
-  with one of them is lower-cased on PHP 8.6 with mbstring and not on a PHP 8.5,
-  on a host without mbstring, or by the Shopify plugin, until the table is made
-  with a Node that knows Unicode 18. An older mbstring lacks what the table has:
-  the 55 capital letters of Unicode 16.0 and 17.0 on PHP 8.3, the 28 of 17.0 on
-  8.4. `TextTest` holds the table to mbstring on every code point, and lets pass
-  only a letter that the table's Unicode has not assigned. Comparing the words
-  of every code point of Unicode, alone and between letters, with Node 22
-  (Unicode 17) on PHP 8.1 to 8.4, before 8.5 and 8.6 were in the matrix, found
-  no other cause in the PCRE: all of the differences but one involved a
-  character that the PHP's PCRE does not know, and the one was U+0295, which
-  Unicode 15.1 counts among the lower-case letters and Unicode 17 among the
-  other letters, so that a capital sigma after it is a final sigma in one and
-  not in the other. The classes that the matcher reads (letters, numbers, marks,
-  cased letters) were compared once more on PHP 8.3 to 8.6, and differ the same
-  way, with one more character that only the PCRE has: U+1171E, a nonspacing
-  mark to it and a spacing one to Node 22, which can matter only for a capital
-  sigma after it. The characters concerned are mostly rare ideographs and
-  historic scripts, which a shop's names seldom hold.
+  with one of them is lower-cased on PHP 8.6 with mbstring and not on an older
+  PHP with it, nor by the Shopify plugin. A host without mbstring reads the
+  table, and does not either until the table is made with a Node that knows
+  Unicode 18. An older mbstring lacks what the table has: the 55 capital letters
+  of Unicode 16.0 and 17.0 on PHP 8.3, the 28 of 17.0 on 8.4. `TextTest` holds
+  the table to mbstring on every code point, and lets pass only a letter that
+  the table's Unicode has not assigned. It also refuses a table older than
+  Unicode 17.0, so that only the newest PHP of the matrix can know more than the
+  table. Comparing the words of every code point of Unicode, alone and between
+  letters, with Node 22 (Unicode 17) on PHP 8.1 to 8.4, before 8.5 and 8.6 were
+  in the matrix, found no other cause in the PCRE: all of the differences but
+  one involved a character that the PHP's PCRE does not know, and the one was
+  U+0295, which Unicode 15.1 counts among the lower-case letters and Unicode 17
+  among the other letters, so that a capital sigma after it is a final sigma in
+  one and not in the other. The classes that the matcher reads (letters,
+  numbers, marks, cased letters) were compared once more on PHP 8.3 to 8.6, and
+  differ the same way, with one more character that the two read differently:
+  U+1171E, a nonspacing mark to the PCRE and a spacing one to Node 22, so that a
+  capital sigma next to it can be a final sigma in one and not in the other. The
+  characters concerned are mostly rare ideographs and historic scripts, which a
+  shop's names seldom hold.
 - **Why it is fast enough without a cache.** Scoring every product against
   every candidate is thousands of times thousands of names.
   `CandidateIndex` looks up the candidates that share a word with a product

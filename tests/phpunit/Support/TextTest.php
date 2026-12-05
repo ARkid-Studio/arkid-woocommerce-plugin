@@ -15,6 +15,14 @@ use PHPUnit\Framework\TestCase;
  */
 final class TextTest extends TestCase {
 
+	/**
+	 * The oldest Unicode the table may be of: that of mbstring on PHP 8.5, the
+	 * second newest PHP of the unit matrix. Only the newest PHP may know more than
+	 * the table; the list of unassigned code points would excuse an older table on
+	 * every leg.
+	 */
+	private const OLDEST_UNICODE_OF_THE_TABLE = '17.0';
+
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
@@ -185,13 +193,8 @@ final class TextTest extends TestCase {
 	 * character that the table lower-cases is one that its Unicode has assigned.
 	 */
 	public function test_the_unassigned_code_points_are_those_of_the_unicode_of_the_table(): void {
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- The plugin's own file.
-		$source = file_get_contents( dirname( __DIR__, 3 ) . '/includes/Support/lowercase-table.php' );
-		$this->assertIsString( $source );
-		$this->assertSame( 1, preg_match( '/^ \* bin\/generate-lowercase-table\.js from Node \S+, Unicode (\d+\.\d+)\.$/m', $source, $found ), 'The header of the table does not name its Unicode.' );
-
 		$unassigned = self::unassigned();
-		$this->assertSame( $found[1], $unassigned['unicode'], 'tests/fixtures/unicode/unassigned.json is of another Unicode than the table: make it again, with --unassigned and the Node of the table.' );
+		$this->assertSame( self::unicode_of_the_table(), $unassigned['unicode'], 'tests/fixtures/unicode/unassigned.json is of another Unicode than the table: make it again, with --unassigned and the Node of the table.' );
 
 		$table    = require dirname( __DIR__, 3 ) . '/includes/Support/lowercase-table.php';
 		$assigned = array();
@@ -202,6 +205,17 @@ final class TextTest extends TestCase {
 		}
 
 		$this->assertSame( array(), $assigned, 'characters that the table lower-cases and the list calls unassigned' );
+	}
+
+	/**
+	 * The two tests above are relative to the Unicode of the table, so a table made
+	 * with an older Node, and the list made with it, would pass on every PHP.
+	 */
+	public function test_the_table_is_not_older_than_the_mbstring_of_the_second_newest_php(): void {
+		$this->assertTrue(
+			version_compare( self::unicode_of_the_table(), self::OLDEST_UNICODE_OF_THE_TABLE, '>=' ),
+			sprintf( 'The table is of Unicode %s, older than %s: make it with a Node that has at least that, and the list of unassigned code points with it.', self::unicode_of_the_table(), self::OLDEST_UNICODE_OF_THE_TABLE )
+		);
 	}
 
 	/**
@@ -346,6 +360,18 @@ final class TextTest extends TestCase {
 			'accent sorts as base' => array( 'Äpfel', 'Apfel', 0 ),
 			'natural numbers'      => array( 'Chair 2', 'Chair 10', -1 ),
 		);
+	}
+
+	/**
+	 * The Unicode that the header of the table names, such as "17.0".
+	 */
+	private static function unicode_of_the_table(): string {
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- The plugin's own file.
+		$source = file_get_contents( dirname( __DIR__, 3 ) . '/includes/Support/lowercase-table.php' );
+		self::assertIsString( $source );
+		self::assertSame( 1, preg_match( '/^ \* bin\/generate-lowercase-table\.js from Node \S+, Unicode (\d+\.\d+)\.$/m', $source, $found ), 'The header of the table does not name its Unicode.' );
+
+		return $found[1];
 	}
 
 	/**

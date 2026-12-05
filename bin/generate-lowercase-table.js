@@ -9,7 +9,9 @@
  * lower-cases with that method, so the table is made by it and not by a PHP
  * function that has its own Unicode version. The maintainer runs this when ARkid
  * wants a newer Unicode; Unicode keeps a pair of upper and lower case letters a
- * pair, so an older table stays right and only misses newer characters.
+ * pair, so an older table stays right and only misses newer characters. `TextTest`
+ * still refuses a table of a Unicode older than 17.0, which PHP 8.5 knows. Check
+ * `node -p process.versions.unicode` before you run this.
  *
  *     node bin/generate-lowercase-table.js > includes/Support/lowercase-table.php
  *

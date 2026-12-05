@@ -174,7 +174,10 @@ decided by `tests/fixtures/unicode/unassigned.json`, the code points that the
 table's Unicode has not assigned, so a PHP with a newer Unicode needs no change in
 the test. Make it with the table and the same Node:
 `node bin/generate-lowercase-table.js --unassigned > tests/fixtures/unicode/unassigned.json`
-(`TextTest` fails if it is of another Unicode than the table).
+(`TextTest` fails if it is of another Unicode than the table). It also fails on a
+table older than Unicode 17.0, so that only the newest PHP of the matrix can know
+more than the table: look at `node -p process.versions.unicode` before you
+generate.
 
 ### Integration tests
 

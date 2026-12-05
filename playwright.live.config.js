@@ -6,8 +6,8 @@ const { defineConfig, devices } = require('@playwright/test');
  * Kept apart from playwright.config.js on purpose. The main suite stubs ARkid
  * and never leaves the machine; these specs install no stub and the plugin's
  * own requests go out, so they need the network and ARKID_API_KEY, which must be
- * ARkid's public fixture test key (the setup refuses any other: ARkid answers
- * that key from fixtures and stores nothing, which is what makes a spec that
+ * ARkid's public test key (the setup refuses any other: ARkid answers that
+ * key with sample data and stores nothing, which is what makes a spec that
  * creates and changes viewers safe to run).
  *
  *   ARKID_API_KEY=… npm run test:e2e:live

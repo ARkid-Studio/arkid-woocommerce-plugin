@@ -16,7 +16,7 @@ use Arkid\CatalogueLink\Api\ValidationException;
 
 /**
  * What the plugin sends is what ARkid accepts, and what ARkid answers is what
- * the plugin reads. Only with the public fixture test key (see LiveApiTestCase):
+ * the plugin reads. Only with the public test key (see LiveApiTestCase):
  * ARkid stores nothing for it, so a write is answered but never read back, and
  * these tests say what the answer holds and never expect a later read to show it.
  *
@@ -48,7 +48,7 @@ final class LiveApiWritesTest extends LiveApiTestCase {
 			)
 		);
 
-		// Lower case, as the plugin sends it and as ARkid keeps it.
+		// Lower case, as the plugin sends it and as ARkid answers it.
 		$this->assertSame( '#abcdef', $answer->color_a );
 		$this->assertSame( '#102030', $answer->color_b );
 		$this->assertSame( 'env0', $answer->environment );
@@ -80,7 +80,7 @@ final class LiveApiWritesTest extends LiveApiTestCase {
 		$answer = $this->client()->update_embed( $viewer->embed_id, new EmbedInput( color_a: '#123456', environment: 'env0' ) );
 		$this->assertSame( '#123456', $answer->color_a );
 
-		// What the plugin must not rely on with this key: the fixtures stay as they were.
+		// What the plugin must not rely on with this key: the sample data stays as it was.
 		$again = $this->client()->get_embed( $viewer->embed_id );
 		$this->assertSame( $viewer->color_a, $again->color_a );
 		$this->assertSame( $viewer->environment, $again->environment );
@@ -116,7 +116,7 @@ final class LiveApiWritesTest extends LiveApiTestCase {
 				break;
 			}
 		}
-		$this->assertNotNull( $product, 'The fixture catalogue has a product with two colours.' );
+		$this->assertNotNull( $product, 'The sample catalogue has a product with two colours.' );
 		$ids = $product->variant_ids();
 
 		$minimal = $this->client()->create_embed( new EmbedInput( product_id: $product->product_id ) );

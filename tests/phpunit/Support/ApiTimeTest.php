@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 final class ApiTimeTest extends TestCase {
 
 	/**
-	 * ARkid stores UTC and writes it without a zone.
+	 * ARkid writes a time without a zone, and it is read as UTC.
 	 */
 	public function test_a_time_without_a_zone_is_utc(): void {
 		$this->assertSame( gmmktime( 2, 51, 43, 7, 16, 2025 ), ApiTime::parse( '2025-07-16 02:51:43' ) );

@@ -508,7 +508,8 @@ final class ViewersTableTest extends TestCase {
 	}
 
 	/**
-	 * ARkid writes UTC. An hour is an hour whatever the site's zone is.
+	 * A time without a zone is read as UTC. An hour is an hour whatever the
+	 * site's zone is.
 	 */
 	public function test_last_updated_is_relative_with_the_exact_time_and_the_author(): void {
 		update_option( 'timezone_string', 'Asia/Tokyo' );

@@ -8,7 +8,7 @@ use Arkid\CatalogueLink\Api\EmbedInput;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The local copy of ARkid's write rules (`EcomEmbedInput`).
+ * The local copy of the rules ARkid applies to a write.
  */
 final class EmbedInputTest extends TestCase {
 

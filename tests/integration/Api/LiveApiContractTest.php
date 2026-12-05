@@ -14,7 +14,7 @@ use WP_UnitTestCase;
 /**
  * Calls the REAL ARkid API and checks it still matches the recorded fixtures.
  * It only reads. What the plugin writes is checked in LiveApiWritesTest and
- * LiveRestWritesTest, with the public fixture test key alone.
+ * LiveRestWritesTest, with the public test key alone.
  *
  * With them, this is all that touches the network, so it is opt-in twice over:
  * it carries `@group live-api`, which phpunit-integration.xml.dist excludes by
@@ -159,8 +159,9 @@ final class LiveApiContractTest extends WP_UnitTestCase {
 
 	/**
 	 * The three endpoints behind the overview and the viewer forms. Reads only.
-	 * Their fixtures are modelled on ARkid's demo data, so this is what proves
-	 * the live answer still has the keys the DTOs read.
+	 * Their fixtures are modelled on the sample data ARkid answers the public test
+	 * key with, so this is what proves the live answer still has the keys the DTOs
+	 * read.
 	 */
 	public function test_the_live_catalogue_products_still_parse(): void {
 		$products = ( new Client( $this->api_key ) )->list_products();
@@ -225,10 +226,9 @@ final class LiveApiContractTest extends WP_UnitTestCase {
 
 	/**
 	 * The plugin sends `nb` and `nn` as WordPress writes them and relies on ARkid
-	 * to read both as its one Norwegian, `no` (it reads `lang` through
-	 * `Locale::languageId()`). So `no` must not be answered in English, and `nb`
-	 * and `nn` must be answered exactly like `no`: a Norwegian admin sees the
-	 * environments in Norwegian.
+	 * to read both as its one Norwegian, `no`. So `no` must not be answered in
+	 * English, and `nb` and `nn` must be answered exactly like `no`: a Norwegian
+	 * admin sees the environments in Norwegian.
 	 */
 	public function test_the_two_norwegians_of_wordpress_are_answered_like_no(): void {
 		$english   = $this->environments_for( 'en_US' );

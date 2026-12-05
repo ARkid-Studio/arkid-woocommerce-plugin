@@ -17,8 +17,8 @@ use WP_UnitTestCase;
 
 /**
  * A write to ARkid's API changes the account the key belongs to, so these tests
- * send one only with ARkid's public fixture test key. The backend answers every
- * request that carries it from fixtures and stores nothing, which has two
+ * send one only with ARkid's public test key. ARkid answers every request
+ * that carries it with sample data and stores nothing, which has two
  * consequences the tests rely on: nothing they do outlives the request, and
  * nothing they write can be read back. The key is not committed: the test knows
  * its SHA-256, so a different key, a real one above all, skips the test instead
@@ -30,7 +30,7 @@ use WP_UnitTestCase;
  */
 abstract class LiveApiTestCase extends WP_UnitTestCase {
 
-	/** SHA-256 of the public fixture test key (`EcomEmbed::TEST_API_KEY` in ARkid's backend). */
+	/** SHA-256 of the public test key. */
 	private const TEST_KEY_SHA256 = '7c17b6a26f4639618d80b900d819f47fa484a7930761efe1c685fb751d29f866';
 
 	protected string $api_key = '';
@@ -49,10 +49,10 @@ abstract class LiveApiTestCase extends WP_UnitTestCase {
 		$key = is_string( getenv( 'ARKID_API_KEY' ) ) ? trim( (string) getenv( 'ARKID_API_KEY' ) ) : '';
 
 		if ( '' === $key || str_starts_with( $key, 'encrypted:' ) ) {
-			$this->markTestSkipped( 'Set ARKID_API_KEY to ARkid\'s public fixture test key to run the live write checks.' );
+			$this->markTestSkipped( 'Set ARKID_API_KEY to ARkid\'s public test key to run the live write checks.' );
 		}
 		if ( ! hash_equals( self::TEST_KEY_SHA256, hash( 'sha256', $key ) ) ) {
-			$this->markTestSkipped( 'ARKID_API_KEY is not ARkid\'s public fixture test key. A write with any other key would change a real account, so the live write checks do not run with it.' );
+			$this->markTestSkipped( 'ARKID_API_KEY is not ARkid\'s public test key. A write with any other key would change a real account, so the live write checks do not run with it.' );
 		}
 
 		$this->api_key   = $key;
@@ -138,7 +138,7 @@ abstract class LiveApiTestCase extends WP_UnitTestCase {
 	}
 
 	/**
-	 * The fixture viewer with the most colours that has no page address and may
+	 * The sample viewer with the most colours that has no page address and may
 	 * be changed: the one the write checks change.
 	 */
 	protected function plain_viewer(): EmbedDto {
@@ -149,14 +149,14 @@ abstract class LiveApiTestCase extends WP_UnitTestCase {
 			}
 		}
 		if ( null === $best || count( $best->all_colors ) < 3 ) {
-			$this->markTestSkipped( 'The fixture account has no viewer with three colours and no page address any more.' );
+			$this->markTestSkipped( 'The sample account has no viewer with three colours and no page address any more.' );
 		}
 
 		return $best;
 	}
 
 	/**
-	 * A fixture viewer that already has a page address.
+	 * A sample viewer that already has a page address.
 	 */
 	protected function addressed_viewer(): EmbedDto {
 		foreach ( $this->client()->list_embeds() as $embed ) {
@@ -164,6 +164,6 @@ abstract class LiveApiTestCase extends WP_UnitTestCase {
 				return $embed;
 			}
 		}
-		$this->markTestSkipped( 'The fixture account has no viewer with a page address any more.' );
+		$this->markTestSkipped( 'The sample account has no viewer with a page address any more.' );
 	}
 }

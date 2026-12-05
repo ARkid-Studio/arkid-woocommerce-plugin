@@ -1198,6 +1198,14 @@ the directives of the block. How that looks in a browser has not been checked.
 shape of 9.9 and later, so the 9.6 leg of CI does not exercise the block
 gallery against the markup of 9.6.
 
+### What backs the minimums in CI
+
+The integration leg `Integration (WP 7.0 / WC 9.6)` runs the suite on the three
+declared minimums at once: PHP 8.3, WordPress 7.0 and the newest patch of
+WooCommerce 9.6. The unit job runs on PHP 8.3 with `ext-intl` and without it.
+[Which PHP CI runs on](../CONTRIBUTING.md#which-php-ci-runs-on) lists every leg
+and the name GitHub shows for it.
+
 ## The API key
 
 One class answers "what is the API key": `Settings\ApiKey`. The client factory, the

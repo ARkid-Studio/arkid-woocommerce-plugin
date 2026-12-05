@@ -58,7 +58,8 @@ When fixing a bug, add a test that fails on the code before the fix.
 searches names differently without it (ICU collation with it, a folded natural
 order without). CI therefore names the extension instead of trusting the runner
 image: the unit job runs on every PHP version of its matrix with `intl` and once
-more on PHP 8.4 with it switched off, and a step fails the leg if the extension
+more on PHP 8.3, the minimum, with it switched off, so that the minimum is tested
+the way a minimum install may be set up. A step fails the leg if the extension
 is not in the state its name claims. The unit tests that need ICU (the collation tests, and
 the ones that compare the matcher's fallback with `Normalizer`) skip themselves
 on a PHP without `intl`, so `composer test` there reports them as skipped. To run
@@ -99,17 +100,35 @@ run all their jobs then, and QIT can take up to two hours once its secrets are s
 
 ### Which PHP CI runs on
 
-The plugin needs PHP 8.3 or later. The unit and integration matrices run on 8.4,
-8.5 and 8.6, **not on 8.3**: the minimum itself is covered only by the static
-analysis job (install, PHPCS, PHPStan and the two disclosure test classes, with
-`composer.json` pinned to 8.3) and, on a tag, by the release job, which runs the
-whole unit suite. No integration test and no test of the whole unit suite runs on
-8.3 for a pull request. A change that breaks only on 8.3 is found by a person
-running the suite on 8.3 (`composer test` and `composer test:integration` on a
-PHP 8.3) or, late, by the release. To cover the minimum on every pull request,
-add a leg with `php: '8.3'` to the `unit` matrix and an entry to the
-`integration` list in `.github/workflows/ci.yml`, and change
-`tests/phpunit/CiWorkflowTest.php`, which pins both lists.
+The plugin needs PHP 8.3 or later, and the minimum runs on every pull request:
+
+| Job | PHP | Name of the check on GitHub |
+| --- | --- | --- |
+| Unit | 8.3 | `Unit (PHP 8.3, with intl)` and `Unit (PHP 8.3, without intl)` |
+| Unit | 8.4, 8.5, 8.6 | `Unit (PHP 8.4, with intl)`, `Unit (PHP 8.5, with intl)`, `Unit (PHP 8.6, with intl)` |
+| Integration | 8.3 | `Integration (WP 7.0 / WC 9.6)`, the oldest WordPress and the oldest WooCommerce the plugin declares |
+| Integration | 8.4 | `Integration (WP 7.1 / WC 11.0)` |
+| Integration | 8.5 | `Integration (WP 7.1 / WC 10.9)` and `Integration (WP 7.0 / WC 11.0)` |
+| Integration | 8.6 | `Integration (WP nightly / WC latest)` |
+
+The oldest integration leg is the minimum of all three at once: PHP 8.3,
+WordPress 7.0 and WooCommerce 9.6, and a failure there is a break on the minimum.
+The static analysis job installs with `composer.json` pinned to 8.3
+(`config.platform`), so the lock resolves for the minimum, and the release job
+runs the whole unit suite on 8.3.
+
+A leg is named by what it runs, and a check that a branch protection rule
+requires is found by that name. A leg that is renamed, added or dropped changes
+the checks a rule can require, so `tests/phpunit/CiWorkflowTest.php` pins the
+list of PHP versions, the entries of `include`, the name of every leg and that
+no two legs share a name.
+
+To add a PHP version, add it to `php:` in the `unit` matrix and, where an
+integration leg should run on it, to the `include` list of the `integration`
+job in `.github/workflows/ci.yml`, then change `CiWorkflowTest.php`, which pins
+both lists. When the plugin raises its `Requires PHP`, the test fails until the
+unit legs with and without `intl` and the oldest integration leg run on the new
+minimum, because it follows the header of the plugin and not a number of its own.
 
 PHP 8.6 is a release, so its unit leg is a leg like the others and may not fail.
 The workflow pins setup-php 2.40.0, which installs a release of 8.6: its first
@@ -200,8 +219,8 @@ from the dev store: `bin/install-wp-tests.sh` and
 `wordpress_test` alone.
 
 CI runs the suite across a WordPress/WooCommerce/PHP matrix (including the
-declared WordPress and WooCommerce minimums, 7.0 and 9.6, on PHP 8.4, and a
-multisite leg; the PHP minimum is not in it, see
+declared minimums, WordPress 7.0, WooCommerce 9.6 and PHP 8.3, as one leg, and a
+multisite run on WordPress 7.1 with WooCommerce 11.0, see
 [Which PHP CI runs on](#which-php-ci-runs-on)); bump its 7.x legs whenever
 `Tested up to` in `readme.txt` moves.
 

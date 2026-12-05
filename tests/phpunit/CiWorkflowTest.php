@@ -11,8 +11,9 @@
  * The others read the file, and so do the tests of which events start which job,
  * which read the three workflows that run on pull requests or on the default branch,
  * and those of the test matrix: which PHP, WordPress and WooCommerce it runs on,
- * and that its oldest and newest are the versions the plugin declares. The QIT job
- * is read for the steps that it runs with its secret set and with it not set.
+ * what GitHub calls each leg, and that its oldest and newest are the versions the
+ * plugin declares, the minimum PHP among them. The QIT job is read for the steps
+ * that it runs with its secret set and with it not set.
  *
  * @package Arkid\CatalogueLink
  */
@@ -249,28 +250,246 @@ final class CiWorkflowTest extends TestCase {
 	}
 
 	/**
-	 * The PHP versions of the unit job. The declared minimum is not among them, and
-	 * CONTRIBUTING.md says so; a leg for it is a decision, so the list is pinned.
-	 * All of 8.4 to 8.6 are releases (setup-php installs a release of 8.6), so no leg
-	 * may fail without failing the run: no `continue-on-error`, no flag in the
-	 * matrix or in the name of the check, as a comment does not count.
+	 * The PHP versions of the unit job, which start at the declared minimum; a leg
+	 * more or less is a decision, so the list is pinned. All of 8.3 to 8.6 are
+	 * releases (setup-php installs a release of 8.6), so no leg may fail without
+	 * failing the run: no `continue-on-error`, no flag in the matrix or in the name
+	 * of the check, as a comment does not count.
 	 */
-	public function test_the_unit_job_runs_on_php_8_4_to_8_6_and_no_leg_may_fail(): void {
+	public function test_the_unit_job_runs_on_php_8_3_to_8_6_and_no_leg_may_fail(): void {
 		$job = $this->job( 'unit' );
 
-		$this->assertSame( array( '8.4', '8.5', '8.6' ), $this->matrix_list( $job, 'php' ) );
+		$this->assertSame( array( '8.3', '8.4', '8.5', '8.6' ), $this->matrix_list( $job, 'php' ) );
 		$this->assertSame( array( 'true' ), $this->matrix_list( $job, 'intl' ) );
 		$this->assertSame(
 			array(
 				array(
-					'php'  => '8.4',
+					'php'  => '8.3',
 					'intl' => false,
 				),
 			),
 			$this->matrix_include( $job ),
-			'The one leg beyond the list is the one without intl, on 8.4.'
+			'The one leg beyond the list is the one without intl, on the minimum.'
 		);
 		$this->assertDoesNotMatchRegularExpression( '/continue-on-error|experimental/', $this->without_comments( $job ), 'A unit leg that fails has to fail the run: every PHP of the matrix is a release.' );
+	}
+
+	/**
+	 * What GitHub shows for each leg, which is what a required check is named by:
+	 * the name of the job with the matrix put in. The list is pinned, so that a
+	 * leg that is renamed, added or dropped is a decision.
+	 */
+	public function test_the_legs_are_named_by_what_they_run(): void {
+		$this->assertSame(
+			array(
+				'Unit (PHP 8.3, with intl)',
+				'Unit (PHP 8.4, with intl)',
+				'Unit (PHP 8.5, with intl)',
+				'Unit (PHP 8.6, with intl)',
+				'Unit (PHP 8.3, without intl)',
+			),
+			$this->leg_names( 'unit' )
+		);
+		$this->assertSame(
+			array(
+				'Integration (WP 7.1 / WC 11.0)',
+				'Integration (WP 7.1 / WC 10.9)',
+				'Integration (WP 7.0 / WC 11.0)',
+				'Integration (WP 7.0 / WC 9.6)',
+				'Integration (WP nightly / WC latest)',
+			),
+			$this->leg_names( 'integration' )
+		);
+	}
+
+	/**
+	 * Two legs with one name cannot be told apart in a list of checks, and a
+	 * required check named by it would be satisfied by either.
+	 *
+	 * @dataProvider jobs_with_legs
+	 */
+	public function test_no_two_legs_of_a_job_have_the_same_name( string $job ): void {
+		$names = $this->leg_names( $job );
+
+		$this->assertSame( $names, array_values( array_unique( $names ) ) );
+	}
+
+	/**
+	 * @return array<string, array{string}>
+	 */
+	public static function jobs_with_legs(): array {
+		return array(
+			'unit'        => array( 'unit' ),
+			'integration' => array( 'integration' ),
+		);
+	}
+
+	/**
+	 * How the name of a leg is made, on text of a job. The reader knows the
+	 * expressions the workflow uses and no others, and fails on any other, so that
+	 * a name written in a way it cannot follow is not read wrongly.
+	 *
+	 * @dataProvider job_names
+	 *
+	 * @param array<int, array<string, string|bool>> $legs
+	 * @param array<int, string>                     $expected
+	 */
+	public function test_the_name_of_a_leg_is_read_from_the_name_of_the_job( string $name, array $legs, array $expected ): void {
+		$this->assertSame( $expected, $this->names_of( "    name: $name\n", $legs ) );
+	}
+
+	/**
+	 * @return array<string, array{string, array<int, array<string, string|bool>>, array<int, string>}>
+	 */
+	public static function job_names(): array {
+		$unit = "Unit (PHP \${{ matrix.php }}, \${{ matrix.intl && 'with' || 'without' }} intl)";
+
+		return array(
+			'with intl'              => array(
+				$unit,
+				array(
+					array(
+						'php'  => '8.3',
+						'intl' => true,
+					),
+				),
+				array( 'Unit (PHP 8.3, with intl)' ),
+			),
+			'without intl'           => array(
+				$unit,
+				array(
+					array(
+						'php'  => '8.3',
+						'intl' => false,
+					),
+				),
+				array( 'Unit (PHP 8.3, without intl)' ),
+			),
+			'one name for each leg'  => array(
+				'Integration (WP ${{ matrix.wp }} / WC ${{ matrix.wc }})',
+				array(
+					array(
+						'wp' => '7.0',
+						'wc' => '9.6',
+					),
+					array(
+						'wp' => 'nightly',
+						'wc' => 'latest',
+					),
+				),
+				array( 'Integration (WP 7.0 / WC 9.6)', 'Integration (WP nightly / WC latest)' ),
+			),
+			'no expression at all'   => array(
+				'Static analysis',
+				array(
+					array(
+						'php' => '8.3',
+					),
+				),
+				array( 'Static analysis' ),
+			),
+		);
+	}
+
+	/**
+	 * A name with an expression that the reader does not know fails, and does not
+	 * pass as text.
+	 */
+	public function test_a_name_with_an_expression_that_is_not_known_fails_the_reading_of_the_legs(): void {
+		$this->expectException( AssertionFailedError::class );
+
+		$this->names_of(
+			"    name: Unit (PHP \${{ matrix.php }}\${{ matrix.experimental && ', experimental' || '' }})\n",
+			array(
+				array(
+					'php' => '8.3',
+				),
+			)
+		);
+	}
+
+	/**
+	 * The minimum PHP is a leg of the unit job with `ext-intl` and without it: a
+	 * minimum install is tested the way it may be set up. The list of legs is
+	 * pinned above; this test follows the minimum, so that a raised minimum which
+	 * leaves the legs behind fails here and not only on the list.
+	 */
+	public function test_the_minimum_php_runs_the_unit_job_with_and_without_intl(): void {
+		$this->assertSame( array( true, false ), $this->intl_states_on( $this->job( 'unit' ), $this->declared( 'arkid-catalogue-link.php', 'Requires PHP' ) ) );
+	}
+
+	/**
+	 * How the states of `intl` that a PHP runs with are read from the text of a
+	 * job: the list of PHP versions with the list of `intl`, and the entries of
+	 * `include` that name the PHP. A comment that names a leg is not a leg.
+	 *
+	 * @dataProvider unit_jobs
+	 *
+	 * @param array<int, bool> $expected
+	 */
+	public function test_the_states_of_intl_on_a_php_are_read_from_the_matrix( string $job, array $expected ): void {
+		$this->assertSame( $expected, $this->intl_states_on( $job, '8.3' ) );
+	}
+
+	/**
+	 * @return array<string, array{string, array<int, bool>}>
+	 */
+	public static function unit_jobs(): array {
+		$matrix = static fn ( string $php, string $entries ): string => "        php: [$php]\n        intl: [true]\n        include:\n$entries";
+		$entry  = static fn ( string $php, string $intl ): string => "          - { php: '$php', intl: $intl }\n";
+
+		return array(
+			'in the list and in include'     => array( $matrix( "'8.3', '8.4'", $entry( '8.3', 'false' ) ), array( true, false ) ),
+			'in the list only'               => array( $matrix( "'8.3', '8.4'", $entry( '8.4', 'false' ) ), array( true ) ),
+			'in include only'                => array( $matrix( "'8.4'", $entry( '8.3', 'false' ) ), array( false ) ),
+			'another PHP has the include'    => array( $matrix( "'8.3'", $entry( '8.4', 'false' ) ), array( true ) ),
+			'named by a comment only'        => array( $matrix( "'8.4'", '          # ' . ltrim( $entry( '8.3', 'false' ) ) . $entry( '8.4', 'false' ) ), array() ),
+			'not at all'                     => array( $matrix( "'8.4', '8.5'", $entry( '8.4', 'false' ) ), array() ),
+			'an include that says intl true' => array( $matrix( "'8.4'", $entry( '8.3', 'true' ) ), array( true ) ),
+		);
+	}
+
+	/**
+	 * The oldest integration leg is the minimum of all three: the oldest WordPress
+	 * and WooCommerce the plugin declares, on the PHP it declares. The list of legs
+	 * is pinned above; this test follows the headers.
+	 */
+	public function test_the_oldest_integration_leg_runs_on_the_minimum_php(): void {
+		$wordpress   = $this->declared( 'arkid-catalogue-link.php', 'Requires at least' );
+		$woocommerce = $this->declared( 'arkid-catalogue-link.php', 'WC requires at least' );
+		$minimum     = $this->declared( 'arkid-catalogue-link.php', 'Requires PHP' );
+
+		$this->assertSame( array( $minimum ), $this->php_of_leg( $this->job( 'integration' ), $wordpress, $woocommerce ) );
+	}
+
+	/**
+	 * Which PHP runs the leg of a WordPress and a WooCommerce, read from the text of
+	 * a job. A leg that is not there reads as no PHP at all, and so does a name in a
+	 * comment.
+	 *
+	 * @dataProvider integration_legs
+	 *
+	 * @param array<int, string> $expected
+	 */
+	public function test_the_php_of_a_leg_is_read_from_the_include_list( string $entries, array $expected ): void {
+		$job = "    strategy:\n      matrix:\n        include:\n$entries";
+
+		$this->assertSame( $expected, $this->php_of_leg( $job, '7.0', '9.6' ) );
+	}
+
+	/**
+	 * @return array<string, array{string, array<int, string>}>
+	 */
+	public static function integration_legs(): array {
+		return array(
+			'one leg'                 => array( "          - { wp: '7.0', wc: '9.6', php: '8.3' }\n", array( '8.3' ) ),
+			'among others'            => array( "          - { wp: '7.1', wc: '11.0', php: '8.4' }\n          - { wp: '7.0', wc: '9.6', php: '8.3' }\n", array( '8.3' ) ),
+			'with a flag'             => array( "          - { wp: '7.0', wc: '9.6', php: '8.3', experimental: true }\n", array( '8.3' ) ),
+			'two legs of the pair'    => array( "          - { wp: '7.0', wc: '9.6', php: '8.3' }\n          - { wp: '7.0', wc: '9.6', php: '8.4' }\n", array( '8.3', '8.4' ) ),
+			'another WooCommerce'     => array( "          - { wp: '7.0', wc: '10.9', php: '8.3' }\n", array() ),
+			'another WordPress'       => array( "          - { wp: '7.1', wc: '9.6', php: '8.3' }\n", array() ),
+			'named by a comment only' => array( "          # - { wp: '7.0', wc: '9.6', php: '8.3' }\n", array() ),
+		);
 	}
 
 	/**
@@ -310,7 +529,7 @@ final class CiWorkflowTest extends TestCase {
 				array(
 					'wp'  => '7.0',
 					'wc'  => '9.6',
-					'php' => '8.4',
+					'php' => '8.3',
 				),
 				array(
 					'wp'           => 'nightly',
@@ -786,6 +1005,20 @@ final class CiWorkflowTest extends TestCase {
 	 * @return array<int, array<string, string|bool>>
 	 */
 	private function matrix_include( string $job ): array {
+		$entries = $this->include_entries( $job );
+
+		$this->assertNotSame( array(), $entries, 'The matrix of the job has no include list that this test can read.' );
+
+		return $entries;
+	}
+
+	/**
+	 * The entries of the `include:` list, as `matrix_include()` reads them, and no
+	 * entry where there is no list.
+	 *
+	 * @return array<int, array<string, string|bool>>
+	 */
+	private function include_entries( string $job ): array {
 		$entries = array();
 		$inside  = false;
 		foreach ( (array) preg_split( '/\R/', $job ) as $line ) {
@@ -804,9 +1037,148 @@ final class CiWorkflowTest extends TestCase {
 			$entries[] = $this->flow_mapping( $found[1] );
 		}
 
-		$this->assertNotSame( array(), $entries, 'The matrix of the job has no include list that this test can read.' );
-
 		return $entries;
+	}
+
+	/**
+	 * The legs of a job, as GitHub makes them from its matrix: every combination of
+	 * the lists, in which an `include` entry that overwrites none of the values of
+	 * the list is added to the combination it fits, and an entry that fits none
+	 * is a leg of its own. A job with no list has one leg for each entry.
+	 *
+	 * @return array<int, array<string, string|bool>>
+	 */
+	private function legs_of( string $job ): array {
+		$lists = array();
+		foreach ( (array) preg_split( '/\R/', $this->without_comments( $job ) ) as $line ) {
+			if ( 1 === preg_match( '/^        (\w+): \[(.*)\]$/', (string) $line, $found ) ) {
+				$lists[ $found[1] ] = array_map(
+					static function ( string $item ): string|bool {
+						$item = trim( $item, " '" );
+
+						return match ( $item ) {
+							'true'  => true,
+							'false' => false,
+							default => $item,
+						};
+					},
+					explode( ',', $found[2] )
+				);
+			}
+		}
+
+		$combinations = array() === $lists ? array() : array( array() );
+		foreach ( $lists as $key => $values ) {
+			$next = array();
+			foreach ( $combinations as $combination ) {
+				foreach ( $values as $value ) {
+					$next[] = $combination + array( $key => $value );
+				}
+			}
+			$combinations = $next;
+		}
+
+		$added = array();
+		foreach ( $this->include_entries( $job ) as $entry ) {
+			$fits = false;
+			foreach ( $combinations as $index => $combination ) {
+				$overwrites = array_filter(
+					array_keys( $lists ),
+					static fn ( string $key ): bool => array_key_exists( $key, $entry ) && $entry[ $key ] !== $combination[ $key ]
+				);
+				if ( array() === $overwrites ) {
+					$combinations[ $index ] = $entry + $combination;
+					$fits                   = true;
+				}
+			}
+			if ( ! $fits ) {
+				$added[] = $entry;
+			}
+		}
+
+		return array_merge( $combinations, $added );
+	}
+
+	/**
+	 * What GitHub shows for each leg of a job: the name of the job with the matrix
+	 * put in.
+	 *
+	 * @return array<int, string>
+	 */
+	private function leg_names( string $id ): array {
+		$job = $this->job( $id );
+
+		return $this->names_of( $job, $this->legs_of( $job ) );
+	}
+
+	/**
+	 * The name of the job, put in for each leg. The expressions are the ones the
+	 * workflow uses: a value of the matrix, and `with` or `without` by a flag of
+	 * the matrix. Any other expression fails the test.
+	 *
+	 * @param array<int, array<string, string|bool>> $legs
+	 *
+	 * @return array<int, string>
+	 */
+	private function names_of( string $job, array $legs ): array {
+		$this->assertSame( 1, preg_match( '/^    name: (.+)$/m', $job, $found ), 'The job has no name that this test can read.' );
+
+		$names = array();
+		foreach ( $legs as $leg ) {
+			$names[] = (string) preg_replace_callback(
+				'/\$\{\{ (.+?) \}\}/',
+				function ( array $expression ) use ( $leg ): string {
+					if ( 1 === preg_match( '/^matrix\.(\w+)$/', $expression[1], $key ) ) {
+						$this->assertArrayHasKey( $key[1], $leg, "The name uses {$expression[0]}, which this leg does not have." );
+
+						return is_bool( $leg[ $key[1] ] ) ? ( $leg[ $key[1] ] ? 'true' : 'false' ) : $leg[ $key[1] ];
+					}
+					if ( 1 === preg_match( "/^matrix\.(\w+) && 'with' \|\| 'without'$/", $expression[1], $key ) ) {
+						$this->assertArrayHasKey( $key[1], $leg, "The name uses {$expression[0]}, which this leg does not have." );
+
+						return $leg[ $key[1] ] ? 'with' : 'without';
+					}
+
+					$this->fail( "An expression in a name that this test cannot read: {$expression[0]}" );
+				},
+				$found[1]
+			);
+		}
+
+		return $names;
+	}
+
+	/**
+	 * The states of `intl` that the unit job runs a PHP with, in the order of its
+	 * legs.
+	 *
+	 * @return array<int, bool>
+	 */
+	private function intl_states_on( string $job, string $php ): array {
+		$states = array();
+		foreach ( $this->legs_of( $job ) as $leg ) {
+			if ( ( $leg['php'] ?? null ) === $php && is_bool( $leg['intl'] ?? null ) ) {
+				$states[] = $leg['intl'];
+			}
+		}
+
+		return $states;
+	}
+
+	/**
+	 * The PHP of each leg that runs a WordPress and a WooCommerce.
+	 *
+	 * @return array<int, string>
+	 */
+	private function php_of_leg( string $job, string $wp, string $wc ): array {
+		$versions = array();
+		foreach ( $this->legs_of( $job ) as $leg ) {
+			if ( ( $leg['wp'] ?? null ) === $wp && ( $leg['wc'] ?? null ) === $wc && is_string( $leg['php'] ?? null ) ) {
+				$versions[] = $leg['php'];
+			}
+		}
+
+		return $versions;
 	}
 
 	/**

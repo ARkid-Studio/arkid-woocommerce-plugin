@@ -100,7 +100,7 @@ final class StatsCards {
 			Format::duration( $this->stats->avg_interaction_seconds ),
 			esc_html__( 'per shopper who interacts', 'arkid-catalogue-link' )
 		);
-		// An older API does not send the time in AR, and a card without a number would say nothing.
+		// The answer may have no time in AR, and a card without a number would say nothing.
 		if ( null !== $this->stats->avg_ar_seconds ) {
 			$cards .= $this->kpi(
 				__( 'Average AR session', 'arkid-catalogue-link' ),

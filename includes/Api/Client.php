@@ -347,8 +347,7 @@ final class Client implements EmbedSource {
 	 * "The user of this API key may not do this." means the key is fine and the
 	 * action is not allowed (a read-only key creating a viewer, or a viewer the
 	 * key may not change). A read can only fail on the key. A 403 without any
-	 * explanation, from a gateway or an older API, has always been read as a bad
-	 * key and still is.
+	 * explanation, from a gateway for example, is read as a bad key.
 	 *
 	 * @param array<string, string> $errors
 	 */

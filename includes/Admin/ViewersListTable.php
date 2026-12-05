@@ -603,10 +603,10 @@ class ViewersListTable extends \WP_List_Table {
 	 * A time as the date it is on this site, "3 hours ago" when `$relative`, and
 	 * the exact date and time as a tooltip.
 	 *
-	 * ARkid writes its times in UTC without saying so; see ApiTime. A date with no
-	 * time of day names a day and not an instant, so it is shown as that day: moved
-	 * into the site's zone it would read as the day before on a site west of UTC. A
-	 * value that is not a time is shown as it came.
+	 * ARkid writes its times without a zone, which are read as UTC; see ApiTime. A
+	 * date with no time of day names a day and not an instant, so it is shown as
+	 * that day: moved into the site's zone it would read as the day before on a
+	 * site west of UTC. A value that is not a time is shown as it came.
 	 */
 	private function time_html( string $stamp, bool $relative ): string {
 		$time = ApiTime::parse( $stamp );

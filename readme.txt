@@ -28,7 +28,7 @@ ARkid Catalogue Link puts interactive 3D and augmented-reality (AR) viewers from
 
 * **Pick from your live catalogue** on every product: a searchable picker with each viewer's thumbnail, number, brand, type and colours, a brand filter, and the viewers whose names match the product first, under "Suggested". It always reads the current catalogue, never a cached copy.
 * **Positions**: first image, last image (opens in a modal), above or below the product, a standalone button (labelled "See in 3D & AR" unless you change it, in an outline or in your theme's button style), or none, when you place the viewer yourself. Set a site default and override it per product.
-* **Both product galleries**: the classic FlexSlider gallery and WooCommerce's new block-based product gallery, on classic and block themes alike.
+* **Both product galleries**: the classic FlexSlider gallery and, from WooCommerce 10.9, WooCommerce's block-based product gallery, on classic and block themes alike.
 * **A product viewer block and a shortcode** that put the viewer of the product on display anywhere: in a block theme's template, a product loop, a description or a page builder, as the viewer or as a button that opens it or scrolls to it. A position never shows a second copy. A second block embeds any viewer on any page or post.
 * **An Overview** under WooCommerce → ARkid Overview: how your viewers were used in the last 7, 30 or 90 days (impressions, interactions and AR sessions, each with its change from the period before), a trend, your busiest viewers, catalogue brands and products you have no viewer of yet, how many of your products show a viewer, what needs a look, and the three steps from install to a viewer.
 * **A viewer list** under WooCommerce → ARkid Viewers: which products show each viewer, its colours (hidden ones are struck through), its interactions in the last 30 days and who changed it last. Filter, search, sort and page it, and preview a viewer without leaving wp-admin. Each viewer links to its editor and analytics in ARkid.
@@ -210,14 +210,16 @@ The "ARkid Catalogue Link" box on the product edit screen says what is wrong wit
 
 = Can I use this on a block theme? =
 
-Yes. Both the classic FlexSlider gallery and the new `woocommerce/product-gallery`
-block are supported. The "Above product", "Below product" and "Button only"
-positions are theme-agnostic. If a theme or a future WooCommerce release changes
-the block gallery's markup beyond what the plugin recognises, the viewer is
-rendered directly below the gallery rather than disappearing. The classic
-gallery has no such fallback: if a theme replaces its markup, the "First image"
-and "Last image" positions may show nothing, and one of the theme-agnostic
-positions is the safe choice.
+Yes. The classic FlexSlider gallery is supported, and so is the new
+`woocommerce/product-gallery` block from WooCommerce 10.9. On WooCommerce 9.6 to
+10.8 the block does not show the plugin's slide reliably, so the "First image"
+and "Last image" positions do not work well with it; use "Above product", "Below
+product" or "Button only" there. Those three positions are theme-agnostic. If a
+theme or a future WooCommerce release changes the block gallery's markup beyond
+what the plugin recognises, the viewer is rendered directly below the gallery
+rather than disappearing. The classic gallery has no such fallback: if a theme
+replaces its markup, the "First image" and "Last image" positions may show
+nothing, and one of the theme-agnostic positions is the safe choice.
 
 = How do I show a viewer somewhere other than a product page? =
 

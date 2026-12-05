@@ -1046,9 +1046,9 @@ the same specificity, depending on which stylesheet came last.
   `render_block_woocommerce/product-gallery` and
   `…/product-gallery-large-image` filters (@ 20) update the Interactivity API
   state and inject the slide with `WP_HTML_Tag_Processor`. See
-  [the injected gallery slide](#the-injected-gallery-slide); the state update
-  needs WooCommerce 9.9 ([the block gallery below
-  9.9](#the-block-gallery-below-99)).
+  [the injected gallery slide](#the-injected-gallery-slide); the slide is
+  reachable in the gallery from WooCommerce 10.9 ([the block gallery needs
+  WooCommerce 10.9](#the-block-gallery-needs-woocommerce-109)).
 - **Above / below / button**: `woocommerce_before_single_product_summary` @ 5,
   `woocommerce_after_single_product_summary` @ 5 and
   `woocommerce_single_product_summary` @ 35. Block themes reach these through
@@ -1082,7 +1082,7 @@ serves (`https://downloads.wordpress.org/plugin/woocommerce.<version>.zip`).
 | Action Scheduler: `as_has_scheduled_action()`, `as_enqueue_async_action()`, `as_schedule_recurring_action()`, `as_unschedule_all_actions()` | `Cron\RefreshEmbeds`, `Links\LinkService`, deactivation | 5.8 (Action Scheduler 3.3.0, which adds `as_has_scheduled_action()`); a copy that is clean on PHP 8.4 and later, **9.6** (3.9.0) |
 | `FeaturesUtil::declare_compatibility()` | `before_woocommerce_init`, guarded by `class_exists()` | 7.1 |
 | The `cart_checkout_blocks` feature id | the same declaration | in 8.0.5; the blocks are the default from 8.3 |
-| The `woocommerce/product-gallery` block | `Frontend\BlockGalleryInjector` | 8.6 (the Product Gallery block, Beta in 9.6) |
+| The `woocommerce/product-gallery` block | `Frontend\BlockGalleryInjector` | 8.6 (the Product Gallery block, Beta in 9.6); the plugin's slide in it is reachable from **10.9**, which is measured, not documented |
 | The `woocommerce/product-details` block | `Frontend\Renderer` | in 8.0.5 (the `ProductDetails` block type of its `packages/woocommerce-blocks`); no later release is needed |
 | `wc_get_product()` | everywhere a product is read | 2.2 (`@since 2.2.0`) |
 | `wc_get_logger()` | `Cron\FillEmbedderUrl`, behind `function_exists()` | 3.2 (`@since 3.2.0`) |
@@ -1095,8 +1095,9 @@ serves (`https://downloads.wordpress.org/plugin/woocommerce.<version>.zip`).
 the brand taxonomy is on for every store from that release, and that release
 bundles Action Scheduler 3.9.0, the first copy whose classes are clean on
 PHP 8.4. Everything else in the table is documented at 8.6 or earlier. The
-block gallery's state is the one thing that needs a later release; see
-[the block gallery below 9.9](#the-block-gallery-below-99).
+plugin's slide in the block gallery is the one thing that needs a later release,
+10.9, and no WooCommerce document names it; see
+[the block gallery needs WooCommerce 10.9](#the-block-gallery-needs-woocommerce-109).
 
 The sources, with what each says:
 
@@ -1155,7 +1156,9 @@ The sources, with what each says:
   iAPI blocks to `@wordpress/interactivity` #55080", and the 9.9.0 changelog
   "Tweak - Product Gallery ( Beta ): migrates thumbnails to iAPI and simplifies
   the code. #56291" and "Dev - Remove `@woocommerce/interactivity`. Migrate
-  remaining blocks to `@wordpress/interactivity` #55949".
+  remaining blocks to `@wordpress/interactivity` #55949". No entry of the 10.x
+  changelogs names the release in which the gallery began to order its slides by
+  `callbacks.toggleImageVisibility`; that release was found in the code (below).
 
 ### What was measured below 9.6
 
@@ -1181,27 +1184,54 @@ Action Scheduler 3.8.2 prints "Implicitly marking parameter ... as nullable is
 deprecated" in `ActionScheduler_NullSchedule` and
 `ActionScheduler_Abstract_RecurringSchedule`, and the suite fails on output.
 
-### The block gallery below 9.9
+### The block gallery needs WooCommerce 10.9
 
 `BlockGalleryInjector` splices its slide into the gallery's list and then adds
 the slide to `imageData` in the `data-wp-context` of the gallery's wrapper
-(`apply_sentinel()`). WooCommerce 9.9 is the first release that renders
-`imageData` there. Rendering the gallery block through the plugin's filters
+(`apply_sentinel()`). Rendering the gallery block through the plugin's filters
 (`render_block()` with the product set) gives:
 
 | WooCommerce | The wrapper | The slide in the list | `imageData` |
 | --- | --- | --- | --- |
 | 9.6.4, 9.7.3 | `data-wc-*` directives, no `data-wp-context` | yes | no |
 | 9.8.7 | `data-wp-*` directives | yes | no |
-| 9.9.7, 10.0.6 | `data-wp-*` directives | yes | yes |
+| 9.9.7, 10.0.6, 10.9.4, 11.0.1, 11.3.1 | `data-wp-*` directives | yes | yes |
 
-Below 9.9 `apply_sentinel()` finds no `imageData` and returns WooCommerce's
-markup as it is: the slide is in the list, and WooCommerce's carousel does not
-know it. On 9.6 and 9.7 the slide's `data-wp-watch` is also not the prefix of
-the directives of the block. How that looks in a browser has not been checked.
-`BlockGalleryStateTest` hands the injector a wrapper of its own making in the
-shape of 9.9 and later, so the 9.6 leg of CI does not exercise the block
-gallery against the markup of 9.6.
+`tests/integration/Frontend/BlockGalleryRenderTest.php` renders the block of the
+WooCommerce that a leg installs and holds this table to it: the slide is in the
+list on every release, and `imageData` has the slide, in the place of the
+position, from 9.9. Where the wrapper has no `imageData`, `apply_sentinel()`
+returns WooCommerce's markup as it is, and does not take its fallback, the viewer
+below the gallery, because the slide is already in the list.
+
+What a browser does with the slide is a separate question, and the markup does
+not answer it. It was tried in Chromium on a product with three images and a
+viewer, in the positions "First image" and "Last image", on Twenty Twenty-Five
+with the template of [`tests/e2e/fixtures/`](../tests/e2e/fixtures/README.md):
+"Next image" was clicked until it was disabled, and on some releases "Previous
+image" back to the start.
+
+| WooCommerce | "First image" | "Last image" |
+| --- | --- | --- |
+| 9.6.4, 9.7.3, 9.8.7 | the first real image is shown; the slide is off to the side and is never shown | "Next image" ends on the last real image; the slide is never reached |
+| 9.9.7, 10.0.6, 10.8.1 | the slide is shown on load; "Previous image" does not bring it back (tried on 10.8.1) | the slide is never reached |
+| 10.9.0, 10.9.4, 11.0.1, 11.3.1 | the slide is shown on load and when "Previous image" returns to the start (tried on 11.0.1 and 11.3.1) | the slide is reached with "Next image" |
+
+The plugin's markup contract is `data-image-id` and
+`data-wp-watch="callbacks.toggleImageVisibility"`, which sets `hidden` and
+`style.order` from the index in `imageData`. `callbacks.toggleImageVisibility` is
+in `assets/client/blocks/woocommerce/product-gallery.js` and in
+`ProductGalleryLargeImage.php` of 10.9.0, 10.9.1 and 10.9.4, and it is not in
+10.0.6, 10.4.4, 10.6.2, 10.7.0 and 10.8.1. Without it the gallery moves by
+scrolling: `selectImage()` of 10.0.6 scrolls the list to
+`img[data-image-id="…"]`, and the slide of the plugin has no such `img`.
+
+So the plugin does not check the release, and below 10.9 it adds a slide that
+WooCommerce's gallery does not show reliably. Only a store whose single-product
+template has the Product Gallery block is affected (WooCommerce 11's default
+template uses the legacy gallery), and only the positions "First image" and
+"Last image". The positions "Above product", "Below product" and "Button only"
+do not depend on the gallery. The readme says the same.
 
 ### What backs the minimums in CI
 
@@ -1579,4 +1609,6 @@ next/previous.
   default single-product template uses the *legacy* gallery, so
   `ClassicGalleryInjector` is what runs and `BlockGalleryInjector` never fires
   on a default install. [`tests/e2e/fixtures/`](../tests/e2e/fixtures/README.md)
-  holds a template override that exercises it.
+  holds a template override that exercises it. No spec uses it; the browser
+  results of [the block gallery needs WooCommerce
+  10.9](#the-block-gallery-needs-woocommerce-109) were measured by hand with it.

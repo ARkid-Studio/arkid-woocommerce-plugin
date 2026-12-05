@@ -111,14 +111,16 @@ add a leg with `php: '8.3'` to the `unit` matrix and an entry to the
 `integration` list in `.github/workflows/ci.yml`, and change
 `tests/phpunit/CiWorkflowTest.php`, which pins both lists.
 
-PHP 8.6 is **experimental**: its legs have `continue-on-error`, so they may fail
-without failing the run. The workflow pins setup-php 2.40.0, which installs 8.6 as
-a nightly build of the PHP-8.6 branch (its README calls 8.6 "Nightly"; the
-repository's main branch lists it as stable, in no release yet). Move the pin to
-the first release that installs 8.6 as stable, then drop the flags. With 8.6, the
-integration job runs only WordPress nightly with the latest WooCommerce: WordPress
-7.0 calls `spl_object_hash()` and WooCommerce up to 11.0 calls `is_a()` with a
-string, both deprecated in 8.6, and the suite fails on output.
+PHP 8.6 is a release, so its unit leg is a leg like the others and may not fail.
+The workflow pins setup-php 2.40.0, which installs 8.6 as 8.6.0 (it takes PHP
+from php-builder's builds, which are made from the release tags). The README of
+2.40.0 still lists 8.6 as "Nightly", from before 8.6.0 was out; only 8.7 is a
+nightly. The one leg that may fail is the integration leg on 8.6 (`experimental`
+in the matrix, with `continue-on-error`): it runs only WordPress nightly with the
+latest WooCommerce, because WordPress 7.0 calls `spl_object_hash()` and
+WooCommerce up to 11.0 calls `is_a()` with a string, both deprecated in 8.6, and
+the suite fails on output. Replace it with a stable pair, and drop the flag,
+once one passes on 8.6.
 
 ### The picture hosts
 

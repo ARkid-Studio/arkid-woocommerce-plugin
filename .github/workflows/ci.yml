@@ -76,28 +76,22 @@ jobs:
           [ "$found" -gt 0 ] || { echo "::error::no block.json found under src/blocks"; exit 1; }
 
   unit:
-    name: Unit (PHP ${{ matrix.php }}, ${{ matrix.intl && 'with' || 'without' }} intl${{ matrix.experimental && ', experimental' || '' }})
+    name: Unit (PHP ${{ matrix.php }}, ${{ matrix.intl && 'with' || 'without' }} intl)
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    continue-on-error: ${{ matrix.experimental || false }}
     strategy:
       fail-fast: false
       matrix:
-        # 8.4 to 8.6. The declared minimum, PHP 8.3, is NOT in the matrix: no
-        # test leg runs on it, here or in the integration job. Only the
-        # `static` job (install, PHPCS, PHPStan, the disclosure tests) and the
-        # release job (the unit suite, on a tag) run on it.
-        # tests/phpunit/CiWorkflowTest.php pins this list.
+        # 8.4 to 8.6, all released: setup-php 2.40.0 installs 8.6 as 8.6.0 (its
+        # README, from before that release, still lists 8.6 as "Nightly"; only
+        # 8.7 is a nightly). So no leg may fail. The declared minimum, PHP 8.3,
+        # is NOT in the matrix: no test leg runs on it, here or in the
+        # integration job. Only the `static` job (install, PHPCS, PHPStan, the
+        # disclosure tests) and the release job (the unit suite, on a tag) run
+        # on it. tests/phpunit/CiWorkflowTest.php pins this list.
         php: ['8.4', '8.5', '8.6']
         intl: [true]
         include:
-          # setup-php 2.40.0, the release this workflow pins, installs 8.6 as
-          # a nightly build of the PHP-8.6 branch, not as a stable release (its
-          # README lists 8.6 as "Nightly"; main marks it stable, in no release
-          # yet). So the leg may fail without failing the run. Drop this entry
-          # and the `experimental` flags once a setup-php release installs
-          # 8.6 as stable.
-          - { php: '8.6', experimental: true }
           # Name sorting and searching (Support\Text) takes a different path on
           # a host without ext-intl, and WordPress hosts often lack it. This leg
           # runs that path for real; the others run the ICU collation tests,
@@ -149,8 +143,8 @@ jobs:
         # WordPress nightly and the latest WooCommerce: WordPress 7.0 calls
         # `spl_object_hash()` and WooCommerce up to 11.0 calls `is_a()` with a
         # string, both deprecated in 8.6, and the suite fails on output, so no
-        # stable pair can pass on it. That leg is experimental twice over:
-        # setup-php 2.40.0 installs 8.6 as a nightly build (see the unit job).
+        # stable pair can pass on it. That leg is experimental because it runs
+        # a WordPress nightly; the PHP is a release (see the unit job).
         #
         # Bump the 7.x legs whenever readme.txt's "Tested up to" moves —
         # WordPress.org's weekly Plugin Check gate forces that header forward

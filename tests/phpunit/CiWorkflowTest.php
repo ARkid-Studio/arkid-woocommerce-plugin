@@ -251,10 +251,10 @@ final class CiWorkflowTest extends TestCase {
 	/**
 	 * The PHP versions of the unit job. The declared minimum is not among them, and
 	 * CONTRIBUTING.md says so; a leg for it is a decision, so the list is pinned.
-	 * PHP 8.6 may fail without failing the run, because the setup-php that the
-	 * workflow pins installs it as a nightly build, and nothing else may.
+	 * All of 8.4 to 8.6 are releases (setup-php installs 8.6 as 8.6.0), so no leg
+	 * may fail without failing the run.
 	 */
-	public function test_the_unit_job_runs_on_php_8_4_to_8_6_and_only_8_6_may_fail(): void {
+	public function test_the_unit_job_runs_on_php_8_4_to_8_6_and_no_leg_may_fail(): void {
 		$job = $this->job( 'unit' );
 
 		$this->assertSame( array( '8.4', '8.5', '8.6' ), $this->matrix_list( $job, 'php' ) );
@@ -262,18 +262,14 @@ final class CiWorkflowTest extends TestCase {
 		$this->assertSame(
 			array(
 				array(
-					'php'          => '8.6',
-					'experimental' => true,
-				),
-				array(
 					'php'  => '8.4',
 					'intl' => false,
 				),
 			),
 			$this->matrix_include( $job ),
-			'PHP 8.6 is the one experimental leg, and the leg without intl is on 8.4.'
+			'The one leg beyond the list is the one without intl, on 8.4.'
 		);
-		$this->assertTrue( $this->may_fail( $job ), 'The job has to let an experimental leg fail without failing the run.' );
+		$this->assertStringNotContainsString( 'continue-on-error', $job, 'A unit leg that fails has to fail the run: every PHP of the matrix is a release.' );
 	}
 
 	/**

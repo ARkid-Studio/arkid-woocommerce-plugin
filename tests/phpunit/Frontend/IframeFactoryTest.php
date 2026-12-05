@@ -29,6 +29,8 @@ final class IframeFactoryTest extends TestCase {
 		Functions\stubs(
 			array(
 				'esc_url'      => static fn( string $u ): string => htmlspecialchars( $u, ENT_QUOTES ),
+				// As WordPress does: characters that cannot be in an address, a backslash among them, are removed.
+				'esc_url_raw'  => static fn( string $u ): string => (string) preg_replace( '|[^a-z0-9-~+_.?#=!&;,/:%@$\|*\'()\[\]\x80-\xff]|i', '', $u ),
 				'esc_attr'     => static fn( string $s ): string => htmlspecialchars( $s, ENT_QUOTES ),
 				'esc_html'     => static fn( string $s ): string => htmlspecialchars( $s, ENT_QUOTES ),
 				'__'           => static fn( string $s ): string => $s,
@@ -76,7 +78,8 @@ final class IframeFactoryTest extends TestCase {
 		$this->assertStringContainsString( 'loading="lazy"', $html );
 		$this->assertStringContainsString( 'allow="xr-spatial-tracking"', $html );
 		$this->assertStringContainsString( 'allowfullscreen', $html );
-		$this->assertStringContainsString( 'sandbox="allow-scripts allow-same-origin allow-popups allow-forms"', $html );
+		$this->assertStringContainsString( 'sandbox="' . IframeFactory::SANDBOX . '"', $html );
+		$this->assertStringNotContainsString( 'allow-forms', $html );
 		$this->assertStringContainsString( 'title="', $html );
 	}
 
@@ -124,6 +127,23 @@ final class IframeFactoryTest extends TestCase {
 		$this->assertStringNotContainsString( '<img', $html );
 	}
 
+	/**
+	 * The "Button text" setting labels the standalone trigger only. The settings
+	 * description used to claim it labelled the last-image modal button too, which
+	 * is a thumbnail with a play icon and never reads the option.
+	 */
+	public function test_the_configured_button_text_does_not_reach_the_image_trigger(): void {
+		$factory = new IframeFactory( $this->options( button_text: 'Show in 3D' ) );
+
+		$html = $factory->build_image_trigger(
+			'https://catalogue.arkid.app/embed/abc',
+			'Felix',
+			'https://cdn.example/img.webp'
+		);
+
+		$this->assertStringNotContainsString( 'Show in 3D', $html );
+	}
+
 	public function test_text_trigger_includes_inline_brand_icon_svg(): void {
 		$factory = new IframeFactory( $this->options() );
 
@@ -147,6 +167,83 @@ final class IframeFactoryTest extends TestCase {
 		);
 	}
 
+	public function test_text_trigger_is_an_outline_unless_the_theme_style_is_chosen(): void {
+		$factory = new IframeFactory( $this->options() );
+
+		$html = $factory->build_text_trigger( 'https://catalogue.arkid.app/e/x', 'p' );
+
+		$this->assertStringContainsString( 'class="arkid-catalogue-link__trigger arkid-catalogue-link__trigger--standalone"', $html );
+		$this->assertStringNotContainsString( 'wp-element-button', $html );
+	}
+
+	public function test_text_trigger_is_a_button_of_the_theme_when_the_setting_says_so(): void {
+		$factory = new IframeFactory( $this->options( button_style: Options::BUTTON_STYLE_THEME ) );
+
+		$html = $factory->build_text_trigger( 'https://catalogue.arkid.app/e/x', 'p' );
+
+		$this->assertStringContainsString(
+			'class="arkid-catalogue-link__trigger arkid-catalogue-link__trigger--standalone button alt wp-element-button"',
+			$html
+		);
+	}
+
+	public function test_text_trigger_takes_a_label_of_its_own_and_escapes_it(): void {
+		$factory = new IframeFactory( $this->options( button_text: 'Site text' ) );
+
+		$html = $factory->build_text_trigger( 'https://catalogue.arkid.app/e/x', 'p', 'Try <b>it</b>' );
+
+		$this->assertStringContainsString( '>Try &lt;b&gt;it&lt;/b&gt;<', $html );
+		$this->assertStringNotContainsString( 'Site text', $html );
+		$this->assertStringNotContainsString( '<b>', $html );
+	}
+
+	public function test_a_blank_label_is_the_text_of_the_settings(): void {
+		$factory = new IframeFactory( $this->options( button_text: 'Site text' ) );
+
+		$this->assertStringContainsString( '>Site text<', $factory->trigger_content( '   ' ) );
+	}
+
+	public function test_text_trigger_attributes_are_what_the_markup_is_made_of(): void {
+		$factory    = new IframeFactory( $this->options() );
+		$attributes = $factory->text_trigger_attributes( 'https://catalogue.arkid.app/e/x', 'The "Chair"' );
+
+		$this->assertIsArray( $attributes );
+		$this->assertSame( 'button', $attributes['type'] );
+		$this->assertSame( 'https://catalogue.arkid.app/e/x?source=woocommerce', $attributes['data-embed-url'] );
+		// Raw: whoever prints them escapes them, so that a block can merge them into its own tag.
+		$this->assertSame( 'The "Chair"', $attributes['data-product-name'] );
+		$this->assertStringContainsString( 'data-product-name="The &quot;Chair&quot;"', IframeFactory::attribute_string( $attributes ) );
+	}
+
+	public function test_there_are_no_trigger_attributes_for_a_disallowed_host(): void {
+		$factory = new IframeFactory( $this->options() );
+
+		$this->assertNull( $factory->text_trigger_attributes( 'https://evil.example/e/abc', 'p' ) );
+	}
+
+	/**
+	 * The page script opens the modal for every `.arkid-catalogue-link__trigger`, so
+	 * a button that scrolls must not carry that class, or one click would do both.
+	 */
+	public function test_the_scroll_button_is_not_a_modal_trigger_and_waits_hidden_for_the_script(): void {
+		$factory    = new IframeFactory( $this->options() );
+		$attributes = $factory->scroll_trigger_attributes();
+
+		$this->assertSame( 'arkid-catalogue-link__scroll', $attributes['class'] );
+		$this->assertArrayHasKey( 'hidden', $attributes );
+		$this->assertArrayNotHasKey( 'data-embed-url', $attributes );
+		$this->assertArrayNotHasKey( 'aria-haspopup', $attributes );
+	}
+
+	public function test_the_scroll_button_follows_the_button_style_too(): void {
+		$factory = new IframeFactory( $this->options( button_style: Options::BUTTON_STYLE_THEME ) );
+
+		$this->assertSame(
+			'arkid-catalogue-link__scroll button alt wp-element-button',
+			$factory->scroll_trigger_attributes()['class']
+		);
+	}
+
 	public function test_noscript_link_uses_embed_url(): void {
 		$factory = new IframeFactory( $this->options() );
 
@@ -157,9 +254,10 @@ final class IframeFactoryTest extends TestCase {
 		$this->assertStringContainsString( 'target="_blank"', $html );
 	}
 
-	private function options( ?string $button_text = null ): Options {
+	private function options( ?string $button_text = null, string $button_style = '' ): Options {
 		$option = array(
-			'button_text' => $button_text ?? '',
+			'button_text'  => $button_text ?? '',
+			'button_style' => $button_style,
 		);
 
 		Functions\expect( 'get_option' )
@@ -188,6 +286,10 @@ final class IframeFactoryTest extends TestCase {
 			'no scheme'         => array( 'catalogue.arkid.app/e/abc' ),
 			'javascript scheme' => array( 'javascript:alert(1)' ),
 			'empty'             => array( '' ),
+			// PHP reads the host after the `@`, a browser reads a backslash as the end of the authority.
+			'backslash before an at sign' => array( 'https://evil.example\\@catalogue.arkid.app/e/abc' ),
+			'user name'                   => array( 'https://evil.example@catalogue.arkid.app/e/abc' ),
+			'user name and password'      => array( 'https://user:secret@catalogue.arkid.app/e/abc' ),
 		);
 	}
 

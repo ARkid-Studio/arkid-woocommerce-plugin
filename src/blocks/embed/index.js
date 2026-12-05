@@ -22,17 +22,20 @@ import {
 	SelectControl,
 	Spinner,
 	Notice,
+	TextControl,
 	ToolbarGroup,
 	ToolbarButton,
 } from '@wordpress/components';
 import ServerSideRender from '@wordpress/server-side-render';
 import { useEffect, useState } from '@wordpress/element';
+import { addQueryArgs } from '@wordpress/url';
 import apiFetch from '@wordpress/api-fetch';
 
 /**
  * Internal dependencies
  */
 import metadata from './block.json';
+import { SEARCH_FROM, SEARCH_DELAY, withPicked } from './search';
 import './editor.scss';
 import './style.scss';
 
@@ -40,6 +43,10 @@ function EmbedEdit({ attributes, setAttributes }) {
 	const { embedId, embedUrl } = attributes;
 	const [embeds, setEmbeds] = useState(null);
 	const [loadError, setLoadError] = useState('');
+	// What was typed into the search, and the viewers the server found for it;
+	// null while nothing is typed, when the whole list is shown.
+	const [query, setQuery] = useState('');
+	const [found, setFound] = useState(null);
 
 	// The catalogue row for the currently-picked viewer, once the list loads.
 	// Matched by embed_id alone: ARkid derives the viewer URL from the id and
@@ -84,6 +91,41 @@ function EmbedEdit({ attributes, setAttributes }) {
 		};
 	}, []);
 
+	// The server does the search, as it does for the product screen's picker: every
+	// word of the query must match, across brand, product and note, whatever the
+	// case or the accents.
+	useEffect(() => {
+		const term = query.trim();
+		if (!term) {
+			setFound(null);
+			return undefined;
+		}
+
+		let cancelled = false;
+		const timer = setTimeout(() => {
+			apiFetch({
+				path: addQueryArgs('arkid-catalogue-link/v1/embeds', {
+					search: term,
+				}),
+			})
+				.then((rows) => {
+					if (!cancelled) {
+						setFound(Array.isArray(rows) ? rows : []);
+					}
+				})
+				.catch(() => {
+					if (!cancelled) {
+						setFound([]);
+					}
+				});
+		}, SEARCH_DELAY);
+
+		return () => {
+			cancelled = true;
+			clearTimeout(timer);
+		};
+	}, [query]);
+
 	const blockProps = useBlockProps();
 
 	if (embeds === null) {
@@ -116,11 +158,22 @@ function EmbedEdit({ attributes, setAttributes }) {
 
 	const options = [
 		{ value: '', label: __('— Select a viewer —', 'arkid-catalogue-link') },
-		...embeds.map((row) => ({
+		// The viewer that is picked stays in the list whatever the search says.
+		...withPicked(found ?? embeds, embeds, embedId).map((row) => ({
 			value: row.value,
 			label: row.label,
 		})),
 	];
+	const searchControl =
+		embeds.length >= SEARCH_FROM ? (
+			<TextControl
+				__next40pxDefaultSize
+				type="search"
+				label={__('Search viewers', 'arkid-catalogue-link')}
+				value={query}
+				onChange={setQuery}
+			/>
+		) : null;
 
 	// Persist the URL alongside the id so the frontend render never has to call
 	// the API. Without this the block would block a storefront page render on a
@@ -143,6 +196,7 @@ function EmbedEdit({ attributes, setAttributes }) {
 					title={__('Viewer', 'arkid-catalogue-link')}
 					initialOpen
 				>
+					{searchControl}
 					<SelectControl
 						__next40pxDefaultSize
 						label={__('Viewer', 'arkid-catalogue-link')}
@@ -203,6 +257,7 @@ function EmbedEdit({ attributes, setAttributes }) {
 							'arkid-catalogue-link'
 						)}
 					>
+						{searchControl}
 						<SelectControl
 							__next40pxDefaultSize
 							value={embedId || ''}

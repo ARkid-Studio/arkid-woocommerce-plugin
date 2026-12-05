@@ -9,6 +9,7 @@ declare( strict_types = 1 );
 
 namespace Arkid\CatalogueLink\Tests\Integration;
 
+use Arkid\CatalogueLink\Settings\ApiKey;
 use WP_UnitTestCase;
 
 abstract class TestCase extends WP_UnitTestCase {
@@ -42,6 +43,30 @@ abstract class TestCase extends WP_UnitTestCase {
 	public function tear_down(): void {
 		remove_filter( 'pre_http_request', array( $this, 'intercept_http' ), 10 );
 		parent::tear_down();
+	}
+
+	/**
+	 * Set the API key the way the Connectors screen does, without what the plugin
+	 * does when that happens (it queues a full re-sync): a test that is not about
+	 * the key does not want that job in its way.
+	 */
+	protected function set_api_key( string $key ): void {
+		global $wp_filter;
+
+		$names = array( 'add_option_' . ApiKey::SETTING, 'update_option_' . ApiKey::SETTING );
+		$saved = array();
+		foreach ( $names as $name ) {
+			if ( isset( $wp_filter[ $name ] ) ) {
+				$saved[ $name ] = clone $wp_filter[ $name ];
+			}
+			remove_all_actions( $name );
+		}
+
+		update_option( ApiKey::SETTING, $key );
+
+		foreach ( $saved as $name => $hook ) {
+			$wp_filter[ $name ] = $hook;
+		}
 	}
 
 	/**
@@ -92,6 +117,54 @@ abstract class TestCase extends WP_UnitTestCase {
 			'cookies'  => array(),
 			'filename' => null,
 		);
+	}
+
+	/**
+	 * For a test that needs what `npm run build` makes: skips where the plugin was
+	 * not built, and fails where the run says it must have been.
+	 *
+	 * A checkout that has not built is a reason to skip. CI builds, and sets
+	 * ARKID_REQUIRE_BUILD to say so: a build step that stops working would
+	 * otherwise turn these tests into skips that nobody reads, and what they
+	 * check would go unchecked while the run stays green.
+	 *
+	 * @param string ...$files Paths from the plugin directory, such as `build/index.asset.php`.
+	 */
+	protected function require_build( string ...$files ): void {
+		foreach ( $files as $file ) {
+			if ( file_exists( ARKID_CATALOGUE_LINK_PATH . $file ) ) {
+				continue;
+			}
+
+			$message = sprintf( '%s is missing: run `npm run build`.', $file );
+			if ( '1' === getenv( 'ARKID_REQUIRE_BUILD' ) ) {
+				$this->fail( $message );
+			}
+			$this->markTestSkipped( $message );
+		}
+	}
+
+	/**
+	 * Run the pending jobs of a hook the way Action Scheduler does, oldest first.
+	 *
+	 * @return int How many there were.
+	 */
+	protected function run_pending_actions( string $hook ): int {
+		$ids = as_get_scheduled_actions(
+			array(
+				'hook'     => $hook,
+				'status'   => \ActionScheduler_Store::STATUS_PENDING,
+				'per_page' => -1,
+				'orderby'  => 'date',
+				'order'    => 'ASC',
+			),
+			'ids'
+		);
+		foreach ( $ids as $id ) {
+			\ActionScheduler::runner()->process_action( $id );
+		}
+
+		return count( $ids );
 	}
 
 	/**

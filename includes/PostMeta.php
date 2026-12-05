@@ -11,6 +11,7 @@ namespace Arkid\CatalogueLink;
 
 use Arkid\CatalogueLink\Api\EmbedDto;
 use Arkid\CatalogueLink\Settings\Options;
+use Arkid\CatalogueLink\Support\Url;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -20,6 +21,17 @@ final class PostMeta {
 	public const KEY_POSITION    = '_arkid_embed_position';
 	public const KEY_EMBED_URL   = '_arkid_embed_url';
 	public const KEY_EMBED_IMAGE = '_arkid_embed_image';
+	/** What ARkid last said about the linked viewer. See `STATUS_*`; absent means nothing is known against it. */
+	public const KEY_STATUS = '_arkid_embed_status';
+
+	/**
+	 * ARkid answered 404 for the linked viewer: it was deleted, or belongs to
+	 * another account. Set only by a live answer (the refresh job or a save),
+	 * never derived from a list, so a viewer created a minute ago cannot be
+	 * mistaken for a missing one. Cleared by a link, an unlink and a refresh
+	 * that finds the viewer.
+	 */
+	public const STATUS_MISSING = 'missing';
 
 	public const POST_TYPE = 'product';
 
@@ -85,6 +97,19 @@ final class PostMeta {
 				'default'           => '',
 			)
 		);
+
+		register_post_meta(
+			self::POST_TYPE,
+			self::KEY_STATUS,
+			array(
+				'type'              => 'string',
+				'single'            => true,
+				'show_in_rest'      => false,
+				'sanitize_callback' => array( __CLASS__, 'sanitize_status' ),
+				'auth_callback'     => $auth,
+				'default'           => '',
+			)
+		);
 	}
 
 	public static function sanitize_embed_id( mixed $value ): string {
@@ -101,28 +126,71 @@ final class PostMeta {
 		return in_array( $value, Options::positions(), true ) ? $value : '';
 	}
 
+	public static function sanitize_status( mixed $value ): string {
+		return self::STATUS_MISSING === $value ? self::STATUS_MISSING : '';
+	}
+
 	/**
-	 * Persist all four meta keys for a product. Pass null `$embed` to clear.
+	 * Persist the link and the position override for a product.
+	 *
+	 * Pass null `$embed` to clear the link (id, URL and image). The position
+	 * override is the merchant's own setting, not part of the link, so it is
+	 * written either way: an empty `$position` means "use the site default" and
+	 * removes it, any other value is kept. Unlinking therefore keeps a deliberate
+	 * "Above product" or "Button only" choice for the next viewer.
+	 *
+	 * A link or an unlink always clears the status: it described the viewer that
+	 * was linked before.
 	 */
 	public static function write( int $product_id, ?EmbedDto $embed, string $position ): void {
-		$position = self::sanitize_position( $position );
+		self::write_position( $product_id, $position );
 
 		if ( null === $embed ) {
 			delete_post_meta( $product_id, self::KEY_EMBED_ID );
-			delete_post_meta( $product_id, self::KEY_POSITION );
 			delete_post_meta( $product_id, self::KEY_EMBED_URL );
 			delete_post_meta( $product_id, self::KEY_EMBED_IMAGE );
+			delete_post_meta( $product_id, self::KEY_STATUS );
 			return;
 		}
 
 		update_post_meta( $product_id, self::KEY_EMBED_ID, $embed->embed_id );
 		update_post_meta( $product_id, self::KEY_EMBED_URL, $embed->embed_url );
-		update_post_meta( $product_id, self::KEY_EMBED_IMAGE, $embed->image );
+		update_post_meta( $product_id, self::KEY_EMBED_IMAGE, Url::thumbnail( $embed->image ) );
+		delete_post_meta( $product_id, self::KEY_STATUS );
+	}
+
+	/**
+	 * ARkid says the linked viewer does not exist. Stop rendering it (drop the
+	 * snapshot) and remember why, but keep the selection and the position, so
+	 * the merchant can see what was chosen and so it heals by itself if ARkid
+	 * restores the viewer.
+	 */
+	public static function mark_missing( int $product_id ): void {
+		delete_post_meta( $product_id, self::KEY_EMBED_URL );
+		delete_post_meta( $product_id, self::KEY_EMBED_IMAGE );
+		update_post_meta( $product_id, self::KEY_STATUS, self::STATUS_MISSING );
+	}
+
+	/**
+	 * Forget what ARkid said about the viewer that was linked before. For a save
+	 * that links a different viewer without having been able to ask about it.
+	 */
+	public static function clear_status( int $product_id ): void {
+		delete_post_meta( $product_id, self::KEY_STATUS );
+	}
+
+	/**
+	 * Store the per-product position override. An empty or unknown value removes it.
+	 */
+	public static function write_position( int $product_id, string $position ): void {
+		$position = self::sanitize_position( $position );
+
 		if ( '' === $position ) {
 			delete_post_meta( $product_id, self::KEY_POSITION );
-		} else {
-			update_post_meta( $product_id, self::KEY_POSITION, $position );
+			return;
 		}
+
+		update_post_meta( $product_id, self::KEY_POSITION, $position );
 	}
 
 	public static function embed_id( int $product_id ): string {
@@ -140,8 +208,23 @@ final class PostMeta {
 		return is_string( $value ) ? $value : '';
 	}
 
+	/**
+	 * The thumbnail of the linked viewer, or '' when there is none or it is not an
+	 * https address on one of `Url::THUMBNAIL_HOSTS`: the storefront loads it, so a
+	 * value that was edited by hand or came from a faulty answer must not make a
+	 * visitor load an image over plain HTTP or from a host that is not ARkid's. It is
+	 * checked when it is stored and again when it is read, so a value stored before
+	 * the list was this one is not shown either.
+	 */
 	public static function embed_image( int $product_id ): string {
 		$value = get_post_meta( $product_id, self::KEY_EMBED_IMAGE, true );
-		return is_string( $value ) ? $value : '';
+		return is_string( $value ) ? Url::thumbnail( $value ) : '';
+	}
+
+	/**
+	 * `STATUS_MISSING`, or '' when ARkid has not said anything against the link.
+	 */
+	public static function status( int $product_id ): string {
+		return self::sanitize_status( get_post_meta( $product_id, self::KEY_STATUS, true ) );
 	}
 }

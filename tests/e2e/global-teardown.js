@@ -2,6 +2,7 @@
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const { setApiKey } = require('./helpers');
 
 const WP_PATH = process.env.WP_PATH || '/var/www/html';
 const SETTINGS_OPTION = 'woocommerce_arkid-catalogue-link_settings';
@@ -57,7 +58,7 @@ function restoreTheme() {
 }
 
 /**
- * Put back the API key the run overwrote with `e2e-key`.
+ * Put back the API key the run overwrote with `e2e-key`, and the settings.
  */
 function restoreSettings() {
 	const backup = path.join(AUTH_DIR, 'settings-backup.json');
@@ -65,7 +66,15 @@ function restoreSettings() {
 		return;
 	}
 
-	const { previous } = JSON.parse(fs.readFileSync(backup, 'utf8'));
+	const { previous, previousKey } = JSON.parse(
+		fs.readFileSync(backup, 'utf8')
+	);
+
+	// A backup of an older run has no key in it: there is nothing to put back.
+	if (previousKey !== undefined) {
+		setApiKey(previousKey);
+		console.log('[teardown] restored the API key that preceded the run');
+	}
 
 	if (previous === null) {
 		try {

@@ -1,7 +1,7 @@
 /* eslint-disable no-console */
 const fs = require('fs');
 const path = require('path');
-const { wp } = require('../e2e/helpers');
+const { setApiKey, wp } = require('../e2e/helpers');
 const config = require('./config');
 
 const SETTINGS_OPTION = 'woocommerce_arkid-catalogue-link_settings';
@@ -34,9 +34,17 @@ module.exports = async () => {
 
 	const fixtures = path.join(config.STATE_DIR, 'fixtures.json');
 	if (fs.existsSync(fixtures)) {
-		const { productId } = JSON.parse(fs.readFileSync(fixtures, 'utf8'));
-		attempt('delete demo product', () =>
-			wp(['post', 'delete', String(productId), '--force'])
+		const { productId, listProductIds = [] } = JSON.parse(
+			fs.readFileSync(fixtures, 'utf8')
+		);
+		attempt('delete demo products', () =>
+			wp([
+				'post',
+				'delete',
+				String(productId),
+				...listProductIds.map(String),
+				'--force',
+			])
 		);
 	}
 
@@ -64,6 +72,20 @@ module.exports = async () => {
 	attempt('meta box order', () =>
 		wp(['user', 'meta', 'delete', ADMIN_USER, 'meta-box-order_product'])
 	);
+	attempt('hidden product columns', () =>
+		wp([
+			'user',
+			'meta',
+			'delete',
+			ADMIN_USER,
+			'manageedit-productcolumnshidden',
+		])
+	);
+
+	// A backup of an older run has no key in it: there is nothing to put back.
+	if (backup.apiKey !== undefined) {
+		attempt('API key', () => setApiKey(backup.apiKey));
+	}
 
 	if (backup.settings === null) {
 		attempt('settings', () => wp(['option', 'delete', SETTINGS_OPTION]));

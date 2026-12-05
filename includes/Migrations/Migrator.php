@@ -10,9 +10,19 @@ declare( strict_types = 1 );
 namespace Arkid\CatalogueLink\Migrations;
 
 use Arkid\CatalogueLink\Cron\RefreshEmbeds;
+use Arkid\CatalogueLink\Settings\ApiKey;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Runs the data steps a release needs, once for each site that is older than it.
+ *
+ * A step is named for the release that needs it, and it runs on a site whose
+ * stored version is lower. So a release that changes what is stored adds its
+ * version here, whatever it is called, and a site that skips releases still gets
+ * every step in between. A step must be safe to run twice: a request that dies
+ * before the version is written runs it again.
+ */
 final class Migrator {
 
 	public const OPTION_KEY = 'arkid_catalogue_link_db_version';
@@ -22,8 +32,19 @@ final class Migrator {
 	/** Seconds after which a lock is assumed abandoned. */
 	private const LOCK_TTL = 5 * MINUTE_IN_SECONDS;
 
-	/** Versions that carry a data step, in order. */
+	/**
+	 * Versions that carry a data step, in order.
+	 *
+	 * 1.0.0 is the first release, so its step is for data that an older build
+	 * wrote. A site that already stored 1.0.0 does not run it again: only one with
+	 * a lower version stored, or none, does.
+	 */
 	private const STEPS = array( '1.0.0' );
+
+	/**
+	 * @param string $target The version the code is at; the plugin's own unless a test says otherwise.
+	 */
+	public function __construct( private readonly string $target = ARKID_CATALOGUE_LINK_VERSION ) {}
 
 	public function register(): void {
 		// `init`, NOT `plugins_loaded`. register() is itself called from a
@@ -38,7 +59,7 @@ final class Migrator {
 	public function maybe_migrate(): void {
 		$stored = get_option( self::OPTION_KEY, '' );
 		$from   = is_string( $stored ) ? $stored : '';
-		$target = ARKID_CATALOGUE_LINK_VERSION;
+		$target = $this->target;
 
 		if ( $from === $target ) {
 			return;
@@ -84,9 +105,29 @@ final class Migrator {
 
 	private function run_step( string $version ): void {
 		match ( $version ) {
-			'1.0.0' => $this->drop_legacy_transient_cache(),
+			'1.0.0' => $this->migrate_to_1_0_0(),
 			default => null,
 		};
+	}
+
+	/**
+	 * Runs on a fresh install as well as on an upgrade, so that both end the same:
+	 * the old cache gone, the key where WordPress keeps the keys of a service and
+	 * one sweep queued, which finds no product on a new site.
+	 */
+	private function migrate_to_1_0_0(): void {
+		$this->drop_legacy_transient_cache();
+
+		// Builds before the Connectors screen kept the key among the WooCommerce
+		// integration settings. A key that was typed there is not lost.
+		( new ApiKey() )->migrate_legacy();
+
+		// One sweep does two jobs for older data. It replaces a snapshot that
+		// 0.2.x left describing another viewer. It also stores what ARkid says
+		// about each link (`PostMeta::KEY_STATUS`) and, when the site asks for it,
+		// the page address, which older data has neither of. Without it, a viewer
+		// ARkid does not have counts as in order until the next daily sweep.
+		RefreshEmbeds::schedule_full_resync();
 	}
 
 	/**
@@ -120,11 +161,5 @@ final class Migrator {
 			   OR option_name LIKE '\\_transient\\_timeout\\_arkid\\_embed\\_%'"
 		);
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-
-		// 0.2.x could leave a product pointing at a new embed id while its
-		// url/image snapshot still described the previous one. Re-sync so those
-		// products heal on upgrade instead of rendering the wrong viewer until
-		// someone re-saves them.
-		RefreshEmbeds::schedule_full_resync();
 	}
 }

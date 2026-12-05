@@ -1,10 +1,12 @@
 <?php
 /**
- * Uninstall: remove the settings option, the schema-version marker, any leftover
- * 0.2.x cache rows, and our scheduled actions.
+ * Uninstall: remove the settings option, the API key, the schema-version
+ * marker, any leftover 0.2.x cache rows, and our scheduled actions.
  *
  * Per-product post meta is deliberately KEPT so that reinstalling restores every
- * product's viewer without re-picking it.
+ * product's viewer without re-picking it. The users' preferences for the viewers
+ * screen (its page size and hidden columns) are removed: they are only a way of
+ * looking at the screen.
  *
  * @package Arkid\CatalogueLink
  */
@@ -24,6 +26,7 @@ function arkid_catalogue_link_uninstall_site(): void {
 	global $wpdb;
 
 	delete_option( 'woocommerce_arkid-catalogue-link_settings' );
+	delete_option( 'arkid_catalogue_link_api_key' );
 	delete_option( 'arkid_catalogue_link_db_version' );
 	delete_option( 'arkid_catalogue_link_migrating' );
 
@@ -55,6 +58,7 @@ function arkid_catalogue_link_uninstall_site(): void {
 	if ( function_exists( 'as_unschedule_all_actions' ) ) {
 		as_unschedule_all_actions( 'arkid_catalogue_link_refresh_embeds' );
 		as_unschedule_all_actions( 'arkid_catalogue_link_refresh_product' );
+		as_unschedule_all_actions( 'arkid_catalogue_link_fill_embedder_url' );
 	}
 }
 
@@ -81,4 +85,10 @@ if ( is_multisite() ) {
 	} while ( $arkid_found === $arkid_batch_max );
 } else {
 	arkid_catalogue_link_uninstall_site();
+}
+
+// Screen Options of the viewers screen. Users and their meta are shared by every
+// site of a network, so this is done once and not per site.
+foreach ( array( 'arkid_viewers_per_page', 'managewoocommerce_page_arkid-viewerscolumnshidden' ) as $arkid_user_meta_key ) {
+	delete_metadata( 'user', 0, $arkid_user_meta_key, '', true );
 }

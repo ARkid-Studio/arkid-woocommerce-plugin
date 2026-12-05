@@ -49,6 +49,42 @@ module.exports = {
 			'<p>Open the 3D viewer to turn the product around and, on a phone, place it in your own living room in AR.</p>',
 	},
 
+	// The other rows of the Products list in screenshot 7, under the hero's.
+	//
+	// `cover` is the `product_name` of the catalogue entry whose picture is the
+	// product's photo, and `linked` says whether the product already shows that
+	// entry's viewer. One row is left without a viewer on purpose, named for a
+	// viewer the account has: the list offers it, which is what the shot is for.
+	// A cover carries no brand logo (see APPROVED_LOGO_BRANDS below), so any
+	// brand's may be a product photo.
+	LIST_PRODUCTS: [
+		{
+			name: 'Toucan 3-in-1 Learning Tower',
+			price: '129.00',
+			cover: 'Toucan 3-in-1 Learning Tower',
+			linked: true,
+		},
+		{
+			name: 'Felix Learning Tower',
+			price: '99.00',
+			cover: 'Felix Learning Tower',
+			linked: true,
+		},
+		{
+			name: 'Ride-on Bike 4 Wheels',
+			price: '79.00',
+			cover: 'Ride-on Bike 4 Wheels',
+			linked: true,
+		},
+		{
+			name: 'HAJO',
+			price: '59.00',
+			cover: 'HAJO',
+			linked: false,
+		},
+		{ name: 'Garden Bench', price: '149.00', cover: null, linked: false },
+	],
+
 	// A fake key. The settings field is a password input, so only dots are ever
 	// drawn, and the stubbed API never checks it.
 	DEMO_API_KEY: 'demo-api-key-not-a-real-credential',
@@ -100,6 +136,70 @@ module.exports = {
 			seen.add(key);
 			return true;
 		});
+	},
+
+	/**
+	 * The catalogue's products, the way `GET product` lists them: one for each
+	 * product a viewer is made of, with the colours and the look that viewer
+	 * started from. The "Create a viewer" screenshot picks one of them.
+	 *
+	 * Taken from the viewers, not from a recording of its own, so a product the
+	 * dialog offers is always one whose viewer the list shows, whichever catalogue
+	 * was recorded.
+	 */
+	loadProducts() {
+		const products = new Map();
+		for (const viewer of module.exports.loadViewers()) {
+			if (products.has(viewer.product_id)) {
+				continue;
+			}
+			products.set(viewer.product_id, {
+				product_id: viewer.product_id,
+				name: viewer.product_name,
+				brand_name: viewer.brand_name,
+				type: viewer.type,
+				image: viewer.image,
+				variants: (viewer.colors || []).map(
+					({ variant_id: id, name, rgb }) => ({
+						variant_id: id,
+						name,
+						rgb,
+					})
+				),
+				colors_editable: viewer.colors_editable !== false,
+				environment_editable: viewer.environment_editable !== false,
+				color_a: viewer.color_a,
+				color_b: viewer.color_b,
+				environment: viewer.environment,
+			});
+		}
+		return [...products.values()];
+	},
+
+	/**
+	 * The environments `GET environment` lists. The contract fixture is the
+	 * recorded answer; no screenshot depends on which environments there are, only
+	 * on the ones the viewers use being among them.
+	 */
+	loadEnvironments() {
+		const raw = JSON.parse(
+			fs.readFileSync(
+				path.join(ROOT, 'tests/fixtures/api/environment-list.json'),
+				'utf8'
+			)
+		);
+		return raw.data;
+	},
+
+	/**
+	 * Everything the API stub answers from, in the shape of the file it reads.
+	 */
+	apiPayload() {
+		return {
+			embeds: module.exports.loadViewers(),
+			products: module.exports.loadProducts(),
+			environments: module.exports.loadEnvironments(),
+		};
 	},
 
 	heroViewer() {

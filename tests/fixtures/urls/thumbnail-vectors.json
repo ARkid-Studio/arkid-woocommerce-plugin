@@ -1,0 +1,368 @@
+{
+	"_about": "Addresses of a picture, and whether the plugin may show or keep it. Read by tests/phpunit/Support/UrlTest.php (Url::thumbnail) and src/shared/test/viewer-url.js (isThumbnailUrl), which must give the same answer to every one. Written with escapes so that a look-alike letter can be seen.",
+	"hosts": ["cloud.arkid.app", "catalogue.arkid.app", "arkid.app"],
+	"accepted": [
+		{
+			"url": "https://cloud.arkid.app/covers/aDemo_c.webp",
+			"why": "the host of a viewer's picture"
+		},
+		{
+			"url": "https://catalogue.arkid.app/img/abc-123.jpg",
+			"why": "the catalogue host"
+		},
+		{
+			"url": "https://arkid.app/logo.png",
+			"why": "the bare domain"
+		},
+		{
+			"url": "https://cloud.arkid.app",
+			"why": "no path at all"
+		},
+		{
+			"url": "https://cloud.arkid.app?v=2",
+			"why": "a query and no path"
+		},
+		{
+			"url": "https://cloud.arkid.app#top",
+			"why": "a fragment and no path"
+		},
+		{
+			"url": "https://cloud.arkid.app/covers/a.webp?v=2#x",
+			"why": "a query and a fragment"
+		},
+		{
+			"url": "https://CLOUD.ARKID.APP/covers/a.webp",
+			"why": "the host in capitals"
+		},
+		{
+			"url": "https://Cloud.Arkid.App/covers/a.webp",
+			"why": "the host in mixed case"
+		},
+		{
+			"url": "https://ARKID.app/a.png",
+			"why": "the bare domain in mixed case"
+		},
+		{
+			"url": "https://cloud.arkid.app:443/covers/a.webp",
+			"why": "the port of https spelled out"
+		},
+		{
+			"url": "https://cloud.arkid.app/covers/a%20b.webp",
+			"why": "an escaped space in the path"
+		},
+		{
+			"url": "https://cloud.arkid.app/covers/@a.webp",
+			"why": "an @ in the path, after the host"
+		},
+		{
+			"url": "https://cloud.arkid.app?@evil.com/a.webp",
+			"why": "an @ in the query, after the host, where a browser ends it"
+		},
+		{
+			"url": "https://cloud.arkid.app#@evil.com/a.webp",
+			"why": "an @ in the fragment, after the host"
+		},
+		{
+			"url": "https://cloud.arkid.app/?u=https://evil.example/",
+			"why": "another address in the query"
+		},
+		{
+			"url": "  https://cloud.arkid.app/covers/a.webp\n",
+			"why": "an address with white space around it, which is taken off"
+		}
+	],
+	"refused": [
+		{
+			"url": "https://evil.arkid.app/a.webp",
+			"why": "a subdomain of arkid.app"
+		},
+		{
+			"url": "https://www.arkid.app/a.webp",
+			"why": "www is not on the list"
+		},
+		{
+			"url": "https://cdn.cloud.arkid.app/a.webp",
+			"why": "a subdomain of cloud.arkid.app"
+		},
+		{
+			"url": "https://eu.catalogue.arkid.app/a.webp",
+			"why": "a subdomain of catalogue.arkid.app"
+		},
+		{
+			"url": "https://notarkid.app/a.webp",
+			"why": "a host that only ends in arkid.app"
+		},
+		{
+			"url": "https://evilcloud.arkid.app/a.webp",
+			"why": "a subdomain whose name ends in cloud"
+		},
+		{
+			"url": "https://arkid.app.evil.com/a.webp",
+			"why": "a host that starts with arkid.app"
+		},
+		{
+			"url": "https://cloud.arkid.app.evil.com/a.webp",
+			"why": "a host that starts with a listed host"
+		},
+		{
+			"url": "https://evil.com/cloud.arkid.app/a.webp",
+			"why": "the host in the path"
+		},
+		{
+			"url": "https://evil.com/?u=cloud.arkid.app",
+			"why": "the host in the query"
+		},
+		{
+			"url": "https://evil.com#cloud.arkid.app",
+			"why": "the host in the fragment"
+		},
+		{
+			"url": "https://evil.com?@cloud.arkid.app/",
+			"why": "a user name that is a query"
+		},
+		{
+			"url": "https://cloud.arkid.app@evil.com/a.webp",
+			"why": "the host as a user name"
+		},
+		{
+			"url": "https://user:pass@cloud.arkid.app/a.webp",
+			"why": "credentials on a listed host"
+		},
+		{
+			"url": "https://user@cloud.arkid.app/a.webp",
+			"why": "a user name on a listed host"
+		},
+		{
+			"url": "https://@cloud.arkid.app/a.webp",
+			"why": "an empty user name on a listed host"
+		},
+		{
+			"url": "https://:@cloud.arkid.app/a.webp",
+			"why": "an empty user name and password"
+		},
+		{
+			"url": "https://evil.com\\@cloud.arkid.app/a.webp",
+			"why": "a backslash that a browser reads as the end of the host"
+		},
+		{
+			"url": "https://cloud.arkid.app\\@evil.com/a.webp",
+			"why": "a backslash after a listed host"
+		},
+		{
+			"url": "https://cloud.arkid.app\\.evil.com/a.webp",
+			"why": "a backslash in place of the dot"
+		},
+		{
+			"url": "https://cloud.arkid.app\\a.webp",
+			"why": "a backslash in place of the slash"
+		},
+		{
+			"url": "https://cloud.arkid.app%2F@evil.com/a.webp",
+			"why": "an encoded slash before a user name"
+		},
+		{
+			"url": "https://cloud.arkid.app%5C@evil.com/a.webp",
+			"why": "an encoded backslash"
+		},
+		{
+			"url": "https://cloud.arkid.app%40evil.com/a.webp",
+			"why": "an encoded @"
+		},
+		{
+			"url": "https://cloud%2Earkid.app/a.webp",
+			"why": "an encoded dot, which a browser decodes in a host"
+		},
+		{
+			"url": "https://cloud.arkid.app%2Eevil.com/a.webp",
+			"why": "an encoded dot after a listed host"
+		},
+		{
+			"url": "https://cloud.arkid.app%00.evil.com/a.webp",
+			"why": "an encoded NUL"
+		},
+		{
+			"url": "https://%63loud.arkid.app/a.webp",
+			"why": "an encoded letter of the host"
+		},
+		{
+			"url": "https://cl\u03bfud.arkid.app/a.webp",
+			"why": "a Greek omicron for the o of cloud"
+		},
+		{
+			"url": "https://cloud.\u0430rkid.app/a.webp",
+			"why": "a Cyrillic a for the a of arkid"
+		},
+		{
+			"url": "https://cloud.ark\u0131d.app/a.webp",
+			"why": "a dotless i for the i of arkid"
+		},
+		{
+			"url": "https://\uff43loud.arkid.app/a.webp",
+			"why": "a full-width c, which a browser maps to c"
+		},
+		{
+			"url": "https://ar\u212aid.app/a.webp",
+			"why": "a Kelvin sign for the k, which a browser maps to k"
+		},
+		{
+			"url": "https://cloud\u3002arkid.app/a.webp",
+			"why": "an ideographic full stop, which a browser maps to a dot"
+		},
+		{
+			"url": "https://cloud.arkid.app\u2215evil.com/a.webp",
+			"why": "a division slash that is not a slash"
+		},
+		{
+			"url": "https://xn--cloud-arkid.app/a.webp",
+			"why": "a punycode host that is none of the three"
+		},
+		{
+			"url": "https://cloud.arkid.app./a.webp",
+			"why": "a trailing dot"
+		},
+		{
+			"url": "https://arkid.app./a.webp",
+			"why": "a trailing dot on the bare domain"
+		},
+		{
+			"url": "https://catalogue.arkid.app.:443/a.webp",
+			"why": "a trailing dot and a port"
+		},
+		{
+			"url": "https://cloud.arkid.app.",
+			"why": "a trailing dot and nothing after it"
+		},
+		{
+			"url": "https://.cloud.arkid.app/a.webp",
+			"why": "a leading dot"
+		},
+		{
+			"url": "https://cloud..arkid.app/a.webp",
+			"why": "an empty label"
+		},
+		{
+			"url": "https://cloud.arkid.app:8443/a.webp",
+			"why": "another port"
+		},
+		{
+			"url": "https://cloud.arkid.app:80/a.webp",
+			"why": "port 80"
+		},
+		{
+			"url": "https://cloud.arkid.app:0443/a.webp",
+			"why": "a port that only a browser reads as 443"
+		},
+		{
+			"url": "https://cloud.arkid.app:/a.webp",
+			"why": "an empty port"
+		},
+		{
+			"url": "https://cloud.arkid.app:443:443/a.webp",
+			"why": "two ports"
+		},
+		{
+			"url": "https://cloud.arkid.app /a.webp",
+			"why": "a space after the host"
+		},
+		{
+			"url": "https://cloud.arkid.app\t.evil.com/a.webp",
+			"why": "a tab, which a browser removes, before more host"
+		},
+		{
+			"url": "https://cloud.arkid.app\n.evil.com/a.webp",
+			"why": "a new line, which a browser removes, before more host"
+		},
+		{
+			"url": "https://cloud.arkid.app\r\n.evil.com/a.webp",
+			"why": "a carriage return and a new line"
+		},
+		{
+			"url": "https://cloud.arkid\u0000.app/a.webp",
+			"why": "a NUL inside the host"
+		},
+		{
+			"url": "https://127.0.0.1/a.webp",
+			"why": "a loopback address"
+		},
+		{
+			"url": "https://[::1]/a.webp",
+			"why": "an IPv6 address"
+		},
+		{
+			"url": "https://[cloud.arkid.app]/a.webp",
+			"why": "a listed host in brackets"
+		},
+		{
+			"url": "http://cloud.arkid.app/a.webp",
+			"why": "plain http"
+		},
+		{
+			"url": "HTTPS://cloud.arkid.app/a.webp",
+			"why": "the scheme in capitals"
+		},
+		{
+			"url": "Https://cloud.arkid.app/a.webp",
+			"why": "the scheme in mixed case"
+		},
+		{
+			"url": "//cloud.arkid.app/a.webp",
+			"why": "no scheme"
+		},
+		{
+			"url": "https:/cloud.arkid.app/a.webp",
+			"why": "one slash"
+		},
+		{
+			"url": "https:cloud.arkid.app/a.webp",
+			"why": "no slash"
+		},
+		{
+			"url": "https:///cloud.arkid.app/a.webp",
+			"why": "three slashes, so no host"
+		},
+		{
+			"url": "https:///a.webp",
+			"why": "no host"
+		},
+		{
+			"url": "https://",
+			"why": "nothing after the scheme"
+		},
+		{
+			"url": "cloud.arkid.app/a.webp",
+			"why": "no scheme and no slashes"
+		},
+		{
+			"url": "/covers/a.webp",
+			"why": "a relative path"
+		},
+		{
+			"url": "javascript:alert(1)",
+			"why": "a script address"
+		},
+		{
+			"url": "javascript://cloud.arkid.app/%0Aalert(1)",
+			"why": "a script address that names a listed host in a comment"
+		},
+		{
+			"url": "data:image/png;base64,AAAA",
+			"why": "a data address"
+		},
+		{
+			"url": "ftp://cloud.arkid.app/a.webp",
+			"why": "ftp"
+		},
+		{
+			"url": "mailto:cloud.arkid.app",
+			"why": "mailto"
+		},
+		{
+			"url": "",
+			"why": "empty"
+		},
+		{
+			"url": "   ",
+			"why": "only white space"
+		}
+	]
+}

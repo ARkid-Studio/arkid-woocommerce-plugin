@@ -9,9 +9,21 @@
 		margin: 0;
 	}
 
-	.arkid-catalogue-link__remove-viewer {
+	.arkid-catalogue-link__link-notice {
+		margin: 0;
+
+		// As for the remove button below: an author `display` would beat the
+		// browser's own `[hidden]` rule.
+		&[hidden] {
+			display: none;
+		}
+	}
+
+	.arkid-catalogue-link__remove-viewer,
+	.arkid-catalogue-link__preview {
 		display: inline-block;
 		margin-block-start: 0.25em;
+		margin-inline-end: 1em;
 		font-size: 0.85em;
 
 		// The browser hides [hidden] with `display: none` from its own
@@ -21,9 +33,160 @@
 			display: none;
 		}
 	}
+
+	.arkid-catalogue-link__embed-colors {
+		margin: 0;
+	}
+}
+
+// The colours of a viewer: the viewers table, the product meta box and the
+// picker's results. A colour the viewer shows is a filled dot; one it hides
+// keeps its colour and is struck through, with a grey edge so that the stripe
+// stays visible on a light colour.
+.arkid-catalogue-link__dots {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	vertical-align: middle;
+}
+
+.arkid-catalogue-link__dot {
+	box-sizing: border-box;
+	inline-size: 18px;
+	block-size: 18px;
+	border: 1px solid #c3c4c7;
+	border-radius: 50%;
+	background: var(--arkid-dot, #dcdcde);
+
+	&.is-hidden {
+		background:
+			linear-gradient(to top right, transparent calc(50% - 3px), rgb(0 0 0 / 25%) calc(50% - 3px), rgb(0 0 0 / 25%) calc(50% - 2px), #fff calc(50% - 2px), #fff calc(50% + 2px), rgb(0 0 0 / 25%) calc(50% + 2px), rgb(0 0 0 / 25%) calc(50% + 3px), transparent calc(50% + 3px)),
+			var(--arkid-dot, #dcdcde);
+	}
+
+	// Windows high contrast replaces colours; keep the dot's own, which is the
+	// information, and give it an edge the system can draw.
+	@media (forced-colors: active) {
+		forced-color-adjust: none;
+		border-color: CanvasText;
+	}
+}
+
+// Dots that are buttons, for whoever may change the viewer. Their targets are
+// the 24px that WCAG 2.2 asks for, or far enough apart that a 24px circle round
+// one touches no other.
+.arkid-catalogue-link__dots[role="group"] {
+	gap: 6px;
+
+	// A save is waiting or out.
+	&.is-saving {
+		cursor: progress;
+	}
+}
+
+button.arkid-catalogue-link__dot {
+	margin: 0;
+	padding: 0;
+	cursor: pointer;
+
+	&:hover {
+		border-color: #2271b1;
+	}
+
+	&:focus-visible {
+		outline: 2px solid #2271b1;
+		outline-offset: 2px;
+	}
+
+	@media (forced-colors: active) {
+
+		&:focus-visible {
+			outline-color: Highlight;
+		}
+	}
+}
+
+// A row of the picker's results (the product edit screen and the link dialog):
+// thumbnail, name and detail, then what kind of viewer it is, whether it is
+// suggested for the product, and its colours.
+.arkid-catalogue-link__result {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 0.75em;
+	padding-block: 2px;
 }
 
 .arkid-catalogue-link__viewers {
+
+	.arkid-catalogue-link__thumb {
+		display: block;
+		padding: 0;
+		border: 0;
+		background: none;
+		cursor: pointer;
+	}
+
+	.arkid-catalogue-link__thumb-image {
+		display: block;
+		inline-size: 48px;
+		block-size: 48px;
+		border-radius: 4px;
+		object-fit: cover;
+	}
+
+	// The names open the preview: they are buttons that read as the table's links.
+	.arkid-catalogue-link__preview {
+		text-align: start;
+
+		&.button-link {
+			font-weight: inherit;
+		}
+	}
+
+	.arkid-catalogue-link__products {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	// The product is not published, so it does not show the viewer yet.
+	.arkid-catalogue-link__state {
+		color: #50575e;
+
+		&::before {
+			content: "— ";
+		}
+	}
+
+	// On a phone the table keeps the cells that come before the product (the
+	// thumbnail and the number) beside its name, as WordPress does with a post
+	// list's thumbnail. They need no heading of their own there.
+	@media (max-width: 782px) {
+
+		.column-image::before,
+		.column-row_number::before {
+			content: none !important; // Beats core's `attr(data-colname)`.
+		}
+	}
+
+	// Numbers line up on their last digit. Only on the wide table: the narrow
+	// one labels each value with its heading, and text there starts at the edge.
+	@media (min-width: 783px) {
+
+		.column-image {
+			inline-size: 60px;
+		}
+
+		.column-row_number {
+			inline-size: 3.5em;
+		}
+
+		.column-interactions,
+		.column-views {
+			text-align: end;
+		}
+	}
 
 	.arkid-catalogue-link__type-badge {
 		display: inline-block;
@@ -38,6 +201,800 @@
 	}
 }
 
-.arkid-catalogue-link__reveal {
-	margin-inline-start: 0.5em;
+// The ARkid column of the Products list: the viewer a product shows, or the one
+// its name matches.
+.wp-list-table .column-arkid {
+
+	@media (min-width: 783px) {
+		inline-size: 17em;
+	}
+
+	.arkid-catalogue-link__cell {
+		display: flex;
+		align-items: flex-start;
+		gap: 8px;
+	}
+
+	.arkid-catalogue-link__thumb-image {
+		flex: none;
+		inline-size: 40px;
+		block-size: 40px;
+		border-radius: 4px;
+		object-fit: cover;
+	}
+
+	.arkid-catalogue-link__cell-body {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 4px 8px;
+		min-inline-size: 0;
+	}
+
+	// The name opens the preview: a button that reads as a link.
+	.arkid-catalogue-link__preview {
+		text-align: start;
+
+		&.button-link {
+			font-weight: 600;
+		}
+	}
+
+	.arkid-catalogue-link__viewer-id {
+		overflow-wrap: anywhere;
+	}
+
+	.arkid-catalogue-link__note {
+		flex-basis: 100%;
+	}
+}
+
+// What a link is in: a word, never only a colour.
+.arkid-catalogue-link__badge {
+	display: inline-block;
+	padding: 0.125em 0.5em;
+	border: 1px solid transparent;
+	border-radius: 999px;
+	background: #f0f0f1;
+	color: #1d2327;
+	// 12px, the smallest text wp-admin sets; a state is read, not skimmed.
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.5;
+	white-space: nowrap;
+
+	&--ok {
+		background: #edfaef;
+		color: #005c12;
+	}
+
+	&--warning {
+		background: #fcf9e8;
+		color: #614200;
+	}
+
+	&--error {
+		background: #fcf0f1;
+		color: #8a2424;
+	}
+
+	&--info {
+		background: #f0f6fc;
+		color: #0a4b78;
+	}
+
+	// Windows high contrast takes the backgrounds away; the edge keeps the pill.
+	@media (forced-colors: active) {
+		border-color: CanvasText;
+	}
+}
+
+// The viewer or catalogue product that a name matches. It is a suggestion, and
+// reads as one: dashed, in italics.
+.arkid-catalogue-link__chip {
+	display: inline-block;
+	padding: 0.125em 0.6em;
+	border: 1px dashed #8c8f94;
+	border-radius: 999px;
+	font-style: italic;
+
+	a,
+	.arkid-catalogue-link__chip-action {
+		font-style: inherit;
+		text-decoration: none;
+	}
+}
+
+// The preview of a viewer in wp-admin. A native <dialog>: showModal() traps
+// focus and closes on Escape; this is only how it looks.
+.arkid-catalogue-link__admin-dialog {
+	box-sizing: border-box;
+	inline-size: min(960px, calc(100vw - 32px));
+	max-inline-size: none;
+	max-block-size: calc(100vh - 32px);
+	padding: 0;
+	border: 0;
+	border-radius: 4px;
+	background: #fff;
+	color: #1d2327;
+	box-shadow: 0 3px 30px rgb(0 0 0 / 35%);
+	overflow: hidden;
+
+	&::backdrop {
+		background: rgb(0 0 0 / 65%);
+	}
+}
+
+.arkid-catalogue-link__admin-dialog-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1em;
+	padding: 8px 8px 8px 16px;
+	border-block-end: 1px solid #dcdcde;
+}
+
+.arkid-catalogue-link__admin-dialog-title {
+	margin: 0;
+	font-size: 1.1em;
+	line-height: 1.4;
+}
+
+.arkid-catalogue-link__admin-dialog-dismiss {
+	padding: 4px;
+	border: 1px solid transparent;
+	border-radius: 2px;
+	background: transparent;
+	color: #50575e;
+	line-height: 1;
+	cursor: pointer;
+
+	&:hover {
+		color: #d63638;
+	}
+
+	&:focus-visible {
+		outline: 2px solid #2271b1;
+		outline-offset: 1px;
+	}
+}
+
+.arkid-catalogue-link__admin-dialog-body {
+	position: relative;
+	background: #f0f0f1;
+}
+
+// Shown until the viewer's frame has loaded, and announced as a status.
+.arkid-catalogue-link__admin-dialog-status {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	margin: 0;
+	color: #50575e;
+
+	&[hidden] {
+		display: none;
+	}
+}
+
+.arkid-catalogue-link__admin-dialog-viewer {
+	position: relative;
+	display: block;
+	inline-size: 100%;
+	block-size: min(60vh, 540px);
+	border: 0;
+}
+
+.arkid-catalogue-link__admin-dialog-footer {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 8px;
+	padding: 12px 16px;
+	border-block-start: 1px solid #dcdcde;
+
+	.button[hidden] {
+		display: none;
+	}
+}
+
+.arkid-catalogue-link__result-image {
+	flex: none;
+	inline-size: 40px;
+	block-size: 40px;
+	border-radius: 4px;
+	object-fit: cover;
+	background: #f0f0f1;
+}
+
+.arkid-catalogue-link__result-body {
+	display: flex;
+	flex: 1 1 9em;
+	flex-direction: column;
+	min-inline-size: 0;
+}
+
+.arkid-catalogue-link__result-title {
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.arkid-catalogue-link__result-detail {
+	color: #50575e;
+	font-size: 12px;
+	overflow-wrap: anywhere;
+}
+
+// Beside the name where there is room (the dialog), under it where there is
+// not (the product screen's narrow column).
+.arkid-catalogue-link__result-side {
+	display: flex;
+	flex: 0 1 auto;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 4px 6px;
+	margin-inline-start: auto;
+}
+
+// The highlighted result of the dropdown is white on blue; the badges keep
+// their own colours so that "Suggested" reads there too.
+.select2-results__option--highlighted .arkid-catalogue-link__result-detail {
+	color: inherit;
+}
+
+.arkid-catalogue-link__result .arkid-catalogue-link__type-badge {
+	display: inline-block;
+	padding: 0.125em 0.5em;
+	border-radius: 999px;
+	background: #f0f0f1;
+	color: #1d2327;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+}
+
+// The brand filter above a picker. `hidden` until the script has the brands;
+// an author `display` would beat the browser's own `[hidden]` rule.
+.arkid-catalogue-link__brand-filter {
+
+	&[hidden] {
+		display: none;
+	}
+
+	select {
+		inline-size: 100%;
+		max-inline-size: 100%;
+	}
+}
+
+.arkid-catalogue-link__metabox--read-only p {
+	margin: 0;
+}
+
+// The Products list's row actions. "Unlink viewer" hides with its separator
+// while the product has no viewer: the separator is inside it.
+.row-actions .arkid-catalogue-link__unlink-wrap[hidden] {
+	display: none;
+}
+
+.row-actions .arkid-catalogue-link__unlink-action {
+	color: #b32d2e;
+}
+
+tr[aria-busy="true"] {
+	opacity: 0.7;
+}
+
+// The dialog in which a viewer is linked to a product.
+.arkid-catalogue-link__link-dialog {
+	inline-size: min(560px, calc(100vw - 32px));
+	// The dropdown of the picker opens inside the dialog, so the dialog is as
+	// tall as the dropdown is.
+	overflow: visible;
+
+	.arkid-catalogue-link__link-form {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.arkid-catalogue-link__link-dialog-body {
+		position: relative;
+		min-block-size: 22em;
+		padding: 16px;
+
+		p {
+			margin: 0 0 1em;
+		}
+
+		label {
+			display: block;
+			margin-block-end: 4px;
+			font-weight: 600;
+		}
+
+		select {
+			inline-size: 100%;
+			max-inline-size: 100%;
+		}
+	}
+
+	.select2-results > .select2-results__options {
+		max-block-size: 280px;
+	}
+
+	.arkid-catalogue-link__link-status:empty {
+		display: none;
+	}
+
+	.arkid-catalogue-link__link-error {
+		margin: 0;
+
+		&[hidden] {
+			display: none;
+		}
+	}
+
+	.arkid-catalogue-link__admin-dialog-footer {
+		border-radius: 0 0 4px 4px;
+		background: #fff;
+	}
+
+	.arkid-catalogue-link__admin-dialog-header {
+		border-radius: 4px 4px 0 0;
+	}
+}
+
+// The notice that says the key is missing or rejected, the same on every ARkid
+// screen. The ways out sit in a row under the message.
+.arkid-catalogue-link__api-status-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+}
+
+// The product's meta box is narrow: the message is smaller and the links wrap.
+.arkid-catalogue-link__api-status--compact {
+	margin: 0 0 0.75rem;
+
+	.arkid-catalogue-link__api-status-actions,
+	.arkid-catalogue-link__api-status-text {
+		margin: 0.5em 0;
+		font-size: 12px;
+	}
+}
+
+// The state of the connection on the settings tab.
+.arkid-catalogue-link__connection {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 8px;
+}
+
+// What the Overview and the settings tab share: the lists of items, each a
+// picture or a mark, the words, and a figure or an action.
+.arkid-catalogue-link__line {
+	margin: 0 0 2px;
+}
+
+.arkid-catalogue-link__item-title {
+	margin: 0;
+	font-weight: 600;
+}
+
+.arkid-catalogue-link__grow {
+	flex: 1;
+	min-inline-size: 0;
+}
+
+.arkid-catalogue-link__ranking,
+.arkid-catalogue-link__list,
+.arkid-catalogue-link__attention,
+.arkid-catalogue-link__steps,
+.arkid-catalogue-link__models {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.arkid-catalogue-link__item {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding-block: 8px;
+	border-block-end: 1px solid #f0f0f1;
+
+	&:last-child {
+		border-block-end: 0;
+	}
+}
+
+// The three steps.
+.arkid-catalogue-link__step-mark {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: 28px;
+	block-size: 28px;
+	border: 2px solid #646970;
+	border-radius: 50%;
+	font-weight: 600;
+}
+
+.arkid-catalogue-link__step.is-done .arkid-catalogue-link__step-mark {
+	border-color: #005c12;
+	background: #005c12;
+	color: #fff;
+}
+
+// The steps are also a row of the settings tab, where they stand without a page
+// around them.
+.form-table .arkid-catalogue-link__setup {
+	max-inline-size: 640px;
+	margin: 0;
+}
+
+// A postbox outside a post screen gets no spacing for its heading from core,
+// and core makes it a drag handle; these do not move.
+.arkid-catalogue-link__card .hndle {
+	margin: 0;
+	padding: 8px 12px;
+	font-size: 14px;
+	line-height: 1.4;
+	cursor: default;
+}
+
+.arkid-catalogue-link__avatar,
+.arkid-catalogue-link__logo,
+.arkid-catalogue-link__model-image {
+	flex: none;
+	inline-size: 40px;
+	block-size: 40px;
+	border-radius: 4px;
+	object-fit: cover;
+}
+
+.arkid-catalogue-link__logo {
+	object-fit: contain;
+}
+
+.arkid-catalogue-link__model-image {
+	inline-size: 56px;
+	block-size: 56px;
+}
+
+.arkid-catalogue-link__initials {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: 40px;
+	block-size: 40px;
+	border-radius: 50%;
+	background: #f0f0f1;
+	font-weight: 600;
+}
+
+.arkid-catalogue-link__rank {
+	inline-size: 1.5em;
+	color: #50575e;
+	font-weight: 600;
+	text-align: center;
+}
+
+.arkid-catalogue-link__bar {
+	block-size: 6px;
+	margin-block: 4px;
+	border-radius: 3px;
+	background: #f0f0f1;
+
+	span {
+		display: block;
+		block-size: 100%;
+		border-radius: 3px;
+		background: var(--wp-admin-theme-color, #2271b1);
+	}
+}
+
+.arkid-catalogue-link__figure {
+	min-inline-size: 2.5em;
+	font-size: 16px;
+	text-align: end;
+}
+
+.arkid-catalogue-link__models {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	gap: 12px;
+}
+
+.arkid-catalogue-link__model {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+// Coverage.
+.arkid-catalogue-link__meter {
+	display: block;
+	inline-size: 100%;
+	block-size: 16px;
+}
+
+.arkid-catalogue-link__legend {
+	margin: 12px 0;
+	padding: 0;
+	list-style: none;
+}
+
+.arkid-catalogue-link__legend-item {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+// The Overview. Its cards are WordPress's own `postbox`, set in a grid.
+.arkid-catalogue-link__card {
+	min-inline-size: 0;
+	margin: 0 0 16px;
+}
+
+.arkid-catalogue-link__card-link {
+	margin-inline-end: 12px;
+}
+
+.arkid-catalogue-link__card-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.arkid-catalogue-link__card-title {
+	margin: 0;
+	padding: 0;
+	font-size: 14px;
+}
+
+.arkid-catalogue-link__band-title {
+	margin: 4px 0;
+	padding: 0;
+	font-size: 24px;
+	line-height: 1.3;
+}
+
+.arkid-catalogue-link__lead {
+	margin-block-start: 0;
+	font-size: 14px;
+}
+
+.arkid-catalogue-link__period {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 16px;
+}
+
+// The figures of the period: one card each.
+.arkid-catalogue-link__kpis {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+	gap: 16px;
+	margin-block-end: 16px;
+}
+
+.arkid-catalogue-link__kpi {
+	margin: 0;
+}
+
+.arkid-catalogue-link__kpi-label,
+.arkid-catalogue-link__kpi-note {
+	margin: 0;
+	color: #50575e;
+}
+
+.arkid-catalogue-link__kpi-value {
+	margin: 4px 0;
+	font-size: 28px;
+	font-weight: 600;
+	line-height: 1.2;
+}
+
+// A change is an arrow and a number as well as a colour.
+.arkid-catalogue-link__change-up {
+	color: #005c12;
+}
+
+.arkid-catalogue-link__change-down {
+	color: #8a2424;
+}
+
+// Rows of cards: a wide one and a narrow one, or two as wide as each other. A
+// row with one card gives it the whole width.
+.arkid-catalogue-link__row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 0 16px;
+
+	@media (min-width: 960px) {
+		grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+
+		&--even {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		> :only-child {
+			grid-column: 1 / -1;
+		}
+	}
+}
+
+// The trend chart.
+.arkid-catalogue-link__trend-modes {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+
+	&[hidden] {
+		display: none;
+	}
+}
+
+.arkid-catalogue-link__trend-mode[aria-pressed="true"] {
+	border-color: var(--wp-admin-theme-color, #2271b1);
+	background: var(--wp-admin-theme-color, #2271b1);
+	color: #fff;
+}
+
+.arkid-catalogue-link__trend-panel {
+
+	&[hidden] {
+		display: none;
+	}
+
+	+ .arkid-catalogue-link__trend-panel {
+		margin-block-start: 24px;
+	}
+}
+
+.arkid-catalogue-link__trend-title {
+	margin: 12px 0 4px;
+	font-size: 13px;
+}
+
+// One series at a time: its name is the pressed button.
+.is-enhanced .arkid-catalogue-link__trend-title {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.arkid-catalogue-link__trend-legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 16px;
+	margin: 4px 0 8px;
+	color: #50575e;
+}
+
+// The two lines, as the legend shows them: solid and dashed, which tells them
+// apart where colour does not.
+.arkid-catalogue-link__trend-key {
+	display: inline-block;
+	inline-size: 24px;
+	margin-inline-end: 6px;
+	vertical-align: middle;
+	border-block-start: 2px solid var(--wp-admin-theme-color, #2271b1);
+
+	&.is-prior {
+		border-block-start: 2px dashed #646970;
+	}
+}
+
+.arkid-catalogue-link__trend-plot {
+	display: block;
+	inline-size: 100%;
+	block-size: 180px;
+	overflow: visible;
+}
+
+.arkid-catalogue-link__trend-grid {
+	stroke: #dcdcde;
+	stroke-width: 1;
+	vector-effect: non-scaling-stroke;
+}
+
+.arkid-catalogue-link__trend-line,
+.arkid-catalogue-link__trend-prior {
+	fill: none;
+	stroke-width: 2;
+	stroke-linecap: round;
+	vector-effect: non-scaling-stroke;
+}
+
+.arkid-catalogue-link__trend-line {
+	stroke: var(--wp-admin-theme-color, #2271b1);
+}
+
+.arkid-catalogue-link__trend-prior {
+	stroke: #646970;
+	stroke-dasharray: 6 4;
+}
+
+.arkid-catalogue-link__trend-area {
+	fill: var(--wp-admin-theme-color, #2271b1);
+	fill-opacity: 0.1;
+	stroke: none;
+}
+
+@media (forced-colors: active) {
+
+	.arkid-catalogue-link__trend-line {
+		stroke: Highlight;
+	}
+
+	.arkid-catalogue-link__trend-prior,
+	.arkid-catalogue-link__trend-grid {
+		stroke: GrayText;
+	}
+
+	.arkid-catalogue-link__trend-area {
+		fill: Highlight;
+	}
+}
+
+.arkid-catalogue-link__trend-axis {
+	display: flex;
+	justify-content: space-between;
+	margin-block-start: 4px;
+	color: #50575e;
+	font-size: 12px;
+}
+
+.arkid-catalogue-link__trend-figures {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+	gap: 8px 16px;
+	margin: 12px 0 0;
+}
+
+.arkid-catalogue-link__trend-figure-label {
+	color: #50575e;
+	font-size: 12px;
+}
+
+.arkid-catalogue-link__trend-figure-value {
+	margin: 0;
+	font-size: 16px;
+	font-weight: 600;
+}
+
+.arkid-catalogue-link__trend-data {
+	margin-block-start: 12px;
+}
+
+.arkid-catalogue-link__trend-data summary {
+	cursor: pointer;
+}
+
+.arkid-catalogue-link__trend-table {
+	margin-block-start: 8px;
+}
+
+// "Not in the list? Create new viewer" under the picker.
+.arkid-catalogue-link__create-row {
+	margin: 4px 0 8px;
+}
+
+.arkid-catalogue-link__link-create {
+	margin: 0;
 }

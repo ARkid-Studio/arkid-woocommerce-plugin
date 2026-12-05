@@ -1,6 +1,6 @@
 # WordPress.org listing assets
 
-Generates the images WordPress.org shows on the plugin page: five screenshots,
+Generates the images WordPress.org shows on the plugin page: nine screenshots,
 an icon and a banner. They are built, not drawn, so they track the real UI and a
 re-run after a redesign is one click.
 
@@ -9,24 +9,32 @@ re-run after a redesign is one click.
 | `screenshot-1.png` | `screenshots.spec.js` | Picking a viewer in the product edit screen |
 | `screenshot-2.png` | `screenshots.spec.js` | The viewer below the product, storefront |
 | `screenshot-3.png` | `screenshots.spec.js` | The viewer open in a modal from the gallery |
-| `screenshot-4.png` | `screenshots.spec.js` | Integration settings |
+| `screenshot-4.png` | `screenshots.spec.js` | Integration settings, to the Save button: key, position, button text, consent |
 | `screenshot-5.png` | `screenshots.spec.js` | The ARkid Viewers list |
+| `screenshot-6.png` | `screenshots.spec.js` | The ARkid Overview, whole page: figures, trend, coverage, busiest viewers |
+| `screenshot-7.png` | `screenshots.spec.js` | The ARkid column and views of the Products list |
+| `screenshot-8.png` | `screenshots.spec.js` | The "Edit look" dialog, with the real viewer beside the form |
+| `screenshot-9.png` | `screenshots.spec.js` | The "Create a viewer" dialog |
 | `icon-128x128.png`, `icon-256x256.png` | `render-brand-assets.js` | The ARkid "a" on navy |
 | `banner-772x250.png`, `banner-1544x500.png` | `render-brand-assets.js` | Wordmark, tagline, three products |
 
 The numbers match the list under `== Screenshots ==` in [`readme.txt`](../../readme.txt),
 which is how WordPress.org pairs a caption with an image. Reorder one and you
-must reorder the other.
+must reorder the other; `tests/phpunit/StoreAssetsTest.php` fails when the
+captions, the shots of the spec and this table disagree. The shots run in the order
+that suits the site (shot 1 attaches the viewer the others show), not in the order of
+their numbers.
 
 ## Getting the files
 
 **In CI** — the easy way. Run the **Store assets** workflow (Actions → Store
-assets → Run workflow) and download the `wordpress-org-assets` artifact. It also
-runs on a pull request that touches this folder.
+assets → Run workflow → pick a branch) and download the `wordpress-org-assets`
+artifact. It also runs on a push to `main` that touches this folder, and not on a
+pull request: it loads the real viewer and takes a long time.
 
-> `workflow_dispatch` only shows a *Run workflow* button once the workflow file
-> is on the default branch. Until then, a pull request that changes anything
-> under `tests/store-assets/` runs it.
+> The button runs the workflow file of the branch you pick, so a change under
+> `tests/store-assets/` or to the workflow can be tried on its branch before it is
+> merged.
 
 **Locally** — needs a throwaway WordPress + WooCommerce site, because the run
 renames the shop, adds a demo product and installs an API stub (global-teardown
@@ -40,14 +48,24 @@ WP_PATH=/tmp/wp-assets wp server --host=127.0.0.1 --port=8888 &
 npm run assets                                             # → .wordpress-org/
 ```
 
-Do not point it at a real store. `npm run assets:screenshots` and
+Do not point it at a real store: besides the shop's name and the demo products,
+the run changes the admin's display name, the order of the product edit screen's
+boxes and the columns of the Products list (all put back by the teardown). `npm run assets:screenshots` and
 `npm run assets:brand` run the two halves separately.
 
 ## How it works
 
 - **Real viewer, stubbed API.** The ARkid API is answered by
   `mu-plugins/arkid-assets-api-stub.php` from a recorded catalogue, so no API
-  key is needed to *run* it (see "Recording the catalogue" below). The 3D viewer
+  key is needed to *run* it (see "Recording the catalogue" below). The run sets
+  a demo key as the plugin's key, in the setting of its connector, and the
+  teardown puts back what was there. The stub
+  answers by method and path, as ARkid does: the viewers (`GET`, `PUT`, `POST`),
+  the catalogue's products, the environments and the statistics of the last 7,
+  30 or 90 days, which it makes up on the spot. A write is answered and not kept.
+  `tests/integration/Api/StoreAssetsStubTest.php` reads every endpoint of it with
+  the plugin's own client, so a screen that needs more of the API shows up as a
+  failing test, not as an error message in a published picture. The 3D viewer
   and the cover images are *not* stubbed: they load from `catalogue.arkid.app`
   and `cloud.arkid.app`, which is the point of the picture. That is why this
   is its own Playwright config (`playwright.assets.config.js`) and not part of
@@ -57,8 +75,19 @@ Do not point it at a real store. `npm run assets:screenshots` and
 - **A blank viewer fails the run.** After the viewer's `load`, the shot waits for
   its model to draw, then refuses to continue if the iframe is almost uniform
   (`MIN_VIEWER_PNG_BYTES`). Better a red job than a white box on the plugin page.
+- **The whole Overview.** Shot 6 is as tall as the page, so that the cards at
+  the foot are not cut off. The admin bar's update count and avatar are hidden
+  in every admin shot (`CLEAN_ADMIN_CSS`): the first dates the picture, and the
+  second shows as a broken picture on a machine that cannot reach Gravatar.
 - **The real flow.** Shot 1 attaches the viewer through the actual meta box and
-  Update button, so the later shots show what that save produced.
+  Update button, so the later shots show what that save produced. The other rows of
+  the Products list in shot 7 are linked the way a link is stored (the viewer's id,
+  address and picture), and one is left unlinked on purpose, named for a viewer the
+  account has, so that the list offers it.
+- **Made-up figures, real names.** The statistics are generated and the same every
+  day; each viewer's share of them follows its recorded view count. The two brands
+  under "Brands without a viewer" are made up and have no logo, so that no third
+  party's appears. Nothing in a picture claims to be a real shop's traffic.
 
 ## Changing what they show
 
@@ -67,6 +96,8 @@ Everything is in [`config.js`](./config.js).
 - `HERO_VIEWER` — which catalogue entry the demo product is built around (its
   title, cover and the viewer). Must match a `product_name` in the catalogue.
 - `STORE_NAME`, `PRODUCT` — the demo shop's name and placeholder copy.
+- `LIST_PRODUCTS` — the other rows of the Products list in shot 7: which are
+  linked, and whose picture each has.
 - Wording and layout of the banner: `bannerHtml()` in `render-brand-assets.js`.
 - The logo: [`brand/`](./brand/README.md).
 

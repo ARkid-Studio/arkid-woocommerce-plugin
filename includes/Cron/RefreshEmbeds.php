@@ -20,10 +20,8 @@ declare( strict_types = 1 );
 
 namespace Arkid\CatalogueLink\Cron;
 
-use Arkid\CatalogueLink\Api\ApiException;
-use Arkid\CatalogueLink\Api\AuthException;
 use Arkid\CatalogueLink\Api\ClientFactory;
-use Arkid\CatalogueLink\Api\NotFoundException;
+use Arkid\CatalogueLink\Links\EmbedLookup;
 use Arkid\CatalogueLink\PostMeta;
 
 defined( 'ABSPATH' ) || exit;
@@ -41,7 +39,11 @@ class RefreshEmbeds {
 	/** Products dispatched per sweep action. */
 	private const PAGE_SIZE = 100;
 
-	public function __construct( private readonly ClientFactory $api ) {}
+	private readonly EmbedLookup $lookup;
+
+	public function __construct( private readonly ClientFactory $api ) {
+		$this->lookup = new EmbedLookup( $api );
+	}
 
 	public function register(): void {
 		add_action( 'init', array( $this, 'maybe_schedule' ), 20 );
@@ -109,34 +111,53 @@ class RefreshEmbeds {
 	 * Worker: refresh exactly one product.
 	 */
 	public function refresh_product( int $product_id ): void {
-		$client = $this->api->create();
-		if ( null === $client ) {
-			return;
-		}
-
 		$embed_id = PostMeta::embed_id( $product_id );
 		if ( '' === $embed_id ) {
 			return;
 		}
 
-		try {
-			$embed = $client->get_embed( $embed_id );
-		} catch ( NotFoundException $e ) {
-			// Removed upstream: stop rendering it, but keep the selection so
-			// the merchant can still see what was chosen and so it heals by
-			// itself if ARkid restores the embed.
-			delete_post_meta( $product_id, PostMeta::KEY_EMBED_URL );
-			delete_post_meta( $product_id, PostMeta::KEY_EMBED_IMAGE );
-			return;
-		} catch ( AuthException $e ) {
-			// A bad key must not be allowed to wipe every snapshot in the store.
-			return;
-		} catch ( ApiException $e ) {
-			// Transient failure; the next sweep retries.
+		$lookup = $this->lookup->find( $embed_id );
+
+		if ( ! $this->is_still_selected( $product_id, $embed_id ) ) {
 			return;
 		}
 
-		PostMeta::write( $product_id, $embed, PostMeta::position( $product_id ) );
+		if ( $lookup->is_not_found() ) {
+			// Removed upstream: stop rendering it and say why, but keep the
+			// selection so the merchant can see what was chosen and so it heals
+			// by itself if ARkid restores the embed.
+			PostMeta::mark_missing( $product_id );
+			return;
+		}
+
+		if ( null === $lookup->embed ) {
+			// No key, a bad key or a transient failure. A bad key must not be
+			// allowed to wipe every snapshot in the store, and the next sweep
+			// retries the rest. None of it says anything about the viewer, so
+			// nothing is touched.
+			return;
+		}
+
+		PostMeta::write( $product_id, $lookup->embed, PostMeta::position( $product_id ) );
+
+		// A product that was not published when it was linked, or a viewer whose
+		// address the merchant has removed, is offered its page now.
+		FillEmbedderUrl::queue_for( $product_id, $lookup->embed );
+	}
+
+	/**
+	 * Whether `$embed_id` is still the product's viewer.
+	 *
+	 * Asking ARkid takes up to a few seconds. A merchant who saves a different
+	 * viewer in that time must not have the answer about the old one written
+	 * under the new: a 404 would blank it and flag it missing, and a found
+	 * viewer would put the old id back. The meta cache of this process is
+	 * dropped first, because the save happened in another process.
+	 */
+	private function is_still_selected( int $product_id, string $embed_id ): bool {
+		wp_cache_delete( $product_id, 'post_meta' );
+
+		return PostMeta::embed_id( $product_id ) === $embed_id;
 	}
 
 	/**
@@ -144,9 +165,18 @@ class RefreshEmbeds {
 	 * change, where every snapshot in the store is suspect.
 	 */
 	public static function schedule_full_resync(): void {
-		if ( function_exists( 'as_enqueue_async_action' ) ) {
-			as_enqueue_async_action( self::HOOK_SWEEP, array( 'after_id' => 0 ), self::GROUP );
+		if ( ! function_exists( 'as_enqueue_async_action' ) || ! function_exists( 'as_has_scheduled_action' ) ) {
+			return;
 		}
+
+		// Two steps of a migration, or a changed key and a migration, ask for the
+		// same sweep; one that has not started yet does it for both.
+		$args = array( 'after_id' => 0 );
+		if ( as_has_scheduled_action( self::HOOK_SWEEP, $args, self::GROUP ) ) {
+			return;
+		}
+
+		as_enqueue_async_action( self::HOOK_SWEEP, $args, self::GROUP );
 	}
 
 	/**

@@ -1,5 +1,8 @@
 name: Store gates
 
+# Plugin Check and the release zip build run on every pull request, weekly and
+# on demand. QIT, which is slow and needs credentials, runs weekly and on demand
+# only, and only when its secrets are set.
 on:
   pull_request:
   workflow_dispatch:
@@ -34,12 +37,12 @@ jobs:
 
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
-          php-version: '8.1'
+          php-version: '8.3'
           coverage: none
           tools: composer:v2
 
       # node_modules is cached as in ci.yml's `js` job, under the same key, so
-      # whichever of the three jobs installs first saves it for the others.
+      # whichever of the jobs that share it installs first saves it for the others.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         id: node
         with:
@@ -89,18 +92,14 @@ jobs:
           build-dir: './build-plugin/arkid-catalogue-link'
           wp-version: latest
 
-  qit:
-    name: QIT (Woo Marketplace)
+  package:
+    name: Release zip
     runs-on: ubuntu-latest
-    # QIT runs on WooCommerce's infrastructure, needs partner credentials and is
-    # rate-limited, so it must not run on every push. Fork PRs are excluded so
-    # the secrets stay unreachable.
-    if: >-
-      github.event_name != 'pull_request' ||
-      github.event.pull_request.head.repo.full_name == github.repository
-    timeout-minutes: 120
-    env:
-      QIT_DISABLE_ONBOARDING: 'yes'
+    # The check on a pull request that the release zip builds. The release job and
+    # QIT run the same `npm run plugin-zip`, and a change that breaks it, such as a
+    # script that lost its translations, would otherwise show on a tag. It needs no
+    # secret and uploads nothing.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -108,7 +107,7 @@ jobs:
 
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
-          php-version: '8.1'
+          php-version: '8.3'
           coverage: none
           # wp-cli, as in release.yml: bin/build-plugin-zip.sh compiles the .mo
           # and .json translations with `wp i18n` and refuses to start without
@@ -126,17 +125,69 @@ jobs:
           composer install --no-progress
           npm run plugin-zip
 
+  qit:
+    name: QIT (Woo Marketplace)
+    runs-on: ubuntu-latest
+    # QIT runs on WooCommerce's infrastructure, needs partner credentials and is
+    # rate-limited: seven managed suites in one job that may take 120 minutes. It
+    # never runs on a pull request, so a fork's cannot reach the secrets either,
+    # and the workflow has no push trigger, so it does not run on every push. It
+    # runs weekly and on demand (Actions → Store gates → Run workflow → pick the
+    # branch). A job skipped by this `if` counts as passed for a required check.
+    #
+    # While the QIT_PARTNER_USER secret is not set, QIT is skipped: the first step
+    # says so and every other step has the same condition on the secret, so the
+    # job takes seconds and ends green, not as skipped. A job-level `if` cannot
+    # read secrets, which is why the condition is on the steps, and why the env of
+    # the job holds the user name that they read it from. The password is in the
+    # env of the one step that needs it: the steps that build the zip run the
+    # repository's and its dependencies' scripts, and must not see it.
+    if: github.event_name != 'pull_request'
+    timeout-minutes: 120
+    env:
+      QIT_DISABLE_ONBOARDING: 'yes'
+      QIT_PARTNER_USER: ${{ secrets.QIT_PARTNER_USER }}
+    steps:
+      - name: Say that QIT is skipped
+        if: env.QIT_PARTNER_USER == ''
+        run: echo "::notice title=QIT skipped::QIT is skipped because the QIT_PARTNER_USER secret is not set."
+
+      - if: env.QIT_PARTNER_USER != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - if: env.QIT_PARTNER_USER != ''
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.3'
+          coverage: none
+          # wp-cli, as in release.yml: bin/build-plugin-zip.sh compiles the .mo
+          # and .json translations with `wp i18n` and refuses to start without
+          # it. Without this the job never got as far as the zip.
+          tools: composer:v2, wp-cli
+
+      - if: env.QIT_PARTNER_USER != ''
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Build the release zip
+        if: env.QIT_PARTNER_USER != ''
+        run: |
+          npm ci --ignore-scripts
+          composer install --no-progress
+          npm run plugin-zip
+
       - name: Authenticate QIT
         if: env.QIT_PARTNER_USER != ''
         env:
-          QIT_PARTNER_USER: ${{ secrets.QIT_PARTNER_USER }}
           QIT_PARTNER_PASSWORD: ${{ secrets.QIT_PARTNER_PASSWORD }}
         run: vendor/bin/qit partner:add --user="$QIT_PARTNER_USER" --application_password="$QIT_PARTNER_PASSWORD"
 
       - name: Managed tests
         if: env.QIT_PARTNER_USER != ''
-        env:
-          QIT_PARTNER_USER: ${{ secrets.QIT_PARTNER_USER }}
         run: |
           set -euo pipefail
           for suite in activation security phpcompatibility api e2e malware validation; do

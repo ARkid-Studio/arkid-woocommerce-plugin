@@ -11,9 +11,9 @@
  * Text Domain:       arkid-catalogue-link
  * Domain Path:       /languages
  * Requires at least: 7.0
- * Requires PHP:      8.1
+ * Requires PHP:      8.3
  * Requires Plugins:  woocommerce
- * WC requires at least: 8.0
+ * WC requires at least: 9.6
  * WC tested up to:   11.0
  *
  * @package Arkid\CatalogueLink
@@ -28,8 +28,8 @@ if ( defined( 'ARKID_CATALOGUE_LINK_VERSION' ) ) {
 }
 
 const ARKID_CATALOGUE_LINK_VERSION  = '1.0.0';
-const ARKID_CATALOGUE_LINK_MIN_PHP  = '8.1';
-const ARKID_CATALOGUE_LINK_MIN_WC   = '8.0';
+const ARKID_CATALOGUE_LINK_MIN_PHP  = '8.3';
+const ARKID_CATALOGUE_LINK_MIN_WC   = '9.6';
 const ARKID_CATALOGUE_LINK_MIN_WP   = '7.0';
 const ARKID_CATALOGUE_LINK_TEXT_DOMAIN = 'arkid-catalogue-link';
 
@@ -74,6 +74,7 @@ register_deactivation_hook(
 		if ( function_exists( 'as_unschedule_all_actions' ) ) {
 			as_unschedule_all_actions( 'arkid_catalogue_link_refresh_embeds' );
 			as_unschedule_all_actions( 'arkid_catalogue_link_refresh_product' );
+			as_unschedule_all_actions( 'arkid_catalogue_link_fill_embedder_url' );
 		}
 	}
 );

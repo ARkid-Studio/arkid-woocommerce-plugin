@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { wp } = require('../helpers');
+const { getApiKey, setApiKey, wp } = require('../helpers');
 
 const BLOCK = 'arkid-catalogue-link/embed';
 
@@ -81,7 +81,11 @@ test.describe('embed block', () => {
 			.first();
 		await search.fill('ARkid');
 
-		const results = page.locator('.block-editor-block-types-list__item');
+		// By title: the plugin has a second block, "ARkid product viewer", that the
+		// search finds as well.
+		const results = page
+			.locator('.block-editor-block-types-list__item')
+			.filter({ hasText: /^ARkid Catalogue Link$/ });
 		await expect(results).toHaveCount(1);
 		await expect(results.first()).toContainText('ARkid Catalogue Link');
 		await results.first().click();
@@ -93,6 +97,62 @@ test.describe('embed block', () => {
 		await expect(
 			canvas.locator('[data-type="arkid-catalogue-link/embed"]')
 		).toBeVisible();
+	});
+
+	/**
+	 * Past a handful of viewers a dropdown is hard to read, so the block's picker
+	 * has a search. The server does it, as it does for the product screen's picker.
+	 */
+	test('the picker can be searched when the account has many viewers', async ({
+		page,
+	}) => {
+		wp(['option', 'update', 'arkid_e2e_viewers', '8']);
+
+		try {
+			await page.goto('/wp-admin/post-new.php?post_type=post');
+
+			const inserter = page.locator('button[aria-label="Block Inserter"]');
+			await expect(inserter).toBeVisible();
+			const modal = page.locator('.components-modal__screen-overlay');
+			if (await modal.count()) {
+				await page.keyboard.press('Escape');
+				await expect(modal).toHaveCount(0);
+			}
+			await inserter.first().click();
+			await page
+				.locator(
+					'.block-editor-inserter__search input, input.components-search-control__input'
+				)
+				.first()
+				.fill('ARkid');
+
+			// Wait for the search to narrow the list: until it has, the first item
+			// is another block's, and a click on it inserts that one instead.
+			const results = page
+				.locator('.block-editor-block-types-list__item')
+				.filter({ hasText: /^ARkid Catalogue Link$/ });
+			await expect(results).toHaveCount(1);
+			await results.first().click();
+
+			const canvas = page.frameLocator('[name="editor-canvas"]');
+			const block = canvas.locator(
+				'[data-type="arkid-catalogue-link/embed"]'
+			);
+			const options = block.getByRole('combobox').locator('option');
+
+			// The placeholder, then the eight viewers.
+			await expect(options).toHaveCount(9);
+
+			await block.getByLabel('Search viewers').fill('acme viewer 4');
+			await expect(options).toHaveCount(2);
+			await expect(options.nth(1)).toContainText('#4 - Acme - E2E Viewer 4');
+
+			// Clearing the search brings the whole list back.
+			await block.getByLabel('Search viewers').fill('');
+			await expect(options).toHaveCount(9);
+		} finally {
+			wp(['option', 'delete', 'arkid_e2e_viewers']);
+		}
 	});
 
 	test('renders the persisted viewer on the front end', async ({ page }) => {
@@ -134,20 +194,8 @@ test.describe('embed block', () => {
 	test('renders without an API key, proving no call on the render path', async ({
 		page,
 	}) => {
-		const before = wp([
-			'option',
-			'get',
-			'woocommerce_arkid-catalogue-link_settings',
-			'--format=json',
-		]);
-
-		wp([
-			'option',
-			'update',
-			'woocommerce_arkid-catalogue-link_settings',
-			JSON.stringify({ api_key: '' }),
-			'--format=json',
-		]);
+		const before = getApiKey();
+		setApiKey(null);
 
 		const id = makePostWithBlock({
 			embedId: 'e2e-viewer',
@@ -161,13 +209,7 @@ test.describe('embed block', () => {
 				page.locator('iframe.arkid-catalogue-link__viewer')
 			).toBeVisible();
 		} finally {
-			wp([
-				'option',
-				'update',
-				'woocommerce_arkid-catalogue-link_settings',
-				before,
-				'--format=json',
-			]);
+			setApiKey(before);
 			wp(['post', 'delete', String(id), '--force']);
 		}
 	});

@@ -4,7 +4,7 @@ const path = require('path');
 const { permalink, setPosition, wp } = require('../e2e/helpers');
 const config = require('./config');
 
-const { productId, hero } = JSON.parse(
+const { productId, listProductIds, hero } = JSON.parse(
 	fs.readFileSync(path.join(config.STATE_DIR, 'fixtures.json'), 'utf8')
 );
 
@@ -13,17 +13,26 @@ const SETTINGS_URL =
 // Newest first, the order a merchant who just added viewers cares about.
 const VIEWERS_URL =
 	'/wp-admin/admin.php?page=arkid-viewers&orderby=row_number&order=desc';
+// For the shots whose subject takes more than 800 pixels: the Overview, the
+// whole Products list and a dialog with a form that scrolls.
+const TALL_VIEWPORT = { width: 1280, height: 1250 };
+const OVERVIEW_URL = '/wp-admin/admin.php?page=arkid-overview';
+const PRODUCTS_URL = '/wp-admin/edit.php?post_type=product';
 
 /**
- * Hides the admin furniture that is not about this plugin: update nags,
- * WooCommerce promos, the "Screen Options" tabs and the footer. A screenshot
- * with "WordPress 7.1 is available!" across the top dates itself in a week.
+ * Hides the admin furniture that is not about this plugin: update nags and the
+ * admin bar's update count, WooCommerce promos, the "Screen Options" tabs and
+ * the footer. A screenshot with "WordPress 7.1 is available!" across the top
+ * dates itself in a week. The admin bar's avatar comes from Gravatar, which a
+ * machine without a route to it never gets, and it shows as a broken picture.
  */
 const CLEAN_ADMIN_CSS = `
 	#wpbody-content .notice,
 	#wpbody-content .updated,
 	#wpbody-content .error,
 	.woocommerce-message,
+	#wp-admin-bar-updates,
+	#wp-admin-bar-my-account .avatar,
 	#screen-meta-links,
 	#wpfooter,
 	#adminmenu .update-plugins,
@@ -51,6 +60,30 @@ async function shoot(page, n, options = {}) {
 		timeout: CAPTURE_TIMEOUT,
 		...options,
 	});
+}
+
+/**
+ * Wait until the pictures of ARkid and of the shop that are on screen have been
+ * fetched.
+ *
+ * The covers come from cloud.arkid.app after the page has loaded, so a shot
+ * taken at once shows empty squares where they go. Only what is on screen is
+ * waited for, because a lazy picture below the fold is never fetched, and only
+ * what the shot is about: the admin bar's avatar comes from Gravatar, which a
+ * machine without a route to it never gets, and no caption speaks of it.
+ */
+async function picturesLoaded(page) {
+	await page.waitForFunction(() =>
+		[...document.images]
+			.filter(
+				(image) =>
+					(image.src.startsWith(window.location.origin) ||
+						image.src.startsWith('https://cloud.arkid.app/')) &&
+					image.getClientRects().length > 0 &&
+					image.getBoundingClientRect().top < window.innerHeight
+			)
+			.every((image) => image.complete && image.naturalWidth > 0)
+	);
 }
 
 /**
@@ -98,6 +131,12 @@ async function waitForViewer(page, iframe) {
 test.describe.configure({ mode: 'serial' });
 
 test.describe('admin', () => {
+	// Unload the viewer of the dialog that has one before the next test starts: see
+	// the storefront tests below.
+	test.afterEach(async ({ page }) => {
+		await page.goto('about:blank').catch(() => {});
+	});
+
 	test('screenshot 1: picking a viewer on the product edit screen', async ({
 		page,
 	}) => {
@@ -132,25 +171,146 @@ test.describe('admin', () => {
 	});
 
 	test('screenshot 4: integration settings', async ({ page }) => {
+		await page.setViewportSize(TALL_VIEWPORT);
 		await page.goto(SETTINGS_URL);
 		await page.addStyleTag({ content: CLEAN_ADMIN_CSS });
 		await expect(
-			page.locator('#woocommerce_arkid-catalogue-link_api_key')
+			page.locator('#woocommerce_arkid-catalogue-link_arkid_key')
 		).toBeVisible();
+		// As tall as the form, to its Save button: the caption names the default
+		// position, the button text and the consent setting, which are below the
+		// key and are cut off by a screen's height.
+		const save = await page
+			.locator('#mainform .woocommerce-save-button')
+			.boundingBox();
+		await page.setViewportSize({
+			width: TALL_VIEWPORT.width,
+			height: Math.ceil(save.y + save.height + 24),
+		});
 		await shoot(page, 4);
 	});
 
 	test('screenshot 5: the ARkid Viewers list', async ({ page }) => {
 		await page.goto(VIEWERS_URL);
 		await page.addStyleTag({ content: CLEAN_ADMIN_CSS });
+		// One page of the list holds 20 viewers unless the user chose otherwise.
 		await expect(page.locator('.wp-list-table tbody tr')).toHaveCount(
-			config.loadViewers().length
+			Math.min(config.loadViewers().length, 20)
 		);
 		// A handful of rows does not fill a screen; crop to the table instead of
 		// publishing a picture that is mostly empty grey. Tall enough for every
 		// row, or the newest viewer — the one that leads — would be cut off.
 		await shoot(page, 5, {
 			clip: { x: 0, y: 0, width: 1280, height: 700 },
+		});
+	});
+
+	test('screenshot 6: the ARkid Overview', async ({ page }) => {
+		await page.setViewportSize(TALL_VIEWPORT);
+		await page.goto(OVERVIEW_URL);
+		await page.addStyleTag({ content: CLEAN_ADMIN_CSS });
+		await expect(
+			page.getByRole('heading', { name: 'ARkid Overview', level: 1 })
+		).toBeVisible();
+		await expect(
+			page.locator('.arkid-catalogue-link__kpi').first()
+		).toBeVisible();
+		await expect(
+			page
+				.locator('.arkid-catalogue-link__card', {
+					hasText: 'Top viewers',
+				})
+				.first()
+		).toBeVisible();
+		// As tall as the page, or the foot of the cards (the five busiest viewers)
+		// is cut off. The pictures of the rows that come into view load after
+		// the page has grown, so they are waited for below.
+		const overview = await page
+			.locator('.arkid-catalogue-link__overview')
+			.boundingBox();
+		await page.setViewportSize({
+			width: TALL_VIEWPORT.width,
+			height: Math.ceil(overview.y + overview.height + 24),
+		});
+		await picturesLoaded(page);
+		await shoot(page, 6);
+	});
+
+	test('screenshot 7: the ARkid column of the Products list', async ({
+		page,
+	}) => {
+		await page.setViewportSize(TALL_VIEWPORT);
+		await page.goto(PRODUCTS_URL);
+		await page.addStyleTag({ content: CLEAN_ADMIN_CSS });
+		// The hero, which shot 1 linked, and the rows the config adds.
+		await expect(page.locator('#the-list tr')).toHaveCount(
+			1 + listProductIds.length
+		);
+		await expect(page.locator('thead th#arkid')).toHaveText('ARkid');
+		await expect(
+			page
+				.locator('#the-list tr')
+				.filter({ hasText: hero.product_name })
+				.first()
+				.locator('.column-arkid')
+		).toContainText('Linked');
+		await picturesLoaded(page);
+		// To the foot of the list: below it the page is only grey.
+		await shoot(page, 7, {
+			clip: { x: 0, y: 0, width: 1280, height: 1000 },
+		});
+	});
+
+	test('screenshot 8: editing the look of a viewer', async ({ page }) => {
+		test.setTimeout(300_000);
+		await page.goto(VIEWERS_URL);
+		await page.addStyleTag({ content: CLEAN_ADMIN_CSS });
+		// The hero's viewer: it draws its own brand's logo in the 3D scene, and
+		// only an approved brand's may appear (see config.js).
+		await page
+			.locator('#the-list tr')
+			.filter({ hasText: hero.product_name })
+			.getByRole('button', { name: /^Edit look of / })
+			.click();
+
+		const dialog = page.getByRole('dialog', { name: /^Edit look/ });
+		await expect(dialog).toBeVisible();
+		await waitForViewer(page, dialog.locator('iframe'));
+		await shoot(page, 8);
+	});
+
+	test('screenshot 9: creating a viewer from the catalogue', async ({
+		page,
+	}) => {
+		await page.setViewportSize(TALL_VIEWPORT);
+		await page.goto(VIEWERS_URL);
+		await page.addStyleTag({ content: CLEAN_ADMIN_CSS });
+		await page.getByRole('button', { name: 'Add viewer' }).click();
+
+		const dialog = page.getByRole('dialog', { name: /^Create a viewer/ });
+		await expect(dialog).toBeVisible();
+		// The hero's model, for the same reason as in shot 8: the picture is its
+		// cover, and the brand is one whose name may be shown.
+		await dialog.locator('input[type="radio"][value="pdp"]').check();
+		await dialog
+			.getByLabel('Brand', { exact: true })
+			.selectOption(hero.brand_name);
+		await dialog
+			.getByLabel('Model', { exact: true })
+			.selectOption(hero.product_id);
+		// The model's colours and look are fetched once it is chosen; the shot is
+		// of the form they fill, not of the spinner that stands in for it.
+		await expect(dialog.getByText('Loading the model')).toBeHidden();
+		await expect(
+			dialog.getByRole('checkbox', { name: hero.colors[0].name })
+		).toBeVisible();
+		await expect(
+			dialog.locator('.arkid-catalogue-link__create-image')
+		).toBeVisible();
+		await picturesLoaded(page);
+		// To just under the dialog, which is as tall as its form.
+		await shoot(page, 9, {
+			clip: { x: 0, y: 0, width: 1280, height: 1100 },
 		});
 	});
 });

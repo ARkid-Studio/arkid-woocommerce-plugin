@@ -1,7 +1,12 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
-const { activateTheme, permalink, setPosition } = require('../helpers');
+const {
+	activateTheme,
+	permalink,
+	setPosition,
+	viewerSandbox,
+} = require('../helpers');
 
 const fixtures = JSON.parse(
 	fs.readFileSync(path.join(__dirname, '../.auth/fixtures.json'), 'utf8')
@@ -37,7 +42,7 @@ test.describe('PDP embeds', () => {
 		await expect(embed).toBeVisible();
 		await expect(embed.locator('iframe')).toHaveAttribute(
 			'sandbox',
-			'allow-scripts allow-same-origin allow-popups allow-forms'
+			viewerSandbox()
 		);
 	});
 
@@ -96,6 +101,11 @@ test.describe('PDP embeds', () => {
 		await expect(dialog.locator('iframe')).toHaveAttribute(
 			'title',
 			/ — 3D viewer$/
+		);
+		// Built by the script, from what the server printed on the dialog.
+		await expect(dialog.locator('iframe')).toHaveAttribute(
+			'sandbox',
+			viewerSandbox()
 		);
 		await expect(trigger).toHaveAttribute('aria-expanded', 'true');
 	});

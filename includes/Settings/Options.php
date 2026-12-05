@@ -19,8 +19,23 @@ final class Options {
 	public const POSITION_BELOW_PRODUCT = 'below_product';
 	public const POSITION_BUTTON_ONLY   = 'button_only';
 
+	/**
+	 * Nothing is placed automatically: the viewer shows where the ARkid product
+	 * viewer block or the `[arkid_viewer]` shortcode is put. It is the way to use
+	 * either without ever showing a viewer twice.
+	 */
+	public const POSITION_NONE = 'none';
+
 	/** Position used when no per-product override is set. */
 	public const DEFAULT_POSITION = self::POSITION_BELOW_PRODUCT;
+
+	/** The trigger of "Button only" keeps its own outline, whatever the theme does to buttons. */
+	public const BUTTON_STYLE_OUTLINE = 'outline';
+
+	/** The trigger of "Button only" is a button of the theme: WooCommerce's and the block themes' button classes. */
+	public const BUTTON_STYLE_THEME = 'theme';
+
+	public const DEFAULT_BUTTON_STYLE = self::BUTTON_STYLE_OUTLINE;
 
 	public const OPTION_KEY = 'woocommerce_arkid-catalogue-link_settings';
 
@@ -45,12 +60,18 @@ final class Options {
 			self::POSITION_ABOVE_PRODUCT,
 			self::POSITION_BELOW_PRODUCT,
 			self::POSITION_BUTTON_ONLY,
+			self::POSITION_NONE,
 		);
 	}
 
-	public function api_key(): string {
-		$value = $this->raw( 'api_key' );
-		return is_string( $value ) ? trim( $value ) : '';
+	/**
+	 * @return array<int, string>
+	 */
+	public static function button_styles(): array {
+		return array(
+			self::BUTTON_STYLE_OUTLINE,
+			self::BUTTON_STYLE_THEME,
+		);
 	}
 
 	public function default_position(): string {
@@ -60,8 +81,36 @@ final class Options {
 			: self::DEFAULT_POSITION;
 	}
 
+	/**
+	 * Whether a position was saved, that is whether the settings were saved at
+	 * least once, as against the default that applies until then.
+	 */
+	public function has_position(): bool {
+		$value = $this->raw( 'default_position' );
+		return is_string( $value ) && in_array( $value, self::positions(), true );
+	}
+
 	public function require_consent(): bool {
 		return 'yes' === $this->raw( 'require_consent' );
+	}
+
+	/**
+	 * Whether the address of a product page may be sent to ARkid, for a viewer that
+	 * has no page address yet. Off until the merchant turns it on.
+	 */
+	public function fill_embedder_url(): bool {
+		return 'yes' === $this->raw( 'fill_embedder_url' );
+	}
+
+	/**
+	 * How the standalone button looks: `BUTTON_STYLE_*`. An unknown saved value is
+	 * the default, the look every store had before there was a choice.
+	 */
+	public function button_style(): string {
+		$value = $this->raw( 'button_style' );
+		return is_string( $value ) && in_array( $value, self::button_styles(), true )
+			? $value
+			: self::DEFAULT_BUTTON_STYLE;
 	}
 
 	public function button_text(): string {

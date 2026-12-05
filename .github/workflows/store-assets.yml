@@ -1,22 +1,28 @@
 name: Store assets
 
-# Generates the images WordPress.org shows on the plugin page — five screenshots,
+# Generates the images WordPress.org shows on the plugin page — the screenshots,
 # an icon and a banner — and uploads them as one artifact.
 #
-# Manual, not on every push. This job loads the real 3D viewer and real cover
+# Not on a pull request. This job loads the real 3D viewer and real cover
 # images from catalogue.arkid.app, which the e2e suite deliberately never does,
-# so it needs the network and must not be able to fail a pull request's checks.
-# It does run on a pull request that changes the pipeline itself, which is what
-# keeps the pipeline honest.
+# so it needs the network, and it took 17.3 minutes in its last run on a pull
+# request. It runs on a push to main that changes the pipeline itself (the paths
+# below), which is what keeps the pipeline honest, and on demand:
 #
-#   Actions → Store assets → Run workflow → download `wordpress-org-assets`.
+#   Actions → Store assets → Run workflow → pick a branch → download
+#   `wordpress-org-assets`.
+#
+# To try a change to the pipeline before it is merged, run it by hand on the
+# branch. There is no `pull_request` trigger: the paths below kept the workflow
+# from starting on most pull requests, so it was never a check one could require.
 #
 # After approval, those files go into the plugin's SVN `assets/` folder.
 # See tests/store-assets/README.md.
 
 on:
   workflow_dispatch:
-  pull_request:
+  push:
+    branches: [main]
     paths:
       - 'tests/store-assets/**'
       - 'playwright.assets.config.js'

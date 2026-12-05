@@ -29,7 +29,7 @@ class Modal {
 			<div class="arkid-catalogue-link__dialog-frame">
 				<h2 id="arkid-catalogue-link__dialog-title" class="screen-reader-text"></h2>
 				<button type="button" class="arkid-catalogue-link__dialog-close" aria-label="<?php esc_attr_e( 'Close 3D viewer', 'arkid-catalogue-link' ); ?>">&times;</button>
-				<div class="arkid-catalogue-link__dialog-iframe-host" data-iframe-allow="xr-spatial-tracking" data-iframe-sandbox="allow-scripts allow-same-origin allow-popups allow-forms"></div>
+				<div class="arkid-catalogue-link__dialog-iframe-host" data-iframe-allow="xr-spatial-tracking" data-iframe-sandbox="<?php echo esc_attr( IframeFactory::SANDBOX ); ?>"></div>
 			</div>
 		</dialog>
 		<?php

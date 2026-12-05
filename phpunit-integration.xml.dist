@@ -18,9 +18,10 @@
     </testsuites>
     <groups>
         <!--
-            The live API contract check. Excluded by default so the suite stays
-            offline: CI has no key and QIT runs without network. Opt in with
-            `composer test:contract`.
+            The live API checks: the contract (reads) and the writes. Excluded by
+            default so the suite stays offline: CI has no key and QIT runs
+            without network. Opt in with `composer test:contract`. The writes
+            run only with ARkid's public fixture test key.
         -->
         <exclude>
             <group>live-api</group>

@@ -8,11 +8,15 @@ import {
 	init,
 	isAllowedEmbedUrl,
 	mountIframe,
+	nextViewer,
 	openDialog,
 	resetState,
+	revealScrollButtons,
+	scrollToNextViewer,
 	setTitle,
 	viewerTitle,
 } from '../index';
+import { VIEWER_SANDBOX } from '../../shared/viewer-sandbox';
 
 const EMBED_URL = 'https://catalogue.arkid.app/e/abc-123?source=woocommerce';
 
@@ -33,7 +37,7 @@ function renderPage({ withDialog = true } = {}) {
 				<button type="button" class="arkid-catalogue-link__dialog-close">x</button>
 				<div class="arkid-catalogue-link__dialog-iframe-host"
 					data-iframe-allow="xr-spatial-tracking"
-					data-iframe-sandbox="allow-scripts allow-same-origin allow-popups allow-forms"></div>
+					data-iframe-sandbox="${VIEWER_SANDBOX}"></div>
 			</div>
 		</dialog>`
 				: ''
@@ -82,14 +86,23 @@ describe('storefront dialog', () => {
 
 		const iframe = host.querySelector('iframe');
 		expect(iframe.getAttribute('src')).toBe(EMBED_URL);
-		expect(iframe.getAttribute('sandbox')).toBe(
-			'allow-scripts allow-same-origin allow-popups allow-forms'
-		);
+		expect(iframe.getAttribute('sandbox')).toBe(VIEWER_SANDBOX);
 		expect(iframe.getAttribute('allow')).toBe('xr-spatial-tracking');
 		expect(iframe.getAttribute('referrerpolicy')).toBe(
 			'strict-origin-when-cross-origin'
 		);
 		expect(iframe.getAttribute('loading')).toBe('lazy');
+	});
+
+	it('frames the viewer with the six tokens when the host says nothing', () => {
+		const { dialog, host } = renderPage();
+		host.removeAttribute('data-iframe-sandbox');
+
+		mountIframe(dialog, EMBED_URL, 'Test Chair');
+
+		expect(host.querySelector('iframe').getAttribute('sandbox')).toBe(
+			VIEWER_SANDBOX
+		);
 	});
 
 	it('honours a host that narrows the sandbox', () => {
@@ -102,6 +115,32 @@ describe('storefront dialog', () => {
 			'allow-scripts'
 		);
 	});
+
+	it.each([
+		[
+			'a token that is not one of the six',
+			'allow-scripts allow-forms allow-top-navigation',
+			'allow-scripts',
+		],
+		[
+			'tokens of the six together with one that is not',
+			`${VIEWER_SANDBOX} allow-forms`,
+			VIEWER_SANDBOX,
+		],
+		['no token of the six', 'allow-forms allow-modals', ''],
+	])(
+		'never widens the sandbox of a host that asks for %s',
+		(_label, requested, expected) => {
+			const { dialog, host } = renderPage();
+			host.dataset.iframeSandbox = requested;
+
+			mountIframe(dialog, EMBED_URL, 'Test Chair');
+
+			expect(host.querySelector('iframe').getAttribute('sandbox')).toBe(
+				expected
+			);
+		}
+	);
 
 	it('never accumulates iframes across open/close cycles', () => {
 		const { trigger, dialog, host } = renderPage();
@@ -380,5 +419,142 @@ describe('viewer title', () => {
 			dialog.querySelector('#arkid-catalogue-link__dialog-title')
 				.textContent
 		).toBe('Stuhl – 3D-Viewer');
+	});
+});
+
+describe('scroll to the next viewer', () => {
+	const viewer = (id) =>
+		`<iframe id="${id}" class="arkid-catalogue-link__viewer" src="${EMBED_URL}"></iframe>`;
+	const scrollButton =
+		'<button type="button" class="arkid-catalogue-link__scroll" hidden>Scroll</button>';
+
+	let scrollIntoView;
+
+	beforeEach(() => {
+		resetState();
+		allowHosts();
+		// jsdom has no layout, so it has no scrolling either.
+		scrollIntoView = jest.fn();
+		window.HTMLElement.prototype.scrollIntoView = scrollIntoView;
+		window.matchMedia = jest.fn(() => ({ matches: false }));
+	});
+
+	afterEach(() => {
+		document.body.innerHTML = '';
+		delete window.arkidCatalogueLinkStorefront;
+		delete window.HTMLElement.prototype.scrollIntoView;
+		delete window.matchMedia;
+	});
+
+	it('is the first viewer after the button', () => {
+		document.body.innerHTML = `${viewer('before')}${scrollButton}${viewer('after')}${viewer('last')}`;
+
+		expect(
+			nextViewer(document.querySelector('.arkid-catalogue-link__scroll'))
+				.id
+		).toBe('after');
+	});
+
+	it('starts again from the first viewer when there is none after the button', () => {
+		document.body.innerHTML = `${viewer('first')}${viewer('second')}${scrollButton}`;
+
+		expect(
+			nextViewer(document.querySelector('.arkid-catalogue-link__scroll'))
+				.id
+		).toBe('first');
+	});
+
+	it('finds no viewer on a page that has none', () => {
+		document.body.innerHTML = scrollButton;
+
+		expect(
+			nextViewer(document.querySelector('.arkid-catalogue-link__scroll'))
+		).toBeNull();
+	});
+
+	it('does not count the viewer of the modal', () => {
+		document.body.innerHTML = `${scrollButton}<dialog id="${DIALOG_ID}" open>${viewer('in-modal')}</dialog>`;
+
+		expect(
+			nextViewer(document.querySelector('.arkid-catalogue-link__scroll'))
+		).toBeNull();
+	});
+
+	it('shows a scroll button only when there is a viewer to go to', () => {
+		document.body.innerHTML = `${scrollButton}${viewer('one')}`;
+		revealScrollButtons();
+		expect(
+			document.querySelector('.arkid-catalogue-link__scroll').hidden
+		).toBe(false);
+
+		document.body.innerHTML = scrollButton;
+		revealScrollButtons();
+		expect(
+			document.querySelector('.arkid-catalogue-link__scroll').hidden
+		).toBe(true);
+	});
+
+	it('scrolls to the viewer and moves focus to it', () => {
+		document.body.innerHTML = `${scrollButton}${viewer('target')}`;
+		const target = document.getElementById('target');
+		target.focus = jest.fn();
+
+		scrollToNextViewer(
+			document.querySelector('.arkid-catalogue-link__scroll')
+		);
+
+		expect(scrollIntoView).toHaveBeenCalledWith({
+			behavior: 'smooth',
+			block: 'center',
+		});
+		expect(target.focus).toHaveBeenCalledWith({ preventScroll: true });
+	});
+
+	it('does not animate for a visitor who asked the browser not to', () => {
+		window.matchMedia = jest.fn(() => ({ matches: true }));
+		document.body.innerHTML = `${scrollButton}${viewer('target')}`;
+
+		scrollToNextViewer(
+			document.querySelector('.arkid-catalogue-link__scroll')
+		);
+
+		expect(scrollIntoView).toHaveBeenCalledWith({
+			behavior: 'auto',
+			block: 'center',
+		});
+	});
+
+	it('does nothing when there is no viewer', () => {
+		document.body.innerHTML = scrollButton;
+
+		scrollToNextViewer(
+			document.querySelector('.arkid-catalogue-link__scroll')
+		);
+
+		expect(scrollIntoView).not.toHaveBeenCalled();
+	});
+
+	it('scrolls on a click, and does not open the modal', () => {
+		document.body.innerHTML = `${scrollButton}${viewer('target')}<dialog id="${DIALOG_ID}"></dialog>`;
+		const dialog = document.getElementById(DIALOG_ID);
+		dialog.showModal = jest.fn();
+		init();
+
+		const button = document.querySelector('.arkid-catalogue-link__scroll');
+		expect(button.hidden).toBe(false);
+		button.click();
+
+		expect(scrollIntoView).toHaveBeenCalledTimes(1);
+		expect(dialog.showModal).not.toHaveBeenCalled();
+	});
+
+	it('listens once however often it is started', () => {
+		document.body.innerHTML = `${scrollButton}${viewer('target')}`;
+		init();
+		init();
+
+		document.querySelector('.arkid-catalogue-link__scroll').click();
+
+		expect(scrollIntoView).toHaveBeenCalledTimes(1);
 	});
 });

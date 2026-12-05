@@ -1,11 +1,12 @@
 # Translation of ARkid Catalogue Link in Chinese (Traditional, HK).
 # Copyright (C) 2026 ARkid
 # This file is distributed under the GPL-3.0-or-later license.
+# Machine translation: the strings added in December 2026 were translated by a model, and no native speaker has read them yet. Remove this line when one has.
 msgid ""
 msgstr ""
 "Project-Id-Version: ARkid Catalogue Link 1.0.0\n"
 "Report-Msgid-Bugs-To: support@arkid.app\n"
-"PO-Revision-Date: 2026-05-02 12:00+0000\n"
+"PO-Revision-Date: 2026-12-04 22:32+0000\n"
 "Last-Translator: ARkid <support@arkid.app>\n"
 "Language-Team: Chinese (Traditional, HK)\n"
 "Language: zh_HK\n"
@@ -13,15 +14,16 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: ARkid bin/translate.py\n"
+"X-Generator: ARkid bin/i18n.js\n"
 "X-Domain: arkid-catalogue-link\n"
-
 
 #. Plugin Name of the plugin
 #: arkid-catalogue-link.php
-#: includes/Admin/MetaBox.php:35
-#: includes/Admin/Notices.php:42
-#: includes/Settings/IntegrationSettings.php:25
+#: includes/Admin/MetaBox.php:54
+#: includes/Admin/Notices.php:37
+#: includes/Admin/PrivacyPolicy.php:39
+#: includes/Admin/ProductListViews.php:356
+#: includes/Settings/IntegrationSettings.php:47
 #: build/blocks/embed/index.js:1
 msgid "ARkid Catalogue Link"
 msgstr "ARkid Catalogue Link"
@@ -39,290 +41,1777 @@ msgstr "將您 WooCommerce 商店中的產品與 ARkid 目錄關聯。於產品�
 
 #. Author of the plugin
 #: arkid-catalogue-link.php
+#: includes/Admin/ProductListColumns.php:63
+#: includes/Admin/ProductListColumns.php:68
 msgid "ARkid"
 msgstr "ARkid"
 
 #. translators: 1: required PHP version, 2: current PHP version
 #: arkid-catalogue-link.php:55
+#, php-format
 msgid "ARkid Catalogue Link requires PHP %1$s or later. You are running PHP %2$s."
 msgstr "ARkid Catalogue Link 需要 PHP %1$s 或更新版本。您正在執行 PHP %2$s。"
 
-#: arkid-catalogue-link.php:103
+#: arkid-catalogue-link.php:120
 msgid "ARkid Catalogue Link is missing its Composer autoloader. Run `composer install` inside the plugin directory."
 msgstr "ARkid Catalogue Link 缺少 Composer 自動載入器。請於外掛目錄中執行 `composer install`。"
 
 #. translators: %s: WooCommerce link
-#: arkid-catalogue-link.php:120
+#: arkid-catalogue-link.php:137
+#, php-format
 msgid "ARkid Catalogue Link requires %s to be installed and active."
 msgstr "ARkid Catalogue Link 需要已安裝並啟用 %s。"
 
-#: includes/Admin/Assets.php:73
-#: includes/Admin/MetaBox.php:68
+#: includes/Admin/ApiStatus.php:97
+#: includes/Admin/SetupSteps.php:63
+msgid "Connect your ARkid account"
+msgstr "連接您的 ARkid 帳戶"
+
+#: includes/Admin/ApiStatus.php:98
+msgid "No API key is saved yet, so ARkid cannot be asked for your viewers."
+msgstr "尚未儲存 API 金鑰，因此無法向 ARkid 取得您的檢視器。"
+
+#: includes/Admin/ApiStatus.php:101
+msgid "Check your API key"
+msgstr "請檢查您的 API 金鑰"
+
+#: includes/Admin/ApiStatus.php:102
+#: includes/Links/AccountData.php:292
+msgid "The API key was rejected. Check it under Settings → Connectors."
+msgstr "API 金鑰被拒絕。請在設定 → 連接器中檢查。"
+
+#: includes/Admin/ApiStatus.php:105
+msgid "ARkid could not be reached"
+msgstr "無法連線到 ARkid"
+
+#: includes/Admin/ApiStatus.php:107
+msgid "ARkid did not answer. Reload the page to try again."
+msgstr "ARkid 沒有回應。請重新整理頁面後再試。"
+
+#. translators: %s: error message
+#: includes/Admin/ApiStatus.php:110
+#: includes/Links/AccountData.php:297
+#: includes/Settings/IntegrationSettings.php:242
+#, php-format
+msgid "Could not reach the ARkid API: %s"
+msgstr "無法連線到 ARkid API：%s"
+
+#: includes/Admin/ApiStatus.php:158
+#: includes/Admin/SetupSteps.php:95
+#: includes/Settings/IntegrationSettings.php:195
+msgid "Open Connectors"
+msgstr "開啟連接器"
+
+#: includes/Admin/ApiStatus.php:158
+msgid "Open settings"
+msgstr "開啟設定"
+
+#: includes/Admin/ApiStatus.php:163
+#: includes/Admin/SetupSteps.php:100
+#: includes/Settings/IntegrationSettings.php:266
+msgid "Get your API key"
+msgstr "取得您的 API 金鑰"
+
+#: includes/Admin/ApiStatus.php:164
+#: includes/Admin/SetupSteps.php:101
+#: includes/Admin/SetupSteps.php:153
+#: includes/Settings/IntegrationSettings.php:266
+msgid "(opens in a new tab)"
+msgstr "（在新分頁中開啟）"
+
+#: includes/Admin/ApiStatus.php:170
+msgid "Contact ARkid support"
+msgstr "聯絡 ARkid 支援團隊"
+
+#: includes/Admin/Assets.php:218
+#: includes/Admin/LinkDialog.php:54
+#: includes/Admin/MetaBox.php:112
 msgid "Search viewers…"
 msgstr "搜尋檢視器…"
 
-#: includes/Admin/Assets.php:74
-#: includes/Settings/IntegrationSettings.php:131
-msgid "Reveal"
-msgstr "顯示"
-
-#: includes/Admin/Assets.php:75
-msgid "Hide"
-msgstr "隱藏"
-
-#: includes/Admin/Assets.php:76
+#: includes/Admin/Assets.php:219
 msgid "No viewers found."
 msgstr "找不到檢視器。"
 
-#: includes/Admin/Assets.php:77
+#: includes/Admin/Assets.php:220
 msgid "Searching…"
 msgstr "搜尋中…"
 
-#: includes/Admin/Assets.php:78
+#: includes/Admin/Assets.php:221
 #: build/blocks/embed/index.js:1
 msgid "Could not load viewers."
 msgstr "無法載入檢視器。"
 
-#: includes/Admin/MetaBox.php:62
+#. translators: %s: product name
+#: includes/Admin/Assets.php:223
+#: includes/Frontend/ClassicGalleryInjector.php:92
+#: includes/Frontend/ClassicGalleryInjector.php:109
+#: includes/Frontend/IframeFactory.php:129
+#: build/admin-look.js:12
+#, php-format,js-format
+msgid "%s 3D viewer"
+msgstr "%s 3D 檢視器"
+
+#: includes/Admin/Assets.php:224
+#: includes/Frontend/Assets.php:104
+#: build/admin-look.js:12
+msgid "3D viewer"
+msgstr "3D 檢視器"
+
+#. translators: %s: colour name
+#: includes/Admin/Assets.php:226
+#: includes/Admin/ColorDots.php:113
+#, php-format
+msgid "%s: shown"
+msgstr "%s：顯示中"
+
+#. translators: %s: colour name
+#: includes/Admin/Assets.php:228
+#: includes/Admin/ColorDots.php:117
+#, php-format
+msgid "%s: hidden"
+msgstr "%s：已隱藏"
+
+#: includes/Admin/Assets.php:233
+msgid "Colours saved."
+msgstr "顏色已儲存。"
+
+#: includes/Admin/Assets.php:234
+msgid "The colours could not be saved, so they are back as they were."
+msgstr "無法儲存顏色，已恢復為原來的狀態。"
+
+#: includes/Admin/Assets.php:235
+#: build/admin-look.js:1
+#: build/admin-look.js:4
+#: build/admin-look.js:13
+msgid "A viewer has to show at least one colour."
+msgstr "檢視器至少要顯示一種顏色。"
+
+#: includes/Admin/Assets.php:236
+#: build/admin-look.js:11
+msgid "Suggested"
+msgstr "建議"
+
+#: includes/Admin/Assets.php:240
+#: includes/Admin/ProductListActions.php:116
+msgid "Unlink viewer"
+msgstr "取消連結檢視器"
+
+#: includes/Admin/Assets.php:244
+#: build/admin-look.js:13
+msgid "Saving…"
+msgstr "儲存中…"
+
+#. translators: %s: product name
+#: includes/Admin/Assets.php:246
+#, php-format
+msgid "Viewer linked to “%s”."
+msgstr "已將檢視器連結至「%s」。"
+
+#. translators: %s: product name
+#: includes/Admin/Assets.php:248
+#, php-format
+msgid "Viewer linked to “%s”, but ARkid could not be reached to check it. The product page shows it once it has synced."
+msgstr "已將檢視器連結至「%s」，但無法連線到 ARkid 進行檢查。同步完成後，產品頁面就會顯示它。"
+
+#. translators: %s: product name
+#: includes/Admin/Assets.php:250
+#, php-format
+msgid "Viewer linked to “%s”, but it no longer exists in your ARkid account, so the product page shows nothing."
+msgstr "已將檢視器連結至「%s」，但它在您的 ARkid 帳戶中已不存在，因此產品頁面不會顯示任何內容。"
+
+#. translators: %s: product name
+#: includes/Admin/Assets.php:252
+#, php-format
+msgid "Viewer unlinked from “%s”."
+msgstr "已取消檢視器與「%s」的連結。"
+
+#. translators: %s: product name
+#: includes/Admin/Assets.php:254
+#, php-format
+msgid "The change to “%s” was undone."
+msgstr "已復原對「%s」的變更。"
+
+#: includes/Admin/Assets.php:255
+msgid "Undo"
+msgstr "復原"
+
+#: includes/Admin/Assets.php:256
+msgid "Dismiss this notice."
+msgstr "關閉此通知。"
+
+#. translators: %s: product name
+#: includes/Admin/Assets.php:258
+#, php-format
+msgid "Viewer created and linked to “%s”."
+msgstr "已建立檢視器並連結至「%s」。"
+
+#: includes/Admin/Assets.php:259
+msgid "The viewer could not be linked."
+msgstr "無法連結檢視器。"
+
+#: includes/Admin/Assets.php:260
+msgid "The viewer could not be unlinked."
+msgstr "無法取消檢視器的連結。"
+
+#: includes/Admin/Assets.php:261
+msgid "The change could not be undone."
+msgstr "無法復原變更。"
+
+#. translators: %s: what the chart shows, for example "Interactions"
+#: includes/Admin/Assets.php:264
+#, php-format
+msgid "Showing %s."
+msgstr "目前顯示：%s。"
+
+#: includes/Admin/ColorDots.php:100
+#: includes/Admin/ViewersListTable.php:106
+msgid "Colours"
+msgstr "顏色"
+
+#. translators: %s: the name of a viewer
+#: includes/Admin/ColorDots.php:104
+#, php-format
+msgid "Colours of %s"
+msgstr "%s 的顏色"
+
+#. translators: %s: colour name
+#: includes/Admin/ColorDots.php:127
+#, php-format
+msgid "%s: shown. Click to hide it."
+msgstr "%s：顯示中。按一下即可隱藏。"
+
+#. translators: %s: colour name
+#: includes/Admin/ColorDots.php:131
+#, php-format
+msgid "%s: hidden. Click to show it."
+msgstr "%s：已隱藏。按一下即可顯示。"
+
+#: includes/Admin/LinkDialog.php:39
+#: includes/Admin/PreviewDialog.php:43
+#: build/admin-look.js:8
+#: build/admin-look.js:9
+#: build/admin-look.js:13
+msgid "Close"
+msgstr "關閉"
+
+#: includes/Admin/LinkDialog.php:44
+#: includes/Admin/MetaBox.php:98
+#: includes/Admin/ViewersListTable.php:102
+#: build/admin-look.js:11
+msgid "Brand"
+msgstr "品牌"
+
+#: includes/Admin/LinkDialog.php:46
+#: includes/Admin/MetaBox.php:101
+#: includes/Admin/ViewersListTable.php:429
+msgid "All brands"
+msgstr "所有品牌"
+
+#: includes/Admin/LinkDialog.php:50
+#: includes/Admin/MetaBox.php:106
+#: includes/Admin/MetaBox.php:217
 #: build/blocks/embed/index.js:1
+#: build/blocks/product-viewer/index.js:1
 msgid "Viewer"
 msgstr "檢視器"
 
-#: includes/Admin/MetaBox.php:73
+#: includes/Admin/LinkDialog.php:61
+#: includes/Admin/MetaBox.php:157
+msgid "Not in the list?"
+msgstr "清單中沒有？"
+
+#: includes/Admin/LinkDialog.php:62
+#: includes/Admin/MetaBox.php:158
+msgid "Create new viewer"
+msgstr "建立新檢視器"
+
+#: includes/Admin/LinkDialog.php:69
+#: build/admin-look.js:11
+msgid "Cancel"
+msgstr "取消"
+
+#: includes/Admin/LookButton.php:26
+#: build/admin-look.js:13
+msgid "Edit look"
+msgstr "編輯外觀"
+
+#. translators: %s: the name of a viewer
+#: includes/Admin/LookButton.php:64
+#, php-format
+msgid "Edit look of %s"
+msgstr "編輯 %s 的外觀"
+
+#: includes/Admin/MetaBox.php:120
+#: includes/Admin/MetaBox.php:218
 msgid "— No viewer —"
 msgstr "— 無檢視器 —"
 
-#: includes/Admin/MetaBox.php:86
+#: includes/Admin/MetaBox.php:133
+#: includes/Admin/MetaBox.php:221
+#: includes/Admin/ViewersListTable.php:99
+#: includes/Admin/ViewersListTable.php:655
+#: build/admin-look.js:1
+#: build/admin-look.js:12
+msgid "Preview"
+msgstr "預覽"
+
+#: includes/Admin/MetaBox.php:149
 msgid "Remove viewer"
 msgstr "移除檢視器"
 
-#: includes/Admin/MetaBox.php:100
+#: includes/Admin/MetaBox.php:176
+msgid "Clicking a colour shows or hides it in ARkid at once, for every product that shows this viewer."
+msgstr "按一下某種顏色，會立即在 ARkid 中顯示或隱藏它，對所有顯示此檢視器的產品都會生效。"
+
+#: includes/Admin/MetaBox.php:181
+#: includes/Admin/MetaBox.php:229
 msgid "Position override"
 msgstr "位置覆蓋"
 
 #. translators: %s: site default position label
-#: includes/Admin/MetaBox.php:114
+#: includes/Admin/MetaBox.php:195
+#, php-format
 msgid "Site default: %s"
-msgstr "網站預設:%s"
+msgstr "網站預設：%s"
 
-#: includes/Admin/MetaBox.php:128
+#: includes/Admin/MetaBox.php:232
+msgid "You can see this viewer, but you do not have permission to change it."
+msgstr "您可以檢視此檢視器，但沒有修改它的權限。"
+
+#: includes/Admin/MetaBox.php:305
+msgid "This viewer no longer exists in your ARkid account. Pick another viewer or remove it."
+msgstr "此檢視器在您的 ARkid 帳戶中已不存在。請選擇其他檢視器，或將其移除。"
+
+#: includes/Admin/MetaBox.php:308
+msgid "This viewer has not been synced from ARkid yet, so it is not shown on the product page. It will appear once the connection succeeds."
+msgstr "此檢視器尚未從 ARkid 同步，因此不會顯示在產品頁面上。連線成功後它就會出現。"
+
+#: includes/Admin/MetaBox.php:311
+msgid "ARkid could not be reached, so this viewer could not be checked just now. The product page keeps showing the last synced viewer."
+msgstr "無法連線到 ARkid，因此暫時無法檢查此檢視器。產品頁面會繼續顯示最近一次同步的檢視器。"
+
+#: includes/Admin/MetaBox.php:327
 msgid "Use site default"
 msgstr "使用網站預設"
 
-#: includes/Admin/MetaBox.php:129
+#: includes/Admin/MetaBox.php:328
 msgid "First image (gallery)"
-msgstr "第一張圖片(圖庫)"
+msgstr "第一張圖片（圖庫）"
 
-#: includes/Admin/MetaBox.php:130
+#: includes/Admin/MetaBox.php:329
 msgid "Last image (gallery, modal)"
-msgstr "最後一張圖片(圖庫,對話框)"
+msgstr "最後一張圖片（圖庫，對話框）"
 
-#: includes/Admin/MetaBox.php:131
-#: includes/Settings/IntegrationSettings.php:51
+#: includes/Admin/MetaBox.php:330
+#: includes/Settings/IntegrationSettings.php:88
 msgid "Above product"
 msgstr "產品上方"
 
-#: includes/Admin/MetaBox.php:132
-#: includes/Settings/IntegrationSettings.php:52
+#: includes/Admin/MetaBox.php:331
+#: includes/Settings/IntegrationSettings.php:89
 msgid "Below product"
 msgstr "產品下方"
 
-#: includes/Admin/MetaBox.php:133
+#: includes/Admin/MetaBox.php:332
 msgid "Button only"
 msgstr "僅按鈕"
 
-#. translators: %s: settings page link
-#: includes/Admin/Notices.php:46
+#: includes/Admin/MetaBox.php:333
+#: includes/Settings/IntegrationSettings.php:91
+msgid "None (use the block or shortcode)"
+msgstr "無（使用區塊或短代碼）"
+
+#. translators: %s: link to the place where the API key is entered
+#: includes/Admin/Notices.php:41
+#, php-format
 msgid "is enabled but no API key is set. %s"
 msgstr "已啟用但尚未設定 API 金鑰。%s"
 
-#: includes/Admin/Notices.php:48
+#: includes/Admin/Notices.php:43
 msgid "Enter your API key"
 msgstr "輸入 API 金鑰"
 
-#: includes/Admin/Setup.php:48
-msgid "Settings"
-msgstr "設定"
+#. translators: %s: a number of minutes
+#: includes/Admin/Overview/Format.php:35
+#, php-format
+msgctxt "a duration in minutes"
+msgid "%s min"
+msgstr "%s 分鐘"
 
-#: includes/Admin/Setup.php:53
-msgid "Viewers"
-msgstr "檢視器"
+#. translators: %s: a number of seconds
+#: includes/Admin/Overview/Format.php:45
+#, php-format
+msgctxt "a duration in seconds"
+msgid "%s s"
+msgstr "%s 秒"
 
-#: includes/Admin/ViewersListTable.php:46
-msgid "Preview"
-msgstr "預覽"
+#. translators: %s: a number of days
+#: includes/Admin/Overview/Format.php:73
+#, php-format
+msgid "Last %s day"
+msgid_plural "Last %s days"
+msgstr[0] "最近 %s 天"
 
-#: includes/Admin/ViewersListTable.php:47
-msgid "#"
-msgstr "#"
+#. translators: %s: a number of days
+#: includes/Admin/Overview/Format.php:84
+#, php-format
+msgid "vs the previous %s day"
+msgid_plural "vs the previous %s days"
+msgstr[0] "與之前的 %s 天相比"
 
-#: includes/Admin/ViewersListTable.php:48
-msgid "Product"
-msgstr "產品"
+#: includes/Admin/Overview/HealthCards.php:46
+msgid "None of your products has a 3D model in ARkid yet."
+msgstr "您的產品在 ARkid 中都還沒有 3D 模型。"
 
-#: includes/Admin/ViewersListTable.php:49
-msgid "Brand"
-msgstr "品牌"
+#. translators: 1: how many products show a viewer, 2: how many products have or may have one
+#: includes/Admin/Overview/HealthCards.php:49
+#, php-format
+msgid "%1$s of %2$s products with a 3D model show a viewer."
+msgstr "在 %2$s 個有 3D 模型的產品中，%1$s 個顯示了檢視器。"
 
-#: includes/Admin/ViewersListTable.php:50
-msgid "Type"
-msgstr "類型"
+#. translators: %s: how many products may have a viewer, for example "12" or "2,000+"
+#: includes/Admin/Overview/HealthCards.php:62
+#: includes/Admin/OverviewPage.php:204
+#, php-format
+msgid "Review %s match"
+msgid_plural "Review %s matches"
+msgstr[0] "檢視 %s 個相符項目"
 
-#: includes/Admin/ViewersListTable.php:51
-msgid "Internal note"
-msgstr "內部備註"
+#: includes/Admin/Overview/HealthCards.php:71
+msgid "Coverage"
+msgstr "涵蓋率"
 
-#: includes/Admin/ViewersListTable.php:52
-msgid "Created"
-msgstr "建立時間"
+#: includes/Admin/Overview/HealthCards.php:75
+msgid "Products with a viewer, of the products that have a 3D model"
+msgstr "在有 3D 模型的產品中，已有檢視器的產品"
 
-#: includes/Admin/ViewersListTable.php:53
-msgid "Actions"
-msgstr "操作"
+#: includes/Admin/Overview/HealthCards.php:76
+msgid "Live on a product page"
+msgstr "已在產品頁面上線"
 
-#: includes/Admin/ViewersListTable.php:146
-msgid "Edit"
-msgstr "編輯"
+#: includes/Admin/Overview/HealthCards.php:78
+msgid "Possible matches to review"
+msgstr "待檢視的可能相符項目"
 
-#: includes/Admin/ViewersListTable.php:153
-msgid "Analytics"
-msgstr "分析"
+#. translators: %s: how many products
+#: includes/Admin/Overview/HealthCards.php:100
+#, php-format
+msgid "%s product has a viewer that its page cannot show."
+msgid_plural "%s products have a viewer that their pages cannot show."
+msgstr[0] "%s 個產品的檢視器無法在其頁面上顯示。"
 
-#: includes/Admin/ViewersListTable.php:160
-msgid "No viewers found. Add a viewer in the ARkid Catalogue or check your API key."
-msgstr "找不到檢視器。請在 ARkid 目錄中加入檢視器,或檢查 API 金鑰。"
+#: includes/Admin/Overview/HealthCards.php:104
+msgid "Review these products"
+msgstr "檢視這些產品"
 
-#: includes/Admin/ViewersPage.php:33
-#: includes/Admin/ViewersPage.php:34
-#: includes/Admin/ViewersPage.php:69
-msgid "ARkid Viewers"
-msgstr "ARkid 檢視器"
+#. translators: %s: how many viewers
+#: includes/Admin/Overview/HealthCards.php:114
+#, php-format
+msgid "%s viewer had no interactions in the last 30 days."
+msgid_plural "%s viewers had no interactions in the last 30 days."
+msgstr[0] "%s 個檢視器在過去 30 天內沒有互動。"
 
-#: includes/Admin/ViewersPage.php:57
-msgid "API key was rejected (HTTP 403). Update it in the integration settings."
-msgstr "API 金鑰被拒絕(HTTP 403)。請於整合設定中更新。"
+#: includes/Admin/Overview/HealthCards.php:118
+msgid "See these viewers"
+msgstr "瀏覽這些檢視器"
 
-#. translators: %s: error message
-#: includes/Admin/ViewersPage.php:61
-msgid "Could not reach the ARkid API: %s"
-msgstr "無法連線到 ARkid API:%s"
+#. translators: %s: how many viewers
+#: includes/Admin/Overview/HealthCards.php:128
+#, php-format
+msgid "%s viewer is not shown on any product."
+msgid_plural "%s viewers are not shown on any product."
+msgstr[0] "%s 個檢視器未在任何產品上顯示。"
 
-#: includes/Admin/ViewersPage.php:72
+#: includes/Admin/Overview/HealthCards.php:132
+msgid "Link these viewers"
+msgstr "連結這些檢視器"
+
+#: includes/Admin/Overview/HealthCards.php:141
+msgid "Nothing needs your attention."
+msgstr "沒有需要您留意的事項。"
+
+#: includes/Admin/Overview/HealthCards.php:156
+#: includes/Admin/ProductListViews.php:164
+msgid "Needs attention"
+msgstr "需要留意"
+
+#: includes/Admin/Overview/StatsCards.php:99
+msgid "Average interaction time"
+msgstr "平均互動時間"
+
+#: includes/Admin/Overview/StatsCards.php:101
+msgid "per shopper who interacts"
+msgstr "每位產生互動的買家"
+
+#: includes/Admin/Overview/StatsCards.php:106
+msgid "Average AR session"
+msgstr "平均 AR 工作階段"
+
+#: includes/Admin/Overview/StatsCards.php:108
+msgid "per AR session"
+msgstr "每次 AR 工作階段"
+
+#: includes/Admin/Overview/StatsCards.php:136
+msgid "No data for the period before"
+msgstr "沒有上一期間的資料"
+
+#: includes/Admin/Overview/StatsCards.php:148
+msgid "Up"
+msgstr "上升"
+
+#: includes/Admin/Overview/StatsCards.php:148
+msgid "Down"
+msgstr "下降"
+
+#: includes/Admin/Overview/StatsCards.php:163
+msgid "Top viewers"
+msgstr "熱門檢視器"
+
+#: includes/Admin/Overview/StatsCards.php:165
+#: includes/Admin/OverviewPage.php:211
+msgid "All viewers"
+msgstr "所有檢視器"
+
+#: includes/Admin/Overview/StatsCards.php:169
+msgid "No viewer has had an interaction in this period yet."
+msgstr "此期間內還沒有檢視器產生過互動。"
+
+#. translators: %s: a number of days
+#: includes/Admin/Overview/StatsCards.php:181
+#, php-format
+msgid "Interactions in the last %s day."
+msgid_plural "Interactions in the last %s days."
+msgstr[0] "最近 %s 天內的互動。"
+
+#. translators: %s: product name
+#: includes/Admin/Overview/StatsCards.php:201
+#: includes/Admin/ProductListColumns.php:272
+#: includes/Admin/ViewersListTable.php:703
+#, php-format
+msgid "Preview %s"
+msgstr "預覽 %s"
+
+#: includes/Admin/Overview/StatsCards.php:209
+msgid "Not shown on a product"
+msgstr "未在任何產品上顯示"
+
+#. translators: %s: how many products show the viewer
+#: includes/Admin/Overview/StatsCards.php:218
+#, php-format
+msgid "Shown on %s product"
+msgid_plural "Shown on %s products"
+msgstr[0] "顯示於 %s 個產品上"
+
+#: includes/Admin/Overview/StatsCards.php:242
+msgid "Brands without a viewer"
+msgstr "沒有檢視器的品牌"
+
+#: includes/Admin/Overview/StatsCards.php:243
+msgid "Brands in the ARkid catalogue with 3D models of products you may sell."
+msgstr "ARkid 目錄中擁有您可能銷售的產品 3D 模型的品牌。"
+
+#: includes/Admin/Overview/StatsCards.php:246
+msgid "Every brand you can use has a viewer already."
+msgstr "您可以使用的每個品牌都已經有檢視器了。"
+
+#. translators: %s: a number of 3D models
+#: includes/Admin/Overview/StatsCards.php:264
+#, php-format
+msgid "%s model"
+msgid_plural "%s models"
+msgstr[0] "%s 個模型"
+
+#. translators: %s: a brand name
+#: includes/Admin/Overview/StatsCards.php:272
+#, php-format
+msgid "Find products of %s"
+msgstr "尋找 %s 的產品"
+
+#: includes/Admin/Overview/StatsCards.php:276
+msgid "Find products"
+msgstr "尋找產品"
+
+#: includes/Admin/Overview/StatsCards.php:299
+msgid "Viewer created"
+msgstr "檢視器已建立"
+
+#: includes/Admin/Overview/StatsCards.php:312
+msgid "Latest products in the catalogue"
+msgstr "目錄中的最新產品"
+
+#: includes/Admin/Overview/TrendChart.php:44
+msgid "Interactions"
+msgstr "互動"
+
+#: includes/Admin/Overview/TrendChart.php:45
+msgid "AR sessions"
+msgstr "AR 工作階段"
+
+#: includes/Admin/Overview/TrendChart.php:46
+msgid "Impressions"
+msgstr "曝光次數"
+
+#: includes/Admin/Overview/TrendChart.php:141
+msgid "Daily average"
+msgstr "每日平均"
+
+#: includes/Admin/Overview/TrendChart.php:146
+msgid "vs previous period"
+msgstr "與上一期間相比"
+
+#: includes/Admin/Overview/TrendChart.php:151
+msgid "Interaction rate"
+msgstr "互動率"
+
+#: includes/Admin/Overview/TrendChart.php:156
+msgid "Peak day"
+msgstr "高峰日"
+
+#. translators: 1: the number of events on the busiest day, 2: that day, for example "Mar 3"
+#: includes/Admin/Overview/TrendChart.php:160
+#, php-format
+msgid "%1$s on %2$s"
+msgstr "%1$s（%2$s）"
+
+#: includes/Admin/Overview/TrendChart.php:206
+msgctxt "a day on the axis of the trend chart, in PHP date format"
+msgid "M j"
+msgstr "n月j日"
+
+#: includes/Admin/Overview/TrendChart.php:235
+msgid "Trend"
+msgstr "趨勢"
+
+#: includes/Admin/Overview/TrendChart.php:236
+msgid "Series to show"
+msgstr "要顯示的數據系列"
+
+#. translators: 1: what is counted, for example "Impressions", 2: the total, 3: the period, for example "Last 30 days"
+#: includes/Admin/Overview/TrendChart.php:253
+#, php-format
+msgid "%1$s: %2$s. %3$s."
+msgstr "%1$s：%2$s。%3$s。"
+
+#. translators: %s: a number of days
+#: includes/Admin/Overview/TrendChart.php:303
+#, php-format
+msgid "The %s day before"
+msgid_plural "The %s days before"
+msgstr[0] "之前的 %s 天"
+
+#: includes/Admin/Overview/TrendChart.php:315
+msgid "Show the numbers as a table"
+msgstr "以表格顯示數字"
+
+#: includes/Admin/Overview/TrendChart.php:357
+msgid "Day"
+msgstr "日期"
+
+#: includes/Admin/Overview/TrendChart.php:359
+msgid "Previous period"
+msgstr "上一期間"
+
+#: includes/Admin/OverviewPage.php:61
+#: includes/Admin/OverviewPage.php:62
+#: includes/Admin/OverviewPage.php:98
+msgid "ARkid Overview"
+msgstr "ARkid 總覽"
+
+#: includes/Admin/OverviewPage.php:100
+#: includes/Admin/ViewersPage.php:132
+msgid "Add viewer"
+msgstr "新增檢視器"
+
+#: includes/Admin/OverviewPage.php:103
+#: includes/Admin/ViewersPage.php:135
 msgid "Refresh"
 msgstr "重新整理"
 
-#. translators: %s: settings page link
-#: includes/Admin/ViewersPage.php:82
-msgid "No API key configured. %s to load your viewers."
-msgstr "未設定 API 金鑰。請%s以載入您的檢視器。"
+#: includes/Admin/OverviewPage.php:171
+#: includes/Settings/IntegrationSettings.php:248
+msgid "Not connected"
+msgstr "未連接"
 
-#: includes/Admin/ViewersPage.php:83
-msgid "Open settings"
-msgstr "開啟設定"
+#: includes/Admin/OverviewPage.php:174
+#: includes/Settings/IntegrationSettings.php:234
+msgid "API key rejected"
+msgstr "API 金鑰被拒絕"
 
-#: includes/Frontend/Assets.php:66
+#: includes/Admin/OverviewPage.php:174
+#: includes/Settings/IntegrationSettings.php:239
+msgid "Not reachable"
+msgstr "無法連線"
+
+#: includes/Admin/OverviewPage.php:176
+#: includes/Settings/IntegrationSettings.php:225
+msgid "Connected"
+msgstr "已連接"
+
+#: includes/Admin/OverviewPage.php:180
+msgid "No product shows a viewer yet"
+msgstr "還沒有產品顯示檢視器"
+
+#. translators: %s: how many products show a viewer
+#: includes/Admin/OverviewPage.php:183
+#, php-format
+msgid "%s product shows a 3D viewer"
+msgid_plural "%s products show a 3D viewer"
+msgstr[0] "%s 個產品顯示了 3D 檢視器"
+
+#. translators: %s: how many viewers the ARkid account has
+#: includes/Admin/OverviewPage.php:191
+#, php-format
+msgid "%s viewer in your ARkid account"
+msgid_plural "%s viewers in your ARkid account"
+msgstr[0] "您的 ARkid 帳戶中有 %s 個檢視器"
+
+#: includes/Admin/OverviewPage.php:261
+msgid "Period"
+msgstr "期間"
+
+#: includes/Admin/OverviewPage.php:264
+msgid "Apply"
+msgstr "套用"
+
+#: includes/Admin/OverviewPage.php:282
+msgid "ARkid could not give your statistics right now, so the figures, the trend and the lists of brands and products are left out. The rest of this page does not depend on them. Reload the page to try again."
+msgstr "ARkid 暫時無法提供您的統計資料，因此數字、趨勢以及品牌和產品清單已省略。此頁面的其餘部分不依賴這些資料。請重新整理頁面後再試。"
+
+#: includes/Admin/OverviewPage.php:290
+msgid "ARkid could not give its catalogue right now, so the products that may have a viewer are not counted. Reload the page to try again."
+msgstr "ARkid 暫時無法提供其目錄，因此未統計可能擁有檢視器的產品。請重新整理頁面後再試。"
+
+#: includes/Admin/PageTabs.php:25
+#: includes/Admin/Setup.php:77
+msgid "Overview"
+msgstr "總覽"
+
+#: includes/Admin/PageTabs.php:26
+#: includes/Admin/Setup.php:82
+msgid "Viewers"
+msgstr "檢視器"
+
+#: includes/Admin/PageTabs.php:42
+msgid "ARkid screens"
+msgstr "ARkid 頁面"
+
+#: includes/Admin/PreviewDialog.php:33
+msgid "Close preview"
+msgstr "關閉預覽"
+
+#: includes/Admin/PreviewDialog.php:37
+#: build/admin-look.js:12
+#: build/admin-look.js:13
+msgid "Loading the viewer…"
+msgstr "正在載入檢視器…"
+
+#: includes/Admin/PreviewDialog.php:41
+msgid "Edit in ARkid"
+msgstr "在 ARkid 中編輯"
+
+#: includes/Admin/PreviewDialog.php:42
+#: includes/Admin/ViewersListTable.php:675
+msgid "Analytics"
+msgstr "分析"
+
+#: includes/Admin/ProductListActions.php:127
+msgid "Change viewer"
+msgstr "更換檢視器"
+
+#: includes/Admin/ProductListActions.php:127
+#: build/admin-look.js:2
+msgid "Link viewer"
+msgstr "連結檢視器"
+
+#. translators: %s: product name
+#: includes/Admin/ProductListActions.php:139
+#, php-format
+msgid "Change viewer of “%s”"
+msgstr "更換「%s」的檢視器"
+
+#. translators: %s: product name
+#: includes/Admin/ProductListActions.php:143
+#, php-format
+msgid "Link viewer to “%s”"
+msgstr "將檢視器連結至「%s」"
+
+#. translators: %s: product name
+#: includes/Admin/ProductListActions.php:152
+#, php-format
+msgid "Unlink viewer from “%s”"
+msgstr "取消「%s」與檢視器的連結"
+
+#: includes/Admin/ProductListColumns.php:171
+msgid "Linked to a viewer your ARkid account does not list."
+msgstr "已連結至您的 ARkid 帳戶中未列出的檢視器。"
+
+#: includes/Admin/ProductListColumns.php:191
+msgid "No viewer"
+msgstr "無檢視器"
+
+#. translators: %s: the name of a viewer
+#: includes/Admin/ProductListColumns.php:199
+#, php-format
+msgid "Suggested viewer: %s"
+msgstr "建議的檢視器：%s"
+
+#. translators: %s: the name of a product of the ARkid catalogue
+#: includes/Admin/ProductListColumns.php:202
+#, php-format
+msgid "Suggested from the ARkid catalogue: %s"
+msgstr "來自 ARkid 目錄的建議：%s"
+
+#: includes/Admin/ProductListColumns.php:212
+msgid "Choose a viewer for this product"
+msgstr "為此產品選擇檢視器"
+
+#: includes/Admin/ProductListColumns.php:219
+msgid "Open the product to choose a viewer"
+msgstr "開啟產品以選擇檢視器"
+
+#: includes/Admin/ProductListColumns.php:236
+#: includes/Admin/ProductListViews.php:163
+msgid "Match available"
+msgstr "有可用的相符項目"
+
+#: includes/Admin/ProductListColumns.php:239
+msgid "Unknown viewer"
+msgstr "未知檢視器"
+
+#: includes/Admin/ProductListColumns.php:242
+msgid "Linked"
+msgstr "已連結"
+
+#: includes/Admin/ProductListColumns.php:243
+msgid "Not synced yet"
+msgstr "尚未同步"
+
+#: includes/Admin/ProductListColumns.php:244
+msgid "Viewer missing"
+msgstr "檢視器遺失"
+
+#: includes/Admin/ProductListFilter.php:94
+msgid "Showing only the products that show one ARkid viewer."
+msgstr "僅顯示展示某個 ARkid 檢視器的產品。"
+
+#: includes/Admin/ProductListFilter.php:96
+msgid "Show all products"
+msgstr "顯示所有產品"
+
+#: includes/Admin/ProductListViews.php:161
+msgid "With viewer"
+msgstr "有檢視器"
+
+#: includes/Admin/ProductListViews.php:162
+msgid "Without viewer"
+msgstr "沒有檢視器"
+
+#: includes/Admin/ProductListViews.php:184
+msgid "Filter by ARkid status"
+msgstr "依 ARkid 狀態篩選"
+
+#: includes/Admin/ProductListViews.php:186
+msgid "All products"
+msgstr "所有產品"
+
+#: includes/Admin/ProductListViews.php:227
+msgid "Filter by ARkid viewer"
+msgstr "依 ARkid 檢視器篩選"
+
+#: includes/Admin/ProductListViews.php:229
+msgid "Any viewer"
+msgstr "任何檢視器"
+
+#. translators: 1: the name of a viewer, 2: how many products show it
+#: includes/Admin/ProductListViews.php:239
+#, php-format
+msgid "%1$s (%2$s product)"
+msgid_plural "%1$s (%2$s products)"
+msgstr[0] "%1$s（%2$s 個產品）"
+
+#. translators: %s: a filter of the Products list, for example "With viewer"
+#: includes/Admin/ProductListViews.php:262
+#, php-format
+msgid "ARkid: %s"
+msgstr "ARkid：%s"
+
+#: includes/Admin/ProductListViews.php:348
+msgid "The ARkid column shows what is stored for each product, and the \"Match available\" view and the suggestions are left out."
+msgstr "ARkid 欄顯示每個產品已儲存的內容，「有可用的相符項目」檢視和建議已省略。"
+
+#: includes/Admin/ProductListViews.php:349
+msgid "The \"Match available\" view is left out, and suggestions only use your viewers."
+msgstr "「有可用的相符項目」檢視已省略，建議只使用您自己的檢視器。"
+
+#. translators: %s: a number of products
+#: includes/Admin/ProductListViews.php:370
+#, php-format
+msgid "Only the first %s products without a viewer, in the order of their IDs, were compared with ARkid, so more products may have a match."
+msgstr "只將沒有檢視器的產品中依 ID 順序的前 %s 個與 ARkid 進行了比對，因此可能還有更多產品存在相符項目。"
+
+#: includes/Admin/Setup.php:72
+msgid "Settings"
+msgstr "設定"
+
+#: includes/Admin/SetupSteps.php:64
+msgid "Choose where viewers appear"
+msgstr "選擇檢視器的顯示位置"
+
+#: includes/Admin/SetupSteps.php:65
+msgid "Link products to viewers"
+msgstr "將產品連結至檢視器"
+
+#: includes/Admin/SetupSteps.php:76
+msgid "Done"
+msgstr "已完成"
+
+#: includes/Admin/SetupSteps.php:76
+msgid "To do"
+msgstr "待辦"
+
+#: includes/Admin/SetupSteps.php:83
+msgid "Set up ARkid"
+msgstr "設定 ARkid"
+
+#: includes/Admin/SetupSteps.php:90
+msgid "Your ARkid account is connected."
+msgstr "您的 ARkid 帳戶已連接。"
+
+#: includes/Admin/SetupSteps.php:104
+msgid "Add your API key in Settings → Connectors."
+msgstr "請在設定 → 連接器中新增您的 API 金鑰。"
+
+#: includes/Admin/SetupSteps.php:110
+msgid "Viewers appear where you place the ARkid product viewer block or the [arkid_viewer] shortcode."
+msgstr "檢視器會顯示在您放置「ARkid 產品檢視器」區塊或 [arkid_viewer] 短代碼的位置。"
+
+#. translators: %s: where viewers appear, for example "Below product"
+#: includes/Admin/SetupSteps.php:114
+#, php-format
+msgid "Viewers appear: %s."
+msgstr "檢視器顯示位置：%s。"
+
+#: includes/Admin/SetupSteps.php:124
+msgid "Change where viewers appear"
+msgstr "變更檢視器的顯示位置"
+
+#: includes/Admin/SetupSteps.php:131
+msgid "Add the ARkid block in the Site Editor"
+msgstr "在網站編輯器中新增 ARkid 區塊"
+
+#: includes/Admin/SetupSteps.php:142
+msgid "Your ARkid account has no viewers yet. Add one, then link it to a product."
+msgstr "您的 ARkid 帳戶中還沒有檢視器。請新增一個，然後將其連結至產品。"
+
+#: includes/Admin/SetupSteps.php:145
+msgid "Add a viewer"
+msgstr "新增檢視器"
+
+#: includes/Admin/SetupSteps.php:149
+msgid "Your ARkid account has no viewers yet. Create one in ARkid, then link it to a product."
+msgstr "您的 ARkid 帳戶中還沒有檢視器。請先在 ARkid 中建立一個，然後將其連結至產品。"
+
+#: includes/Admin/SetupSteps.php:152
+msgid "Open ARkid"
+msgstr "開啟 ARkid"
+
+#. translators: %s: how many products show a viewer
+#: includes/Admin/SetupSteps.php:160
+#, php-format
+msgid "%s product shows a viewer."
+msgid_plural "%s products show a viewer."
+msgstr[0] "%s 個產品顯示了檢視器。"
+
+#. translators: %s: how many products may have a viewer, for example "12" or "2,000+"
+#: includes/Admin/SetupSteps.php:171
+#, php-format
+msgid "%s more may have a viewer in your account."
+msgstr "另有 %s 個產品可能在您的帳戶中有對應的檢視器。"
+
+#: includes/Admin/SetupSteps.php:177
+msgid "Review the matches"
+msgstr "檢視相符項目"
+
+#: includes/Admin/SetupSteps.php:183
+msgid "Open the products"
+msgstr "開啟產品"
+
+#: includes/Admin/ViewersListTable.php:100
+msgid "#"
+msgstr "#"
+
+#: includes/Admin/ViewersListTable.php:101
+#: build/admin-look.js:1
+msgid "Product"
+msgstr "產品"
+
+#: includes/Admin/ViewersListTable.php:103
+#: build/admin-look.js:9
+msgid "Type"
+msgstr "類型"
+
+#: includes/Admin/ViewersListTable.php:104
+msgid "Internal note"
+msgstr "內部備註"
+
+#: includes/Admin/ViewersListTable.php:105
+msgid "Shown on"
+msgstr "顯示於"
+
+#: includes/Admin/ViewersListTable.php:107
+msgid "Interactions (30 days)"
+msgstr "互動（30 天）"
+
+#: includes/Admin/ViewersListTable.php:108
+msgid "Total views"
+msgstr "總檢視次數"
+
+#: includes/Admin/ViewersListTable.php:109
+msgid "Last updated"
+msgstr "最後更新"
+
+#: includes/Admin/ViewersListTable.php:110
+msgid "Created"
+msgstr "建立時間"
+
+#: includes/Admin/ViewersListTable.php:111
+msgid "Actions"
+msgstr "操作"
+
+#: includes/Admin/ViewersListTable.php:377
+msgid "All"
+msgstr "全部"
+
+#: includes/Admin/ViewersListTable.php:378
+msgid "Live on a product"
+msgstr "已在產品上線"
+
+#: includes/Admin/ViewersListTable.php:379
+#: includes/Admin/ViewersListTable.php:530
+msgid "Not linked"
+msgstr "未連結"
+
+#: includes/Admin/ViewersListTable.php:380
+msgid "No interactions, 30 days"
+msgstr "無互動，30 天"
+
+#: includes/Admin/ViewersListTable.php:422
+msgid "Filter by type"
+msgstr "依類型篩選"
+
+#: includes/Admin/ViewersListTable.php:423
+msgid "All types"
+msgstr "所有類型"
+
+#: includes/Admin/ViewersListTable.php:428
+msgid "Filter by brand"
+msgstr "依品牌篩選"
+
+#: includes/Admin/ViewersListTable.php:432
+msgid "Filter"
+msgstr "篩選"
+
+#. translators: %s: number of further products
+#: includes/Admin/ViewersListTable.php:543
+#, php-format
+msgid "+%s more"
+msgid_plural "+%s more"
+msgstr[0] "+%s 個"
+
+#: includes/Admin/ViewersListTable.php:557
+msgid "(no title)"
+msgstr "（無標題）"
+
+#. translators: %s: how long ago, for example "3 hours"
+#: includes/Admin/ViewersListTable.php:632
+#, php-format
+msgid "%s ago"
+msgstr "%s前"
+
+#: includes/Admin/ViewersListTable.php:667
+msgid "Edit"
+msgstr "編輯"
+
+#: includes/Admin/ViewersListTable.php:713
+msgid "Your ARkid account has no viewers yet. Choose \"Add viewer\" to make one."
+msgstr "您的 ARkid 帳戶中還沒有檢視器。請選擇「新增檢視器」來建立。"
+
+#: includes/Admin/ViewersListTable.php:715
+msgid "Your ARkid account has no viewers yet."
+msgstr "您的 ARkid 帳戶中還沒有檢視器。"
+
+#: includes/Admin/ViewersListTable.php:720
+msgid "No viewers match these filters."
+msgstr "沒有符合這些篩選條件的檢視器。"
+
+#: includes/Admin/ViewersListTable.php:724
+msgid "Clear the filters"
+msgstr "清除篩選"
+
+#: includes/Admin/ViewersPage.php:52
+#: includes/Admin/ViewersPage.php:53
+#: includes/Admin/ViewersPage.php:129
+msgid "ARkid Viewers"
+msgstr "ARkid 檢視器"
+
+#: includes/Admin/ViewersPage.php:77
+msgid "Viewers per page"
+msgstr "每頁檢視器數"
+
+#: includes/Admin/ViewersPage.php:149
+msgid "The interactions of the last 30 days could not be loaded from ARkid, so the interactions column and the \"No interactions\" view are left out. Refresh to try again."
+msgstr "無法從 ARkid 載入過去 30 天的互動資料，因此互動欄和「無互動」檢視已省略。請重新整理後再試。"
+
+#: includes/Admin/ViewersPage.php:182
+#: build/blocks/embed/index.js:1
+msgid "Search viewers"
+msgstr "搜尋檢視器"
+
+#: includes/Api/Client.php:204
+msgid "Missing API key."
+msgstr "缺少 API 金鑰。"
+
+#: includes/Api/Client.php:225
+msgid "Could not encode the request body."
+msgstr "無法對請求內容進行編碼。"
+
+#: includes/Api/Client.php:244
+msgid "ARkid API returned a non-JSON body."
+msgstr "ARkid API 傳回的內容不是 JSON。"
+
+#. translators: %d: the HTTP status ARkid answered with
+#: includes/Api/Client.php:274
+#, php-format
+msgid "ARkid API rejected the request (HTTP %d)."
+msgstr "ARkid API 拒絕了該請求（HTTP %d）。"
+
+#. translators: %d: the HTTP status ARkid answered with
+#: includes/Api/Client.php:292
+#, php-format
+msgid "ARkid refused the request (HTTP %d)."
+msgstr "ARkid 拒絕了該請求（HTTP %d）。"
+
+#. translators: %d: the HTTP status ARkid answered with
+#: includes/Api/Client.php:304
+#, php-format
+msgid "Unexpected ARkid API status %d."
+msgstr "ARkid API 傳回了非預期的狀態：%d。"
+
+#: includes/Api/Client.php:319
+msgid "Viewer not found (HTTP 404)."
+msgstr "找不到檢視器（HTTP 404）。"
+
+#: includes/Api/Client.php:320
+msgid "Viewers not found (HTTP 404)."
+msgstr "找不到檢視器（HTTP 404）。"
+
+#: includes/Api/Client.php:321
+msgid "Product not found (HTTP 404)."
+msgstr "找不到產品（HTTP 404）。"
+
+#: includes/Api/Client.php:322
+msgid "Products not found (HTTP 404)."
+msgstr "找不到產品（HTTP 404）。"
+
+#: includes/Api/Client.php:323
+msgid "Environments not found (HTTP 404)."
+msgstr "找不到環境（HTTP 404）。"
+
+#: includes/Api/Client.php:324
+msgid "Statistics not found (HTTP 404)."
+msgstr "找不到統計資料（HTTP 404）。"
+
+#: includes/Api/Client.php:336
+msgid "Viewer not found: not a viewer id."
+msgstr "找不到檢視器：不是檢視器 ID。"
+
+#: includes/Api/Client.php:337
+msgid "Product not found: not a product id."
+msgstr "找不到產品：不是產品 ID。"
+
+#. translators: %d: the HTTP status ARkid answered with
+#: includes/Api/ValidationException.php:27
+#, php-format
+msgid "ARkid rejected the viewer data (HTTP %d)."
+msgstr "ARkid 拒絕了檢視器資料（HTTP %d）。"
+
+#: includes/Frontend/Assets.php:101
 #: includes/Frontend/Modal.php:31
 msgid "Close 3D viewer"
 msgstr "關閉 3D 檢視器"
 
-#. translators: %s: product name
-#: includes/Frontend/BlockGalleryInjector.php:184
-msgid "Show 3D viewer for %s"
-msgstr "顯示 %s 的 3D 檢視器"
+#. translators: %s: product name. Accessible name of the 3D viewer in the modal.
+#: includes/Frontend/Assets.php:103
+#, php-format
+msgid "%s — 3D viewer"
+msgstr "%s — 3D 檢視器"
 
 #. translators: %s: product name
-#: includes/Frontend/ClassicGalleryInjector.php:82
-#: includes/Frontend/ClassicGalleryInjector.php:99
-#: includes/Frontend/IframeFactory.php:45
-msgid "%s 3D viewer"
-msgstr "%s 3D 檢視器"
-
-#. translators: %s: product name
-#: includes/Frontend/IframeFactory.php:70
+#: includes/Frontend/IframeFactory.php:158
+#, php-format
 msgid "Open 3D viewer for %s"
 msgstr "開啟 %s 的 3D 檢視器"
 
 #. translators: %s: product name
-#: includes/Frontend/IframeFactory.php:151
+#: includes/Frontend/IframeFactory.php:317
+#, php-format
 msgid "Open the 3D viewer for %s in a new window"
 msgstr "於新視窗開啟 %s 的 3D 檢視器"
 
-#: includes/Rest/Controller.php:73
+#: includes/Links/AccountData.php:302
+msgid "ARkid could not be asked for its viewers."
+msgstr "無法向 ARkid 取得檢視器。"
+
+#: includes/Rest/Controller.php:224
+msgid "That is not the id of an ARkid viewer."
+msgstr "這不是 ARkid 檢視器的 ID。"
+
+#: includes/Rest/Controller.php:256
 msgid "You do not have permission to access the ARkid Catalogue Link API."
 msgstr "您無權存取 ARkid Catalogue Link API。"
 
-#: includes/Rest/Controller.php:162
-msgid "No ARkid API key configured. Set one under WooCommerce → Settings → Integration → ARkid Catalogue Link."
-msgstr "未設定 ARkid API 金鑰。請在 WooCommerce → 設定 → 整合 → ARkid Catalogue Link 中設定。"
+#: includes/Rest/Controller.php:380
+#: includes/Rest/CreateRoutes.php:405
+msgid "That product does not exist."
+msgstr "該產品不存在。"
 
-#: includes/Settings/IntegrationSettings.php:26
+#: includes/Rest/Controller.php:494
+#: includes/Rest/CreateRoutes.php:528
+#: includes/Rest/LookRoutes.php:434
+msgid "No ARkid API key configured. Set one under Settings → Connectors."
+msgstr "未設定 ARkid API 金鑰。請在設定 → 連接器中設定。"
+
+#: includes/Rest/CreateRoutes.php:157
+#: includes/Rest/CreateRoutes.php:412
+msgid "You do not have permission to create ARkid viewers."
+msgstr "您無權建立 ARkid 檢視器。"
+
+#: includes/Rest/CreateRoutes.php:174
+msgid "That is not the id of a product of the ARkid catalogue."
+msgstr "這不是 ARkid 目錄中產品的 ID。"
+
+#: includes/Rest/CreateRoutes.php:344
+msgid "This product has no colours to show, so a viewer cannot be made of it."
+msgstr "該產品沒有可顯示的顏色，因此無法為其建立檢視器。"
+
+#: includes/Rest/CreateRoutes.php:346
+msgid "That is not a colour of this product."
+msgstr "這不是該產品的顏色。"
+
+#: includes/Rest/CreateRoutes.php:355
+#: includes/Rest/CreateRoutes.php:363
+#: includes/Rest/LookRoutes.php:333
+#: includes/Rest/LookRoutes.php:340
+#: build/admin-look.js:1
+msgid "Set by the design of the viewer."
+msgstr "由檢視器的設計決定。"
+
+#: includes/Rest/CreateRoutes.php:370
+#: includes/Rest/LookRoutes.php:347
+msgid "That is not an environment ARkid offers."
+msgstr "這不是 ARkid 提供的環境。"
+
+#: includes/Rest/CreateRoutes.php:430
+msgid "ARkid did not accept the viewer."
+msgstr "ARkid 未接受該檢視器。"
+
+#: includes/Rest/CreateRoutes.php:451
+#: includes/Rest/LookRoutes.php:390
+msgid "ARkid did not accept the API key. Check it under Settings → Connectors."
+msgstr "ARkid 未接受該 API 金鑰。請在設定 → 連接器中檢查。"
+
+#: includes/Rest/CreateRoutes.php:458
+msgid "That product is not in your ARkid catalogue."
+msgstr "該產品不在您的 ARkid 目錄中。"
+
+#: includes/Rest/CreateRoutes.php:465
+#: includes/Rest/LookRoutes.php:404
+msgid "ARkid could not be reached. Try again in a moment."
+msgstr "無法連線到 ARkid。請稍後再試。"
+
+#: includes/Rest/CreateRoutes.php:479
+msgid "ARkid did not confirm the viewer, so it may have been created. Check WooCommerce → ARkid Viewers before you try again: a second try can make a second viewer."
+msgstr "ARkid 沒有確認該檢視器，因此它可能已經建立。重試之前請先查看 WooCommerce → ARkid 檢視器：再次嘗試可能會建立出第二個檢視器。"
+
+#: includes/Rest/CreateRoutes.php:494
+#: includes/Rest/LookRoutes.php:414
+msgid "ARkid is receiving too many requests. Try again in a moment."
+msgstr "ARkid 收到的請求過多。請稍後再試。"
+
+#: includes/Rest/CreateRoutes.php:496
+msgid "Your ARkid plan does not allow another viewer. Check your plan in ARkid, or remove a viewer you no longer use."
+msgstr "您的 ARkid 方案不允許再建立檢視器。請在 ARkid 中查看您的方案，或移除不再使用的檢視器。"
+
+#: includes/Rest/CreateRoutes.php:498
+msgid "ARkid does not let this API key create viewers. The key needs the permission to write."
+msgstr "ARkid 不允許此 API 金鑰建立檢視器。該金鑰需要寫入權限。"
+
+#: includes/Rest/CreateRoutes.php:500
+msgid "ARkid did not create the viewer."
+msgstr "ARkid 沒有建立該檢視器。"
+
+#. translators: %s: what ARkid said, as plain text
+#: includes/Rest/CreateRoutes.php:507
+#, php-format
+msgid "ARkid says: %s"
+msgstr "ARkid 提示：%s"
+
+#: includes/Rest/LookRoutes.php:115
+msgid "You do not have permission to change ARkid viewers."
+msgstr "您無權修改 ARkid 檢視器。"
+
+#. translators: 1: the name of a field of the request, 2: what is wrong with it
+#: includes/Rest/LookRoutes.php:143
+#, php-format
+msgid "%1$s is not valid: %2$s"
+msgstr "%1$s 無效：%2$s"
+
+#: includes/Rest/LookRoutes.php:197
+msgid "Send the colours to show, a background colour or an environment."
+msgstr "請提供要顯示的顏色、背景顏色或環境。"
+
+#: includes/Rest/LookRoutes.php:207
+#: build/admin-look.js:13
+msgid "ARkid does not let this API key change this viewer. You can still link it to products."
+msgstr "ARkid 不允許此 API 金鑰修改該檢視器。您仍然可以將其連結至產品。"
+
+#: includes/Rest/LookRoutes.php:326
+msgid "That is not a colour of this viewer."
+msgstr "這不是該檢視器的顏色。"
+
+#: includes/Rest/LookRoutes.php:365
+msgid "ARkid did not accept the changes."
+msgstr "ARkid 未接受這些變更。"
+
+#: includes/Rest/LookRoutes.php:397
+msgid "That viewer does not exist in your ARkid account."
+msgstr "該檢視器在您的 ARkid 帳戶中不存在。"
+
+#: includes/Rest/LookRoutes.php:415
+msgid "ARkid does not allow this."
+msgstr "ARkid 不允許此操作。"
+
+#: includes/Settings/Connector.php:71
+msgid "Shows the 3D and AR viewers of your ARkid catalogue on your product pages."
+msgstr "在您的產品頁面顯示 ARkid 目錄中的 3D 和 AR 檢視器。"
+
+#: includes/Settings/IntegrationSettings.php:48
 msgid "Connect this store to your ARkid catalogue. The 3D / AR viewer you pick on each product is rendered on the product display page."
 msgstr "將此商店連結到您的 ARkid 目錄。您為每件產品選擇的 3D/AR 檢視器將顯示在產品頁面上。"
 
-#: includes/Settings/IntegrationSettings.php:49
+#: includes/Settings/IntegrationSettings.php:86
 msgid "First image (image gallery)"
-msgstr "第一張圖片(圖片庫)"
+msgstr "第一張圖片（圖片庫）"
 
-#: includes/Settings/IntegrationSettings.php:50
+#: includes/Settings/IntegrationSettings.php:87
 msgid "Last image (image gallery, opens in modal)"
-msgstr "最後一張圖片(圖片庫,於對話框中開啟)"
+msgstr "最後一張圖片（圖片庫，於對話框中開啟）"
 
-#: includes/Settings/IntegrationSettings.php:53
+#: includes/Settings/IntegrationSettings.php:90
 msgid "Button only (View in 3D)"
-msgstr "僅按鈕(以 3D 檢視)"
+msgstr "僅按鈕（以 3D 檢視）"
 
-#: includes/Settings/IntegrationSettings.php:58
+#: includes/Settings/IntegrationSettings.php:102
+msgid "Outline"
+msgstr "外框"
+
+#: includes/Settings/IntegrationSettings.php:103
+msgid "Theme button"
+msgstr "佈景主題按鈕"
+
+#: includes/Settings/IntegrationSettings.php:112
+msgid "Connection"
+msgstr "連線"
+
+#: includes/Settings/IntegrationSettings.php:116
+msgid "Setup"
+msgstr "配置"
+
+#: includes/Settings/IntegrationSettings.php:120
 msgid "API key"
 msgstr "API 金鑰"
 
-#: includes/Settings/IntegrationSettings.php:60
-msgid "API key from your ARkid catalogue account. Used as the HTTP Basic auth password (the username is always <code>woocommerce</code>)."
-msgstr "您 ARkid 目錄帳戶的 API 金鑰。用作 HTTP Basic 驗證密碼(使用者名稱始終為 <code>woocommerce</code>)。"
-
-#: includes/Settings/IntegrationSettings.php:65
+#: includes/Settings/IntegrationSettings.php:124
 msgid "Default viewer position"
 msgstr "檢視器預設位置"
 
-#: includes/Settings/IntegrationSettings.php:69
-msgid "Where the viewer is rendered on the product display page when no per-product override is set."
-msgstr "未設定單產品覆蓋時,於產品展示頁面顯示檢視器的位置。"
+#: includes/Settings/IntegrationSettings.php:128
+msgid "Where the viewer is rendered on the product display page when no per-product override is set. \"None\" shows nothing by itself: place the ARkid product viewer block, or the [arkid_viewer] shortcode, where you want it. If the block or the shortcode shows a product's viewer, no position is used for that product, not even one in a different place."
+msgstr "未為產品單獨設定時，檢視器在產品頁面上的顯示位置。「無」本身不會顯示任何內容：請將「ARkid 產品檢視器」區塊或 [arkid_viewer] 短代碼放在您想要的位置。如果區塊或短代碼顯示了某個產品的檢視器，該產品便不會使用任何位置，即使是在其他地方的位置也不例外。"
 
-#: includes/Settings/IntegrationSettings.php:73
+#: includes/Settings/IntegrationSettings.php:132
+#: build/blocks/product-viewer/index.js:1
 msgid "Button text"
 msgstr "按鈕文字"
 
-#: includes/Settings/IntegrationSettings.php:77
-msgid "Label for the standalone \"Button only\" trigger and for the modal-opening button on the last-image position. Leave empty to use the localized default for each visitor."
-msgstr "獨立的「僅按鈕」觸發器以及最後一張圖片位置上開啟對話框按鈕的標籤。留空則按訪客顯示本地化預設值。"
+#: includes/Settings/IntegrationSettings.php:136
+msgid "Label of the standalone button: the \"Button only\" trigger, and the button of the ARkid product viewer block and shortcode. Leave empty to use the localized default for each visitor."
+msgstr "獨立按鈕的文字：用於「僅按鈕」觸發器，以及「ARkid 產品檢視器」區塊和短代碼的按鈕。留空則為每位訪客使用在地化的預設文字。"
 
-#: includes/Settings/IntegrationSettings.php:81
+#: includes/Settings/IntegrationSettings.php:140
+msgid "Button style"
+msgstr "按鈕樣式"
+
+#: includes/Settings/IntegrationSettings.php:144
+msgid "How the \"Button only\" trigger, and the button of the ARkid product viewer block and shortcode, look. \"Outline\" is the plugin's own thin outline. \"Theme button\" uses your theme's button style, like the Add to cart button. The block can also be given its own colours, border, spacing and text size in the editor."
+msgstr "「僅按鈕」觸發器，以及「ARkid 產品檢視器」區塊和短代碼的按鈕的外觀。「外框」是外掛自帶的細外框。「佈景主題按鈕」使用您佈景主題的按鈕樣式，與「加入購物車」按鈕相同。您還可以在編輯器中為區塊單獨設定顏色、邊框、間距和文字大小。"
+
+#: includes/Settings/IntegrationSettings.php:148
+msgid "Product page address"
+msgstr "產品頁面位址"
+
+#: includes/Settings/IntegrationSettings.php:150
+msgid "Tell ARkid which product page shows a viewer."
+msgstr "告知 ARkid 哪個產品頁面顯示了檢視器。"
+
+#: includes/Settings/IntegrationSettings.php:152
+msgid "When on, the address of a product page is sent to ARkid, once, for a viewer that has no page address yet. ARkid keeps the first address it gets and uses it, for example, to open that page from the viewer's QR code. This is the only thing that sends the address of your site to ARkid. Nothing is sent from a site that is not set up as a production site (see WP_ENVIRONMENT_TYPE), nothing for an address on localhost or with a port, and nothing for a product that is not published or has a password."
+msgstr "啟用後，對於尚無頁面位址的檢視器，會將產品頁面的位址傳送給 ARkid，且只傳送一次。ARkid 會保留收到的第一個位址，例如用它從檢視器的 QR 碼開啟該頁面。只有這種情況才會將您網站的位址傳送給 ARkid。未設定為正式環境的網站（參見 WP_ENVIRONMENT_TYPE）不會傳送任何內容，位於 localhost 或帶有連接埠的位址也不會傳送，未發佈或設有密碼的產品同樣不會傳送。"
+
+#: includes/Settings/IntegrationSettings.php:155
 msgid "Require visitor consent"
 msgstr "需要訪客同意"
 
-#: includes/Settings/IntegrationSettings.php:83
+#: includes/Settings/IntegrationSettings.php:157
 msgid "Only load the viewer when the visitor has granted marketing consent (requires the WP Consent API plugin)."
-msgstr "僅在訪客同意行銷追蹤後載入檢視器(需要 WP Consent API 外掛)。"
+msgstr "僅在訪客同意行銷追蹤後載入檢視器（需要 WP Consent API 外掛）。"
 
-#: includes/Settings/IntegrationSettings.php:85
+#: includes/Settings/IntegrationSettings.php:159
 msgid "When enabled and consent is missing, the viewer area is left empty."
-msgstr "啟用後,若未取得同意,檢視器區域將保持為空。"
+msgstr "啟用後，若未取得同意，檢視器區域將保持為空。"
 
-#: includes/Settings/IntegrationSettings.php:165
-msgid "ARkid Catalogue Link: connected successfully."
-msgstr "ARkid Catalogue Link:連線成功。"
-
-#: includes/Settings/IntegrationSettings.php:169
-msgid "ARkid Catalogue Link: API key was rejected (HTTP 403). Double-check the key."
-msgstr "ARkid Catalogue Link:API 金鑰被拒絕(HTTP 403)。請仔細檢查金鑰。"
-
-#. translators: %s: error message
 #: includes/Settings/IntegrationSettings.php:176
-msgid "ARkid Catalogue Link: could not reach the API (%s). The key was saved anyway."
-msgstr "ARkid Catalogue Link:無法連線到 API(%s)。金鑰已儲存。"
+msgid "The API key is set in wp-config.php (ARKID_API_KEY)."
+msgstr "API 金鑰已在 wp-config.php（ARKID_API_KEY）中設定。"
 
-#: includes/Settings/Options.php:35
+#: includes/Settings/IntegrationSettings.php:177
+msgid "The API key is set in Settings → Connectors."
+msgstr "API 金鑰已在設定 → 連接器中設定。"
+
+#: includes/Settings/IntegrationSettings.php:178
+msgid "The API key is still in the settings of an earlier version. Save it in Settings → Connectors to move it."
+msgstr "API 金鑰仍儲存在舊版本的設定中。在設定 → 連接器中儲存即可移轉。"
+
+#: includes/Settings/IntegrationSettings.php:179
+msgid "No API key is set. Add it in Settings → Connectors."
+msgstr "未設定 API 金鑰。請在設定 → 連接器中新增。"
+
+#: includes/Settings/IntegrationSettings.php:197
+msgid "Only an administrator can open Connectors."
+msgstr "只有管理員才能開啟連接器。"
+
+#: includes/Settings/IntegrationSettings.php:200
+msgid "WordPress stores the key in your database as plain text, and shows it masked. To keep it out of the database, define ARKID_API_KEY in wp-config.php."
+msgstr "WordPress 會將金鑰以純文字形式儲存在您的資料庫，並以遮蔽方式顯示。如要避免存入資料庫，請在 wp-config.php 中定義 ARKID_API_KEY。"
+
+#. translators: %s: how many viewers the ARkid account has
+#: includes/Settings/IntegrationSettings.php:228
+#, php-format
+msgid "%s viewer in your ARkid account."
+msgid_plural "%s viewers in your ARkid account."
+msgstr[0] "您的 ARkid 帳戶中有 %s 個檢視器。"
+
+#: includes/Settings/IntegrationSettings.php:235
+msgid "ARkid did not accept this key. Check that you copied all of it."
+msgstr "ARkid 未接受此金鑰。請檢查是否完整複製了金鑰。"
+
+#: includes/Settings/IntegrationSettings.php:249
+msgid "Add your API key in Settings → Connectors to load your viewers."
+msgstr "在設定 → 連接器中新增您的 API 金鑰，即可載入您的檢視器。"
+
+#: includes/Settings/IntegrationSettings.php:337
+msgid "the answer could not be read"
+msgstr "無法讀取回應"
+
+#: includes/Settings/Options.php:50
+#: build/blocks/product-viewer/index.js:1
 msgid "See in 3D & AR"
 msgstr "於 3D 與 AR 中檢視"
+
+#: build/admin-look.js:1
+msgid "Enter a colour as #rrggbb or #rgb."
+msgstr "請以 #rrggbb 或 #rgb 的格式輸入顏色。"
+
+#: build/admin-look.js:1
+msgid "The environments could not be loaded, so the environment cannot be changed now."
+msgstr "無法載入環境，因此現在無法變更環境。"
+
+#: build/admin-look.js:1
+msgid "Colours to show"
+msgstr "要顯示的顏色"
+
+#: build/admin-look.js:1
+msgid "Background colour A"
+msgstr "背景顏色 A"
+
+#: build/admin-look.js:1
+msgid "Background colour B"
+msgstr "背景顏色 B"
+
+#: build/admin-look.js:1
+#: build/admin-look.js:10
+msgid "Environment"
+msgstr "環境"
+
+#: build/admin-look.js:1
+msgid "You can look at the viewer once it is created."
+msgstr "建立檢視器後即可檢視它。"
+
+#: build/admin-look.js:1
+msgid "Choose a model to see its picture."
+msgstr "選擇一個模型即可檢視其圖片。"
+
+#: build/admin-look.js:1
+msgid "The regular 3D and AR viewer for one product, with its colours."
+msgstr "適用於單一產品的一般 3D 和 AR 檢視器，包含其顏色。"
+
+#: build/admin-look.js:1
+msgid "Experience"
+msgstr "體驗"
+
+#: build/admin-look.js:1
+msgid "A branded experience that follows the brand guidelines."
+msgstr "遵循品牌規範的品牌體驗。"
+
+#: build/admin-look.js:1
+msgid "Assembly"
+msgstr "組裝"
+
+#: build/admin-look.js:1
+msgid "Step-by-step assembly instructions in 3D."
+msgstr "3D 逐步組裝說明。"
+
+#: build/admin-look.js:1
+msgid "Type of viewer"
+msgstr "檢視器類型"
+
+#. translators: %s: how many models of a type the account can make viewers of
+#: build/admin-look.js:2
+#, js-format
+msgid "%s model available"
+msgid_plural "%s models available"
+msgstr[0] "有 %s 個可用模型"
+
+#: build/admin-look.js:2
+msgid "Linking…"
+msgstr "連結中…"
+
+#: build/admin-look.js:2
+msgid "Use this viewer"
+msgstr "使用此檢視器"
+
+#: build/admin-look.js:2
+msgid "Creating…"
+msgstr "建立中…"
+
+#: build/admin-look.js:2
+msgid "Create viewer"
+msgstr "建立檢視器"
+
+#. translators: %s: the name of a product of the shop
+#: build/admin-look.js:3
+#, js-format
+msgid "It is linked to “%s” at once."
+msgstr "會立即連結至「%s」。"
+
+#. translators: %s: the name of a product of the shop
+#: build/admin-look.js:4
+#, js-format
+msgid "It is chosen for “%s” and linked when you update the product."
+msgstr "已為「%s」選定，更新產品時會進行連結。"
+
+#: build/admin-look.js:4
+msgid "It is not linked to a product."
+msgstr "未連結至任何產品。"
+
+#: build/admin-look.js:4
+msgid "It is chosen for this product. It is linked when you update the product."
+msgstr "已為此產品選定，更新產品時會進行連結。"
+
+#: build/admin-look.js:4
+msgid "It is not linked to a product yet. Link it from a product’s page or from the Products list."
+msgstr "尚未連結至任何產品。請在產品頁面或產品列表中進行連結。"
+
+#. translators: 1: the name of a product of the shop, 2: what went wrong, in the words of the server or of ARkid
+#: build/admin-look.js:5
+#, js-format
+msgid "The viewer exists, but it could not be linked to “%1$s”: %2$s"
+msgstr "檢視器已存在，但無法連結至「%1$s」：%2$s"
+
+#. translators: %s: the name of a product of the shop
+#: build/admin-look.js:6
+#, js-format
+msgid "The viewer exists, but it could not be linked to “%s”."
+msgstr "檢視器已存在，但無法連結至「%s」。"
+
+#: build/admin-look.js:6
+msgid "No answer came back, so the viewer may have been created. Check WooCommerce → ARkid Viewers before you try again: a second try can make a second viewer."
+msgstr "沒有收到回應，因此該檢視器可能已經建立。重試之前請先查看 WooCommerce → ARkid 檢視器：再次嘗試可能會建立出第二個檢視器。"
+
+#: build/admin-look.js:6
+msgid "The viewer could not be created."
+msgstr "無法建立檢視器。"
+
+#. translators: %s: the name of a product of the shop
+#: build/admin-look.js:7
+#, js-format
+msgid "Create a viewer for “%s”"
+msgstr "為「%s」建立檢視器"
+
+#: build/admin-look.js:7
+msgid "Create a viewer"
+msgstr "建立檢視器"
+
+#: build/admin-look.js:7
+msgid "Creating a viewer can count against your ARkid plan."
+msgstr "建立檢視器可能會計入您的 ARkid 方案用量。"
+
+#: build/admin-look.js:7
+msgid "Looking for the viewer…"
+msgstr "正在尋找檢視器…"
+
+#: build/admin-look.js:7
+msgid "A viewer is waiting for this product"
+msgstr "有一個檢視器正在等待此產品"
+
+#. translators: %s: the name of a product of the shop
+#: build/admin-look.js:8
+#, js-format
+msgid "You created a viewer for “%s” and it is not linked to it yet. Link it instead of creating another one."
+msgstr "您已為「%s」建立了檢視器，但尚未與其連結。請直接連結它，而不要再建立一個。"
+
+#: build/admin-look.js:8
+msgid "It is linked when you update the product."
+msgstr "更新產品時會進行連結。"
+
+#: build/admin-look.js:8
+msgid "Create another viewer"
+msgstr "再建立一個檢視器"
+
+#: build/admin-look.js:8
+msgid "The viewer was created"
+msgstr "檢視器已建立"
+
+#. translators: %s: the name of the viewer, brand and model
+#: build/admin-look.js:9
+#, js-format
+msgid "Created the viewer “%s”."
+msgstr "已建立檢視器「%s」。"
+
+#: build/admin-look.js:9
+msgid "Loading the catalogue…"
+msgstr "正在載入目錄…"
+
+#: build/admin-look.js:9
+msgid "The ARkid catalogue could not be loaded."
+msgstr "無法載入 ARkid 目錄。"
+
+#: build/admin-look.js:9
+#: build/admin-look.js:11
+#: build/admin-look.js:13
+msgid "Try again"
+msgstr "重試"
+
+#: build/admin-look.js:9
+msgid "The ARkid catalogue has no products your account can make a viewer of."
+msgstr "ARkid 目錄中沒有您的帳戶可以為其建立檢視器的產品。"
+
+#: build/admin-look.js:9
+msgid "Create this viewer?"
+msgstr "建立此檢視器？"
+
+#: build/admin-look.js:9
+#: build/admin-look.js:11
+msgid "Model"
+msgstr "模型"
+
+#: build/admin-look.js:9
+msgid "Colours shown"
+msgstr "顯示的顏色"
+
+#. translators: 1: how many colours the viewer shows, 2: how many colours the model has
+#: build/admin-look.js:10
+#, js-format
+msgid "%1$s of %2$s"
+msgstr "%2$s 種中的 %1$s 種"
+
+#: build/admin-look.js:10
+msgid "Creating this viewer counts against your ARkid plan. If your plan has no room for it, ARkid refuses it and nothing is created."
+msgstr "建立此檢視器會計入您的 ARkid 方案用量。如果方案已無餘額，ARkid 會拒絕建立，不會產生任何內容。"
+
+#: build/admin-look.js:10
+msgid "Back"
+msgstr "返回"
+
+#: build/admin-look.js:10
+#: build/admin-look.js:11
+msgid "Choose a model"
+msgstr "選擇模型"
+
+#. translators: %s: the name of a product of the shop
+#: build/admin-look.js:11
+#, js-format
+msgid "Suggested for “%s”"
+msgstr "「%s」的建議"
+
+#: build/admin-look.js:11
+msgid "Choose a brand"
+msgstr "選擇品牌"
+
+#: build/admin-look.js:11
+msgid "No brand"
+msgstr "無品牌"
+
+#: build/admin-look.js:11
+msgid "Other models"
+msgstr "其他模型"
+
+#: build/admin-look.js:11
+msgid "Loading the model…"
+msgstr "正在載入模型…"
+
+#: build/admin-look.js:11
+msgid "The model could not be loaded."
+msgstr "無法載入模型。"
+
+#: build/admin-look.js:11
+msgid "Continue"
+msgstr "繼續"
+
+#: build/admin-look.js:12
+msgid "This viewer cannot be previewed here."
+msgstr "無法在此預覽該檢視器。"
+
+#: build/admin-look.js:12
+msgid "The preview shows the viewer as it is saved."
+msgstr "預覽顯示的是檢視器已儲存的狀態。"
+
+#. translators: %s: the name of a viewer
+#: build/admin-look.js:13
+#, js-format
+msgid "Edit look: %s"
+msgstr "編輯外觀：%s"
+
+#: build/admin-look.js:13
+msgid "Saved."
+msgstr "已儲存。"
+
+#: build/admin-look.js:13
+msgid "The changes could not be saved."
+msgstr "無法儲存變更。"
+
+#: build/admin-look.js:13
+msgid "The viewer could not be loaded."
+msgstr "無法載入檢視器。"
+
+#: build/admin-look.js:13
+msgid "A viewer can be shown on several products. A change applies to all of them."
+msgstr "一個檢視器可以顯示在多個產品上。變更會套用到所有這些產品。"
+
+#: build/admin-look.js:13
+msgid "Save changes"
+msgstr "儲存變更"
 
 #: build/blocks/embed/index.js:1
 msgid "— Select a viewer —"
@@ -344,40 +1833,97 @@ msgstr "從目錄中選擇一個檢視器。"
 msgid "No viewers available. Check your API key."
 msgstr "沒有可用的檢視器。請檢查 API 金鑰。"
 
+#: build/blocks/product-viewer/index.js:1
+msgid "Show as"
+msgstr "顯示為"
+
+#: build/blocks/product-viewer/index.js:1
+msgid "The viewer, on the page"
+msgstr "頁面上的檢視器"
+
+#: build/blocks/product-viewer/index.js:1
+msgid "A button that opens the viewer"
+msgstr "用於開啟檢視器的按鈕"
+
+#: build/blocks/product-viewer/index.js:1
+msgid "A button that scrolls to the next viewer"
+msgstr "捲動到下一個檢視器的按鈕"
+
+#: build/blocks/product-viewer/index.js:1
+msgid "The button is shown only when there is another viewer on the page to scroll to."
+msgstr "只有頁面上還有其他可捲動到的檢視器時，才會顯示此按鈕。"
+
+#: build/blocks/product-viewer/index.js:1
+msgid "The viewer of the product that the page is about. A product without a viewer shows nothing."
+msgstr "頁面所對應產品的檢視器。沒有檢視器的產品不會顯示任何內容。"
+
+#: build/blocks/product-viewer/index.js:1
+msgid "Leave empty to use the button text of the settings."
+msgstr "留空則使用設定中的按鈕文字。"
+
+#: build/blocks/product-viewer/index.js:1
+msgid "ARkid product viewer"
+msgstr "ARkid 產品檢視器"
+
+#: build/blocks/product-viewer/index.js:1
+msgid "The 3D / AR viewer of the product is shown here on the page. A product without a viewer shows nothing."
+msgstr "產品的 3D / AR 檢視器會顯示在頁面的這個位置。沒有檢視器的產品不會顯示任何內容。"
+
 #: build/blocks/embed/block.json
+msgctxt "block title"
 msgid "ARkid Catalogue Link"
 msgstr "ARkid Catalogue Link"
 
 #: build/blocks/embed/block.json
+msgctxt "block description"
 msgid "Embed an ARkid 3D / AR viewer from your catalogue."
-msgstr "從您的目錄嵌入 ARkid 3D/AR 檢視器。"
+msgstr "嵌入您目錄中的 ARkid 3D / AR 檢視器。"
 
 #: build/blocks/embed/block.json
+#: build/blocks/product-viewer/block.json
+msgctxt "block keyword"
 msgid "arkid"
 msgstr "arkid"
 
 #: build/blocks/embed/block.json
+#: build/blocks/product-viewer/block.json
+msgctxt "block keyword"
 msgid "3d"
 msgstr "3d"
 
 #: build/blocks/embed/block.json
+#: build/blocks/product-viewer/block.json
+msgctxt "block keyword"
 msgid "ar"
 msgstr "ar"
 
 #: build/blocks/embed/block.json
+#: build/blocks/product-viewer/block.json
+msgctxt "block keyword"
 msgid "viewer"
-msgstr "viewer"
+msgstr "檢視器"
 
 #: build/blocks/embed/block.json
+msgctxt "block keyword"
 msgid "catalogue"
-msgstr "catalogue"
+msgstr "目錄"
 
-#. translators: %s: product name. Accessible name of the 3D viewer in the modal.
-#: includes/Frontend/Assets.php:75
-#, php-format
-msgid "%s — 3D viewer"
-msgstr "%s — 3D 檢視器"
+#: build/blocks/product-viewer/block.json
+msgctxt "block title"
+msgid "ARkid product viewer"
+msgstr "ARkid 產品檢視器"
 
-#: includes/Frontend/Assets.php:76
-msgid "3D viewer"
-msgstr "3D 檢視器"
+#: build/blocks/product-viewer/block.json
+msgctxt "block description"
+msgid "Show the 3D / AR viewer linked to the product on display: the viewer itself, or a button that opens it or scrolls to it."
+msgstr "顯示與目前產品連結的 3D / AR 檢視器：可以是檢視器本身，也可以是用於開啟它或捲動到它的按鈕。"
+
+#: build/blocks/product-viewer/block.json
+msgctxt "block keyword"
+msgid "product"
+msgstr "產品"
+
+#: build/blocks/product-viewer/block.json
+msgctxt "block keyword"
+msgid "button"
+msgstr "按鈕"

@@ -1,0 +1,82 @@
+/*
+ * The standalone button: the "Button only" position, the shortcode, the product
+ * viewer block in button mode, and the button that scrolls to the next viewer.
+ * The storefront stylesheet and the block editor's both use this file, so the
+ * placeholder in the editor looks like the page.
+ *
+ * Two looks, chosen by the "Button style" setting:
+ *
+ *  - Outline (the default): a thin outline that follows the text colour. These
+ *    custom properties, set on the button or on any element around it, change
+ *    it:
+ *
+ *        --arkid-catalogue-link-button-radius   corner radius, default 4px
+ *        --arkid-catalogue-link-button-padding  padding, default 0.625em 1em
+ *
+ *  - Theme button: the button also has `button alt wp-element-button`, the
+ *    classes of WooCommerce's and the block themes' own buttons, and all but
+ *    the layout below is left to the theme. The custom properties do not apply.
+ *
+ * The block's colour, typography, spacing and border settings come as inline
+ * styles and classes, which win over both.
+ */
+.arkid-catalogue-link__trigger--standalone,
+.arkid-catalogue-link__scroll {
+	display: inline-flex;
+	align-items: center;
+	width: auto;
+	margin-block-start: 0.75em;
+	cursor: pointer;
+
+	&:not(.wp-element-button) {
+		padding: var(--arkid-catalogue-link-button-padding, 0.625em 1em);
+		border: 1px solid currentcolor;
+		border-radius: var(--arkid-catalogue-link-button-radius, 4px);
+		background: transparent;
+		color: inherit;
+		font: inherit;
+		line-height: 1.2;
+	}
+
+	// A block's own alignment: the button is the block's root element, so the
+	// alignment class is on it. A centred inline box needs a block box to centre.
+	&.aligncenter {
+		display: flex;
+		width: fit-content;
+		margin-inline: auto;
+		float: none;
+	}
+
+	// A scroll button waits for the script to find a viewer to scroll to. A
+	// theme's button rules set a `display` that beats the one of `hidden`
+	// (WooCommerce's `.woocommerce button.button`), so this has to be forced.
+	&[hidden] {
+		display: none !important;
+	}
+}
+
+.arkid-catalogue-link__trigger-label {
+	white-space: nowrap;
+}
+
+.arkid-catalogue-link__brand-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 1.4em;
+	height: 1.4em;
+	flex-shrink: 0;
+	// A margin and not a `gap` of the button, which a theme's `display:
+	// inline-block` for its buttons would take away.
+	margin-inline-end: 0.5em;
+	vertical-align: middle;
+	color: inherit;
+
+	svg {
+		display: block;
+		width: 100%;
+		height: 100%;
+		fill: currentcolor;
+	}
+}
+

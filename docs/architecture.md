@@ -1175,10 +1175,11 @@ background job: a request to a storefront page calls none of them.
   WordPress locale (`de_DE` gives `de`) or left out, so a locale can never add
   a parameter. A test pins that `de&source=magento` sends no `lang` at all.
   WordPress's two Norwegians (`nb`, `nn`) go out as they are: ARkid reads both
-  as its one Norwegian, `no` (its `Locale::languageId()` lower-cases the first two
-  letters and maps `nb` and `nn`). ARkid answers a language it does not know in
-  English, without an error. The reduction to a bare code stays, so the plugin
-  does not depend on ARkid reading `nb-NO` or `NO`.
+  as its one Norwegian, `no` (its `Locale::languageId()` lower-cases the first
+  two letters and maps `nb` and `nn`), and the opt-in live contract test holds
+  it to that. ARkid answers a language it does not know in English, without an
+  error. The plugin sends a bare code, so it does not depend on ARkid reading
+  `nb-NO` or `NO`.
 - **Ids in a path** are 1 to 64 characters of `A-Za-z0-9_-` (a UUID, or the
   22-character form of viewer URLs) and are `rawurlencode`d. Anything else
   throws `NotFoundException` without a request. `product_id` and variant ids in
@@ -1247,9 +1248,6 @@ no longer sends such an address, so the live tests now put the shop at
   products. Where one refuses, the other does, except where only ARkid can know
   (an environment that does not exist, a colour that is not the product's); the
   routes check those against ARkid's own lists before they write.
-- **The two Norwegians of WordPress are answered like `no`**: `lang=nb` and
-  `lang=nn` give the environments in Norwegian, as `lang=no` does, so the plugin
-  sends them as they are.
 - **Not checked**: 403 "may not do this", 402, 429 and a skin that fixes a look
   (nothing in the fixtures provokes them), a rejected key (the proxy of the
   sandbox signs every request with the fixture key), and that a write is stored.

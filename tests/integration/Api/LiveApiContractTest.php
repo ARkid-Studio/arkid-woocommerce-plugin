@@ -202,6 +202,7 @@ final class LiveApiContractTest extends WP_UnitTestCase {
 			)
 		);
 		$this->assertNotWPError( $response );
+		$this->assertSame( 200, (int) wp_remote_retrieve_response_code( $response ), "ARkid did not answer the environments of {$locale} with a list." );
 
 		return wp_remote_retrieve_body( $response );
 	}

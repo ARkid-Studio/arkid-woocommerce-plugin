@@ -251,8 +251,9 @@ final class CiWorkflowTest extends TestCase {
 	/**
 	 * The PHP versions of the unit job. The declared minimum is not among them, and
 	 * CONTRIBUTING.md says so; a leg for it is a decision, so the list is pinned.
-	 * All of 8.4 to 8.6 are releases (setup-php installs 8.6 as 8.6.0), so no leg
-	 * may fail without failing the run.
+	 * All of 8.4 to 8.6 are releases (setup-php installs a release of 8.6), so no leg
+	 * may fail without failing the run: no `continue-on-error`, no flag in the
+	 * matrix or in the name of the check, as a comment does not count.
 	 */
 	public function test_the_unit_job_runs_on_php_8_4_to_8_6_and_no_leg_may_fail(): void {
 		$job = $this->job( 'unit' );
@@ -269,7 +270,16 @@ final class CiWorkflowTest extends TestCase {
 			$this->matrix_include( $job ),
 			'The one leg beyond the list is the one without intl, on 8.4.'
 		);
-		$this->assertStringNotContainsString( 'continue-on-error', $job, 'A unit leg that fails has to fail the run: every PHP of the matrix is a release.' );
+		$this->assertDoesNotMatchRegularExpression( '/continue-on-error|experimental/', $this->without_comments( $job ), 'A unit leg that fails has to fail the run: every PHP of the matrix is a release.' );
+	}
+
+	/**
+	 * The ini of the unit job is named, because the suite is green on PHP 8.6 only
+	 * under production's error levels, which leave deprecations out; CONTRIBUTING.md
+	 * says why.
+	 */
+	public function test_the_unit_job_names_the_production_ini(): void {
+		$this->assertSame( 1, preg_match( '/^          ini-file: production$/m', $this->job( 'unit' ) ) );
 	}
 
 	/**
@@ -739,6 +749,14 @@ final class CiWorkflowTest extends TestCase {
 		$set_once              = 1 === preg_match_all( '/^\s*ARKID_REQUIRE_BUILD:/m', $job );
 
 		return $in_the_env_of_the_job && $set_once;
+	}
+
+	/**
+	 * The text without the lines that are only a comment, so that a mention of a
+	 * setting is not read as the setting.
+	 */
+	private function without_comments( string $text ): string {
+		return (string) preg_replace( '/^[ \t]*#.*\R/m', '', $text );
 	}
 
 	/**

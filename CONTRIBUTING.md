@@ -112,11 +112,16 @@ add a leg with `php: '8.3'` to the `unit` matrix and an entry to the
 `tests/phpunit/CiWorkflowTest.php`, which pins both lists.
 
 PHP 8.6 is a release, so its unit leg is a leg like the others and may not fail.
-The workflow pins setup-php 2.40.0, which installs 8.6 as 8.6.0 (it takes PHP
-from php-builder's builds, which are made from the release tags). The README of
-2.40.0 still lists 8.6 as "Nightly", from before 8.6.0 was out; only 8.7 is a
-nightly. The one leg that may fail is the integration leg on 8.6 (`experimental`
-in the matrix, with `continue-on-error`): it runs only WordPress nightly with the
+The workflow pins setup-php 2.40.0, which installs a release of 8.6: its first
+run printed "Installed PHP 8.6.0". The README of 2.40.0 still lists 8.6 as
+"Nightly", from before that release; only 8.7 is a nightly. The pin fixes
+setup-php, not the PHP build, so a later 8.6 release can replace 8.6.0 without a
+change here. The unit job names its ini, `ini-file: production`, which does not
+show deprecations: under `error_reporting=-1` PHP 8.6 prints "Returning a value
+from a constructor is deprecated" during 23 tests (when this was written), and
+the output makes them risky, which `failOnRisky` fails. The one leg that may
+fail is the integration leg on 8.6 (`experimental` in the matrix, with
+`continue-on-error`): it runs only WordPress nightly with the
 latest WooCommerce, because WordPress 7.0 calls `spl_object_hash()` and
 WooCommerce up to 11.0 calls `is_a()` with a string, both deprecated in 8.6, and
 the suite fails on output. Replace it with a stable pair, and drop the flag,

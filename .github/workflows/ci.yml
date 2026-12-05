@@ -82,13 +82,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 8.4 to 8.6, all released: setup-php 2.40.0 installs 8.6 as 8.6.0 (its
-        # README, from before that release, still lists 8.6 as "Nightly"; only
-        # 8.7 is a nightly). So no leg may fail. The declared minimum, PHP 8.3,
-        # is NOT in the matrix: no test leg runs on it, here or in the
-        # integration job. Only the `static` job (install, PHPCS, PHPStan, the
-        # disclosure tests) and the release job (the unit suite, on a tag) run
-        # on it. tests/phpunit/CiWorkflowTest.php pins this list.
+        # 8.4 to 8.6, all released, so no leg may fail. setup-php 2.40.0
+        # installs a release of 8.6 (a run printed "Installed PHP 8.6.0"),
+        # though its README, from before that release, lists 8.6 as "Nightly";
+        # only 8.7 is a nightly. The pin fixes setup-php, not the PHP build: a
+        # later 8.6 release can replace 8.6.0 without a change here. The
+        # declared minimum, PHP 8.3, is NOT in the matrix: no test leg runs on
+        # it, here or in the integration job. Only the `static` job (install,
+        # PHPCS, PHPStan, the disclosure tests) and the release job (the unit
+        # suite, on a tag) run on it. tests/phpunit/CiWorkflowTest.php pins
+        # this list.
         php: ['8.4', '8.5', '8.6']
         intl: [true]
         include:
@@ -108,6 +111,10 @@ jobs:
           # Spelled out either way: what the runner image loads by default is
           # not something the suite should depend on.
           extensions: ${{ matrix.intl && 'intl' || ':intl' }}
+          # The default, named because 8.6 depends on it: production does not
+          # show deprecations, and 8.6 prints some during the tests under E_ALL,
+          # which the suite fails as risky (see CONTRIBUTING.md).
+          ini-file: production
           tools: composer:v2
       - name: Check ext-intl is ${{ matrix.intl && 'loaded' || 'absent' }}
         env:

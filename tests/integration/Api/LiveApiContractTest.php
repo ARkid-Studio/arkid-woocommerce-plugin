@@ -224,21 +224,16 @@ final class LiveApiContractTest extends WP_UnitTestCase {
 
 	/**
 	 * The plugin sends `nb` and `nn` as WordPress writes them and relies on ARkid
-	 * to read both as its `no`. Until ARkid has deployed that (its `lang` is read
-	 * through `Locale::languageId()`), it answers them in English, so a Norwegian
-	 * admin sees English environment names. The test skips while that is so and
-	 * holds ARkid to it from the day it is not: then `nb`, `nn` and `no` must
-	 * answer alike, and in Norwegian.
+	 * to read both as its one Norwegian, `no` (it reads `lang` through
+	 * `Locale::languageId()`). So `no` must not be answered in English, and `nb`
+	 * and `nn` must be answered exactly like `no`: a Norwegian admin sees the
+	 * environments in Norwegian.
 	 */
 	public function test_the_two_norwegians_of_wordpress_are_answered_like_no(): void {
 		$english   = $this->environments_for( 'en_US' );
 		$norwegian = $this->environments_for( 'no' );
 
 		$this->assertNotSame( $english, $norwegian, 'ARkid answered in English for `no`, the Norwegian it has.' );
-
-		if ( $this->environments_for( 'nb_NO' ) === $english ) {
-			$this->markTestSkipped( 'ARkid still answers lang=nb in English: its fix of `lang` is not deployed, so a Norwegian admin sees English environment names. This check holds ARkid to the fix once it is.' );
-		}
 
 		foreach ( array( 'nb_NO', 'nn_NO' ) as $locale ) {
 			$this->assertSame( $norwegian, $this->environments_for( $locale ), "ARkid did not answer {$locale} like `no`." );

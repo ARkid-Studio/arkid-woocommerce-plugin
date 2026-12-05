@@ -315,13 +315,10 @@ What they check:
   eight locales the plugin is translated into, and fails when ARkid answers in
   English. It asks for the two Norwegians of WordPress (`nb_NO`, `nn_NO`) apart:
   the plugin sends `nb` and `nn` as they are and relies on ARkid to read both as
-  its one Norwegian, `no`. ARkid's fix for that (it reads `lang` through
-  `Locale::languageId()`) is not deployed yet: on 2026-12-04 it still answers
-  `lang=nb` in English, so **until it is deployed a Norwegian admin sees English
-  environment names**, as before this branch. While that is so the test for the
-  Norwegians **skips** and says why. On the day ARkid answers `nb` in Norwegian
-  the same test asserts that `nb`, `nn` and `no` answer alike, and so protects
-  the fix. Nothing in the plugin has to change then.
+  its one Norwegian, `no` (ARkid reads `lang` through `Locale::languageId()`).
+  The test asserts that `no` is not answered in English and that `nb` and `nn`
+  answer exactly like `no`, so a Norwegian admin sees the environments in
+  Norwegian.
 
 What they cannot show, and so are not claimed:
 

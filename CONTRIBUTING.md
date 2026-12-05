@@ -121,7 +121,8 @@ A leg is named by what it runs, and a check that a branch protection rule
 requires is found by that name. A leg that is renamed, added or dropped changes
 the checks a rule can require, so `tests/phpunit/CiWorkflowTest.php` pins the
 list of PHP versions, the entries of `include`, the name of every leg and that
-no two legs share a name.
+no two legs share a name, and holds the table above to the workflow: each leg is
+in it under its name and its PHP, and no row names a leg that does not exist.
 
 To add a PHP version, add it to `php:` in the `unit` matrix and, where an
 integration leg should run on it, to the `include` list of the `integration`
@@ -219,10 +220,12 @@ from the dev store: `bin/install-wp-tests.sh` and
 `wordpress_test` alone.
 
 CI runs the suite across a WordPress/WooCommerce/PHP matrix (including the
-declared minimums, WordPress 7.0, WooCommerce 9.6 and PHP 8.3, as one leg, and a
-multisite run on WordPress 7.1 with WooCommerce 11.0, see
-[Which PHP CI runs on](#which-php-ci-runs-on)); bump its 7.x legs whenever
-`Tested up to` in `readme.txt` moves.
+declared minimums, WordPress 7.0, WooCommerce 9.6 and PHP 8.3, as one leg; see
+[Which PHP CI runs on](#which-php-ci-runs-on)). The leg with the newest
+WordPress and the newest WooCommerce runs the suite a second time as a multisite.
+Bump the 7.x legs whenever `Tested up to` in `readme.txt` moves, and the
+condition of the multisite step with them: `tests/phpunit/CiWorkflowTest.php`
+fails when that step runs on any other pair, or on none.
 
 The tests of how the admin scripts are enqueued and how the block is registered
 read what `npm run build` makes. Where there is no build they skip, so the suite

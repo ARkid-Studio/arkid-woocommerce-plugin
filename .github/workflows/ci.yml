@@ -245,6 +245,9 @@ jobs:
         run: composer test:integration
 
       - name: Integration tests (multisite)
+        # The newest WordPress with the newest WooCommerce, so the condition
+        # moves with those legs; tests/phpunit/CiWorkflowTest.php holds it to
+        # the plugin's "Tested up to" headers.
         if: matrix.wp == '7.1' && matrix.wc == '11.0'
         env:
           WP_ABSPATH: /tmp/wp/

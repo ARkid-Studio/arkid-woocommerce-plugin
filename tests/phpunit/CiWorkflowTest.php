@@ -11,9 +11,10 @@
  * The others read the file, and so do the tests of which events start which job,
  * which read the three workflows that run on pull requests or on the default branch,
  * and those of the test matrix: which PHP, WordPress and WooCommerce it runs on,
- * what GitHub calls each leg, and that its oldest and newest are the versions the
- * plugin declares, the minimum PHP among them. The QIT job is read for the steps
- * that it runs with its secret set and with it not set.
+ * what GitHub calls each leg, that CONTRIBUTING.md lists the legs by those names,
+ * which leg runs the multisite tests, and that the oldest and the newest legs are
+ * the versions the plugin declares, the minimum PHP among them. The QIT job is
+ * read for the steps that it runs with its secret set and with it not set.
  *
  * @package Arkid\CatalogueLink
  */
@@ -303,6 +304,64 @@ final class CiWorkflowTest extends TestCase {
 	}
 
 	/**
+	 * CONTRIBUTING.md says which checks a pull request shows and which PHP each one
+	 * runs on. The table is held to the workflow in both directions: every leg is in
+	 * it, by the name GitHub shows and under its PHP, and no row names a leg that is
+	 * not in the workflow.
+	 */
+	public function test_contributing_lists_every_leg_by_its_name_under_its_php_and_no_other(): void {
+		$legs = array();
+		foreach ( array( 'unit', 'integration' ) as $id ) {
+			$job = $this->job( $id );
+			$all = $this->legs_of( $job );
+			foreach ( $this->names_of( $job, $all ) as $index => $name ) {
+				$legs[ $name ] = (string) $all[ $index ]['php'];
+			}
+		}
+
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- The plugin's own file.
+		$text = file_get_contents( dirname( __DIR__, 2 ) . '/CONTRIBUTING.md' );
+		$this->assertIsString( $text, 'CONTRIBUTING.md cannot be read.' );
+		$listed = $this->legs_listed_in( $text );
+
+		$this->assertEqualsCanonicalizing( array_keys( $legs ), array_keys( $listed ), 'The legs of the table in CONTRIBUTING.md are the legs of the workflow.' );
+		foreach ( $legs as $name => $php ) {
+			$this->assertContains( $php, $listed[ $name ], "CONTRIBUTING.md lists $name under PHP " . implode( ', ', $listed[ $name ] ) . ", and the workflow runs it on $php." );
+		}
+	}
+
+	/**
+	 * How the legs are read from CONTRIBUTING.md: a row of the table whose job is
+	 * Unit or Integration, with the PHP versions of its second cell and every name
+	 * in backticks in its third. The same name in a sentence is not a row.
+	 *
+	 * @dataProvider contributing_tables
+	 *
+	 * @param array<string, array<int, string>> $expected
+	 */
+	public function test_the_legs_listed_in_contributing_are_read_from_the_rows_of_its_table( string $text, array $expected ): void {
+		$this->assertSame( $expected, $this->legs_listed_in( $text ) );
+	}
+
+	/**
+	 * @return array<string, array{string, array<string, array<int, string>>}>
+	 */
+	public static function contributing_tables(): array {
+		$header = "| Job | PHP | Name of the check on GitHub |\n| --- | --- | --- |\n";
+
+		return array(
+			'one name'                    => array( $header . "| Unit | 8.3 | `Unit (PHP 8.3, with intl)` |\n", array( 'Unit (PHP 8.3, with intl)' => array( '8.3' ) ) ),
+			'two names in a row'          => array( "| Unit | 8.3 | `Unit (PHP 8.3, with intl)` and `Unit (PHP 8.3, without intl)` |\n", array( 'Unit (PHP 8.3, with intl)' => array( '8.3' ), 'Unit (PHP 8.3, without intl)' => array( '8.3' ) ) ),
+			'several PHP in a row'        => array( "| Unit | 8.4, 8.5 | `Unit (PHP 8.4, with intl)`, `Unit (PHP 8.5, with intl)` |\n", array( 'Unit (PHP 8.4, with intl)' => array( '8.4', '8.5' ), 'Unit (PHP 8.5, with intl)' => array( '8.4', '8.5' ) ) ),
+			'a name and a remark'         => array( "| Integration | 8.3 | `Integration (WP 7.0 / WC 9.6)`, the oldest pair |\n", array( 'Integration (WP 7.0 / WC 9.6)' => array( '8.3' ) ) ),
+			'a name in a sentence'        => array( "Run `Unit (PHP 8.3, with intl)` first.\n", array() ),
+			'a row of another job'        => array( "| Static | 8.3 | `Unit (PHP 8.3, with intl)` |\n", array() ),
+			'the head and the rule only'  => array( $header, array() ),
+			'a name that is not a leg'    => array( "| Unit | 8.3 | `Static analysis` |\n", array() ),
+		);
+	}
+
+	/**
 	 * Two legs with one name cannot be told apart in a list of checks, and a
 	 * required check named by it would be satisfied by either.
 	 *
@@ -566,6 +625,92 @@ final class CiWorkflowTest extends TestCase {
 		$this->assertSame( $this->declared( 'arkid-catalogue-link.php', 'WC tested up to' ), end( $woocommerce ), 'The newest WooCommerce of the legs is the `WC tested up to`.' );
 	}
 
+	/**
+	 * The multisite tests are a step with a condition on the matrix. A condition
+	 * that no leg meets leaves the step in the file and never runs it, and so does a
+	 * bump of the legs (the workflow asks for the 7.x legs to follow `Tested up to`)
+	 * that leaves the condition behind, with every other test green. The step runs
+	 * on one leg, which may not fail, and that is the newest pair that the plugin
+	 * says it was tested up to.
+	 */
+	public function test_the_multisite_run_is_one_leg_and_it_is_the_newest_pair_the_plugin_is_tested_up_to(): void {
+		$legs = $this->legs_that_run_multisite( $this->job( 'integration' ) );
+
+		$this->assertCount( 1, $legs, 'The multisite step has to run on exactly one leg of the matrix.' );
+		$this->assertEmpty( $legs[0]['experimental'] ?? false, 'A leg that may fail cannot back the multisite run.' );
+		$this->assertSame(
+			array( $this->declared( 'readme.txt', 'Tested up to' ), $this->declared( 'arkid-catalogue-link.php', 'WC tested up to' ) ),
+			array( $legs[0]['wp'] ?? null, $legs[0]['wc'] ?? null ),
+			'The multisite run is on the newest WordPress and the newest WooCommerce of the plugin.'
+		);
+	}
+
+	/**
+	 * Which legs the multisite step runs on, read from its condition: the step is
+	 * the one that sets `WP_TESTS_MULTISITE`, and its `if` is read at the indent of
+	 * the keys of the step. No condition is every leg; a comment or a script that
+	 * spells one is not a condition.
+	 *
+	 * @dataProvider multisite_steps
+	 *
+	 * @param array<int, string> $expected The WordPress and WooCommerce of each leg.
+	 */
+	public function test_the_legs_of_the_multisite_run_are_read_from_the_condition_of_its_step( string $steps, array $expected ): void {
+		$legs = $this->legs_that_run_multisite( $this->multisite_job( $steps ) );
+
+		$this->assertSame( $expected, array_map( static fn ( array $leg ): string => "{$leg['wp']} / {$leg['wc']}", $legs ) );
+	}
+
+	/**
+	 * @return array<string, array{string, array<int, string>}>
+	 */
+	public static function multisite_steps(): array {
+		$step = static fn ( string $keys ): string => "      - name: Integration tests (multisite)\n$keys        env:\n          WP_TESTS_MULTISITE: '1'\n        run: composer test:integration\n";
+
+		return array(
+			'the pair'                         => array( $step( "        if: matrix.wp == '7.1' && matrix.wc == '11.0'\n" ), array( '7.1 / 11.0' ) ),
+			'one value of the pair'            => array( $step( "        if: matrix.wp == '7.1'\n" ), array( '7.1 / 11.0', '7.1 / 10.9' ) ),
+			'the if first'                    => array( "      - if: matrix.wc == '11.0'\n        name: Multisite\n        env:\n          WP_TESTS_MULTISITE: '1'\n", array( '7.1 / 11.0', '7.0 / 11.0' ) ),
+			'a pair that no leg is'            => array( $step( "        if: matrix.wp == '7.0' && matrix.wc == '10.9'\n" ), array() ),
+			'no condition'                     => array( $step( '' ), array( '7.1 / 11.0', '7.1 / 10.9', '7.0 / 11.0' ) ),
+			'a condition named by a comment'   => array( $step( "        # if: matrix.wp == '7.1'\n" ), array( '7.1 / 11.0', '7.1 / 10.9', '7.0 / 11.0' ) ),
+			'a condition in a script'          => array( "      - name: Integration tests (multisite)\n        env:\n          WP_TESTS_MULTISITE: '1'\n        run: |\n          echo \"if: matrix.wp == '7.1'\"\n", array( '7.1 / 11.0', '7.1 / 10.9', '7.0 / 11.0' ) ),
+			'another step runs on every leg'   => array( "      - name: Integration tests\n        run: composer test:integration\n" . $step( "        if: matrix.wp == '7.1' && matrix.wc == '11.0'\n" ), array( '7.1 / 11.0' ) ),
+		);
+	}
+
+	/**
+	 * A condition that is not a test of the matrix against a quoted value, or a
+	 * job that does not have exactly one multisite step, fails the reading: it
+	 * cannot be told here which leg would run.
+	 *
+	 * @dataProvider multisite_steps_that_cannot_be_read
+	 */
+	public function test_a_multisite_step_that_cannot_be_read_fails_the_reading_of_its_legs( string $steps ): void {
+		$this->expectException( AssertionFailedError::class );
+
+		$this->legs_that_run_multisite( $this->multisite_job( $steps ) );
+	}
+
+	/**
+	 * @return array<string, array{string}>
+	 */
+	public static function multisite_steps_that_cannot_be_read(): array {
+		$step = static fn ( string $condition ): string => "      - name: Integration tests (multisite)\n        if: $condition\n        env:\n          WP_TESTS_MULTISITE: '1'\n";
+
+		return array(
+			'another event'              => array( $step( "github.event_name == 'push'" ) ),
+			'a test that is not equal'   => array( $step( "matrix.wp != '7.1'" ) ),
+			'a test of either'           => array( $step( "matrix.wp == '7.1' || matrix.wc == '11.0'" ) ),
+			'a flag'                     => array( $step( 'matrix.experimental' ) ),
+			'a negated flag'             => array( $step( '!matrix.experimental' ) ),
+			'a second term that is bad'  => array( $step( "matrix.wp == '9.9' && matrix.wc != '11.0'" ) ),
+			'no multisite step'          => array( "      - name: Integration tests\n        run: composer test:integration\n" ),
+			'two multisite steps'        => array( $step( "matrix.wp == '7.1'" ) . $step( "matrix.wp == '7.0'" ) ),
+			'the variable set to 0'      => array( "      - name: Integration tests\n        env:\n          WP_TESTS_MULTISITE: '0'\n" ),
+		);
+	}
+
 	public function test_no_test_leg_runs_on_a_php_below_the_declared_minimum(): void {
 		$minimum  = $this->declared( 'arkid-catalogue-link.php', 'Requires PHP' );
 		$unit     = $this->job( 'unit' );
@@ -581,9 +726,9 @@ final class CiWorkflowTest extends TestCase {
 	}
 
 	/**
-	 * The jobs that are not in the matrix and run on the minimum, which is the only
-	 * place it runs, say so by the version they set up, so that a raised minimum
-	 * moves them too and a job does not check a PHP the plugin no longer supports.
+	 * The jobs outside the matrix that run on the minimum say so by the version
+	 * they set up, so that a raised minimum moves them too and a job does not check
+	 * a PHP below the minimum.
 	 *
 	 * @dataProvider jobs_on_the_minimum
 	 */
@@ -1146,6 +1291,80 @@ final class CiWorkflowTest extends TestCase {
 		}
 
 		return $names;
+	}
+
+	/**
+	 * The legs that CONTRIBUTING.md lists, by the name GitHub shows, each with the
+	 * PHP versions of its row. A row is a line of the table whose job is Unit or
+	 * Integration, and its names are the ones in backticks in its third cell.
+	 *
+	 * @return array<string, array<int, string>>
+	 */
+	private function legs_listed_in( string $text ): array {
+		$listed = array();
+		foreach ( (array) preg_split( '/\R/', $text ) as $line ) {
+			if ( 1 !== preg_match( '/^\| (?:Unit|Integration) \| ([\d.]+(?:, [\d.]+)*) \| (.+) \|$/', (string) $line, $row ) ) {
+				continue;
+			}
+
+			preg_match_all( '/`((?:Unit|Integration) \([^`]+\))`/', $row[2], $names );
+			foreach ( $names[1] as $name ) {
+				$this->assertArrayNotHasKey( $name, $listed, "$name is listed twice." );
+				$listed[ $name ] = explode( ', ', $row[1] );
+			}
+		}
+
+		return $listed;
+	}
+
+	/**
+	 * The legs of the integration matrix that its multisite step runs on. The step
+	 * is the one that sets `WP_TESTS_MULTISITE` to 1 in its env, and a job has
+	 * exactly one. Its `if`, at the indent of the keys of the step, is one or more
+	 * tests of the matrix against a quoted value, joined by `&&`; any other
+	 * condition fails the test, since it cannot be told here what it does. A step
+	 * without an `if` runs on every leg.
+	 *
+	 * @return array<int, array<string, string|bool>>
+	 */
+	private function legs_that_run_multisite( string $job ): array {
+		$steps = array_values(
+			array_filter(
+				$this->steps( $job ),
+				static fn ( string $step ): bool => 1 === preg_match( "/^        env:\R(?:(?:          .*)?\R)*?          WP_TESTS_MULTISITE: '1'\R/m", $step )
+			)
+		);
+		$this->assertCount( 1, $steps, "Exactly one step of the job sets WP_TESTS_MULTISITE to '1' in its env." );
+
+		$tests = array();
+		if ( 1 === preg_match( '/^(?:      - |        )if: (.*)$/m', $steps[0], $condition ) ) {
+			foreach ( explode( ' && ', trim( $condition[1] ) ) as $term ) {
+				$this->assertSame( 1, preg_match( "/^matrix\.(\w+) == '([^']*)'\$/", $term, $parts ), "This test reads tests of the matrix, matrix.wp == '7.1', joined by &&, and cannot tell what this condition does: {$condition[1]}" );
+				$tests[ $parts[1] ] = $parts[2];
+			}
+		}
+
+		return array_values(
+			array_filter(
+				$this->legs_of( $job ),
+				static function ( array $leg ) use ( $tests ): bool {
+					foreach ( $tests as $key => $value ) {
+						if ( ( $leg[ $key ] ?? null ) !== $value ) {
+							return false;
+						}
+					}
+
+					return true;
+				}
+			)
+		);
+	}
+
+	/**
+	 * A job with a matrix of three legs and the steps it is given.
+	 */
+	private function multisite_job( string $steps ): string {
+		return "    strategy:\n      matrix:\n        include:\n          - { wp: '7.1', wc: '11.0', php: '8.4' }\n          - { wp: '7.1', wc: '10.9', php: '8.5' }\n          - { wp: '7.0', wc: '11.0', php: '8.5' }\n    steps:\n$steps";
 	}
 
 	/**

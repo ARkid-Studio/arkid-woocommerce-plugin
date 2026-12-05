@@ -53,7 +53,7 @@ final class CreateRoutes {
 	/**
 	 * What every viewer made here is called in ARkid (its note, the API's `name`),
 	 * so that a viewer that came from a shop can be told from one made in the
-	 * ARkid app. The shop system is also in the `source` ARkid keeps for it. It
+	 * ARkid app. The shop system is in the `source` of every request. It
 	 * says "extension", as WooCommerce calls an add-on, and is sent as it is, not
 	 * translated.
 	 */

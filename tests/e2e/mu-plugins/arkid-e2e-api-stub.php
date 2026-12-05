@@ -9,7 +9,7 @@
  * cannot see. Installed by tests/e2e/global-setup.js, removed by
  * tests/e2e/global-teardown.js.
  *
- * It answers by method AND path, the way ARkid's Ecom API does, so a write is
+ * It answers by method AND path, the way ARkid's API does, so a write is
  * never mistaken for the list of viewers:
  *
  *   GET  /embed, /embed/{id}, /product, /environment, /stats

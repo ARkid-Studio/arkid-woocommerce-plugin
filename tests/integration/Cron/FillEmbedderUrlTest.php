@@ -277,7 +277,7 @@ final class FillEmbedderUrlTest extends TestCase {
 
 		( new LinkService( new ClientFactory( new ApiKey() ) ) )->link( $product_id, self::EMBED );
 
-		$this->assertTrue( $this->queued( $product_id ), 'ARkid counts it as none too.' );
+		$this->assertTrue( $this->queued( $product_id ), 'White space is no address.' );
 	}
 
 	public function test_a_viewer_the_key_may_not_change_is_not_queued_for(): void {

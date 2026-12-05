@@ -232,18 +232,17 @@ Four layers:
 | --- | --- | --- |
 | `EmbedSchemaTest` | always, offline | that *our parser* still reads a real payload |
 | `LiveApiContractTest` | opt-in, any key | that *ARkid still sends* one (reads only) |
-| `LiveApiWritesTest`, `LiveRestWritesTest` | opt-in, the fixture key only | that what the plugin *writes* is what ARkid accepts, and what ARkid answers is what the plugin reads |
-| `npm run test:e2e:live` | opt-in, the fixture key only | the same through the admin screens in a browser, with no API stub |
+| `LiveApiWritesTest`, `LiveRestWritesTest` | opt-in, the public test key only | that what the plugin *writes* is what ARkid accepts, and what ARkid answers is what the plugin reads |
+| `npm run test:e2e:live` | opt-in, the public test key only | the same through the admin screens in a browser, with no API stub |
 
 `tests/fixtures/api/embed-*.json` are verbatim recorded responses, so the offline
 half runs in CI and under QIT's network isolation with no key. `product-list.json`,
 `environment-list.json` and `stats.json` are **not** recordings: a live account's
-catalogue and traffic are not ours to commit, so they are modelled on the demo
-data of ARkid's test key (`EcomProduct::fixtureList()`, `EcomStats::fixture()` in
-the backend) and have the shape `View\EcomEmbed` answers. The opt-in live half
-checks the real answers still parse. The live half carries
-`@group live-api`, which `phpunit-integration.xml.dist` excludes by default, and
-skips itself unless `ARKID_API_KEY` is set:
+catalogue and traffic are not ours to commit, so they are modelled on the sample
+data that ARkid answers the public test key with, in the shape of the real
+answers. The opt-in live half checks the real answers still parse. The live half
+carries `@group live-api`, which `phpunit-integration.xml.dist` excludes by
+default, and skips itself unless `ARKID_API_KEY` is set:
 
 ```bash
 npm run test:contract       # dotenvx supplies ARKID_API_KEY from .env
@@ -256,15 +255,14 @@ fixtures.").
 #### Writes against the live API
 
 A write changes the account the key belongs to, so the write checks send one
-only with ARkid's **public fixture test key** (`EcomEmbed::TEST_API_KEY` in
-ARkid's backend; it is meant for CI and is not a secret). ARkid answers a
-request that carries it from fixtures and stores nothing. The tests do not
-contain the key, only its SHA-256: with any other key they skip, and
+only with ARkid's **public test key** (it is public and not a secret). ARkid
+answers a request that carries it with sample data and stores nothing. The tests
+do not contain the key, only its SHA-256: with any other key they skip, and
 `tests/e2e/live/global-setup.js` refuses to start. Neither runs in CI.
 
 ```bash
-ARKID_API_KEY=<the fixture key> composer test:contract     # the reads and the write checks
-ARKID_API_KEY=<the fixture key> npm run test:e2e:live      # the same through the admin screens
+ARKID_API_KEY=<the public test key> composer test:contract     # the reads and the write checks
+ARKID_API_KEY=<the public test key> npm run test:e2e:live      # the same through the admin screens
 ```
 
 The second needs what `npm run test:e2e` needs (the built assets, the e2e
@@ -278,9 +276,9 @@ spec that looks at the queue; the specs run the queue themselves. The test site 
 wp-cli the recorder also puts the shop at `https://shop.example`, and
 `LiveRestWritesTest` does the same: the address of a product that a job sends is
 then a real one. They were last run on 2026-12-03, in a sandbox whose proxy signs
-every request to ARkid with the fixture key. That was before the plugin refused
-addresses on `localhost` or with a port, and the two changes made for that have not
-been run against ARkid.
+every request to ARkid with the public test key. That was before the plugin
+refused addresses on `localhost` or with a port, and the two changes made for that
+have not been run against ARkid.
 
 What they check:
 
@@ -315,7 +313,7 @@ What they check:
   eight locales the plugin is translated into, and fails when ARkid answers in
   English. It asks for the two Norwegians of WordPress (`nb_NO`, `nn_NO`) apart:
   the plugin sends `nb` and `nn` as they are and relies on ARkid to read both as
-  its one Norwegian, `no` (ARkid reads `lang` through `Locale::languageId()`).
+  its one Norwegian, `no`.
   The test asserts that `no` is not answered in English and that `nb` and `nn`
   answer exactly like `no`, so a Norwegian admin sees the environments in
   Norwegian.
@@ -329,12 +327,12 @@ What they cannot show, and so are not claimed:
   in the "missing" state, which the e2e spec asserts so that nobody expects
   otherwise.
 - **The answers 403 (a viewer the key may not change), 402 (the plan has no room)
-  and 429 (too many requests).** Every fixture viewer may be changed and the key
-  may create, so ARkid does not say them. A colour or an environment that a skin
+  and 429 (too many requests).** Every viewer the key sees may be changed and the
+  key may create, so ARkid does not say them. A colour or an environment that a skin
   fixes ("Set by the product's skin.") is not provoked either. The plugin's
   reading of these answers is tested with stubs only.
 - **A key that ARkid rejects.** The proxy of the sandbox signs every request, so
-  a bad key is answered as the fixture key. Behind such a proxy
+  a bad key is answered as the public test key. Behind such a proxy
   `test_a_bad_key_is_still_rejected_as_auth_not_transport` fails (the list of
   viewers comes back with 200), and it fails nowhere else.
 - **A `415`** (a body that is not JSON) cannot come from the plugin's code, which
@@ -409,6 +407,13 @@ npm run test:e2e
   say): find them by their markup. And the words of a notice can be in other
   places too (`getByText('Saved.')` also matches "as it is saved."): use `exact`
   or the notice's class.
+- **WordPress rewrites the address of an admin screen as it loads.** A script
+  in the page head (`wp_admin_canonical_url()`) replaces the address with its own
+  spelling: a space in the query becomes `+`, and an argument such as `message`
+  is dropped. A test that waits for the address after a click races that script,
+  so it checks what the plugin wrote (an `href`) and what the screen shows
+  instead, and waits for the notice of a save, not for `message=1`
+  (`saveProduct()` in `tests/e2e/helpers.js`).
 
 ### Testing React code
 

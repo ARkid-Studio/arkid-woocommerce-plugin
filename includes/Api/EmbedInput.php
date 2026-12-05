@@ -2,10 +2,11 @@
 /**
  * The fields of a viewer that a write may set.
  *
- * Mirrors the rules of ARkid's `EcomEmbedInput`, so a bad value is caught
- * before a request is spent on it and so that the same handler serves both the
- * local check and ARkid's own 422. A field left `null` is not sent: ARkid then
- * keeps the value the viewer has, or on a create takes the account's default.
+ * Holds the rules ARkid applies to a write (the forms and the limits), so a bad
+ * value is caught before a request is spent on it and so that the same handler
+ * serves both the local check and ARkid's own 422. A field left `null` is not
+ * sent: ARkid then keeps the value the viewer has, or on a create takes the
+ * account's default.
  *
  * @package Arkid\CatalogueLink
  */
@@ -96,8 +97,8 @@ final class EmbedInput {
 	}
 
 	/**
-	 * The JSON body of the write: the fields that are set, normalised the way
-	 * ARkid stores them (lower-case colours and ids).
+	 * The JSON body of the write: the fields that are set, with lower-case colours
+	 * and ids, the form ARkid answers with.
 	 *
 	 * @param bool $create Whether to include `product_id`.
 	 *

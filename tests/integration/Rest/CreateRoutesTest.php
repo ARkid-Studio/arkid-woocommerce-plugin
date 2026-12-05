@@ -427,7 +427,7 @@ final class CreateRoutesTest extends TestCase {
 		$this->assertSame( 201, $response->get_status() );
 		$this->assertSame( array( 'GET', 'POST' ), array_column( $this->sent, 'method' ), 'The product is read, then the viewer is made.' );
 		$this->assertSame( '/api/ecom/embed', $this->sent[1]['path'] );
-		$this->assertSame( 'woocommerce', $this->sent[1]['query']['source'], 'ARkid marks the viewer as made by this shop system from the source.' );
+		$this->assertSame( 'woocommerce', $this->sent[1]['query']['source'], 'The request says which shop system makes the viewer.' );
 		$this->assertSame(
 			array(
 				'product_id' => self::FAME,
@@ -437,7 +437,7 @@ final class CreateRoutesTest extends TestCase {
 				'variants'   => array( self::SAPPHIRE, self::COPPER ),
 			),
 			$this->sent[1]['body'],
-			'A colour goes in lower case, as ARkid stores it, and only what the form set goes along.'
+			'A colour goes in lower case, the form ARkid answers with, and only what the form set goes along.'
 		);
 		$this->assertSame( 'f0000000-0000-11f1-0000-000000000001', $data['embed']['embed_id'] );
 		$this->assertSame( 'Created via WooCommerce extension', $data['embed']['internal_note'] );

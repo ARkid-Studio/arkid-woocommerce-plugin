@@ -24,7 +24,7 @@ final class StatsDto {
 	 * @param int                $days                    The period the answer covers.
 	 * @param array<int, string> $dates                   `YYYY-MM-DD`, oldest first, ending today.
 	 * @param float              $avg_interaction_seconds How long a shopper interacts with the viewer, on average.
-	 * @param float|null         $avg_ar_seconds          The average AR session; null from an older API that does not send it.
+	 * @param float|null         $avg_ar_seconds          The average AR session; null when the answer has none.
 	 * @param array<int, array{embed_id: string, impressions: int, interactions: int}> $embeds Viewers with traffic in the period, busiest first.
 	 * @param array<int, array{name: string, logo: string, products: int}>             $unused_brands Brands the account can embed and has no viewer of.
 	 * @param array<int, array{product_id: string, name: string, brand_name: string, type: string, image: string, created: string, embedded: bool}> $latest_products Newest catalogue products.

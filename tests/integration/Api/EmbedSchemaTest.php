@@ -232,9 +232,9 @@ final class EmbedSchemaTest extends TestCase {
 	}
 
 	/**
-	 * Modelled on the demo data of ARkid's test key (`EcomProduct::fixtureList()`),
-	 * not recorded from an account: the live account's products are not ours to
-	 * commit. The shape is the one `View\EcomEmbed::product()` answers.
+	 * Modelled on the sample data ARkid answers the public test key with, not
+	 * recorded from an account: the live account's products are not ours to
+	 * commit. The shape is the one the real answer has.
 	 */
 	public function test_the_catalogue_products_parse(): void {
 		$this->stub_http( '/api/ecom/product', self::fixture( 'product-list' ) );

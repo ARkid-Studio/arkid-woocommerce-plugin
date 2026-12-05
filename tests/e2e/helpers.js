@@ -1,4 +1,5 @@
 const { execFileSync } = require('child_process');
+const { expect } = require('@playwright/test');
 
 const WP_PATH = process.env.WP_PATH || '/var/www/html';
 
@@ -84,6 +85,21 @@ function setPosition(productId, position) {
 	]);
 }
 
+/**
+ * Save the product on its edit screen and wait for the "updated" notice.
+ *
+ * Wait for the notice, not for `message=1` in the address: as the page loads,
+ * WordPress takes that argument out of the address again
+ * (`wp_admin_canonical_url()`), so a wait that starts a moment late never sees
+ * it.
+ *
+ * @param {import('@playwright/test').Page} page
+ */
+async function saveProduct(page) {
+	await page.locator('#publish').click();
+	await expect(page.locator('#message.updated')).toBeVisible();
+}
+
 function activeTheme() {
 	return wp(['theme', 'list', '--status=active', '--field=name']);
 }
@@ -142,6 +158,7 @@ module.exports = {
 	getApiKey,
 	getSetting,
 	permalink,
+	saveProduct,
 	setApiKey,
 	setPosition,
 	viewerSandbox,

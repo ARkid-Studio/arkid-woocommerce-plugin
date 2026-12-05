@@ -96,8 +96,8 @@ read the account's viewers, a link to a viewer the account does not list
 - **A changed API key** queues a full resync (`Settings\Connector`, on the
   `add_option_` and `update_option_` hooks of the setting, since WordPress saves
   it itself and tells the plugin nothing). The viewers of the old account
-  answer 404 for the new key (verified in ARkid's source: an id of another
-  organisation is a 404, not a 403), so they become `Missing`; a rejected key
+  answer 404 for the new key (ARkid answers an id of another organisation with a
+  404, not a 403), so they become `Missing`; a rejected key
   leaves everything as it is.
 - **A site that had links before this status existed** has some that were already
   deleted upstream, and nothing says so: they read as `NotSynced` until a refresh
@@ -371,7 +371,7 @@ are buttons, and the **Edit look** dialog. Both write through one route,
   build marks them external), and `color-dots.spec.js`, `edit-look.spec.js` and
   `rest-nonce.spec.js` in a browser against the API stub, which keeps what a `PUT`
   sets. Against ARkid itself, `tests/e2e/live/live-writes.spec.js` runs the dots
-  and the dialog with the public fixture key (see "What has been checked against
+  and the dialog with the public test key (see "What has been checked against
   the live API"). WordPress cannot be made to age its nonces, and a nonce that
   has expired is to it one that it does not accept, so `rest-nonce.spec.js` sends one that is
   wrong (the real `403 rest_cookie_invalid_nonce` and the real
@@ -404,15 +404,15 @@ list's link dialog. All of them are for whoever may write
   otherwise), the look, and `name`.
 - **The name.** Every viewer made here is called `Created via WooCommerce extension`
   (`CreateRoutes::CREATED_NAME`), whatever the request says. ARkid's `name` is the
-  viewer's note, which its app and the viewer list show; ARkid also marks the viewer
-  as made by this shop system by itself, from the `source` that every request of the
-  client carries. The note says "extension", not "plugin": WooCommerce's own admin,
-  marketplace and developer documentation call an add-on an extension, and WordPress.org
+  viewer's note, which its app and the viewer list show. The shop system is not
+  in the note: every request of the client carries `source`. The note says
+  "extension", not "plugin": WooCommerce's own admin, marketplace and developer
+  documentation call an add-on an extension, and WordPress.org
   calls it a plugin. Shopify's plugin does the same with "Created via Shopify
   extension". The name is a constant sent to ARkid as it is; it is not translated, so
   it is in no `.pot` or `.po` file.
 - **It counts.** Creating can count against the plan of the ARkid account, which
-  the backend does not say in advance. The dialog says so on its first screen,
+  ARkid does not say in advance. The dialog says so on its first screen,
   asks "Create this viewer?" with the model, the colours and the environment on its
   second, and creates only when that is confirmed. A refusal is shown as what ARkid
   said, in plain text: the routes strip the markup from what ARkid sent, cut it to
@@ -488,7 +488,7 @@ address** (`fill_embedder_url`, a checkbox, **off**) sends it.
   with the viewer ARkid has just answered with. It queues an Action Scheduler task
   (hook `arkid_catalogue_link_fill_embedder_url`, once for each product) only when
   the setting is on, the site is a production site, the viewer's `can_edit` is true
-  and it has no address (white space counts as none, as it does for ARkid). A save
+  and it has no address (white space counts as none). A save
   never waits for it. The refresh is also what sends the page of a product that was
   a draft, or whose viewer was not known to ARkid yet, when it was linked.
 - **The worker** asks again, because the task may be old: the setting, the
@@ -566,9 +566,9 @@ call is made once per request.
   the shop's own database. The column, views and dropdowns of the Products list
   build on the same query variable: see [The Products list](#the-products-list).
 - **Interactions** are joined from `stats.embeds` by viewer id
-  (`StatsDto::interactions_by_embed()`). ARkid's `EcomStats` lists every live
+  (`StatsDto::interactions_by_embed()`). ARkid's statistics list every live
   standalone viewer that had at least one impression in the period, with its
-  interactions, in no way cut off at a number of rows. A viewer that is not
+  interactions, and are not cut off at a number of rows. A viewer that is not
   listed was not viewed, and so had no interactions: it shows `0` and is in
   "No interactions, 30 days", as is one that was viewed and not interacted
   with. The statistics cover every viewer the list has (both leave out deleted
@@ -579,12 +579,10 @@ call is made once per request.
   and the "No interactions" view are left out, and a notice says why: a count
   of zero would claim that ARkid had been asked and answered "none". A
   bookmarked `?show=quiet` shows all viewers in that case.
-- **"Total views"** is `embed.views`, which ARkid's source describes as the
-  lifetime count (`StatsGeneral`: "Summed lifetime `embed`.`views`").
+- **"Total views"** is the `views` of a viewer as ARkid answers it: the count
+  over the viewer's whole life, not over the period.
 - **Times.** The API writes `created` and `modified` without a zone
-  (`2025-07-16 02:51:43`). ARkid's database session runs in UTC
-  (`ARKID_DB_TIME_ZONE`, which its migration notes expect to equal PHP's
-  `date.timezone`, `UTC`), so `Support\ApiTime` reads a time without a zone as
+  (`2025-07-16 02:51:43`), so `Support\ApiTime` reads a time without a zone as
   UTC and shows it in the site's time zone, as "3 hours ago" with the exact
   time as the tooltip. Treat that as an assumption to confirm with ARkid: if the
   zone were different, the relative times would be off by that difference. A
@@ -659,11 +657,10 @@ place.
   as JavaScript's `Math.round` does in the Shopify app, and is null when the base
   is 0 ("No data for the period before"; a percentage of nothing says nothing).
 - **`stats.embeds` is every viewer that was viewed in the period**, not a top
-  few (ARkid's `EcomStatsEmbedResult` query has no `LIMIT`), so a viewer it does
-  not list had no interactions. The "top viewers" are that list joined to the
-  account's own viewers by lower-case id; a row for a viewer the account no
-  longer has, and a viewer without interactions, are left out
-  (`StatsCards::rank()`). Brand logos and the pictures of the newest products
+  few, so a viewer it does not list had no interactions. The "top viewers" are
+  that list joined to the account's own viewers by lower-case id; a row for a
+  viewer the account no longer has, and a viewer without interactions, are left
+  out (`StatsCards::rank()`). Brand logos and the pictures of the newest products
   come from `cloud.arkid.app`, as the viewers' thumbnails do, so the third kind
   of request in `readme.txt` stays true; they are held to the same three hosts
   ([Pictures](#pictures)).
@@ -1124,16 +1121,15 @@ the plugin's. See [Upgrades](#upgrades) for the move of an older key.
 - Auth is HTTP Basic. The username is always `woocommerce`; the API key is the
   password.
 - Every request carries `?source=woocommerce`. The API writes that value into
-  `embed_url` and `embed_code`, so the viewer knows which shop system it runs
-  in. `viewer_url()` still sets it through `add_query_arg()`, which *replaces*
-  the parameter, so a stored URL from an older response ends up with exactly
-  one `source=woocommerce`. Pinned by a test against fixtures recorded with
-  `?source=magento`.
+  `embed_url` and `embed_code`. `viewer_url()` still sets it through
+  `add_query_arg()`, which *replaces* the parameter, so a stored URL from an
+  older response ends up with exactly one `source=woocommerce`. Pinned by a
+  test against fixtures recorded with `?source=magento`.
 - **The API also sends `embed_code`**, a ready-made `<iframe>`. It is ignored:
   ours is built on the server from the checked address, with a `referrerpolicy`,
-  and with the sandbox of one constant. The recorded fixtures carry an older
-  sandbox (`allow-top-navigation`, with no limit to a tap); the list ARkid sets
-  today is the six tokens above.
+  and with the sandbox of one constant. The `embed_code` of the recorded
+  fixtures has a sandbox of its own (`allow-top-navigation`, with no limit to a
+  tap), which is not the six tokens above.
 - `colors` lists every colour of the product, each with a `variant_id`, its
   `rgb` and an `enabled` flag. `EmbedDto` keeps all of them in `all_colors`
   (and `shown_colors()` the enabled ones). Its `colors` property and the
@@ -1175,9 +1171,8 @@ background job: a request to a storefront page calls none of them.
   WordPress locale (`de_DE` gives `de`) or left out, so a locale can never add
   a parameter. A test pins that `de&source=magento` sends no `lang` at all.
   WordPress's two Norwegians (`nb`, `nn`) go out as they are: ARkid reads both
-  as its one Norwegian, `no` (its `Locale::languageId()` lower-cases the first
-  two letters and maps `nb` and `nn`), and the opt-in live contract test holds
-  it to that. ARkid answers a language it does not know in English, without an
+  as its one Norwegian, `no`, and the opt-in live contract test holds it to
+  that. ARkid answers a language it does not know in English, without an
   error. The plugin sends a bare code, so it does not depend on ARkid reading
   `nb-NO` or `NO`.
 - **Ids in a path** are 1 to 64 characters of `A-Za-z0-9_-` (a UUID, or the
@@ -1187,7 +1182,7 @@ background job: a request to a storefront page calls none of them.
 - **Writes** send `Content-Type: application/json` (ARkid answers 415 otherwise),
   wait up to 10 s instead of 5, and follow no redirect, which would replay the
   write as a body-less GET. The products and statistics reads also get 10 s.
-  `EmbedInput` checks the rules of ARkid's `EcomEmbedInput` first and throws
+  `EmbedInput` checks the rules ARkid applies to a write first and throws
   the same `ValidationException` a 422 would, so one handler serves both. Only
   fields that are set are sent; ARkid keeps the rest (or, on a create, takes
   the account's default). ARkid keeps a page URL a viewer already has, so
@@ -1205,9 +1200,9 @@ background job: a request to a storefront page calls none of them.
   | 404 | `NotFoundException`, its message names what was asked for |
   | 5xx, 405, 415, other, network error, non-JSON body | `TransportException` |
 
-  ARkid answers a **bad key with 403**, not 401 (`EcomEmbed::api()` turns its
-  `PermissionDenied` into `{"errors": {"auth": "Missing or invalid API key."}}`),
-  so a 403 with a structured body cannot simply be taken as "not the key". A
+  ARkid answers a **bad key with 403**, not 401, with the body
+  `{"errors": {"auth": "Missing or invalid API key."}}`, so a 403 with a
+  structured body cannot simply be taken as "not the key". A
   read can only fail on the key, which makes every 403 on a read an
   `AuthException`. On a write the same 403 carries "The user of this API key
   may not do this." when the key is fine and the action is not allowed. A
@@ -1225,8 +1220,8 @@ the opt-in live reads and the opt-in live writes — is in
 
 On 2026-12-03 the plugin's own write code (the `Client`, the REST routes, the job
 that sends the page address, and the admin screens in a browser) was run against
-`catalogue.arkid.app` with ARkid's public fixture test key. For that key ARkid
-answers from fixtures and stores nothing, so a **write is answered but cannot be
+`catalogue.arkid.app` with ARkid's public test key. For that key ARkid answers
+with sample data and stores nothing, so a **write is answered but cannot be
 read afterwards**: what was checked is that ARkid accepts what the plugin sends
 and that the plugin reads what ARkid answers, not that a change is kept. The page
 address of that run was a permalink of the test site, `localhost:8888`. The plugin
@@ -1249,8 +1244,9 @@ no longer sends such an address, so the live tests now put the shop at
   (an environment that does not exist, a colour that is not the product's); the
   routes check those against ARkid's own lists before they write.
 - **Not checked**: 403 "may not do this", 402, 429 and a skin that fixes a look
-  (nothing in the fixtures provokes them), a rejected key (the proxy of the
-  sandbox signs every request with the fixture key), and that a write is stored.
+  (nothing in the sample data provokes them), a rejected key (the proxy of the
+  sandbox signs every request with the public test key), and that a write is
+  stored.
   The plugin's reading of these answers is tested against stubs only.
 
 The tests are described in [CONTRIBUTING.md](../CONTRIBUTING.md#writes-against-the-live-api).
@@ -1376,12 +1372,10 @@ next/previous.
 
 ## Known limitations
 
-- **A picture on a host that is not one of the three is not shown.** ARkid's
-  backend (`EcomProduct::imageUrl()` for the catalogue's products,
-  `EcomEmbed::finalize()` for a viewer's preview) passes a row that already holds a
-  full address through unchanged, so a viewer whose picture was stored with an
-  address on another host shows none of it: its name and its viewer still show, and
-  the picture stays out of wp-admin and of the product page. The same holds if ARkid
+- **A picture on a host that is not one of the three is not shown.** ARkid can
+  answer a viewer or a catalogue product with a picture on another host, and then
+  none of it is shown: its name and its viewer still show, and the picture stays
+  out of wp-admin and of the product page. The same holds if ARkid
   moves its pictures to a new host: they all vanish until `Url::THUMBNAIL_HOSTS`
   names it, which is a release (the readme and the privacy text name the hosts
   from the constant, and `ExternalServicesTest` and `PrivacyPolicyTest` fail until
@@ -1401,10 +1395,10 @@ next/previous.
   way to tell the two apart before the answer, so the dialog says that the viewer
   may exist and sends the person to the viewer list before a second try; it cannot
   check for them.
-- **The plan limit is not known in advance.** The backend of this version does not
-  state a status for a plan that has no room; the plugin reads a 402 (or a 403 with
-  words) as such, shows what ARkid says as text and creates nothing. The wording
-  of that text is ARkid's.
+- **The plan limit is not known in advance.** The plugin has not seen ARkid's
+  answer for a plan that has no room; it reads a 402 (or a 403 with words) as
+  such, shows what ARkid says as text and creates nothing. The wording of that
+  text is ARkid's.
 - **A staging copy that was not told it is one is a production site.** WordPress
   has no other way to know, and "Product page address" is off until it is asked for.
   A copy on `localhost` or on a port sends nothing anyway, but one at a public name

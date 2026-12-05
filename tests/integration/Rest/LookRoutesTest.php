@@ -340,7 +340,7 @@ final class LookRoutesTest extends TestCase {
 				'environment' => 'env9',
 			),
 			$this->writes()[0]['body'],
-			'A colour goes in lower case, as ARkid stores it.'
+			'A colour goes in lower case, the form ARkid answers with.'
 		);
 	}
 

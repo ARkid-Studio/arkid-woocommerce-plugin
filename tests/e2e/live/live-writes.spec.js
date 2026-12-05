@@ -101,8 +101,8 @@ function runAddresses() {
  * browser is kept from loading ARkid's viewer and pictures: that is not what is
  * tested, and a page of the viewer is no business of a write.
  *
- * The API key is ARkid's public fixture test key. ARkid answers it from
- * fixtures and stores nothing: a write is answered with the viewer as it would
+ * The API key is ARkid's public test key. ARkid answers it with sample data
+ * and stores nothing: a write is answered with the viewer as it would
  * be, and a later read shows the viewer as it was. So these specs look at what
  * went out and what came back (the recorder), and at what the screen says about
  * it, and never expect a reload to show a write.

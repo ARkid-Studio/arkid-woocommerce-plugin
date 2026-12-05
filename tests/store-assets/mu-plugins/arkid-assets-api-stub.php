@@ -8,8 +8,8 @@
  * Unlike tests/e2e/mu-plugins/arkid-e2e-api-stub.php this serves SEVERAL
  * viewers, and with their real names, covers and embed URLs: the e2e stub
  * exists to keep a test suite offline, this one exists to make a picture
- * look like a real catalogue. It answers by method AND path, as ARkid's Ecom
- * API does, so a write is never mistaken for the list of viewers:
+ * look like a real catalogue. It answers by method AND path, as ARkid's API
+ * does, so a write is never mistaken for the list of viewers:
  *
  *   GET  /embed, /embed/{id}, /product, /product/{id}, /environment, /stats
  *   POST /embed         201, the viewer the body describes (nothing is kept)

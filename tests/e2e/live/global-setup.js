@@ -14,8 +14,8 @@ const AUTH_DIR = path.join(__dirname, '..', '.auth');
 const SETTINGS_OPTION = 'woocommerce_arkid-catalogue-link_settings';
 const MU_PLUGINS = path.join(WP_PATH, 'wp-content/mu-plugins');
 
-// SHA-256 of ARkid's public fixture test key, the only key these specs may
-// write with: ARkid answers it from fixtures and stores nothing. Any other key
+// SHA-256 of ARkid's public test key, the only key these specs may write
+// with: ARkid answers it with sample data and stores nothing. Any other key
 // belongs to an account, and a spec that creates and changes viewers would
 // change it.
 const TEST_KEY_SHA256 =
@@ -30,19 +30,19 @@ function wp(args) {
 /**
  * The key to write with, from ARKID_API_KEY, or a refusal.
  *
- * @return {string} The public fixture test key.
+ * @return {string} The public test key.
  */
 function testKey() {
 	const key = (process.env.ARKID_API_KEY || '').trim();
 	if (!key || key.startsWith('encrypted:')) {
 		throw new Error(
-			"Set ARKID_API_KEY to ARkid's public fixture test key to run the live specs."
+			"Set ARKID_API_KEY to ARkid's public test key to run the live specs."
 		);
 	}
 	const hash = crypto.createHash('sha256').update(key).digest('hex');
 	if (hash !== TEST_KEY_SHA256) {
 		throw new Error(
-			"ARKID_API_KEY is not ARkid's public fixture test key. The live specs create and change viewers, so they run with that key only."
+			"ARKID_API_KEY is not ARkid's public test key. The live specs create and change viewers, so they run with that key only."
 		);
 	}
 	return key;
@@ -151,5 +151,5 @@ module.exports = async () => {
 		.context()
 		.storageState({ path: path.join(AUTH_DIR, 'live-admin.json') });
 	await browser.close();
-	console.log('[live setup] the API key is the fixture test key');
+	console.log('[live setup] the API key is the public test key');
 };

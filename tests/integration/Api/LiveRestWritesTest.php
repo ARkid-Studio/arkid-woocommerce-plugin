@@ -20,12 +20,12 @@ use Arkid\CatalogueLink\Settings\Options;
 /**
  * Every write the plugin makes, driven the way the screens drive it (the
  * browser posts to a route of the plugin, never to ARkid) and answered by the
- * live API, which answers the public fixture test key from fixtures (see
+ * live API, which answers the public test key with sample data (see
  * LiveApiTestCase). So each test says what was sent and what came back, and
  * none expects a later read to show a write.
  *
  * What the key cannot show: a 403 ("may not do this"), 402 (plan) and 429 (rate
- * limit) never come, because every fixture viewer may be changed and the key
+ * limit) never come, because every sample viewer may be changed and the key
  * may create. Those answers are tested with stubs only.
  *
  * @group live-api
@@ -96,7 +96,7 @@ final class LiveRestWritesTest extends LiveApiTestCase {
 	}
 
 	/**
-	 * Fixture viewers that may be changed and have no page address, most colours first.
+	 * Sample viewers that may be changed and have no page address, most colours first.
 	 *
 	 * @return array<int, EmbedDto>
 	 */
@@ -109,7 +109,7 @@ final class LiveRestWritesTest extends LiveApiTestCase {
 		);
 		usort( $viewers, static fn( EmbedDto $a, EmbedDto $b ): int => count( $b->all_colors ) <=> count( $a->all_colors ) );
 		if ( count( $viewers ) < 2 ) {
-			$this->markTestSkipped( 'The fixture account has fewer than two viewers without a page address.' );
+			$this->markTestSkipped( 'The sample account has fewer than two viewers without a page address.' );
 		}
 
 		return $viewers;
@@ -171,7 +171,7 @@ final class LiveRestWritesTest extends LiveApiTestCase {
 			$post['sent']
 		);
 
-		// The fixture key stores nothing, so the viewer that was just made is not
+		// The public test key stores nothing, so the viewer that was just made is not
 		// there to read. The plugin links it all the same, and says it is missing.
 		$linked = $this->product();
 		[ $status, $link ] = $this->rest( 'POST', '/products/' . $linked . '/link', array( 'embed_id' => $made['embed']['embed_id'] ) );

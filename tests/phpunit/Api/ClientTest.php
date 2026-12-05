@@ -361,8 +361,8 @@ final class ClientTest extends TestCase {
 	}
 
 	/**
-	 * Verified in ARkid's source: a missing, unknown or revoked key is a 403 with
-	 * a structured body, not a 401. It must keep reading as a bad key.
+	 * ARkid answers a missing, unknown or revoked key with a 403 and a structured
+	 * body, not a 401. It must keep reading as a bad key.
 	 */
 	public function test_arkids_own_answer_to_a_bad_key_is_an_auth_error(): void {
 		$this->stub_remote_get(

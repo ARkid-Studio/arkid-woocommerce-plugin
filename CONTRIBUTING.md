@@ -227,8 +227,9 @@ Bump the 7.x legs whenever `Tested up to` in `readme.txt` moves, and the
 condition of the multisite step with them: `tests/phpunit/CiWorkflowTest.php`
 fails when that step runs on any other pair, or on none.
 
-The tests of how the admin scripts are enqueued and how the block is registered
-read what `npm run build` makes. Where there is no build they skip, so the suite
+The tests of how the admin scripts are enqueued, how the block is registered and
+which script handles the bundles need (`BuiltScriptsTest`) read what
+`npm run build` makes. Where there is no build they skip, so the suite
 runs on a checkout that has not built. CI builds in every leg and sets
 `ARKID_REQUIRE_BUILD=1`, which makes a missing file fail the test instead; set it
 to run the suite the way CI does. A test of yours that needs the build calls
@@ -551,7 +552,9 @@ numbers; `StoreAssetsTest` fails when they do not.
   it to the release of the `wp-7.0` dist-tag instead; move it together with
   `Requires at least`. `@wordpress/scripts` itself is not pinned:
   `BuiltScriptsTest` fails on each WordPress of the integration matrix when a
-  built `*.asset.php` names a handle that WordPress does not register.
+  built `*.asset.php` names a handle that WordPress does not register. A failure
+  means that the extraction plugin moved past the `wp-7.0` release, or that the
+  source imports a `@wordpress/*` package which that WordPress does not ship.
 - **The JavaScript tests stay on Jest, on the React that WordPress ships.**
   Since `@wordpress/scripts` 36, `wp-scripts test-unit-js` runs Vitest and the
   package no longer ships Jest, so `npm run test:js` calls

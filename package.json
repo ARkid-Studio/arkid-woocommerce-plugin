@@ -47,7 +47,7 @@
 		"env:decrypt": "dotenvx get"
 	},
 	"devDependencies": {
-		"@babel/core": "^7.29.0",
+		"@babel/core": "^8.1.4",
 		"@dotenvx/dotenvx": "2.38.2",
 		"@playwright/test": "^1.65.1",
 		"@woocommerce/dependency-extraction-webpack-plugin": "^5.1.0",

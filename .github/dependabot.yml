@@ -25,6 +25,16 @@ updates:
     groups:
       npm-minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # The unit tests run on the React that WordPress ships, 18.x, with the
+      # 8.x Babel preset that is built for it. See CONTRIBUTING.md,
+      # "Deliberate pins".
+      - dependency-name: react
+        update-types: [version-update:semver-major]
+      - dependency-name: react-dom
+        update-types: [version-update:semver-major]
+      - dependency-name: '@wordpress/babel-preset-default'
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: composer
     directory: /

@@ -43,7 +43,7 @@
 }
 
 .arkid-catalogue-link__trigger:where(
-:not(.arkid-catalogue-link__trigger--standalone)
+	:not(.arkid-catalogue-link__trigger--standalone)
 ) {
 	display: block;
 	position: relative;
@@ -189,6 +189,8 @@
 
 .screen-reader-text {
 	border: 0;
+	// The fallback for browsers without clip-path.
+	// stylelint-disable-next-line property-no-deprecated
 	clip: rect(1px, 1px, 1px, 1px);
 	-webkit-clip-path: inset(50%);
 	clip-path: inset(50%);
@@ -198,5 +200,5 @@
 	padding: 0;
 	position: absolute !important;
 	width: 1px;
-	word-wrap: normal !important;
+	overflow-wrap: normal !important;
 }

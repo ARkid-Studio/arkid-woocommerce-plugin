@@ -19,7 +19,7 @@
 		"lint:css": "wp-scripts lint-style",
 		"lint:php": "composer lint",
 		"format": "wp-scripts format",
-		"test:js": "wp-scripts test-unit-js --config jest.config.js",
+		"test:js": "wp-scripts test-unit-jest --config jest.config.js",
 		"test:php": "composer test",
 		"check:php": "composer phpstan && composer lint && composer test && composer test:integration",
 		"check:js": "npm run lint:js && npm run lint:css && npm run i18n:check",
@@ -44,12 +44,19 @@
 		"env:decrypt": "dotenvx get"
 	},
 	"devDependencies": {
+		"@babel/core": "^7.29.17",
 		"@dotenvx/dotenvx": "2.38.2",
 		"@playwright/test": "^1.65.1",
 		"@woocommerce/dependency-extraction-webpack-plugin": "^5.1.0",
-		"@woocommerce/eslint-plugin": "^3.0.0",
+		"@woocommerce/eslint-plugin": "^4.1.0",
+		"@wordpress/babel-preset-default": "^8.56.0",
+		"@wordpress/jest-preset-default": "^14.2.0",
 		"@wordpress/prettier-config": "^5.2.0",
-		"@wordpress/scripts": "^37.3.0"
+		"@wordpress/scripts": "^37.3.0",
+		"babel-jest": "^30.5.2",
+		"eslint": "^10.16.0",
+		"jest": "^30.5.2",
+		"jest-environment-jsdom": "^30.5.2"
 	},
 	"overrides": {
 		"@woocommerce/dependency-extraction-webpack-plugin": {

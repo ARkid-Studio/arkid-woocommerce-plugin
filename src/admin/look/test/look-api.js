@@ -10,7 +10,7 @@ import {
 
 jest.mock('@wordpress/api-fetch', () => jest.fn(), { virtual: true });
 
-// eslint-disable-next-line import/order -- After the mock it reads.
+// After the mock it reads.
 const apiFetch = require('@wordpress/api-fetch');
 
 beforeEach(() => {

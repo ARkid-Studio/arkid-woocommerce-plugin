@@ -24,7 +24,7 @@ jest.mock('@wordpress/i18n', () => require('./helpers/wp-mocks').i18n, {
 jest.mock('@wordpress/a11y', () => ({ speak: jest.fn() }), { virtual: true });
 jest.mock('@wordpress/api-fetch', () => jest.fn(), { virtual: true });
 
-// eslint-disable-next-line import/order -- After the mocks it reads.
+// After the mocks it reads.
 const { speak } = require('@wordpress/a11y');
 
 const EMBED = {

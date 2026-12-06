@@ -23,7 +23,7 @@ jest.mock('@wordpress/a11y', () => ({ speak: jest.fn() }), { virtual: true });
 jest.mock('@wordpress/api-fetch', () => jest.fn(), { virtual: true });
 jest.mock('../look.scss', () => ({}), { virtual: true });
 
-// eslint-disable-next-line import/order -- After the mocks it reads.
+// After the mocks it reads.
 const apiFetch = require('@wordpress/api-fetch');
 
 const EMBED = {

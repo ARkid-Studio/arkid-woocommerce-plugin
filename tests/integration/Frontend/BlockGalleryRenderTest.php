@@ -25,31 +25,22 @@ use Arkid\CatalogueLink\Tests\Integration\TestCase;
  * renders the block of the WooCommerce that the leg installs, so that what
  * docs/architecture.md says about the block gallery ("The block gallery needs
  * WooCommerce 10.9") is held to the markup WooCommerce makes: the slide is in the
- * list on every release, and the state update has something to change from
- * WooCommerce 9.9, the first release whose wrapper has `imageData`. What a browser
- * does with the slide is not seen here; the notes give that, release by release.
+ * list, and `imageData` has the slide where the position puts it. The plugin
+ * declares WooCommerce 10.9 as its minimum, and every leg installs that release or
+ * a later one, so the wrapper always has `imageData`. What a browser does with the
+ * slide is not seen here; the notes give that, release by release.
  */
 final class BlockGalleryRenderTest extends TestCase {
 
 	/**
-	 * The first WooCommerce release whose gallery wrapper has `imageData`.
-	 */
-	private const FIRST_RELEASE_WITH_IMAGE_DATA = '9.9.0';
-
-	/**
 	 * @dataProvider positions
 	 */
-	public function test_the_slide_is_in_the_list_and_in_the_state_where_the_wrapper_has_one( string $position ): void {
+	public function test_the_slide_is_in_the_list_and_in_the_state_of_the_wrapper( string $position ): void {
 		$ids = $this->render_the_gallery( $position );
 
-		$this->assertStringContainsString( 'data-image-id="' . BlockGalleryInjector::SENTINEL_ID . '"', $ids['markup'], 'The slide is in the list of large images on every release.' );
+		$this->assertStringContainsString( 'data-image-id="' . BlockGalleryInjector::SENTINEL_ID . '"', $ids['markup'], 'The slide is in the list of large images.' );
 
-		if ( ! version_compare( WC_VERSION, self::FIRST_RELEASE_WITH_IMAGE_DATA, '>=' ) ) {
-			$this->assertNull( $ids['image_data'], 'WooCommerce ' . WC_VERSION . ' has no imageData in the wrapper, so the state is left as it is.' );
-			return;
-		}
-
-		$this->assertIsArray( $ids['image_data'], 'The wrapper of WooCommerce ' . WC_VERSION . ' has imageData.' );
+		$this->assertIsArray( $ids['image_data'], 'The wrapper of WooCommerce ' . WC_VERSION . ' has imageData, as every release from ' . ARKID_CATALOGUE_LINK_MIN_WC . ' does.' );
 		$this->assertCount( 3, $ids['image_data'], 'Two images and the slide.' );
 		$slide = Options::POSITION_FIRST_IMAGE === $position ? 0 : 2;
 		$this->assertSame( BlockGalleryInjector::SENTINEL_ID, $ids['image_data'][ $slide ], 'The slide stands where the position puts it.' );

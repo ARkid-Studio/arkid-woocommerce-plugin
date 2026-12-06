@@ -296,7 +296,7 @@ final class CiWorkflowTest extends TestCase {
 				'Integration (WP 7.1 / WC 11.0)',
 				'Integration (WP 7.1 / WC 10.9)',
 				'Integration (WP 7.0 / WC 11.0)',
-				'Integration (WP 7.0 / WC 9.6)',
+				'Integration (WP 7.0 / WC 10.9)',
 				'Integration (WP nightly / WC latest)',
 			),
 			$this->leg_names( 'integration' )
@@ -353,7 +353,7 @@ final class CiWorkflowTest extends TestCase {
 			'one name'                    => array( $header . "| Unit | 8.3 | `Unit (PHP 8.3, with intl)` |\n", array( 'Unit (PHP 8.3, with intl)' => array( '8.3' ) ) ),
 			'two names in a row'          => array( "| Unit | 8.3 | `Unit (PHP 8.3, with intl)` and `Unit (PHP 8.3, without intl)` |\n", array( 'Unit (PHP 8.3, with intl)' => array( '8.3' ), 'Unit (PHP 8.3, without intl)' => array( '8.3' ) ) ),
 			'several PHP in a row'        => array( "| Unit | 8.4, 8.5 | `Unit (PHP 8.4, with intl)`, `Unit (PHP 8.5, with intl)` |\n", array( 'Unit (PHP 8.4, with intl)' => array( '8.4', '8.5' ), 'Unit (PHP 8.5, with intl)' => array( '8.4', '8.5' ) ) ),
-			'a name and a remark'         => array( "| Integration | 8.3 | `Integration (WP 7.0 / WC 9.6)`, the oldest pair |\n", array( 'Integration (WP 7.0 / WC 9.6)' => array( '8.3' ) ) ),
+			'a name and a remark'         => array( "| Integration | 8.3 | `Integration (WP 7.0 / WC 10.9)`, the oldest pair |\n", array( 'Integration (WP 7.0 / WC 10.9)' => array( '8.3' ) ) ),
 			'a name in a sentence'        => array( "Run `Unit (PHP 8.3, with intl)` first.\n", array() ),
 			'a row of another job'        => array( "| Static | 8.3 | `Unit (PHP 8.3, with intl)` |\n", array() ),
 			'the head and the rule only'  => array( $header, array() ),
@@ -429,14 +429,14 @@ final class CiWorkflowTest extends TestCase {
 				array(
 					array(
 						'wp' => '7.0',
-						'wc' => '9.6',
+						'wc' => '10.9',
 					),
 					array(
 						'wp' => 'nightly',
 						'wc' => 'latest',
 					),
 				),
-				array( 'Integration (WP 7.0 / WC 9.6)', 'Integration (WP nightly / WC latest)' ),
+				array( 'Integration (WP 7.0 / WC 10.9)', 'Integration (WP nightly / WC latest)' ),
 			),
 			'no expression at all'   => array(
 				'Static analysis',
@@ -533,7 +533,7 @@ final class CiWorkflowTest extends TestCase {
 	public function test_the_php_of_a_leg_is_read_from_the_include_list( string $entries, array $expected ): void {
 		$job = "    strategy:\n      matrix:\n        include:\n$entries";
 
-		$this->assertSame( $expected, $this->php_of_leg( $job, '7.0', '9.6' ) );
+		$this->assertSame( $expected, $this->php_of_leg( $job, '7.0', '10.9' ) );
 	}
 
 	/**
@@ -541,13 +541,13 @@ final class CiWorkflowTest extends TestCase {
 	 */
 	public static function integration_legs(): array {
 		return array(
-			'one leg'                 => array( "          - { wp: '7.0', wc: '9.6', php: '8.3' }\n", array( '8.3' ) ),
-			'among others'            => array( "          - { wp: '7.1', wc: '11.0', php: '8.4' }\n          - { wp: '7.0', wc: '9.6', php: '8.3' }\n", array( '8.3' ) ),
-			'with a flag'             => array( "          - { wp: '7.0', wc: '9.6', php: '8.3', experimental: true }\n", array( '8.3' ) ),
-			'two legs of the pair'    => array( "          - { wp: '7.0', wc: '9.6', php: '8.3' }\n          - { wp: '7.0', wc: '9.6', php: '8.4' }\n", array( '8.3', '8.4' ) ),
-			'another WooCommerce'     => array( "          - { wp: '7.0', wc: '10.9', php: '8.3' }\n", array() ),
-			'another WordPress'       => array( "          - { wp: '7.1', wc: '9.6', php: '8.3' }\n", array() ),
-			'named by a comment only' => array( "          # - { wp: '7.0', wc: '9.6', php: '8.3' }\n", array() ),
+			'one leg'                 => array( "          - { wp: '7.0', wc: '10.9', php: '8.3' }\n", array( '8.3' ) ),
+			'among others'            => array( "          - { wp: '7.1', wc: '11.0', php: '8.4' }\n          - { wp: '7.0', wc: '10.9', php: '8.3' }\n", array( '8.3' ) ),
+			'with a flag'             => array( "          - { wp: '7.0', wc: '10.9', php: '8.3', experimental: true }\n", array( '8.3' ) ),
+			'two legs of the pair'    => array( "          - { wp: '7.0', wc: '10.9', php: '8.3' }\n          - { wp: '7.0', wc: '10.9', php: '8.4' }\n", array( '8.3', '8.4' ) ),
+			'another WooCommerce'     => array( "          - { wp: '7.0', wc: '11.0', php: '8.3' }\n", array() ),
+			'another WordPress'       => array( "          - { wp: '7.1', wc: '10.9', php: '8.3' }\n", array() ),
+			'named by a comment only' => array( "          # - { wp: '7.0', wc: '10.9', php: '8.3' }\n", array() ),
 		);
 	}
 
@@ -587,7 +587,7 @@ final class CiWorkflowTest extends TestCase {
 				),
 				array(
 					'wp'  => '7.0',
-					'wc'  => '9.6',
+					'wc'  => '10.9',
 					'php' => '8.3',
 				),
 				array(
@@ -1361,7 +1361,9 @@ final class CiWorkflowTest extends TestCase {
 	}
 
 	/**
-	 * A job with a matrix of three legs and the steps it is given.
+	 * A job with a matrix of three legs and the steps it is given. The pair
+	 * 7.0 / 10.9 is not a leg of it, so that a condition can name a pair of values
+	 * that no leg is.
 	 */
 	private function multisite_job( string $steps ): string {
 		return "    strategy:\n      matrix:\n        include:\n          - { wp: '7.1', wc: '11.0', php: '8.4' }\n          - { wp: '7.1', wc: '10.9', php: '8.5' }\n          - { wp: '7.0', wc: '11.0', php: '8.5' }\n    steps:\n$steps";

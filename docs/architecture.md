@@ -1047,7 +1047,8 @@ the same specificity, depending on which stylesheet came last.
   `…/product-gallery-large-image` filters (@ 20) update the Interactivity API
   state and inject the slide with `WP_HTML_Tag_Processor`. See
   [the injected gallery slide](#the-injected-gallery-slide); the slide is
-  reachable in the gallery from WooCommerce 10.9 ([the block gallery needs
+  reachable in the gallery on every supported release, and the minimum is
+  WooCommerce 10.9 for that reason ([the block gallery needs
   WooCommerce 10.9](#the-block-gallery-needs-woocommerce-109)).
 - **Above / below / button**: `woocommerce_before_single_product_summary` @ 5,
   `woocommerce_after_single_product_summary` @ 5 and
@@ -1066,10 +1067,11 @@ the same specificity, depending on which stylesheet came last.
 
 ## What the plugin needs of WooCommerce
 
-The plugin declares `WC requires at least: 9.6` (the plugin file, `readme.txt`,
+The plugin declares `WC requires at least: 10.9` (the plugin file, `readme.txt`,
 `ARKID_CATALOGUE_LINK_MIN_WC` and the README table agree, and
-`tests/phpunit/DeclaredMinimumsTest.php` holds them to each other). This section
-says what each use of WooCommerce needs, from which release WooCommerce
+`tests/phpunit/DeclaredMinimumsTest.php` holds them to each other). The tests
+read the constant; the plugin does not check the release when it runs. This
+section says what each use of WooCommerce needs, from which release WooCommerce
 documents it, and where. The sources are WooCommerce's own: its developer blog
 (`developer.woocommerce.com`), its
 [`changelog.txt`](https://raw.githubusercontent.com/woocommerce/woocommerce/trunk/changelog.txt),
@@ -1082,7 +1084,7 @@ serves (`https://downloads.wordpress.org/plugin/woocommerce.<version>.zip`).
 | Action Scheduler: `as_has_scheduled_action()`, `as_enqueue_async_action()`, `as_schedule_recurring_action()`, `as_unschedule_all_actions()` | `Cron\RefreshEmbeds`, `Links\LinkService`, deactivation | 5.8 (Action Scheduler 3.3.0, which adds `as_has_scheduled_action()`); a copy that is clean on PHP 8.4 and later, **9.6** (3.9.0) |
 | `FeaturesUtil::declare_compatibility()` | `before_woocommerce_init`, guarded by `class_exists()` | 7.1 |
 | The `cart_checkout_blocks` feature id | the same declaration | in 8.0.5; the blocks are the default from 8.3 |
-| The `woocommerce/product-gallery` block | `Frontend\BlockGalleryInjector` | 8.6 (the Product Gallery block, Beta in 9.6); the plugin's slide in it is reachable from **10.9**, which is measured, not documented |
+| The `woocommerce/product-gallery` block | `Frontend\BlockGalleryInjector` | 8.6 (the Product Gallery block, Beta in 9.6); the plugin's slide in it is reachable from **10.9**, the declared minimum, which is measured, not documented |
 | The `woocommerce/product-details` block | `Frontend\Renderer` | in 8.0.5 (the `ProductDetails` block type of its `packages/woocommerce-blocks`); no later release is needed |
 | `wc_get_product()` | everywhere a product is read | 2.2 (`@since 2.2.0`) |
 | `wc_get_logger()` | `Cron\FillEmbedderUrl`, behind `function_exists()` | 3.2 (`@since 3.2.0`) |
@@ -1091,13 +1093,14 @@ serves (`https://downloads.wordpress.org/plugin/woocommerce.<version>.zip`).
 | Helpers, screens and the loop block: `is_product()`, `WC_Product`, the `woocommerce` menu and the `manage_woocommerce` capability, the `wc-settings` screen, the `wc-enhanced-select` script and the `woocommerce_admin_styles` style, the `woocommerce/product-template` block | `Frontend\Assets`, `Admin\Assets`, `Admin\ViewersPage`, `Frontend\ExplicitPlacements` | in 8.0.5, the oldest release read; no later release is needed |
 | A table of WooCommerce | none: the queries read `wp_posts` and `wp_postmeta` (a product is a post), and terms are read through WordPress's own functions | |
 
-**The highest bound that WooCommerce documents is 9.6**, for two things at once:
-the brand taxonomy is on for every store from that release, and that release
-bundles Action Scheduler 3.9.0, the first copy whose classes are clean on
-PHP 8.4. Everything else in the table is documented at 8.6 or earlier. The
-plugin's slide in the block gallery is the one thing that needs a later release,
-10.9, and no WooCommerce document names it; see
+**The minimum, 10.9, comes from the block gallery, and it is measured, not
+documented.** No WooCommerce document names it; see
 [the block gallery needs WooCommerce 10.9](#the-block-gallery-needs-woocommerce-109).
+Every bound in the table that WooCommerce documents is at 9.6 or earlier, so
+none of them binds at 10.9. The highest of those bounds is 9.6, for two things at
+once: the brand taxonomy is on for every store from that release, and that
+release bundles Action Scheduler 3.9.0, the first copy whose classes are clean
+on PHP 8.4. Everything else in the table is documented at 8.6 or earlier.
 
 The sources, with what each says:
 
@@ -1123,8 +1126,9 @@ The sources, with what each says:
   the code of 9.4.5 and 9.5.4 does not read.
   `ProductScan` asks `taxonomy_exists( 'product_brand' )` before it reads a
   brand, so a store without the taxonomy works and matches by the name of the
-  product alone. The Brands page of the documentation on woocommerce.com names no
-  release.
+  product alone. A store at the minimum, 10.9, has the taxonomy; the check
+  covers a plugin that has removed it. The Brands page of the documentation on
+  woocommerce.com names no release.
 - **Action Scheduler.** The 5.8.0 changelog says "Dev - Action Scheduler updated
   to 3.3.0. #30719", and `as_has_scheduled_action()` is documented `@since 3.3.0`
   in `packages/action-scheduler/functions.php`. The same section of the 5.8.0
@@ -1160,30 +1164,6 @@ The sources, with what each says:
   changelogs names the release in which the gallery began to order its slides by
   `callbacks.toggleImageVisibility`; that release was found in the code (below).
 
-### What was measured below 9.6
-
-The integration suite was run on WordPress 7.0, on PHP 8.3, with the newest
-patch of WooCommerce 9.6, 9.5, 9.4, 9.0 and 8.9 and with 8.3.4 and 8.0.5, and on
-PHP 8.4 with 9.6, 9.5 and 9.4. This says what the suite found, not what the
-plugin supports:
-
-| WooCommerce | PHP 8.3 | PHP 8.4 |
-| --- | --- | --- |
-| 9.6.4 | passes | passes |
-| 9.5.4, 9.4.5 | one test fails | one test fails, two are risky |
-| 9.0.4, 8.9.5, 8.3.4, 8.0.5 | one test fails | not run |
-
-The one test that fails is
-`ProductListColumnsTest::test_the_brand_of_the_product_counts_towards_the_match`:
-it gives a product a term of `product_brand`, which is not registered on a store
-that has no brands. Every other test passes, because the plugin does not need
-the taxonomy to work. The two risky tests, on PHP 8.4 with 9.5.4 and 9.4.5,
-are `MetaBoxTest::test_switching_viewers_while_the_api_is_down_does_not_keep_the_old_snapshot`
-and `RefreshEmbedsTest::test_deactivation_cancels_pending_per_product_tasks`:
-Action Scheduler 3.8.2 prints "Implicitly marking parameter ... as nullable is
-deprecated" in `ActionScheduler_NullSchedule` and
-`ActionScheduler_Abstract_RecurringSchedule`, and the suite fails on output.
-
 ### The block gallery needs WooCommerce 10.9
 
 `BlockGalleryInjector` splices its slide into the gallery's list and then adds
@@ -1197,12 +1177,14 @@ the slide to `imageData` in the `data-wp-context` of the gallery's wrapper
 | 9.8.7 | `data-wp-*` directives | yes | no |
 | 9.9.7, 10.0.6, 10.9.4, 11.0.1, 11.3.1 | `data-wp-*` directives | yes | yes |
 
-`tests/integration/Frontend/BlockGalleryRenderTest.php` renders the block of the
-WooCommerce that a leg installs and holds this table to it: the slide is in the
-list on every release, and `imageData` has the slide, in the place of the
-position, from 9.9. Where the wrapper has no `imageData`, `apply_sentinel()`
-returns WooCommerce's markup as it is, and does not take its fallback, the viewer
-below the gallery, because the slide is already in the list.
+`tests/integration/Frontend/BlockGalleryRenderTest.php` renders WooCommerce's
+block on every leg, which installs 10.9 or later. It asserts that the slide is
+in the list and that `imageData` has the slide where the position puts it.
+The releases of this table below 10.9 (9.6.4 to 10.0.6) are evidence from the
+measurements, not something the test holds. Where the wrapper has no `imageData`
+(the first two rows), `apply_sentinel()` returns WooCommerce's markup as it is,
+and does not take its fallback, the viewer below the gallery, because the slide
+is already in the list.
 
 What a browser does with the slide is a separate question, and the markup does
 not answer it. It was tried in Chromium on a product with three images and a
@@ -1226,18 +1208,18 @@ in `assets/client/blocks/woocommerce/product-gallery.js` and in
 scrolling: `selectImage()` of 10.0.6 scrolls the list to
 `img[data-image-id="…"]`, and the slide of the plugin has no such `img`.
 
-So the plugin does not check the release, and below 10.9 it adds a slide that
-WooCommerce's gallery does not show reliably. Only a store whose single-product
-template has the Product Gallery block is affected (WooCommerce 11's default
-template uses the legacy gallery), and only the positions "First image" and
-"Last image". The positions "Above product", "Below product" and "Button only"
-do not depend on the gallery. The readme says the same.
+For this reason the plugin declares 10.9 as the minimum. It does not check the
+release when it runs. A store below the minimum that has the Product Gallery
+block in its single-product template gets a slide that WooCommerce's gallery does
+not show reliably, in the positions "First image" and "Last image" (WooCommerce
+11's default template uses the legacy gallery). The positions "Above product",
+"Below product" and "Button only" do not depend on the gallery.
 
 ### What backs the minimums in CI
 
-The integration leg `Integration (WP 7.0 / WC 9.6)` runs the suite on the three
+The integration leg `Integration (WP 7.0 / WC 10.9)` runs the suite on the three
 declared minimums at once: PHP 8.3, WordPress 7.0 and the newest patch of
-WooCommerce 9.6. The unit job runs on PHP 8.3 with `ext-intl` and without it.
+WooCommerce 10.9. The unit job runs on PHP 8.3 with `ext-intl` and without it.
 [Which PHP CI runs on](../CONTRIBUTING.md#which-php-ci-runs-on) lists every leg
 and the name GitHub shows for it.
 
@@ -1590,10 +1572,10 @@ next/previous.
   method leaves the dropdown as selectWoo placed it (under the field of a dialog
   only by luck). The browser spec "picks a viewer from the dropdown inside the
   dialog" is what tells. The fix is needed over the whole range the plugin
-  declares: WooCommerce 9.6.4 (the newest patch of `WC requires at least`),
-  10.0.6, 10.9.4, 11.0.1 and 11.3.1 ship the same `selectWoo.js`, byte for byte
-  (the same checksum), and in it
-  `_positionDropdown` subtracts the parent's offset from `left` only. selectWoo has
+  declares: WooCommerce 10.9.4 (the newest patch of `WC requires at least`),
+  11.0.1 and 11.3.1 ship the same `selectWoo.js`, byte for byte (the same
+  checksum), and so do 9.6.4 and 10.0.6. In that file `_positionDropdown`
+  subtracts the parent's offset from `left` only. selectWoo has
   no option for where a dropdown opens other than `dropdownParent`, so a public
   way to the same result would be a non-modal dialog (no focus trap, no Escape) or
   an own dropdown; neither is better than a measured correction that is tested.

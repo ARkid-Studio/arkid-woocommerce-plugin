@@ -35,7 +35,7 @@ class ProductScan {
 	 */
 	public function __construct( private readonly int $limit = self::LIMIT ) {}
 
-	/** WooCommerce's brand taxonomy: in core from 9.4, on for every store from 9.6. */
+	/** WooCommerce's brand taxonomy. It is on for every store; the readers check that it exists, in case a plugin removed it. */
 	public const BRAND_TAXONOMY = 'product_brand';
 
 	/**

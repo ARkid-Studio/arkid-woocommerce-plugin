@@ -43,11 +43,10 @@ on the product display page.
   storefront script as they render (a template is on no page `has_block()` sees)
   and make a position stand down for the products they show a viewer for.
   [How](./docs/architecture.md#placing-a-viewer-by-hand-the-block-and-the-shortcode).
-- **Both product galleries**: the classic FlexSlider gallery and, from
-  WooCommerce 10.9, the block-based `woocommerce/product-gallery`, on classic and
-  block themes alike. On WooCommerce 9.6 to 10.8 the block does not show the
-  plugin's slide reliably; the positions "Above product", "Below product" and
-  "Button only" work there
+- **Both product galleries**: the classic FlexSlider gallery and the block-based
+  `woocommerce/product-gallery`, on classic and block themes alike. The plugin's
+  slide in the block gallery is reachable from WooCommerce 10.9, which is why that
+  is the minimum
   ([details](./docs/architecture.md#the-block-gallery-needs-woocommerce-109)).
 - **A general-purpose block** (`arkid-catalogue-link/embed`) for embedding any
   one viewer, picked from the account, on any page or post.
@@ -135,7 +134,7 @@ on the product display page.
 | | Minimum |
 | --- | --- |
 | WordPress | 7.0 |
-| WooCommerce | 9.6 |
+| WooCommerce | 10.9 |
 | PHP | 8.3 |
 
 Tested up to WordPress 7.1 and WooCommerce 11.0. HPOS and the Cart/Checkout

@@ -231,9 +231,6 @@ final class ControllerPickerTest extends TestCase {
 	}
 
 	public function test_a_product_is_matched_with_its_brand(): void {
-		if ( ! taxonomy_exists( 'product_brand' ) ) {
-			$this->markTestSkipped( 'This WooCommerce has no brand taxonomy.' );
-		}
 		$id = $this->product( 'Learning Tower' );
 		wp_set_object_terms( $id, array( 'Felix' ), 'product_brand' );
 

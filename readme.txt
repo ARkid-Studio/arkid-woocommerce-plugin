@@ -4,7 +4,7 @@ Tags: 3d, ar, augmented-reality, woocommerce, product-viewer
 Requires at least: 7.0
 Tested up to: 7.1
 Requires PHP: 8.3
-WC requires at least: 9.6
+WC requires at least: 10.9
 WC tested up to: 11.0
 Stable tag: 1.0.0
 License: GPL-3.0-or-later
@@ -28,7 +28,7 @@ ARkid Catalogue Link puts interactive 3D and augmented-reality (AR) viewers from
 
 * **Pick from your live catalogue** on every product: a searchable picker with each viewer's thumbnail, number, brand, type and colours, a brand filter, and the viewers whose names match the product first, under "Suggested". It always reads the current catalogue, never a cached copy.
 * **Positions**: first image, last image (opens in a modal), above or below the product, a standalone button (labelled "See in 3D & AR" unless you change it, in an outline or in your theme's button style), or none, when you place the viewer yourself. Set a site default and override it per product.
-* **Both product galleries**: the classic FlexSlider gallery and, from WooCommerce 10.9, WooCommerce's block-based product gallery, on classic and block themes alike.
+* **Both product galleries**: the classic FlexSlider gallery and WooCommerce's block-based product gallery, on classic and block themes alike.
 * **A product viewer block and a shortcode** that put the viewer of the product on display anywhere: in a block theme's template, a product loop, a description or a page builder, as the viewer or as a button that opens it or scrolls to it. A position never shows a second copy. A second block embeds any viewer on any page or post.
 * **An Overview** under WooCommerce → ARkid Overview: how your viewers were used in the last 7, 30 or 90 days (impressions, interactions and AR sessions, each with its change from the period before), a trend, your busiest viewers, catalogue brands and products you have no viewer of yet, how many of your products show a viewer, what needs a look, and the three steps from install to a viewer.
 * **A viewer list** under WooCommerce → ARkid Viewers: which products show each viewer, its colours (hidden ones are struck through), its interactions in the last 30 days and who changed it last. Filter, search, sort and page it, and preview a viewer without leaving wp-admin. Each viewer links to its editor and analytics in ARkid.
@@ -210,16 +210,14 @@ The "ARkid Catalogue Link" box on the product edit screen says what is wrong wit
 
 = Can I use this on a block theme? =
 
-Yes. The classic FlexSlider gallery is supported, and so is the new
-`woocommerce/product-gallery` block from WooCommerce 10.9. On WooCommerce 9.6 to
-10.8 the block does not show the plugin's slide reliably, so the "First image"
-and "Last image" positions do not work well with it; use "Above product", "Below
-product" or "Button only" there. Those three positions are theme-agnostic. If a
-theme or a future WooCommerce release changes the block gallery's markup beyond
-what the plugin recognises, the viewer is rendered directly below the gallery
-rather than disappearing. The classic gallery has no such fallback: if a theme
-replaces its markup, the "First image" and "Last image" positions may show
-nothing, and one of the theme-agnostic positions is the safe choice.
+Yes. The classic FlexSlider gallery is supported, and so is the
+`woocommerce/product-gallery` block. The positions "Above product", "Below
+product" and "Button only" do not depend on the gallery. If a theme or a future
+WooCommerce release changes the block gallery's markup beyond what the plugin
+recognises, the viewer is rendered directly below the gallery rather than
+disappearing. The classic gallery has no such fallback: if a theme replaces its
+markup, the "First image" and "Last image" positions may show nothing, and
+"Above product", "Below product" or "Button only" is the safe choice.
 
 = How do I show a viewer somewhere other than a product page? =
 
@@ -354,4 +352,4 @@ For the plugin, use the support forum on WordPress.org. For questions about your
 * Tweak: The External services section lists every request the plugin makes to ARkid, with what it sends and when. Tests compare it with the code, so a release that sends more fails until the section says so.
 * Tweak: When a site is updated from a version before 1.0.0, the products that already have a viewer are checked against ARkid once, in the background, so that a viewer ARkid no longer has is flagged in the Products list and the Overview at once, not at the next daily check.
 * Tweak: The strings added since the plugin's first translations are now translated into the eight languages it ships in: German, Spanish, Italian, Japanese, Korean, Dutch and Chinese (simplified and traditional, each written for its readers). They are machine translations that no native speaker has read yet. The suggested privacy text stays in English.
-* Tweak: The plugin needs PHP 8.3 or later (before: 8.1) and WooCommerce 9.6 or later (before: 8.0). WordPress 7.0 is still the lowest WordPress. WordPress itself recommends PHP 8.3.
+* Tweak: The plugin needs PHP 8.3 or later (before: 8.1) and WooCommerce 10.9 or later (before: 8.0). WordPress 7.0 is still the lowest WordPress. WordPress itself recommends PHP 8.3.

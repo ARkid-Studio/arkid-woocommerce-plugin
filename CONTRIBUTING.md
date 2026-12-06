@@ -106,13 +106,13 @@ The plugin needs PHP 8.3 or later, and the minimum runs on every pull request:
 | --- | --- | --- |
 | Unit | 8.3 | `Unit (PHP 8.3, with intl)` and `Unit (PHP 8.3, without intl)` |
 | Unit | 8.4, 8.5, 8.6 | `Unit (PHP 8.4, with intl)`, `Unit (PHP 8.5, with intl)`, `Unit (PHP 8.6, with intl)` |
-| Integration | 8.3 | `Integration (WP 7.0 / WC 9.6)`, the oldest WordPress and the oldest WooCommerce the plugin declares |
+| Integration | 8.3 | `Integration (WP 7.0 / WC 10.9)`, the oldest WordPress and the oldest WooCommerce the plugin declares |
 | Integration | 8.4 | `Integration (WP 7.1 / WC 11.0)` |
 | Integration | 8.5 | `Integration (WP 7.1 / WC 10.9)` and `Integration (WP 7.0 / WC 11.0)` |
 | Integration | 8.6 | `Integration (WP nightly / WC latest)` |
 
 The oldest integration leg is the minimum of all three at once: PHP 8.3,
-WordPress 7.0 and WooCommerce 9.6, and a failure there is a break on the minimum.
+WordPress 7.0 and WooCommerce 10.9, and a failure there is a break on the minimum.
 The static analysis job installs with `composer.json` pinned to 8.3
 (`config.platform`), so the lock resolves for the minimum, and the release job
 runs the whole unit suite on 8.3.
@@ -220,7 +220,7 @@ from the dev store: `bin/install-wp-tests.sh` and
 `wordpress_test` alone.
 
 CI runs the suite across a WordPress/WooCommerce/PHP matrix (including the
-declared minimums, WordPress 7.0, WooCommerce 9.6 and PHP 8.3, as one leg; see
+declared minimums, WordPress 7.0, WooCommerce 10.9 and PHP 8.3, as one leg; see
 [Which PHP CI runs on](#which-php-ci-runs-on)). The leg with the newest
 WordPress and the newest WooCommerce runs the suite a second time as a multisite.
 Bump the 7.x legs whenever `Tested up to` in `readme.txt` moves, and the

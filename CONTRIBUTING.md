@@ -23,7 +23,7 @@ plugin is bind-mounted, so PHP edits are live; `npm run start` watches the JS
 and SCSS. See [.devcontainer/README.md](.devcontainer/README.md) for podman,
 SELinux and editor specifics, and for facts about the container itself.
 
-Without the container you need PHP 8.3+, Composer 2, Node 24 and npm; the
+Without the container you need PHP 8.3+, Composer 2, Node 24.15 or later and npm; the
 integration and E2E suites additionally need a WordPress install, a MariaDB
 server and wp-cli (see how CI provisions them in `.github/workflows/ci.yml`).
 

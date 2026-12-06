@@ -26,8 +26,8 @@ jobs:
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           # The declared minimum. composer.json pins config.platform to 8.3 so
-          # the lock resolves for it too. With the release job, this is where
-          # the minimum itself runs: the test matrix below starts at 8.4.
+          # the lock resolves for it too. The unit matrix below starts at the
+          # same PHP, and so does its oldest integration leg.
           php-version: '8.3'
           coverage: none
           tools: composer:v2
@@ -82,24 +82,24 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 8.4 to 8.6, all released, so no leg may fail. setup-php 2.40.0
+        # 8.3 to 8.6, all released, so no leg may fail. 8.3 is the declared
+        # minimum, which also runs the oldest integration leg. setup-php 2.40.0
         # installs a release of 8.6 (a run printed "Installed PHP 8.6.0"),
         # though its README, from before that release, lists 8.6 as "Nightly";
         # only 8.7 is a nightly. The pin fixes setup-php, not the PHP build: a
-        # later 8.6 release can replace 8.6.0 without a change here. The
-        # declared minimum, PHP 8.3, is NOT in the matrix: no test leg runs on
-        # it, here or in the integration job. Only the `static` job (install,
-        # PHPCS, PHPStan, the disclosure tests) and the release job (the unit
-        # suite, on a tag) run on it. tests/phpunit/CiWorkflowTest.php pins
-        # this list.
-        php: ['8.4', '8.5', '8.6']
+        # later 8.6 release can replace 8.6.0 without a change here.
+        # tests/phpunit/CiWorkflowTest.php pins this list.
+        php: ['8.3', '8.4', '8.5', '8.6']
         intl: [true]
         include:
           # Name sorting and searching (Support\Text) takes a different path on
           # a host without ext-intl, and WordPress hosts often lack it. This leg
           # runs that path for real; the others run the ICU collation tests,
-          # which skip themselves where the extension is missing.
-          - { php: '8.4', intl: false }
+          # which skip themselves where the extension is missing. It runs on
+          # the minimum, so that the minimum is tested the way a minimum
+          # install may be set up. One leg is enough: the path is the same
+          # code on every PHP.
+          - { php: '8.3', intl: false }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -139,12 +139,12 @@ jobs:
       fail-fast: false
       matrix:
         # The Woo Marketplace requires support for the latest TWO majors of
-        # both, so 7.1/7.0 and 11.0/10.9 are covered, three of the four corners
-        # of that grid. The fourth, 7.0/10.9, gives way to the plugin's
-        # oldest pair: 7.0 is the `Requires at least` it declares, 9.6 its `WC
-        # requires at least` (tests/phpunit/DeclaredMinimumsTest.php holds both
-        # to the header). That leg runs on PHP 8.4, the lowest PHP of the
-        # matrix: the declared minimum, 8.3, is in none of these legs.
+        # both, so 7.1/7.0 and 11.0/10.9 are covered: all four corners of that
+        # grid. The 7.0/10.9 leg is also the plugin's oldest pair: 7.0 is the
+        # `Requires at least` it declares, 10.9 its `WC requires at least`
+        # (tests/phpunit/DeclaredMinimumsTest.php holds both to the header).
+        # That leg runs on PHP 8.3, the `Requires PHP` of the plugin, so it is
+        # the minimum of all three at once.
         #
         # PHP 8.5 runs with WordPress 7.1 and 7.0. PHP 8.6 runs only with
         # WordPress nightly and the latest WooCommerce: WordPress 7.0 calls
@@ -161,7 +161,7 @@ jobs:
           - { wp: '7.1', wc: '11.0', php: '8.4' }
           - { wp: '7.1', wc: '10.9', php: '8.5' }
           - { wp: '7.0', wc: '11.0', php: '8.5' }
-          - { wp: '7.0', wc: '9.6', php: '8.4' }
+          - { wp: '7.0', wc: '10.9', php: '8.3' }
           - { wp: 'nightly', wc: 'latest', php: '8.6', experimental: true }
     continue-on-error: ${{ matrix.experimental || false }}
     steps:
@@ -245,6 +245,9 @@ jobs:
         run: composer test:integration
 
       - name: Integration tests (multisite)
+        # The newest WordPress with the newest WooCommerce, so the condition
+        # moves with those legs; tests/phpunit/CiWorkflowTest.php holds it to
+        # the plugin's "Tested up to" headers.
         if: matrix.wp == '7.1' && matrix.wc == '11.0'
         env:
           WP_ABSPATH: /tmp/wp/

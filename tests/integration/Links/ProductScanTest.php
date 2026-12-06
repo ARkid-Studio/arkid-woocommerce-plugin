@@ -100,9 +100,6 @@ final class ProductScanTest extends TestCase {
 	}
 
 	public function test_the_brand_is_the_first_brand_by_name(): void {
-		if ( ! taxonomy_exists( ProductScan::BRAND_TAXONOMY ) ) {
-			register_taxonomy( ProductScan::BRAND_TAXONOMY, 'product' );
-		}
 		$with_two = $this->product( 'Fame' );
 		$without  = $this->product( 'Plain' );
 		wp_set_object_terms( $with_two, array( 'Zeta', 'Maxi &amp; Cosi' ), ProductScan::BRAND_TAXONOMY );

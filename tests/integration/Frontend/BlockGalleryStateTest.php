@@ -210,4 +210,38 @@ final class BlockGalleryStateTest extends TestCase {
 
 		$this->assertContains( $context['selectedImageId'], $context['imageData'] );
 	}
+
+	/**
+	 * A wrapper with no state for the slide to join is returned as WooCommerce made
+	 * it, and the viewer is not added below the gallery as well, since the slide is
+	 * already in the list.
+	 *
+	 * @dataProvider wrappers_without_state_for_the_slide
+	 */
+	public function test_a_wrapper_without_state_for_the_slide_is_left_as_it_is( string $wrapper ): void {
+		$product_id = $this->make_product_with_embed( 'abc-123', Options::POSITION_FIRST_IMAGE );
+		$this->with_current_product( $product_id );
+
+		$injector = $this->injector();
+		$injector->observe_block( null, array( 'blockName' => 'woocommerce/product-gallery' ) );
+		$injector->append_large_image_slide( $this->container( 2 ) );
+
+		$this->assertSame( $wrapper, $injector->mutate_wrapper_state( $wrapper ) );
+	}
+
+	/**
+	 * @return array<string, array{string}>
+	 */
+	public static function wrappers_without_state_for_the_slide(): array {
+		$context = static fn ( array $context ): string => '<div data-wp-context=\'' . esc_attr( (string) wp_json_encode( $context ) ) . '\'>gallery</div>';
+
+		return array(
+			'no div'                            => array( '<p>gallery</p>' ),
+			'no data-wp-context attribute'      => array( '<div data-wc-context="{}">gallery</div>' ),
+			'an empty data-wp-context'          => array( '<div data-wp-context="">gallery</div>' ),
+			'a data-wp-context that is no JSON' => array( '<div data-wp-context="not json">gallery</div>' ),
+			'a context without imageData'       => array( $context( array( 'selectedImageId' => 11 ) ) ),
+			'an imageData that is no list'      => array( $context( array( 'imageData' => 'x' ) ) ),
+		);
+	}
 }

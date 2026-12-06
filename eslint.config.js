@@ -58,9 +58,8 @@ module.exports = [
 			// The preset turned this accessibility rule off.
 			'jsx-a11y/heading-has-content': 'error',
 
-			// `eslint-plugin-prettier` is incompatible with prettier 3.x's API
-			// shape on newer Node releases; we run prettier separately via
-			// `npm run format`.
+			// Prettier formats the code (`npm run format`), so ESLint does not report
+			// formatting.
 			'prettier/prettier': 'off',
 
 			// We are NOT WooCommerce — our text domain is 'arkid-catalogue-link'.
@@ -76,7 +75,14 @@ module.exports = [
 			'no-implicit-coercion': 'error',
 			'no-implicit-globals': 'error',
 			'no-throw-literal': 'error',
+			'no-loss-of-precision': 'error',
+			// typescript-eslint's twin of this rule is on in the preset, with its
+			// own defaults. Both take the same options.
 			'no-unused-expressions': [
+				'error',
+				{ allowShortCircuit: true, allowTernary: true },
+			],
+			'@typescript-eslint/no-unused-expressions': [
 				'error',
 				{ allowShortCircuit: true, allowTernary: true },
 			],

@@ -215,7 +215,7 @@ describe('keepNonceFresh', () => {
 	/** Let the promises that a renewal is made of settle. */
 	async function settle() {
 		for (let turn = 0; turn < 10; turn++) {
-			// eslint-disable-next-line no-await-in-loop -- One turn of the queue at a time.
+			// One turn of the queue at a time.
 			await Promise.resolve();
 		}
 	}

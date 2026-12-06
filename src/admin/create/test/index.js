@@ -1,5 +1,3 @@
-/* eslint-disable testing-library/no-unnecessary-act -- React's own `act`, not a Testing Library call. */
-
 /**
  * External dependencies
  */

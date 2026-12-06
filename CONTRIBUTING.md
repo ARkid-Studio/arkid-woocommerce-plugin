@@ -23,7 +23,7 @@ plugin is bind-mounted, so PHP edits are live; `npm run start` watches the JS
 and SCSS. See [.devcontainer/README.md](.devcontainer/README.md) for podman,
 SELinux and editor specifics, and for facts about the container itself.
 
-Without the container you need PHP 8.3+, Composer 2, Node 24 and npm; the
+Without the container you need PHP 8.3+, Composer 2, Node 24.15 or later and npm; the
 integration and E2E suites additionally need a WordPress install, a MariaDB
 server and wp-cli (see how CI provisions them in `.github/workflows/ci.yml`).
 
@@ -227,8 +227,9 @@ Bump the 7.x legs whenever `Tested up to` in `readme.txt` moves, and the
 condition of the multisite step with them: `tests/phpunit/CiWorkflowTest.php`
 fails when that step runs on any other pair, or on none.
 
-The tests of how the admin scripts are enqueued and how the block is registered
-read what `npm run build` makes. Where there is no build they skip, so the suite
+The tests of how the admin scripts are enqueued, how the block is registered and
+which script handles the bundles need (`BuiltScriptsTest`) read what
+`npm run build` makes. Where there is no build they skip, so the suite
 runs on a checkout that has not built. CI builds in every leg and sets
 `ARKID_REQUIRE_BUILD=1`, which makes a missing file fail the test instead; set it
 to run the suite the way CI does. A test of yours that needs the build calls
@@ -449,7 +450,7 @@ dialog (`src/admin/look/`) is tested two ways:
   it is.
 - **The components are rendered with stand-ins** for those packages
   (`src/admin/look/test/helpers/wp-mocks.js`, installed with
-  `jest.mock( ..., { virtual: true } )`), on the real `@wordpress/element`. They
+  `jest.mock( ..., { virtual: true } )`), on the real `@wordpress/element` and the React 18 that WordPress ships. They
   prove what the dialog does with its controls; that WordPress's real controls look
   and behave as expected is what `tests/e2e/specs/edit-look.spec.js` is for. Do not
   add the packages as devDependencies for this: it would pin a second copy of what
@@ -540,26 +541,38 @@ numbers; `StoreAssetsTest` fails when they do not.
 - **PHPUnit is pinned to 9.6.** WordPress core's test suite supports PHPUnit 9
   only, and Brain Monkey and the polyfills cap there. Upgrading breaks the
   integration suite. Dependabot ignores its major updates.
-- **`@wordpress/scripts` stays on the 31.x line** (the `wp-7.0` dist-tag
-  neighbourhood), matching `Requires at least: 7.0`. Its build config decides
-  which imports the bundles make, and the dependency-extraction plugin turns
-  those into the `wp-*` script handles each `*.asset.php` declares; a newer
-  major can produce manifests naming handles older WordPress doesn't register —
-  a green build and a blank block editor on the merchant's site. Don't run
-  `npm run packages-update`, which jumps to `latest`. Dependabot ignores its
-  major updates; move it deliberately, together with `Requires at least`.
-- **The dependency-extraction plugin underneath WooCommerce's is pinned too.**
-  `webpack.config.js` swaps `@wordpress/scripts`' extraction plugin for
+- **The extraction plugin underneath WooCommerce's is pinned.** The build turns
+  the `@wordpress/*` imports into the `wp-*` script handles each `*.asset.php`
+  declares, and a handle that the merchant's WordPress does not register is a
+  green build and a blank block editor. `webpack.config.js` swaps
+  `@wordpress/scripts`' extraction plugin for
   `@woocommerce/dependency-extraction-webpack-plugin`, which extends
   `@wordpress/dependency-extraction-webpack-plugin` — but depends on it through
   the `next` dist-tag, a nightly prerelease. `overrides` in `package.json` pins
-  it to the release of the `wp-7.0` dist-tag instead; move it with
-  `@wordpress/scripts`.
-- **`@woocommerce/eslint-plugin` stays below 4.x** for as long as
-  `@wordpress/scripts` ships ESLint 8 (31.x does): 4.x is a flat config that
-  needs ESLint 9+. Dependabot ignores 4.x and later; it moves when
-  `@wordpress/scripts` reaches the line with ESLint 10 (32.x, past the `wp-7.0`
-  dist-tag).
+  it to the release of the `wp-7.0` dist-tag instead; move it together with
+  `Requires at least`. `@wordpress/scripts` itself is not pinned:
+  `BuiltScriptsTest` fails on each WordPress of the integration matrix when a
+  built `*.asset.php` names a handle that WordPress does not register. A failure
+  means that the extraction plugin moved past the `wp-7.0` release, or that the
+  source imports a `@wordpress/*` package which that WordPress does not ship.
+- **The JavaScript tests stay on Jest, on the React that WordPress ships.**
+  Since `@wordpress/scripts` 36, `wp-scripts test-unit-js` runs Vitest and the
+  package no longer ships Jest, so `npm run test:js` calls
+  `wp-scripts test-unit-jest`, and the project installs `jest`,
+  `jest-environment-jsdom`, `babel-jest`, `@babel/core`,
+  `@wordpress/babel-preset-default` and `@wordpress/jest-preset-default` itself.
+  Upstream retired that preset from active development and keeps the Jest command
+  in maintenance only, and npm marks the preset and its `@wordpress/jest-console`
+  as deprecated. `react` and `react-dom` are on 18.3.1, which WordPress 7.0 and
+  7.1 ship; without them `@wordpress/scripts` 37 resolves React 19 for the
+  tests. The Babel preset stays on its 8.x line, the one built for React 18,
+  while the build uses the preset that `@wordpress/scripts` installs.
+  Dependabot ignores the major updates of all three. `npm run packages-update`
+  raises every `@wordpress/*` dependency, the preset included, so don't run it.
+  Moving the suite to Vitest is a change of its own.
+- **`eslint` is a direct dependency** because `@woocommerce/eslint-plugin` has it
+  as a peer. Keep it on the major that `@wordpress/scripts` ships, so
+  `wp-scripts lint-js` and the editor run the same copy.
 - **`composer.json` pins `config.platform.php` to 8.3**, the declared minimum.
   Without it the lock resolves packages that need a newer PHP, and the jobs that
   install on 8.3 (static analysis and the release) can't. PHPStan reads the same

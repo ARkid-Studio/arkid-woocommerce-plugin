@@ -26,16 +26,15 @@ updates:
       npm-minor-and-patch:
         update-types: [minor, patch]
     ignore:
-      # Deliberately held on the 31.x line, the `wp-7.0` dist-tag that matches
-      # our `Requires at least`: its build config decides which imports the
-      # bundles make, and a newer major can emit wp-* script handles WordPress
-      # 7.0 does not register. See CONTRIBUTING.md, "Deliberate pins".
-      - dependency-name: '@wordpress/scripts'
+      # The unit tests run on the React that WordPress ships, 18.x, with the
+      # 8.x Babel preset that is built for it. See CONTRIBUTING.md,
+      # "Deliberate pins".
+      - dependency-name: react
         update-types: [version-update:semver-major]
-      # 4.x is a flat config that needs ESLint 9+, and @wordpress/scripts 31.x
-      # ships ESLint 8; 3.x still runs on it. Lift this with the scripts pin.
-      - dependency-name: '@woocommerce/eslint-plugin'
-        versions: ['>= 4.0.0']
+      - dependency-name: react-dom
+        update-types: [version-update:semver-major]
+      - dependency-name: '@wordpress/babel-preset-default'
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: composer
     directory: /

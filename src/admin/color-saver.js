@@ -222,7 +222,7 @@ export class ColorSaver {
 		do {
 			this.again = false;
 			const sent = this.colors;
-			// eslint-disable-next-line no-await-in-loop -- One request at a time is the point.
+			// One request at a time is the point.
 			const result = await this.send(
 				this.embedId,
 				enabledVariants(sent),

@@ -566,8 +566,11 @@ numbers; `StoreAssetsTest` fails when they do not.
   as deprecated. `react` and `react-dom` are on 18.3.1, which WordPress 7.0 and
   7.1 ship; without them `@wordpress/scripts` 37 resolves React 19 for the
   tests. The Babel preset stays on its 8.x line, the one built for React 18,
-  while the build uses the preset that `@wordpress/scripts` installs.
-  Dependabot ignores the major updates of all three. `npm run packages-update`
+  while the build uses the preset that `@wordpress/scripts` installs. That
+  preset, and `@wordpress/scripts` itself, run on Babel 7 only, so `@babel/core`
+  stays on 7.x: on Babel 8 every test suite fails to load with `Requires Babel
+  "^7.0.0-0"`. Move it once the `@wordpress/*` toolchain supports Babel 8.
+  Dependabot ignores the major updates of all four. `npm run packages-update`
   raises every `@wordpress/*` dependency, the preset included, so don't run it.
   Moving the suite to Vitest is a change of its own.
 - **`eslint` is a direct dependency** because `@woocommerce/eslint-plugin` has it

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ARkid Catalogue Link 1.0.0\n"
 "Report-Msgid-Bugs-To: support@arkid.app\n"
-"PO-Revision-Date: 2026-12-04 22:32+0000\n"
+"PO-Revision-Date: 2026-12-09 07:08+0000\n"
 "Last-Translator: ARkid <support@arkid.app>\n"
 "Language-Team: Korean\n"
 "Language: ko_KR\n"
@@ -29,10 +29,9 @@ msgid "ARkid Catalogue Link"
 msgstr "ARkid Catalogue Link"
 
 #. Plugin URI of the plugin
-#. Author URI of the plugin
 #: arkid-catalogue-link.php
-msgid "https://catalogue.arkid.app"
-msgstr "https://catalogue.arkid.app"
+msgid "https://github.com/ARkid-Studio/arkid-woocommerce-plugin"
+msgstr "https://github.com/ARkid-Studio/arkid-woocommerce-plugin"
 
 #. Description of the plugin
 #: arkid-catalogue-link.php
@@ -45,6 +44,11 @@ msgstr "WooCommerce 스토어의 제품을 ARkid 카탈로그에 연결합니다
 #: includes/Admin/ProductListColumns.php:68
 msgid "ARkid"
 msgstr "ARkid"
+
+#. Author URI of the plugin
+#: arkid-catalogue-link.php
+msgid "https://arkid.app"
+msgstr "https://arkid.app"
 
 #. translators: 1: required PHP version, 2: current PHP version
 #: arkid-catalogue-link.php:55

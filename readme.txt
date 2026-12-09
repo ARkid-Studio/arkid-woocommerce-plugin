@@ -2,10 +2,10 @@
 Contributors: arkid
 Tags: 3d, ar, augmented-reality, woocommerce, product-viewer
 Requires at least: 7.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.3
 WC requires at least: 10.9
-WC tested up to: 11.0
+WC tested up to: 11.3
 Stable tag: 1.0.0
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html

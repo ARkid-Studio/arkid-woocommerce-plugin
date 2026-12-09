@@ -139,29 +139,33 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The Woo Marketplace requires support for the latest TWO majors of
-        # both, so 7.1/7.0 and 11.0/10.9 are covered: all four corners of that
-        # grid. The 7.0/10.9 leg is also the plugin's oldest pair: 7.0 is the
-        # `Requires at least` it declares, 10.9 its `WC requires at least`
-        # (tests/phpunit/DeclaredMinimumsTest.php holds both to the header).
-        # That leg runs on PHP 8.3, the `Requires PHP` of the plugin, so it is
-        # the minimum of all three at once.
+        # The four corners of the grid of the newest releases the plugin is
+        # tested up to (WordPress 7.2, readme.txt's `Tested up to`; WooCommerce
+        # 11.3, its `WC tested up to`) and the oldest it declares (7.0/10.9).
+        # The releases in between (WordPress 7.1, WooCommerce 11.0 to 11.2) are
+        # not a leg of their own, so only the latest of the Woo Marketplace's
+        # "latest two majors" of each is. The 7.0/10.9 leg is the plugin's
+        # oldest pair: 7.0 is the `Requires at least` it declares, 10.9 its
+        # `WC requires at least` (tests/phpunit/DeclaredMinimumsTest.php holds
+        # both to the header). That leg runs on PHP 8.3, the `Requires PHP` of
+        # the plugin, so it is the minimum of all three at once.
         #
-        # PHP 8.5 runs with WordPress 7.1 and 7.0. PHP 8.6 runs only with
+        # PHP 8.5 runs with WordPress 7.2 and 7.0. PHP 8.6 runs only with
         # WordPress nightly and the latest WooCommerce: WordPress 7.0 calls
         # `spl_object_hash()` and WooCommerce up to 11.0 calls `is_a()` with a
         # string, both deprecated in 8.6, and the suite fails on output, so no
         # stable pair can pass on it. That leg is experimental because it runs
         # a WordPress nightly; the PHP is a release (see the unit job).
         #
-        # Bump the 7.x legs whenever readme.txt's "Tested up to" moves —
+        # Bump the 7.x legs whenever readme.txt's "Tested up to" moves, and
+        # the 11.x legs whenever the plugin's "WC tested up to" does —
         # WordPress.org's weekly Plugin Check gate forces that header forward
         # the week a major ships, and the header is a compatibility claim this
         # matrix is what backs.
         include:
-          - { wp: '7.1', wc: '11.0', php: '8.4' }
-          - { wp: '7.1', wc: '10.9', php: '8.5' }
-          - { wp: '7.0', wc: '11.0', php: '8.5' }
+          - { wp: '7.2', wc: '11.3', php: '8.4' }
+          - { wp: '7.2', wc: '10.9', php: '8.5' }
+          - { wp: '7.0', wc: '11.3', php: '8.5' }
           - { wp: '7.0', wc: '10.9', php: '8.3' }
           - { wp: 'nightly', wc: 'latest', php: '8.6', experimental: true }
     continue-on-error: ${{ matrix.experimental || false }}
@@ -249,7 +253,7 @@ jobs:
         # The newest WordPress with the newest WooCommerce, so the condition
         # moves with those legs; tests/phpunit/CiWorkflowTest.php holds it to
         # the plugin's "Tested up to" headers.
-        if: matrix.wp == '7.1' && matrix.wc == '11.0'
+        if: matrix.wp == '7.2' && matrix.wc == '11.3'
         env:
           WP_ABSPATH: /tmp/wp/
           WP_TESTS_DB_HOST: 127.0.0.1

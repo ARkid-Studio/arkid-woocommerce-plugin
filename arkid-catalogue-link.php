@@ -1,11 +1,11 @@
 <?php
 /**
  * Plugin Name:       ARkid Catalogue Link
- * Plugin URI:        https://catalogue.arkid.app
+ * Plugin URI:        https://github.com/ARkid-Studio/arkid-woocommerce-plugin
  * Description:       Link products in your WooCommerce store with the ARkid catalogue. Embed 3D / AR viewers on the product display page.
  * Version:           1.0.0
  * Author:            ARkid
- * Author URI:        https://catalogue.arkid.app
+ * Author URI:        https://arkid.app
  * License:           GPL-3.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-3.0.html
  * Text Domain:       arkid-catalogue-link

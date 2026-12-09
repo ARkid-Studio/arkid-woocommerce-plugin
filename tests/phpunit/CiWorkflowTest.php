@@ -293,9 +293,9 @@ final class CiWorkflowTest extends TestCase {
 		);
 		$this->assertSame(
 			array(
-				'Integration (WP 7.1 / WC 11.0)',
-				'Integration (WP 7.1 / WC 10.9)',
-				'Integration (WP 7.0 / WC 11.0)',
+				'Integration (WP 7.2 / WC 11.3)',
+				'Integration (WP 7.2 / WC 10.9)',
+				'Integration (WP 7.0 / WC 11.3)',
 				'Integration (WP 7.0 / WC 10.9)',
 				'Integration (WP nightly / WC latest)',
 			),
@@ -571,18 +571,18 @@ final class CiWorkflowTest extends TestCase {
 		$this->assertSame(
 			array(
 				array(
-					'wp'  => '7.1',
-					'wc'  => '11.0',
+					'wp'  => '7.2',
+					'wc'  => '11.3',
 					'php' => '8.4',
 				),
 				array(
-					'wp'  => '7.1',
+					'wp'  => '7.2',
 					'wc'  => '10.9',
 					'php' => '8.5',
 				),
 				array(
 					'wp'  => '7.0',
-					'wc'  => '11.0',
+					'wc'  => '11.3',
 					'php' => '8.5',
 				),
 				array(

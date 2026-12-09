@@ -14,7 +14,7 @@
  * Requires PHP:      8.3
  * Requires Plugins:  woocommerce
  * WC requires at least: 10.9
- * WC tested up to:   11.0
+ * WC tested up to:   11.3
  *
  * @package Arkid\CatalogueLink
  */

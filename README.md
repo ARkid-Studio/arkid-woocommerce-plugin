@@ -59,7 +59,7 @@ on the product display page.
 | WooCommerce | 10.9 |
 | PHP | 8.3 |
 
-Tested up to WordPress 7.1 and WooCommerce 11.0. HPOS and the Cart/Checkout
+Tested up to WordPress 7.2 and WooCommerce 11.3. HPOS and the Cart/Checkout
 blocks are declared compatible (the plugin touches neither orders nor
 checkout).
 

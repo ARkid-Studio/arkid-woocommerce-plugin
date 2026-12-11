@@ -129,7 +129,7 @@ tests/
   fixtures/matching/       what the Shopify matcher gave: the vectors the port must reproduce
   fixtures/urls/           the picture addresses that must and must not pass, read by PHP and by Jest
   store-assets/            the WordPress.org screenshots, icon and banner, with an API stub of their own
-bin/                       release zip, test provisioning, dev-stack wrapper, the generator of the accent table, the translations tool (i18n.js) and compile step
+bin/                       release zip and the check of its payload, test provisioning, dev-stack wrapper, the generator of the accent table, the translations tool (i18n.js) and compile step
 docs/                      architecture notes
 readme.txt                 the WordPress.org plugin readme
 ```
@@ -156,7 +156,9 @@ readme.txt                 the WordPress.org plugin readme
 ### Submitting
 
 1. Build the zip: `npm run plugin-zip`, or take `arkid-catalogue-link.zip` from
-   the GitHub Release for the tag.
+   the GitHub Release for the tag. Never zip a checkout: its `vendor/` holds the
+   dev tools, which WordPress.org's review refuses. The script builds a
+   production `vendor/` and fails if the payload holds anything else.
 2. While logged in as `arkid`, upload it at
    <https://wordpress.org/plugins/developers/add/>. The plugin team replies by
    email to that account.

@@ -85,9 +85,28 @@ function seedFixtures() {
 
 	// The specs read the settings before any of them has saved the form, and
 	// `wp option get` fails for an option that does not exist.
-	if (previous === null) {
-		wp(['option', 'update', SETTINGS_OPTION, '[]', '--format=json']);
+	//
+	// "Require visitor consent" is on until a merchant turns it off, and the test
+	// site has no WP Consent API to give consent with, so the specs of the
+	// storefront would see no viewer. They run as a store that turned it off; the
+	// specs of the gate turn it on, or take the setting out, themselves.
+	let settings = {};
+	try {
+		const parsed = previous === null ? null : JSON.parse(previous);
+		if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+			settings = parsed;
+		}
+	} catch {
+		// Not JSON: start from nothing.
 	}
+	settings.require_consent = 'no';
+	wp([
+		'option',
+		'update',
+		SETTINGS_OPTION,
+		JSON.stringify(settings),
+		'--format=json',
+	]);
 
 	const withViewer = wp([
 		'post',

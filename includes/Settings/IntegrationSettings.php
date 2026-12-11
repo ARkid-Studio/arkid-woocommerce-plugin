@@ -14,6 +14,7 @@ use Arkid\CatalogueLink\Admin\SetupSteps;
 use Arkid\CatalogueLink\Api\ApiException;
 use Arkid\CatalogueLink\Api\ClientFactory;
 use Arkid\CatalogueLink\Api\EmbedDto;
+use Arkid\CatalogueLink\Frontend\Consent;
 use Arkid\CatalogueLink\Links\ProductStates;
 
 defined( 'ABSPATH' ) || exit;
@@ -57,6 +58,9 @@ class IntegrationSettings extends \WC_Integration {
 			'woocommerce_update_options_integration_' . $this->id,
 			function (): void {
 				$this->process_admin_options();
+				// The page that follows the save shows these fields, and what the
+				// consent field says depends on what was just saved.
+				$this->init_form_fields();
 			}
 		);
 		// WooCommerce saves every field that is not a heading, which would leave an
@@ -155,10 +159,27 @@ class IntegrationSettings extends \WC_Integration {
 				'title'       => __( 'Require visitor consent', 'arkid-catalogue-link' ),
 				'type'        => 'checkbox',
 				'label'       => __( 'Only load the viewer when the visitor has granted marketing consent (requires the WP Consent API plugin).', 'arkid-catalogue-link' ),
-				'default'     => 'no',
-				'description' => __( 'When enabled and consent is missing, the viewer area is left empty.', 'arkid-catalogue-link' ),
+				'default'     => 'yes',
+				'description' => $this->consent_description(),
 			),
 		);
+	}
+
+	/**
+	 * What the consent box does, and, while it hides every viewer, that it does.
+	 *
+	 * The box is on until the merchant turns it off, and without the WP Consent
+	 * API it shows no viewer to anyone: the one setting that can leave every
+	 * product page without its viewer says so where it is changed.
+	 */
+	private function consent_description(): string {
+		$text = esc_html__( 'On unless you turn it off. While consent is missing, the viewer area is left empty. Once it loads, the viewer reaches ARkid from the visitor\'s browser and reports to ARkid how it is used (see "External services" in the plugin\'s readme). Turn this off only if you ask for consent another way, or do not need to.', 'arkid-catalogue-link' );
+
+		if ( ( new Consent( new Options() ) )->hides_every_viewer() ) {
+			$text .= ' <strong>' . esc_html__( 'The WP Consent API plugin is not active, so no visitor sees a viewer. Install it with a consent banner that supports it, or turn this off.', 'arkid-catalogue-link' ) . '</strong>';
+		}
+
+		return $text;
 	}
 
 	/**
@@ -290,7 +311,8 @@ class IntegrationSettings extends \WC_Integration {
 			null,
 			false,
 			true,
-			null === $state['embeds'] ? null : count( $state['embeds'] )
+			null === $state['embeds'] ? null : count( $state['embeds'] ),
+			( new Consent( $options ) )->hides_every_viewer()
 		);
 
 		$title = isset( $data['title'] ) && is_string( $data['title'] ) ? $data['title'] : '';

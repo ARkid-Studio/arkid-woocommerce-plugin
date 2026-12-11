@@ -623,11 +623,35 @@ final class OverviewPageTest extends OverviewTestCase {
 
 	public function test_the_steps_go_away_when_every_one_is_done(): void {
 		$this->set_api_key( 'test-key' );
-		update_option( Options::OPTION_KEY, array( 'default_position' => 'above_product' ) );
+		update_option(
+			Options::OPTION_KEY,
+			array(
+				'default_position' => 'above_product',
+				'require_consent'  => 'no',
+			)
+		);
 		$this->linked( 'Chair', 'v-1' );
 		$this->stub_overview( array( $this->viewer( 'v-1', 'Acme', 'Chair', 1 ) ) );
 
 		$this->assertStringNotContainsString( 'Set up ARkid', $this->page_html() );
+	}
+
+	/**
+	 * Every step is done but the consent gate, on until it is turned off, hides
+	 * every viewer because the WP Consent API is not there: the checklist stays and
+	 * says so, so that the merchant is not left with empty product pages unawares.
+	 */
+	public function test_the_steps_stay_while_the_consent_gate_hides_every_viewer(): void {
+		$this->set_api_key( 'test-key' );
+		update_option( Options::OPTION_KEY, array( 'default_position' => 'above_product' ) );
+		$this->linked( 'Chair', 'v-1' );
+		$this->stub_overview( array( $this->viewer( 'v-1', 'Acme', 'Chair', 1 ) ) );
+
+		$html = html_entity_decode( $this->page_html(), ENT_QUOTES );
+
+		$this->assertStringContainsString( 'Set up ARkid', $html );
+		$this->assertStringContainsString( 'No visitor sees a viewer yet', $html );
+		$this->assertStringContainsString( 'section=arkid-catalogue-link#woocommerce_arkid-catalogue-link_require_consent', $html );
 	}
 
 	// The tabs and the key.

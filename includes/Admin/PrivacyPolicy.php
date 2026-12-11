@@ -70,7 +70,7 @@ final class PrivacyPolicy {
 			. '<p>' . $suggested . 'When you start AR on a phone or tablet, the viewer hands the model to your browser\'s WebXR support or to your device\'s own AR viewer (Google Scene Viewer on Android, Apple Quick Look on iOS). That viewer uses your camera and is provided by Google or Apple. The viewer can also show a QR code that opens it on a phone.</p>'
 
 			. '<h2>Consent</h2>'
-			. '<p class="privacy-policy-tutorial">With "Require visitor consent" on in the plugin\'s settings (it needs the WP Consent API plugin), the viewer is left out for visitors who have not granted marketing consent. Use the sentence below only then, and say where a visitor gives consent.</p>'
+			. '<p class="privacy-policy-tutorial">"Require visitor consent" is on in the plugin\'s settings unless you turned it off. While it is on (it needs the WP Consent API plugin), the viewer is left out for visitors who have not granted marketing consent. Use the sentence below only then, and say where a visitor gives consent.</p>'
 			. '<p>' . $suggested . 'We show the 3D and AR viewer, and the pictures that go with it, only when you have consented to marketing in our consent settings. Until then your browser does not load them from ARkid.</p>'
 
 			. '<h2>Our connection to ARkid</h2>'

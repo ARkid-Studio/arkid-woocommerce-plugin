@@ -27,6 +27,7 @@ use Arkid\CatalogueLink\Admin\Overview\StatsCards;
 use Arkid\CatalogueLink\Admin\Overview\TrendChart;
 use Arkid\CatalogueLink\Api\AuthException;
 use Arkid\CatalogueLink\Api\StatsDto;
+use Arkid\CatalogueLink\Frontend\Consent;
 use Arkid\CatalogueLink\Frontend\IframeFactory;
 use Arkid\CatalogueLink\Links\AccountData;
 use Arkid\CatalogueLink\Links\MatchResult;
@@ -232,7 +233,8 @@ class OverviewPage {
 			null === $matches ? null : count( $matches->ids ),
 			null !== $matches && $matches->truncated,
 			false,
-			$viewers
+			$viewers,
+			( new Consent( $this->options ) )->hides_every_viewer()
 		);
 
 		if ( ! $steps->is_complete() ) {

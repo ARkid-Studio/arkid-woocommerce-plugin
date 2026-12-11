@@ -32,6 +32,11 @@ use Arkid\CatalogueLink\Tests\Integration\TestCase;
  */
 final class BlockGalleryRenderTest extends TestCase {
 
+	public function set_up(): void {
+		parent::set_up();
+		$this->load_viewers_without_consent();
+	}
+
 	/**
 	 * @dataProvider positions
 	 */

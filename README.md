@@ -12,8 +12,12 @@ on the product display page.
   `ARKID_API_KEY` in `wp-config.php` to keep it out of the database.
 - **Settings** at WooCommerce → Settings → Integration → ARkid Catalogue Link set
   the default position, the button text and style (a thin outline, or your
-  theme's button style) and an optional WP Consent API gate. With the gate on, the
-  viewer loads only once a visitor grants `marketing` consent.
+  theme's button style) and the WP Consent API gate. The gate is on until the
+  merchant turns it off: the viewer loads only once a visitor grants `marketing`
+  consent, and without the WP Consent API plugin it loads for nobody (the
+  setting and the setup checklist say so). The viewer reports its usage to
+  ARkid, and WordPress.org requires that to wait for consent unless the site
+  owner chooses otherwise.
 - **Pick a viewer for each product** on the product edit screen, from your live
   ARkid catalogue and never from a cached copy. The viewers whose names match the
   product are listed first, under "Suggested".

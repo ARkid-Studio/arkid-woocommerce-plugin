@@ -28,6 +28,24 @@ final class SetupStepsTest extends TestCase {
 		$this->assertTrue( ( new SetupSteps( true, 'below_product', true, 1 ) )->is_complete() );
 	}
 
+	public function test_a_consent_gate_that_hides_every_viewer_leaves_the_second_step_to_do(): void {
+		$hidden = new SetupSteps( true, 'below_product', true, 1, null, false, false, null, true );
+
+		$this->assertFalse( $hidden->is_complete() );
+		$html = html_entity_decode( $hidden->render(), ENT_QUOTES );
+		$this->assertSame( 2, substr_count( $html, '>Done<' ) );
+		$this->assertSame( 1, substr_count( $html, '>To do<' ) );
+		$this->assertStringContainsString( 'No visitor sees a viewer yet: "Require visitor consent" is on, and the WP Consent API plugin that asks for it is not active.', $html );
+		$this->assertStringContainsString( 'section=arkid-catalogue-link#woocommerce_arkid-catalogue-link_require_consent">Open the consent setting<', $html );
+
+		$on_settings = html_entity_decode( ( new SetupSteps( true, 'below_product', true, 1, null, false, true, null, true ) )->render(), ENT_QUOTES );
+		$this->assertStringContainsString( 'href="#woocommerce_arkid-catalogue-link_require_consent"', $on_settings, 'the field is on the same page' );
+
+		$shown = new SetupSteps( true, 'below_product', true, 1, null, false, false, null, false );
+		$this->assertTrue( $shown->is_complete() );
+		$this->assertStringNotContainsString( 'No visitor sees a viewer yet', $shown->render() );
+	}
+
 	public function test_a_step_is_done_in_words_as_well_as_in_looks(): void {
 		$html = ( new SetupSteps( true, 'below_product', false, 0 ) )->render();
 

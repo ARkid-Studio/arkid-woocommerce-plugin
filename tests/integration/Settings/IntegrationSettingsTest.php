@@ -37,6 +37,45 @@ final class IntegrationSettingsTest extends TestCase {
 		$this->assertStringNotContainsStringIgnoringCase( 'modal', $description );
 	}
 
+	// ---- Visitor consent --------------------------------------------------------
+
+	/**
+	 * WordPress.org's review: the viewer reports to ARkid how it is used, so the
+	 * consent gate is on until the merchant turns it off, on the form and in what
+	 * the storefront reads alike.
+	 */
+	public function test_the_consent_checkbox_is_on_for_a_site_that_never_saved_the_settings(): void {
+		$settings = new IntegrationSettings();
+
+		$this->assertSame( 'yes', $settings->get_option( 'require_consent' ) );
+		$this->assertTrue( ( new Options() )->require_consent() );
+	}
+
+	public function test_the_consent_checkbox_is_saved_off_and_on(): void {
+		$field = 'woocommerce_arkid-catalogue-link_require_consent';
+
+		// An unchecked box is not posted at all.
+		$_POST = array();
+		( new IntegrationSettings() )->process_admin_options();
+		$this->assertFalse( ( new Options() )->require_consent() );
+
+		$_POST = array( $field => '1' );
+		( new IntegrationSettings() )->process_admin_options();
+		$this->assertTrue( ( new Options() )->require_consent() );
+	}
+
+	public function test_the_consent_field_says_when_it_hides_every_viewer(): void {
+		$this->assertFalse( function_exists( 'wp_has_consent' ), 'The WP Consent API is not part of this test site.' );
+
+		$description = (string) ( ( new IntegrationSettings() )->get_form_fields()['require_consent']['description'] ?? '' );
+		$this->assertStringContainsString( 'On unless you turn it off.', $description );
+		$this->assertStringContainsString( 'The WP Consent API plugin is not active, so no visitor sees a viewer.', $description );
+
+		update_option( Options::OPTION_KEY, array( 'require_consent' => 'no' ) );
+		$description = (string) ( ( new IntegrationSettings() )->get_form_fields()['require_consent']['description'] ?? '' );
+		$this->assertStringNotContainsString( 'no visitor sees a viewer', $description );
+	}
+
 	// ---- Sending the address of a product page ---------------------------------
 
 	public function test_the_page_address_checkbox_is_off_for_a_site_that_never_saved_the_settings(): void {

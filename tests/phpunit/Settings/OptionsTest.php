@@ -30,8 +30,44 @@ final class OptionsTest extends TestCase {
 		$options = new Options();
 
 		$this->assertSame( Options::DEFAULT_POSITION, $options->default_position() );
-		$this->assertFalse( $options->require_consent() );
+		$this->assertTrue( $options->require_consent(), 'consent is asked for until the merchant turns it off' );
 		$this->assertSame( 'See in 3D & AR', $options->button_text() );
+	}
+
+	/**
+	 * The viewer reports how it is used to ARkid, so it waits for consent unless
+	 * the merchant said otherwise: only a saved `no` turns that off, and a value
+	 * that is neither leaves it on rather than loading the viewer for everyone.
+	 *
+	 * @dataProvider consent_values
+	 *
+	 * @param mixed $saved
+	 */
+	public function test_only_a_saved_no_stops_asking_for_consent( $saved, bool $asked ): void {
+		Functions\expect( 'get_option' )
+			->andReturn( array( 'require_consent' => $saved ) );
+
+		$this->assertSame( $asked, ( new Options() )->require_consent() );
+	}
+
+	/**
+	 * @return array<string, array{0: mixed, 1: bool}>
+	 */
+	public static function consent_values(): array {
+		return array(
+			'no'          => array( 'no', false ),
+			'yes'         => array( 'yes', true ),
+			'empty'       => array( '', true ),
+			'not a value' => array( 'maybe', true ),
+			'null'        => array( null, true ),
+			'false'       => array( false, true ),
+		);
+	}
+
+	public function test_consent_is_asked_for_when_the_option_is_not_an_array(): void {
+		Functions\expect( 'get_option' )->andReturn( 'corrupt' );
+
+		$this->assertTrue( ( new Options() )->require_consent() );
 	}
 
 	public function test_reads_saved_values(): void {

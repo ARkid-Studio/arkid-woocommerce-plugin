@@ -5,8 +5,8 @@
  *
  * Per-product post meta is deliberately KEPT so that reinstalling restores every
  * product's viewer without re-picking it. The users' preferences for the viewers
- * screen (its page size and hidden columns) are removed: they are only a way of
- * looking at the screen.
+ * screen (its page size and hidden columns) and their dismissal of the notice that
+ * asks for the API key are removed: they are only a way of looking at wp-admin.
  *
  * @package Arkid\CatalogueLink
  */
@@ -87,8 +87,9 @@ if ( is_multisite() ) {
 	arkid_catalogue_link_uninstall_site();
 }
 
-// Screen Options of the viewers screen. Users and their meta are shared by every
-// site of a network, so this is done once and not per site.
-foreach ( array( 'arkid_viewers_per_page', 'managewoocommerce_page_arkid-viewerscolumnshidden' ) as $arkid_user_meta_key ) {
+// Screen Options of the viewers screen, and who dismissed the notice that asks for
+// the API key. Users and their meta are shared by every site of a network, so this
+// is done once and not per site.
+foreach ( array( 'arkid_viewers_per_page', 'managewoocommerce_page_arkid-viewerscolumnshidden', 'arkid_catalogue_link_key_notice_dismissed' ) as $arkid_user_meta_key ) {
 	delete_metadata( 'user', 0, $arkid_user_meta_key, '', true );
 }

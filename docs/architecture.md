@@ -1440,6 +1440,22 @@ it), so it is held to the code by tests rather than by review:
 What a visitor's browser sends is not the plugin's to test: the viewer loads from
 ARkid, and the section only says so.
 
+What the plugin decides is whether the browser loads it at all. The viewer reports
+its use to ARkid (`/api/stat`: loaded, viewed, interacted, AR, errors) and has no
+switch to stop that, so WordPress.org's review asked that it wait for the
+visitor's consent unless the site owner chooses otherwise (guidelines 7 and 9).
+`Options::require_consent()` is therefore on until a saved `no` turns it off,
+and `Frontend\Consent` fails closed without the WP Consent API: the positions, the
+blocks and the shortcode then show nothing to anyone. That would leave a fresh
+store's product pages empty without a word, so `Consent::hides_every_viewer()`
+is read by the consent field of the settings, which says so, and by
+`Admin\SetupSteps`, which keeps "Choose where viewers appear" to do, with the way
+out, until the merchant has installed the WP Consent API or turned the gate off.
+That keeps the checklist on the Overview, which hides it once every step is done.
+The integration tests of the storefront run as a store that turned it off
+(`TestCase::load_viewers_without_consent()`), and the e2e and store-asset sites
+are seeded the same way; the tests of the gate turn it on, or take it out.
+
 `Admin\PrivacyPolicy` gives the same facts to WordPress's own privacy tools, as
 suggested text under Settings → Privacy → Policy Guide
 (`wp_add_privacy_policy_content()`, which WordPress only accepts on `admin_init`).

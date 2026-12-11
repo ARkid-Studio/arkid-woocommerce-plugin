@@ -90,8 +90,13 @@ final class Options {
 		return is_string( $value ) && in_array( $value, self::positions(), true );
 	}
 
+	/**
+	 * Whether the viewer waits for the visitor's marketing consent. On until the
+	 * merchant turns it off: only a saved `no` turns it off, so a store that never
+	 * saved the settings, or holds anything else, asks for consent.
+	 */
 	public function require_consent(): bool {
-		return 'yes' === $this->raw( 'require_consent' );
+		return 'no' !== $this->raw( 'require_consent' );
 	}
 
 	/**

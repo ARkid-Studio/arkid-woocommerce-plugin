@@ -9,6 +9,7 @@ declare( strict_types = 1 );
 
 namespace Arkid\CatalogueLink\Tests\Integration;
 
+use Arkid\CatalogueLink\Admin\Notices;
 use Arkid\CatalogueLink\Settings\ApiKey;
 use Arkid\CatalogueLink\Settings\Options;
 
@@ -25,6 +26,7 @@ final class UninstallTest extends TestCase {
 		update_user_meta( $first, 'arkid_viewers_per_page', 50 );
 		update_user_meta( $second, 'arkid_viewers_per_page', 100 );
 		update_user_meta( $second, 'managewoocommerce_page_arkid-viewerscolumnshidden', array( 'created' ) );
+		update_user_meta( $first, Notices::DISMISSED_META, '1' );
 		// Preferences of other screens, and a near miss, belong to someone else.
 		update_user_meta( $first, 'edit_shop_order_per_page', 30 );
 		update_user_meta( $first, 'managewoocommerce_page_wc-settingscolumnshidden', array( 'x' ) );
@@ -52,6 +54,7 @@ final class UninstallTest extends TestCase {
 		$this->assertSame( '', get_user_meta( $first, 'arkid_viewers_per_page', true ) );
 		$this->assertSame( '', get_user_meta( $second, 'arkid_viewers_per_page', true ) );
 		$this->assertSame( '', get_user_meta( $second, 'managewoocommerce_page_arkid-viewerscolumnshidden', true ) );
+		$this->assertSame( '', get_user_meta( $first, Notices::DISMISSED_META, true ), 'who dismissed the notice that asks for the key' );
 
 		$this->assertSame( '30', (string) get_user_meta( $first, 'edit_shop_order_per_page', true ) );
 		$this->assertSame( array( 'x' ), get_user_meta( $first, 'managewoocommerce_page_wc-settingscolumnshidden', true ) );

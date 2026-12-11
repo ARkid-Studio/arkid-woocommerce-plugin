@@ -10,6 +10,7 @@ declare( strict_types = 1 );
 namespace Arkid\CatalogueLink\Tests\Integration;
 
 use Arkid\CatalogueLink\Settings\ApiKey;
+use Arkid\CatalogueLink\Settings\Options;
 use WP_UnitTestCase;
 
 abstract class TestCase extends WP_UnitTestCase {
@@ -43,6 +44,23 @@ abstract class TestCase extends WP_UnitTestCase {
 	public function tear_down(): void {
 		remove_filter( 'pre_http_request', array( $this, 'intercept_http' ), 10 );
 		parent::tear_down();
+	}
+
+	/**
+	 * Show viewers as a store does that turned "Require visitor consent" off.
+	 *
+	 * The gate is on until a merchant turns it off, and this suite has no WP
+	 * Consent API to give consent with, so a test of what the storefront shows
+	 * would see nothing. This leaves the setting off wherever a test has not saved
+	 * it: a test that saves it, `yes` or `no`, still gets what it saved, and a test
+	 * that saves other settings keeps the gate off. WP_UnitTestCase takes the
+	 * filters away again after each test.
+	 */
+	protected function load_viewers_without_consent(): void {
+		$off = static fn( $value ): array => ( is_array( $value ) ? $value : array() ) + array( 'require_consent' => 'no' );
+
+		add_filter( 'option_' . Options::OPTION_KEY, $off );
+		add_filter( 'default_option_' . Options::OPTION_KEY, $off );
 	}
 
 	/**

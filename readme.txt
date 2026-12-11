@@ -39,7 +39,7 @@ ARkid Catalogue Link puts interactive 3D and augmented-reality (AR) viewers from
 * **Product pages make no API calls.** Each product stores its own viewer link, so your shop keeps working even if ARkid is unreachable. A daily background job keeps those links in step with your catalogue.
 * **One clear message when something is wrong with your API key**, the same on the settings, the Overview, the viewer list, the Products list and the product edit screen: what is wrong, a link to Settings → Connectors, where to find your key and ARkid's support address. The plugin's settings also show whether the key is connected.
 * **Your API key is never sent to your visitors.** It is kept under Settings → Connectors, or in `wp-config.php` as `ARKID_API_KEY`, and no screen, REST answer or log of the plugin shows it. Viewers are browsed and linked in wp-admin through the plugin's own REST endpoints, restricted to store managers (and, for linking and for changing a viewer's look, to whoever the `arkid_catalogue_link_write_capability` filter allows).
-* **Optional WP Consent API support**: with "Require visitor consent" on, the viewer is left out for visitors who have not granted marketing consent. It is checked when the page is built, so see the FAQ if you use page caching.
+* **Visitor consent first**: "Require visitor consent" is on until you turn it off. The viewer is left out for visitors who have not granted marketing consent through the WP Consent API plugin, and without that plugin nobody sees it. See the FAQ.
 
 = What you need =
 
@@ -90,7 +90,7 @@ Under ARkid's viewer privacy notice, you as the site operator are the controller
 
 When a visitor starts AR on a phone or tablet, the viewer hands the model to the browser's WebXR support or to the device's own AR viewer (Google Scene Viewer on Android, Apple Quick Look on iOS), which uses the camera and is provided by Google or Apple. The viewer can also show a QR code that opens it on a phone.
 
-If you need a visitor's consent before this happens, turn on "Require visitor consent" in the plugin settings (it needs the WP Consent API plugin). The plugin then leaves the viewer, its preview images and its modal out of the page for visitors who have not granted marketing consent. Consent is checked when the page is built, so if a caching plugin serves your product pages, make it vary on the consent cookie (`wp_consent_marketing`) or exclude those pages; otherwise one visitor's consent state can be served to others.
+None of this happens before the visitor consents, unless you choose otherwise: "Require visitor consent" is on until you turn it off, and it needs the WP Consent API plugin. The plugin leaves the viewer, its preview images and its modal out of the page for visitors who have not granted marketing consent, and without that plugin no visitor sees a viewer. Turn it off only if you ask for consent another way. Consent is checked when the page is built; the FAQ says what that means for page caching.
 
 **3. Preview images (cloud.arkid.app)**
 
@@ -116,6 +116,7 @@ You need an ARkid Catalogue account first; the Description tab explains how to g
 2. Activate the plugin via the WordPress Plugins screen. WooCommerce must be active.
 3. Enter your API key, from your [ARkid developer settings](https://catalogue.arkid.app/settings/developer), under Settings → Connectors → ARkid (click "Set up"). Or define it in `wp-config.php`, which keeps it out of the database: `define( 'ARKID_API_KEY', 'your key' );`. WooCommerce → Settings → Integration → ARkid Catalogue Link says where the key is kept and whether ARkid accepts it.
 4. Edit any product and pick a viewer from the "ARkid Catalogue Link" meta box, or open WooCommerce → ARkid Overview to see which products may have a viewer.
+5. Decide how visitors consent. "Require visitor consent" is on until you turn it off, and visitors see a viewer only once they have granted marketing consent through the [WP Consent API](https://wordpress.org/plugins/wp-consent-api/) plugin. Install it with a consent banner that supports it, or, if you ask for consent another way or do not need to, turn the setting off under WooCommerce → Settings → Integration → ARkid Catalogue Link. Until you do one or the other, no visitor sees a viewer.
 
 == Frequently Asked Questions ==
 
@@ -199,6 +200,8 @@ Store managers (the `manage_woocommerce` capability) who may also edit the produ
 
 = Why doesn't my viewer show up on the product page? =
 
+Check "Require visitor consent" under WooCommerce → Settings → Integration → ARkid Catalogue Link. It is on until you turn it off, and while it is on a visitor sees the viewer only after granting marketing consent through the WP Consent API plugin. Without that plugin nobody does: the setting and the "Set up ARkid" checklist on that page and on the Overview say so.
+
 Check that WooCommerce's "Coming soon" mode is off: WooCommerce → Settings → Site visibility must be set to Live. While "Coming soon" is on, every storefront URL is replaced with a placeholder.
 
 The "ARkid Catalogue Link" box on the product edit screen says what is wrong with a selected viewer:
@@ -243,7 +246,7 @@ Product pages make no API calls: each product stores its own viewer link. The vi
 
 = Does the viewer set cookies, and what about consent? =
 
-ARkid states that the viewer sets no cookies and stores no identifiers on the visitor's device. It does load from ARkid's servers, so the visitor's IP address reaches ARkid; the "External services" part of the Description tab lists what is sent. If you need consent first, enable "Require visitor consent" in the settings (needs the WP Consent API plugin). It applies to the positions, the blocks and the shortcode. Consent is checked when the page is built, so if a caching plugin serves your product pages, make it vary on the consent cookie (`wp_consent_marketing`) or exclude those pages.
+ARkid states that the viewer sets no cookies and stores no identifiers on the visitor's device. It does load from ARkid's servers, so the visitor's IP address reaches ARkid, and it reports to ARkid how it is used; the "External services" part of the Description tab lists what is sent. So the plugin asks for consent first: "Require visitor consent" is on until you turn it off. It needs the WP Consent API plugin and a consent banner that supports it, and without them no visitor sees a viewer. It applies to the positions, the blocks and the shortcode. Turn it off only if you ask for consent another way or do not need to; the viewer then loads for every visitor. Consent is checked when the page is built, so if a caching plugin serves your product pages, make it vary on the consent cookie (`wp_consent_marketing`) or exclude those pages.
 
 = What is the viewer's frame allowed to do? =
 
@@ -292,6 +295,8 @@ For the plugin, use the support forum on WordPress.org. For questions about your
 
 = 1.0.0 =
 * Initial release.
+* Change: "Require visitor consent" is on until you turn it off, because the viewer reports to ARkid how it is used. Without the WP Consent API plugin no visitor sees a viewer, and the setting and the "Set up ARkid" checklist say so.
+* Tweak: The notice that asks for the API key, on the Plugins screen and the Products list, can be dismissed, for good, by each person who sees it.
 * New: The "ARkid product viewer" block shows the viewer of the product the page is about, wherever a block theme's template, a template part, a product loop or a post puts it: the viewer itself, a button that opens it in the modal, or a button that scrolls to the next viewer on the page. In the editor it is a placeholder that asks ARkid for nothing. Its colour, typography, spacing, border and alignment settings are WordPress's own, and they style the button.
 * New: The `[arkid_viewer]` shortcode, for classic content, widgets and page builders, with `product`, `mode` and `label`. It shows what the block shows. Like the block and every position it makes no API call, and it asks for the visitor's consent when "Require visitor consent" is on.
 * New: The position "None", as the site default or for one product, shows nothing by itself, for a store that places its viewers with the block or the shortcode.

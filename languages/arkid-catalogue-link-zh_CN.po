@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ARkid Catalogue Link 1.0.0\n"
 "Report-Msgid-Bugs-To: support@arkid.app\n"
-"PO-Revision-Date: 2026-12-09 07:08+0000\n"
+"PO-Revision-Date: 2026-12-11 23:28+0000\n"
 "Last-Translator: ARkid <support@arkid.app>\n"
 "Language-Team: Chinese (Simplified, China)\n"
 "Language: zh_CN\n"
@@ -20,10 +20,10 @@ msgstr ""
 #. Plugin Name of the plugin
 #: arkid-catalogue-link.php
 #: includes/Admin/MetaBox.php:54
-#: includes/Admin/Notices.php:37
+#: includes/Admin/Notices.php:47
 #: includes/Admin/PrivacyPolicy.php:39
 #: includes/Admin/ProductListViews.php:356
-#: includes/Settings/IntegrationSettings.php:47
+#: includes/Settings/IntegrationSettings.php:48
 #: build/blocks/embed/index.js:1
 msgid "ARkid Catalogue Link"
 msgstr "ARkid Catalogue Link"
@@ -67,7 +67,7 @@ msgid "ARkid Catalogue Link requires %s to be installed and active."
 msgstr "ARkid Catalogue Link 需要安装并启用 %s。"
 
 #: includes/Admin/ApiStatus.php:97
-#: includes/Admin/SetupSteps.php:63
+#: includes/Admin/SetupSteps.php:77
 msgid "Connect your ARkid account"
 msgstr "连接您的 ARkid 账户"
 
@@ -95,14 +95,14 @@ msgstr "ARkid 没有响应。请刷新页面后重试。"
 #. translators: %s: error message
 #: includes/Admin/ApiStatus.php:110
 #: includes/Links/AccountData.php:297
-#: includes/Settings/IntegrationSettings.php:242
+#: includes/Settings/IntegrationSettings.php:263
 #, php-format
 msgid "Could not reach the ARkid API: %s"
 msgstr "无法访问 ARkid API：%s"
 
 #: includes/Admin/ApiStatus.php:158
-#: includes/Admin/SetupSteps.php:95
-#: includes/Settings/IntegrationSettings.php:195
+#: includes/Admin/SetupSteps.php:110
+#: includes/Settings/IntegrationSettings.php:216
 msgid "Open Connectors"
 msgstr "打开连接"
 
@@ -111,15 +111,15 @@ msgid "Open settings"
 msgstr "打开设置"
 
 #: includes/Admin/ApiStatus.php:163
-#: includes/Admin/SetupSteps.php:100
-#: includes/Settings/IntegrationSettings.php:266
+#: includes/Admin/SetupSteps.php:115
+#: includes/Settings/IntegrationSettings.php:287
 msgid "Get your API key"
 msgstr "获取您的 API 密钥"
 
 #: includes/Admin/ApiStatus.php:164
-#: includes/Admin/SetupSteps.php:101
-#: includes/Admin/SetupSteps.php:153
-#: includes/Settings/IntegrationSettings.php:266
+#: includes/Admin/SetupSteps.php:116
+#: includes/Admin/SetupSteps.php:186
+#: includes/Settings/IntegrationSettings.php:287
 msgid "(opens in a new tab)"
 msgstr "（在新标签页中打开）"
 
@@ -408,12 +408,12 @@ msgid "Last image (gallery, modal)"
 msgstr "最后一张图片（图库，模态框）"
 
 #: includes/Admin/MetaBox.php:330
-#: includes/Settings/IntegrationSettings.php:88
+#: includes/Settings/IntegrationSettings.php:92
 msgid "Above product"
 msgstr "产品上方"
 
 #: includes/Admin/MetaBox.php:331
-#: includes/Settings/IntegrationSettings.php:89
+#: includes/Settings/IntegrationSettings.php:93
 msgid "Below product"
 msgstr "产品下方"
 
@@ -422,19 +422,27 @@ msgid "Button only"
 msgstr "仅按钮"
 
 #: includes/Admin/MetaBox.php:333
-#: includes/Settings/IntegrationSettings.php:91
+#: includes/Settings/IntegrationSettings.php:95
 msgid "None (use the block or shortcode)"
 msgstr "无（使用区块或短代码）"
 
 #. translators: %s: link to the place where the API key is entered
-#: includes/Admin/Notices.php:41
+#: includes/Admin/Notices.php:51
 #, php-format
 msgid "is enabled but no API key is set. %s"
 msgstr "已启用但未设置 API 密钥。%s"
 
-#: includes/Admin/Notices.php:43
+#: includes/Admin/Notices.php:53
 msgid "Enter your API key"
 msgstr "输入 API 密钥"
+
+#: includes/Admin/Notices.php:58
+msgid "Don't show this again"
+msgstr "不再显示"
+
+#: includes/Admin/Notices.php:100
+msgid "Sorry, you are not allowed to dismiss this notice."
+msgstr "抱歉，您无权关闭此通知。"
 
 #. translators: %s: a number of minutes
 #: includes/Admin/Overview/Format.php:35
@@ -476,7 +484,7 @@ msgstr "在 %2$s 个有 3D 模型的产品中，%1$s 个显示了查看器。"
 
 #. translators: %s: how many products may have a viewer, for example "12" or "2,000+"
 #: includes/Admin/Overview/HealthCards.php:62
-#: includes/Admin/OverviewPage.php:204
+#: includes/Admin/OverviewPage.php:205
 #, php-format
 msgid "Review %s match"
 msgid_plural "Review %s matches"
@@ -573,7 +581,7 @@ msgid "Top viewers"
 msgstr "热门查看器"
 
 #: includes/Admin/Overview/StatsCards.php:165
-#: includes/Admin/OverviewPage.php:211
+#: includes/Admin/OverviewPage.php:212
 msgid "All viewers"
 msgstr "所有查看器"
 
@@ -716,73 +724,73 @@ msgstr "日期"
 msgid "Previous period"
 msgstr "上一时期"
 
-#: includes/Admin/OverviewPage.php:61
 #: includes/Admin/OverviewPage.php:62
-#: includes/Admin/OverviewPage.php:98
+#: includes/Admin/OverviewPage.php:63
+#: includes/Admin/OverviewPage.php:99
 msgid "ARkid Overview"
 msgstr "ARkid 概览"
 
-#: includes/Admin/OverviewPage.php:100
+#: includes/Admin/OverviewPage.php:101
 #: includes/Admin/ViewersPage.php:132
 msgid "Add viewer"
 msgstr "添加查看器"
 
-#: includes/Admin/OverviewPage.php:103
+#: includes/Admin/OverviewPage.php:104
 #: includes/Admin/ViewersPage.php:135
 msgid "Refresh"
 msgstr "刷新"
 
-#: includes/Admin/OverviewPage.php:171
-#: includes/Settings/IntegrationSettings.php:248
+#: includes/Admin/OverviewPage.php:172
+#: includes/Settings/IntegrationSettings.php:269
 msgid "Not connected"
 msgstr "未连接"
 
-#: includes/Admin/OverviewPage.php:174
-#: includes/Settings/IntegrationSettings.php:234
+#: includes/Admin/OverviewPage.php:175
+#: includes/Settings/IntegrationSettings.php:255
 msgid "API key rejected"
 msgstr "API 密钥被拒绝"
 
-#: includes/Admin/OverviewPage.php:174
-#: includes/Settings/IntegrationSettings.php:239
+#: includes/Admin/OverviewPage.php:175
+#: includes/Settings/IntegrationSettings.php:260
 msgid "Not reachable"
 msgstr "无法连接"
 
-#: includes/Admin/OverviewPage.php:176
-#: includes/Settings/IntegrationSettings.php:225
+#: includes/Admin/OverviewPage.php:177
+#: includes/Settings/IntegrationSettings.php:246
 msgid "Connected"
 msgstr "已连接"
 
-#: includes/Admin/OverviewPage.php:180
+#: includes/Admin/OverviewPage.php:181
 msgid "No product shows a viewer yet"
 msgstr "还没有产品显示查看器"
 
 #. translators: %s: how many products show a viewer
-#: includes/Admin/OverviewPage.php:183
+#: includes/Admin/OverviewPage.php:184
 #, php-format
 msgid "%s product shows a 3D viewer"
 msgid_plural "%s products show a 3D viewer"
 msgstr[0] "%s 个产品显示了 3D 查看器"
 
 #. translators: %s: how many viewers the ARkid account has
-#: includes/Admin/OverviewPage.php:191
+#: includes/Admin/OverviewPage.php:192
 #, php-format
 msgid "%s viewer in your ARkid account"
 msgid_plural "%s viewers in your ARkid account"
 msgstr[0] "您的 ARkid 账户中有 %s 个查看器"
 
-#: includes/Admin/OverviewPage.php:261
+#: includes/Admin/OverviewPage.php:263
 msgid "Period"
 msgstr "时间段"
 
-#: includes/Admin/OverviewPage.php:264
+#: includes/Admin/OverviewPage.php:266
 msgid "Apply"
 msgstr "应用"
 
-#: includes/Admin/OverviewPage.php:282
+#: includes/Admin/OverviewPage.php:284
 msgid "ARkid could not give your statistics right now, so the figures, the trend and the lists of brands and products are left out. The rest of this page does not depend on them. Reload the page to try again."
 msgstr "ARkid 暂时无法提供您的统计数据，因此数字、趋势以及品牌和产品列表已省略。此页面的其余部分不依赖这些数据。请刷新页面后重试。"
 
-#: includes/Admin/OverviewPage.php:290
+#: includes/Admin/OverviewPage.php:292
 msgid "ARkid could not give its catalogue right now, so the products that may have a viewer are not counted. Reload the page to try again."
 msgstr "ARkid 暂时无法提供其目录，因此未统计可能拥有查看器的产品。请刷新页面后重试。"
 
@@ -958,86 +966,94 @@ msgstr "仅将没有查看器的产品中按 ID 顺序的前 %s 个与 ARkid 进
 msgid "Settings"
 msgstr "设置"
 
-#: includes/Admin/SetupSteps.php:64
+#: includes/Admin/SetupSteps.php:78
 msgid "Choose where viewers appear"
 msgstr "选择查看器的显示位置"
 
-#: includes/Admin/SetupSteps.php:65
+#: includes/Admin/SetupSteps.php:79
 msgid "Link products to viewers"
 msgstr "将产品关联到查看器"
 
-#: includes/Admin/SetupSteps.php:76
+#: includes/Admin/SetupSteps.php:90
 msgid "Done"
 msgstr "已完成"
 
-#: includes/Admin/SetupSteps.php:76
+#: includes/Admin/SetupSteps.php:90
 msgid "To do"
 msgstr "待办"
 
-#: includes/Admin/SetupSteps.php:83
+#: includes/Admin/SetupSteps.php:98
 msgid "Set up ARkid"
 msgstr "设置 ARkid"
 
-#: includes/Admin/SetupSteps.php:90
+#: includes/Admin/SetupSteps.php:105
 msgid "Your ARkid account is connected."
 msgstr "您的 ARkid 账户已连接。"
 
-#: includes/Admin/SetupSteps.php:104
+#: includes/Admin/SetupSteps.php:119
 msgid "Add your API key in Settings → Connectors."
 msgstr "请在设置 → 连接中添加您的 API 密钥。"
 
-#: includes/Admin/SetupSteps.php:110
+#: includes/Admin/SetupSteps.php:125
 msgid "Viewers appear where you place the ARkid product viewer block or the [arkid_viewer] shortcode."
 msgstr "查看器会显示在您放置“ARkid 产品查看器”区块或 [arkid_viewer] 短代码的位置。"
 
 #. translators: %s: where viewers appear, for example "Below product"
-#: includes/Admin/SetupSteps.php:114
+#: includes/Admin/SetupSteps.php:129
 #, php-format
 msgid "Viewers appear: %s."
 msgstr "查看器显示位置：%s。"
 
-#: includes/Admin/SetupSteps.php:124
+#: includes/Admin/SetupSteps.php:139
 msgid "Change where viewers appear"
 msgstr "更改查看器的显示位置"
 
-#: includes/Admin/SetupSteps.php:131
+#: includes/Admin/SetupSteps.php:146
 msgid "Add the ARkid block in the Site Editor"
 msgstr "在站点编辑器中添加 ARkid 区块"
 
-#: includes/Admin/SetupSteps.php:142
+#: includes/Admin/SetupSteps.php:158
+msgid "No visitor sees a viewer yet: \"Require visitor consent\" is on, and the WP Consent API plugin that asks for it is not active. Install it with a consent banner that supports it, or turn the setting off if you ask for consent another way."
+msgstr "目前没有任何访客能看到查看器：“需要访客同意”已开启，但用于征求同意的 WP Consent API 插件未启用。请安装该插件以及支持它的同意横幅；如果您通过其他方式征求同意，也可以关闭此设置。"
+
+#: includes/Admin/SetupSteps.php:164
+msgid "Open the consent setting"
+msgstr "打开同意设置"
+
+#: includes/Admin/SetupSteps.php:175
 msgid "Your ARkid account has no viewers yet. Add one, then link it to a product."
 msgstr "您的 ARkid 账户中还没有查看器。请添加一个，然后将其关联到产品。"
 
-#: includes/Admin/SetupSteps.php:145
+#: includes/Admin/SetupSteps.php:178
 msgid "Add a viewer"
 msgstr "添加查看器"
 
-#: includes/Admin/SetupSteps.php:149
+#: includes/Admin/SetupSteps.php:182
 msgid "Your ARkid account has no viewers yet. Create one in ARkid, then link it to a product."
 msgstr "您的 ARkid 账户中还没有查看器。请先在 ARkid 中创建一个，然后将其关联到产品。"
 
-#: includes/Admin/SetupSteps.php:152
+#: includes/Admin/SetupSteps.php:185
 msgid "Open ARkid"
 msgstr "打开 ARkid"
 
 #. translators: %s: how many products show a viewer
-#: includes/Admin/SetupSteps.php:160
+#: includes/Admin/SetupSteps.php:193
 #, php-format
 msgid "%s product shows a viewer."
 msgid_plural "%s products show a viewer."
 msgstr[0] "%s 个产品显示了查看器。"
 
 #. translators: %s: how many products may have a viewer, for example "12" or "2,000+"
-#: includes/Admin/SetupSteps.php:171
+#: includes/Admin/SetupSteps.php:204
 #, php-format
 msgid "%s more may have a viewer in your account."
 msgstr "另有 %s 个产品可能在您的账户中有对应的查看器。"
 
-#: includes/Admin/SetupSteps.php:177
+#: includes/Admin/SetupSteps.php:210
 msgid "Review the matches"
 msgstr "查看匹配项"
 
-#: includes/Admin/SetupSteps.php:183
+#: includes/Admin/SetupSteps.php:216
 msgid "Open the products"
 msgstr "打开产品"
 
@@ -1400,131 +1416,135 @@ msgstr "ARkid 不允许此操作。"
 msgid "Shows the 3D and AR viewers of your ARkid catalogue on your product pages."
 msgstr "在您的产品页面上显示 ARkid 目录中的 3D 和 AR 查看器。"
 
-#: includes/Settings/IntegrationSettings.php:48
+#: includes/Settings/IntegrationSettings.php:49
 msgid "Connect this store to your ARkid catalogue. The 3D / AR viewer you pick on each product is rendered on the product display page."
 msgstr "将此商店连接到您的 ARkid 目录。您为每个产品选择的 3D/AR 查看器将显示在产品页面上。"
 
-#: includes/Settings/IntegrationSettings.php:86
+#: includes/Settings/IntegrationSettings.php:90
 msgid "First image (image gallery)"
 msgstr "第一张图片（图片库）"
 
-#: includes/Settings/IntegrationSettings.php:87
+#: includes/Settings/IntegrationSettings.php:91
 msgid "Last image (image gallery, opens in modal)"
 msgstr "最后一张图片（图片库，在模态框中打开）"
 
-#: includes/Settings/IntegrationSettings.php:90
+#: includes/Settings/IntegrationSettings.php:94
 msgid "Button only (View in 3D)"
 msgstr "仅按钮（以 3D 查看）"
 
-#: includes/Settings/IntegrationSettings.php:102
+#: includes/Settings/IntegrationSettings.php:106
 msgid "Outline"
 msgstr "轮廓"
 
-#: includes/Settings/IntegrationSettings.php:103
+#: includes/Settings/IntegrationSettings.php:107
 msgid "Theme button"
 msgstr "主题按钮"
 
-#: includes/Settings/IntegrationSettings.php:112
+#: includes/Settings/IntegrationSettings.php:116
 msgid "Connection"
 msgstr "连接"
 
-#: includes/Settings/IntegrationSettings.php:116
+#: includes/Settings/IntegrationSettings.php:120
 msgid "Setup"
 msgstr "配置"
 
-#: includes/Settings/IntegrationSettings.php:120
+#: includes/Settings/IntegrationSettings.php:124
 msgid "API key"
 msgstr "API 密钥"
 
-#: includes/Settings/IntegrationSettings.php:124
+#: includes/Settings/IntegrationSettings.php:128
 msgid "Default viewer position"
 msgstr "查看器默认位置"
 
-#: includes/Settings/IntegrationSettings.php:128
+#: includes/Settings/IntegrationSettings.php:132
 msgid "Where the viewer is rendered on the product display page when no per-product override is set. \"None\" shows nothing by itself: place the ARkid product viewer block, or the [arkid_viewer] shortcode, where you want it. If the block or the shortcode shows a product's viewer, no position is used for that product, not even one in a different place."
 msgstr "未为产品单独设置时，查看器在产品页面上的显示位置。“无”本身不显示任何内容：请将“ARkid 产品查看器”区块或 [arkid_viewer] 短代码放在您想要的位置。如果区块或短代码显示了某个产品的查看器，则该产品不会使用任何位置，即使是在其他地方的位置也不例外。"
 
-#: includes/Settings/IntegrationSettings.php:132
+#: includes/Settings/IntegrationSettings.php:136
 #: build/blocks/product-viewer/index.js:1
 msgid "Button text"
 msgstr "按钮文字"
 
-#: includes/Settings/IntegrationSettings.php:136
+#: includes/Settings/IntegrationSettings.php:140
 msgid "Label of the standalone button: the \"Button only\" trigger, and the button of the ARkid product viewer block and shortcode. Leave empty to use the localized default for each visitor."
 msgstr "独立按钮的文字：用于“仅按钮”触发器，以及“ARkid 产品查看器”区块和短代码的按钮。留空则为每位访客使用本地化的默认文字。"
 
-#: includes/Settings/IntegrationSettings.php:140
+#: includes/Settings/IntegrationSettings.php:144
 msgid "Button style"
 msgstr "按钮样式"
 
-#: includes/Settings/IntegrationSettings.php:144
+#: includes/Settings/IntegrationSettings.php:148
 msgid "How the \"Button only\" trigger, and the button of the ARkid product viewer block and shortcode, look. \"Outline\" is the plugin's own thin outline. \"Theme button\" uses your theme's button style, like the Add to cart button. The block can also be given its own colours, border, spacing and text size in the editor."
 msgstr "“仅按钮”触发器，以及“ARkid 产品查看器”区块和短代码的按钮的外观。“轮廓”是插件自带的细轮廓。“主题按钮”使用您主题的按钮样式，与“加入购物车”按钮相同。您还可以在编辑器中为区块单独设置颜色、边框、间距和文字大小。"
 
-#: includes/Settings/IntegrationSettings.php:148
+#: includes/Settings/IntegrationSettings.php:152
 msgid "Product page address"
 msgstr "产品页面地址"
 
-#: includes/Settings/IntegrationSettings.php:150
+#: includes/Settings/IntegrationSettings.php:154
 msgid "Tell ARkid which product page shows a viewer."
 msgstr "告知 ARkid 哪个产品页面显示了查看器。"
 
-#: includes/Settings/IntegrationSettings.php:152
+#: includes/Settings/IntegrationSettings.php:156
 msgid "When on, the address of a product page is sent to ARkid, once, for a viewer that has no page address yet. ARkid keeps the first address it gets and uses it, for example, to open that page from the viewer's QR code. This is the only thing that sends the address of your site to ARkid. Nothing is sent from a site that is not set up as a production site (see WP_ENVIRONMENT_TYPE), nothing for an address on localhost or with a port, and nothing for a product that is not published or has a password."
 msgstr "启用后，对于尚无页面地址的查看器，会将产品页面的地址发送给 ARkid，且仅发送一次。ARkid 会保留收到的第一个地址，例如用它从查看器的二维码打开该页面。只有这种情况才会将您站点的地址发送给 ARkid。未设置为生产站点的站点（参见 WP_ENVIRONMENT_TYPE）不会发送任何内容，localhost 上或带端口的地址也不会发送，未发布或设有密码的产品同样不会发送。"
 
-#: includes/Settings/IntegrationSettings.php:155
+#: includes/Settings/IntegrationSettings.php:159
 msgid "Require visitor consent"
 msgstr "需要访客同意"
 
-#: includes/Settings/IntegrationSettings.php:157
+#: includes/Settings/IntegrationSettings.php:161
 msgid "Only load the viewer when the visitor has granted marketing consent (requires the WP Consent API plugin)."
 msgstr "仅在访客同意营销追踪后加载查看器（需要 WP Consent API 插件）。"
 
-#: includes/Settings/IntegrationSettings.php:159
-msgid "When enabled and consent is missing, the viewer area is left empty."
-msgstr "启用后，如果未获得同意，查看器区域将保持为空。"
-
 #: includes/Settings/IntegrationSettings.php:176
+msgid "On unless you turn it off. While consent is missing, the viewer area is left empty. Once it loads, the viewer reaches ARkid from the visitor's browser and reports to ARkid how it is used (see \"External services\" in the plugin's readme). Turn this off only if you ask for consent another way, or do not need to."
+msgstr "除非您将其关闭，否则此项保持开启。在未获得同意期间，查看器区域将保持为空。查看器加载后，会从访客的浏览器连接 ARkid，并向 ARkid 报告其使用情况（请参阅插件 readme 中的“External services”）。仅当您通过其他方式征求同意或不需要同意时，才关闭此项。"
+
+#: includes/Settings/IntegrationSettings.php:179
+msgid "The WP Consent API plugin is not active, so no visitor sees a viewer. Install it with a consent banner that supports it, or turn this off."
+msgstr "WP Consent API 插件未启用，因此没有任何访客能看到查看器。请安装该插件以及支持它的同意横幅，或者关闭此项。"
+
+#: includes/Settings/IntegrationSettings.php:197
 msgid "The API key is set in wp-config.php (ARKID_API_KEY)."
 msgstr "API 密钥已在 wp-config.php（ARKID_API_KEY）中设置。"
 
-#: includes/Settings/IntegrationSettings.php:177
+#: includes/Settings/IntegrationSettings.php:198
 msgid "The API key is set in Settings → Connectors."
 msgstr "API 密钥已在设置 → 连接中设置。"
 
-#: includes/Settings/IntegrationSettings.php:178
+#: includes/Settings/IntegrationSettings.php:199
 msgid "The API key is still in the settings of an earlier version. Save it in Settings → Connectors to move it."
 msgstr "API 密钥仍保存在早期版本的设置中。在设置 → 连接中保存即可迁移。"
 
-#: includes/Settings/IntegrationSettings.php:179
+#: includes/Settings/IntegrationSettings.php:200
 msgid "No API key is set. Add it in Settings → Connectors."
 msgstr "未设置 API 密钥。请在设置 → 连接中添加。"
 
-#: includes/Settings/IntegrationSettings.php:197
+#: includes/Settings/IntegrationSettings.php:218
 msgid "Only an administrator can open Connectors."
 msgstr "只有管理员才能打开连接页面。"
 
-#: includes/Settings/IntegrationSettings.php:200
+#: includes/Settings/IntegrationSettings.php:221
 msgid "WordPress stores the key in your database as plain text, and shows it masked. To keep it out of the database, define ARKID_API_KEY in wp-config.php."
 msgstr "WordPress 会将密钥以明文形式存储在您的数据库中，并以遮盖的形式显示。如要避免存入数据库，请在 wp-config.php 中定义 ARKID_API_KEY。"
 
 #. translators: %s: how many viewers the ARkid account has
-#: includes/Settings/IntegrationSettings.php:228
+#: includes/Settings/IntegrationSettings.php:249
 #, php-format
 msgid "%s viewer in your ARkid account."
 msgid_plural "%s viewers in your ARkid account."
 msgstr[0] "您的 ARkid 账户中有 %s 个查看器。"
 
-#: includes/Settings/IntegrationSettings.php:235
+#: includes/Settings/IntegrationSettings.php:256
 msgid "ARkid did not accept this key. Check that you copied all of it."
 msgstr "ARkid 未接受此密钥。请检查是否完整复制了密钥。"
 
-#: includes/Settings/IntegrationSettings.php:249
+#: includes/Settings/IntegrationSettings.php:270
 msgid "Add your API key in Settings → Connectors to load your viewers."
 msgstr "在设置 → 连接中添加您的 API 密钥，即可加载您的查看器。"
 
-#: includes/Settings/IntegrationSettings.php:337
+#: includes/Settings/IntegrationSettings.php:359
 msgid "the answer could not be read"
 msgstr "无法读取响应"
 

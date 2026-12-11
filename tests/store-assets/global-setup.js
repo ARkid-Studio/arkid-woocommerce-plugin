@@ -109,6 +109,9 @@ function seedStore() {
 	}
 	setApiKey(config.DEMO_API_KEY);
 	settings.default_position = 'below_product';
+	// The screenshots show the viewer, and the stub site has no WP Consent API to
+	// give consent with: the store has turned "Require visitor consent" off.
+	settings.require_consent = 'no';
 	wp([
 		'option',
 		'update',

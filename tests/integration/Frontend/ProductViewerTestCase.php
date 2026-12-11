@@ -36,6 +36,7 @@ abstract class ProductViewerTestCase extends TestCase {
 
 	public function set_up(): void {
 		parent::set_up();
+		$this->load_viewers_without_consent();
 
 		$this->modal      = new Modal();
 		$this->placements = new ExplicitPlacements();

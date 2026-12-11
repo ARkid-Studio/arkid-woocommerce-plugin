@@ -768,4 +768,11 @@ The zip contains only what runs on a merchant's site — the main plugin file,
 `uninstall.php`, `includes/`, `build/`, production `vendor/`, `composer.json`,
 `languages/`, `assets/`, `readme.txt` and `license.txt`. Build it locally with
 `npm run plugin-zip` (needs Node, PHP, Composer and wp-cli, so run it inside the
-container).
+container), and never by zipping a checkout: its `vendor/` holds the dev tools.
+WordPress.org turned down a zip that held them (`vendor/phpunit`,
+`vendor/squizlabs/php_codesniffer`, `vendor/wp-coding-standards` and the rest).
+The script installs `vendor/` into the staged payload with `--no-dev` from
+`composer.lock`, without touching the checkout's, and then runs
+`bin/check-release-payload.php` on the payload: a dev package, a folder of tests
+or of sources, or any file outside the list above fails the build before
+anything is zipped. `ReleasePayloadTest` holds the check to that.

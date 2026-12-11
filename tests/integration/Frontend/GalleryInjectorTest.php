@@ -20,6 +20,11 @@ use Arkid\CatalogueLink\Tests\Integration\TestCase;
 
 final class GalleryInjectorTest extends TestCase {
 
+	public function set_up(): void {
+		parent::set_up();
+		$this->load_viewers_without_consent();
+	}
+
 	private function renderer(): Renderer {
 		$options = new Options();
 

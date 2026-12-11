@@ -32,6 +32,11 @@ final class BelowProductPlacementTest extends TestCase {
 
 	private const DETAILS_BLOCK = array( 'blockName' => 'woocommerce/product-details' );
 
+	public function set_up(): void {
+		parent::set_up();
+		$this->load_viewers_without_consent();
+	}
+
 	private function renderer(): Renderer {
 		$options = new Options();
 

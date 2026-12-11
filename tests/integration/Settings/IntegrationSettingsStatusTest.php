@@ -157,7 +157,13 @@ final class IntegrationSettingsStatusTest extends TestCase {
 
 	public function test_the_steps_say_what_is_done_on_this_page(): void {
 		$this->set_api_key( 'good-key' );
-		update_option( Options::OPTION_KEY, array( 'default_position' => 'above_product' ) );
+		update_option(
+			Options::OPTION_KEY,
+			array(
+				'default_position' => 'above_product',
+				'require_consent'  => 'no',
+			)
+		);
 		$this->stub_http( '/api/ecom/embed', array( 'data' => array( $this->embed_payload( 'abc-123' ) ) ) );
 		$this->make_product_with_embed( 'abc-123' );
 
@@ -168,6 +174,24 @@ final class IntegrationSettingsStatusTest extends TestCase {
 		$this->assertStringContainsString( 'Viewers appear: Above product.', $html );
 		$this->assertStringContainsString( '1 product shows a viewer.', $html );
 		$this->assertStringContainsString( 'href="#woocommerce_arkid-catalogue-link_default_position"', $html, 'the field is on this page' );
+	}
+
+	/**
+	 * The consent gate is on until it is turned off, and without the WP Consent API
+	 * it hides every viewer: the second step stays to do and says why, with a link
+	 * to the field on this page.
+	 */
+	public function test_the_steps_say_when_the_consent_gate_hides_every_viewer(): void {
+		$this->set_api_key( 'good-key' );
+		update_option( Options::OPTION_KEY, array( 'default_position' => 'above_product' ) );
+		$this->stub_http( '/api/ecom/embed', array( 'data' => array( $this->embed_payload( 'abc-123' ) ) ) );
+		$this->make_product_with_embed( 'abc-123' );
+
+		$html = html_entity_decode( $this->settings_html(), ENT_QUOTES );
+
+		$this->assertSame( 2, substr_count( $html, 'arkid-catalogue-link__badge--ok">Done<' ), 'connected, and a product has a viewer' );
+		$this->assertStringContainsString( 'No visitor sees a viewer yet: "Require visitor consent" is on, and the WP Consent API plugin that asks for it is not active.', $html );
+		$this->assertStringContainsString( 'href="#woocommerce_arkid-catalogue-link_require_consent"', $html );
 	}
 
 	public function test_an_account_without_viewers_is_told_where_to_make_one(): void {

@@ -104,6 +104,23 @@ final class ProductViewerTest extends ProductViewerTestCase {
 	}
 
 	/**
+	 * WordPress.org's review: the viewer reports to ARkid how it is used, so a
+	 * store that has not made a choice asks for consent. A fresh install, whose
+	 * settings were never saved, shows a visitor without consent nothing.
+	 *
+	 * @dataProvider provide_modes
+	 */
+	public function test_a_store_that_never_saved_the_settings_asks_for_consent( string $mode ): void {
+		remove_all_filters( 'option_' . Options::OPTION_KEY );
+		remove_all_filters( 'default_option_' . Options::OPTION_KEY );
+		delete_option( Options::OPTION_KEY );
+
+		$this->assertSame( '', $this->markup( $mode ) );
+		$this->assertFalse( has_action( 'wp_footer', array( $this->modal, 'render' ) ), 'No dialog for a visitor who has not agreed.' );
+		$this->assertFalse( wp_script_is( self::STOREFRONT_HANDLE, 'enqueued' ), 'No script either.' );
+	}
+
+	/**
 	 * @dataProvider provide_modes
 	 */
 	public function test_it_is_shown_when_the_settings_do_not_ask_for_consent( string $mode ): void {

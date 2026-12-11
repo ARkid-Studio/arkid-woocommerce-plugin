@@ -31,6 +31,11 @@ use Arkid\CatalogueLink\Tests\Integration\TestCase;
  */
 final class BlockGalleryStateTest extends TestCase {
 
+	public function set_up(): void {
+		parent::set_up();
+		$this->load_viewers_without_consent();
+	}
+
 	private function injector(): BlockGalleryInjector {
 		$options = new Options();
 

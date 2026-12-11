@@ -65,14 +65,11 @@ test.describe('ARkid product viewer', () => {
 		const id = String(fixtures.withViewer);
 		wp(['post', 'update', id, '--post_content=', '--post_excerpt=']);
 		clearPosition(id);
-		for (const key of [
-			'require_consent',
-			'button_style',
-			'button_text',
-			'default_position',
-		]) {
+		for (const key of ['button_style', 'button_text', 'default_position']) {
 			setting(key, null);
 		}
+		// As global-setup left it: the gate is on until a merchant turns it off.
+		setting('require_consent', 'no');
 	});
 
 	function describeProduct({ content = '', excerpt = '' }) {
@@ -204,12 +201,11 @@ test.describe('ARkid product viewer', () => {
 	/**
 	 * `Require visitor consent` is on and the WP Consent API is not installed, so
 	 * nobody has consented: the page must hold no viewer, no button and no dialog,
-	 * from the position and from the shortcode alike.
+	 * from the position and from the shortcode alike. It is on when it was saved
+	 * on, and on a store that never saved it, because it is on until a merchant
+	 * turns it off.
 	 */
-	test('shows nothing to a visitor who has not consented', async ({
-		page,
-	}) => {
-		setting('require_consent', 'yes');
+	async function showsNothingWithoutConsent(page) {
 		setPosition(fixtures.withViewer, 'below_product');
 		describeProduct({
 			content: '[arkid_viewer]',
@@ -231,7 +227,19 @@ test.describe('ARkid product viewer', () => {
 		expect(await page.content()).not.toContain(
 			'catalogue.arkid.app/e/e2e-viewer'
 		);
-	});
+	}
+
+	for (const [saved, value] of [
+		['saved on', 'yes'],
+		['never saved', null],
+	]) {
+		test(`shows nothing to a visitor who has not consented (${saved})`, async ({
+			page,
+		}) => {
+			setting('require_consent', value);
+			await showsNothingWithoutConsent(page);
+		});
+	}
 
 	test('a scroll button takes the visitor to the next viewer', async ({
 		page,

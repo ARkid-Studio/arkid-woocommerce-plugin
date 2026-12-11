@@ -27,6 +27,9 @@ final class SetupSteps {
 	/** The field of the settings tab that sets the position, which a link on that tab jumps to. */
 	private const POSITION_FIELD = 'woocommerce_' . IntegrationSettings::ID . '_default_position';
 
+	/** The field of the settings tab that asks for consent. */
+	private const CONSENT_FIELD = 'woocommerce_' . IntegrationSettings::ID . '_require_consent';
+
 	/**
 	 * @param bool     $connected         Whether ARkid accepted the API key.
 	 * @param string   $position          The saved position of viewers (`Options::POSITION_*`).
@@ -36,6 +39,7 @@ final class SetupSteps {
 	 * @param bool     $matches_truncated Whether there may be more matches than `$matches`.
 	 * @param bool     $on_settings       Whether the card is on the settings tab itself, where the key and the position are a click away.
 	 * @param int|null $viewers           How many viewers the account has; null when that is not known.
+	 * @param bool     $consent_hides     Whether the consent gate hides every viewer from every visitor (`Frontend\Consent::hides_every_viewer()`).
 	 */
 	public function __construct(
 		private readonly bool $connected,
@@ -45,14 +49,24 @@ final class SetupSteps {
 		private readonly ?int $matches = null,
 		private readonly bool $matches_truncated = false,
 		private readonly bool $on_settings = false,
-		private readonly ?int $viewers = null
+		private readonly ?int $viewers = null,
+		private readonly bool $consent_hides = false
 	) {}
 
 	/**
 	 * Whether every step is done.
 	 */
 	public function is_complete(): bool {
-		return $this->connected && $this->position_saved && $this->live > 0;
+		return $this->connected && $this->positioned() && $this->live > 0;
+	}
+
+	/**
+	 * Whether the second step is done: a position was saved, and visitors can be
+	 * shown a viewer there. A consent gate that hides every viewer leaves it to do,
+	 * so the checklist stays until the merchant has decided about consent.
+	 */
+	private function positioned(): bool {
+		return $this->connected && $this->position_saved && ! $this->consent_hides;
 	}
 
 	/**
@@ -60,21 +74,22 @@ final class SetupSteps {
 	 */
 	public function render(): string {
 		$steps = array(
-			array( $this->connected, __( 'Connect your ARkid account', 'arkid-catalogue-link' ), $this->connect_text() ),
-			array( $this->connected && $this->position_saved, __( 'Choose where viewers appear', 'arkid-catalogue-link' ), $this->position_text() ),
-			array( $this->live > 0, __( 'Link products to viewers', 'arkid-catalogue-link' ), $this->link_text() ),
+			array( $this->connected, __( 'Connect your ARkid account', 'arkid-catalogue-link' ), $this->connect_text(), '' ),
+			array( $this->positioned(), __( 'Choose where viewers appear', 'arkid-catalogue-link' ), $this->position_text(), $this->consent_hides ? $this->consent_text() : '' ),
+			array( $this->live > 0, __( 'Link products to viewers', 'arkid-catalogue-link' ), $this->link_text(), '' ),
 		);
 
 		$items = '';
-		foreach ( $steps as $number => [ $done, $title, $text ] ) {
+		foreach ( $steps as $number => [ $done, $title, $text, $warning ] ) {
 			$items .= sprintf(
-				'<li class="arkid-catalogue-link__step arkid-catalogue-link__item%1$s"><span class="arkid-catalogue-link__step-mark" aria-hidden="true">%2$s</span><div class="arkid-catalogue-link__step-body"><p class="arkid-catalogue-link__item-title">%3$s <span class="arkid-catalogue-link__badge%4$s">%5$s</span></p><p class="arkid-catalogue-link__line">%6$s</p></div></li>',
+				'<li class="arkid-catalogue-link__step arkid-catalogue-link__item%1$s"><span class="arkid-catalogue-link__step-mark" aria-hidden="true">%2$s</span><div class="arkid-catalogue-link__step-body"><p class="arkid-catalogue-link__item-title">%3$s <span class="arkid-catalogue-link__badge%4$s">%5$s</span></p><p class="arkid-catalogue-link__line">%6$s</p>%7$s</div></li>',
 				$done ? ' is-done' : '',
 				$done ? '✓' : esc_html( (string) ( $number + 1 ) ),
 				esc_html( $title ),
 				$done ? ' arkid-catalogue-link__badge--ok' : '',
 				esc_html( $done ? __( 'Done', 'arkid-catalogue-link' ) : __( 'To do', 'arkid-catalogue-link' ) ),
-				$text // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped where it is made.
+				$text, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped where it is made.
+				$warning // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped where it is made.
 			);
 		}
 
@@ -133,6 +148,24 @@ final class SetupSteps {
 		}
 
 		return array() === $links ? $text : $text . ' ' . implode( ' | ', $links );
+	}
+
+	/**
+	 * Why no visitor sees a viewer while consent is asked for and cannot be given,
+	 * and the two ways out, as a paragraph of its own under the second step.
+	 */
+	private function consent_text(): string {
+		$text = esc_html__( 'No visitor sees a viewer yet: "Require visitor consent" is on, and the WP Consent API plugin that asks for it is not active. Install it with a consent banner that supports it, or turn the setting off if you ask for consent another way.', 'arkid-catalogue-link' );
+
+		if ( current_user_can( 'manage_woocommerce' ) ) {
+			$text .= sprintf(
+				' <a href="%s">%s</a>',
+				esc_url( ( $this->on_settings ? '' : ApiStatus::settings_url() ) . '#' . self::CONSENT_FIELD ),
+				esc_html__( 'Open the consent setting', 'arkid-catalogue-link' )
+			);
+		}
+
+		return '<p class="arkid-catalogue-link__line arkid-catalogue-link__consent-warning">' . $text . '</p>';
 	}
 
 	private function link_text(): string {

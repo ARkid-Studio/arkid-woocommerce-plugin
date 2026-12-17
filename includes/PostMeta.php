@@ -141,8 +141,16 @@ final class PostMeta {
 	 *
 	 * A link or an unlink always clears the status: it described the viewer that
 	 * was linked before.
+	 *
+	 * Like every writer here, it does nothing for an id below 1. No post has
+	 * one, and WordPress reads a negative id as its absolute value, so the
+	 * write would land on another post.
 	 */
 	public static function write( int $product_id, ?EmbedDto $embed, string $position ): void {
+		if ( $product_id < 1 ) {
+			return;
+		}
+
 		self::write_position( $product_id, $position );
 
 		if ( null === $embed ) {
@@ -166,9 +174,26 @@ final class PostMeta {
 	 * restores the viewer.
 	 */
 	public static function mark_missing( int $product_id ): void {
+		if ( $product_id < 1 ) {
+			return;
+		}
+
+		self::drop_snapshot( $product_id );
+		update_post_meta( $product_id, self::KEY_STATUS, self::STATUS_MISSING );
+	}
+
+	/**
+	 * Drop the snapshot (address and thumbnail) of the linked viewer, so the
+	 * storefront has nothing to render under the stored id. The selection, the
+	 * position and the status are left as they are.
+	 */
+	public static function drop_snapshot( int $product_id ): void {
+		if ( $product_id < 1 ) {
+			return;
+		}
+
 		delete_post_meta( $product_id, self::KEY_EMBED_URL );
 		delete_post_meta( $product_id, self::KEY_EMBED_IMAGE );
-		update_post_meta( $product_id, self::KEY_STATUS, self::STATUS_MISSING );
 	}
 
 	/**
@@ -176,6 +201,10 @@ final class PostMeta {
 	 * that links a different viewer without having been able to ask about it.
 	 */
 	public static function clear_status( int $product_id ): void {
+		if ( $product_id < 1 ) {
+			return;
+		}
+
 		delete_post_meta( $product_id, self::KEY_STATUS );
 	}
 
@@ -183,6 +212,10 @@ final class PostMeta {
 	 * Store the per-product position override. An empty or unknown value removes it.
 	 */
 	public static function write_position( int $product_id, string $position ): void {
+		if ( $product_id < 1 ) {
+			return;
+		}
+
 		$position = self::sanitize_position( $position );
 
 		if ( '' === $position ) {

@@ -141,8 +141,7 @@ class LinkService {
 		update_post_meta( $product_id, PostMeta::KEY_EMBED_ID, $embed_id );
 
 		if ( ! $is_same_embed ) {
-			delete_post_meta( $product_id, PostMeta::KEY_EMBED_URL );
-			delete_post_meta( $product_id, PostMeta::KEY_EMBED_IMAGE );
+			PostMeta::drop_snapshot( $product_id );
 			PostMeta::clear_status( $product_id );
 		}
 

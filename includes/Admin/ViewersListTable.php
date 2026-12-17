@@ -169,10 +169,14 @@ class ViewersListTable extends \WP_List_Table {
 	 * The classes core gives a list table, without `fixed`: with this many
 	 * columns, equal widths would squeeze the ones that hold names.
 	 *
-	 * @return array<int, string>
+	 * @return non-empty-list<string>
 	 */
 	protected function get_table_classes(): array {
-		return array_values( array_diff( parent::get_table_classes(), array( 'fixed' ) ) );
+		$classes = parent::get_table_classes();
+		$fluid   = array_values( array_diff( $classes, array( 'fixed' ) ) );
+
+		// Core never gives `fixed` alone. If it did, a fixed table beats one with no classes.
+		return array() === $fluid ? $classes : $fluid;
 	}
 
 	/**

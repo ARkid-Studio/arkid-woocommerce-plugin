@@ -436,7 +436,7 @@ final class MetaBoxTest extends TestCase {
 		$this->post_a_save( $product_id, 'new-999' );
 
 		$this->assertSame( '', PostMeta::status( $product_id ) );
-		$this->assertSame( array(), get_post_meta( $product_id, PostMeta::KEY_STATUS ), 'The key is removed, not stored empty.' );
+		$this->assert_meta_not_stored( $product_id, PostMeta::KEY_STATUS );
 		$this->assertSame( 'https://catalogue.arkid.app/e/new-999', PostMeta::embed_url( $product_id ) );
 	}
 
@@ -471,7 +471,7 @@ final class MetaBoxTest extends TestCase {
 		$this->post_a_save( $product_id, '' );
 
 		$this->assertSame( '', PostMeta::embed_id( $product_id ) );
-		$this->assertSame( array(), get_post_meta( $product_id, PostMeta::KEY_STATUS ) );
+		$this->assert_meta_not_stored( $product_id, PostMeta::KEY_STATUS );
 	}
 
 	public function test_a_rejected_key_on_save_is_not_a_missing_viewer(): void {

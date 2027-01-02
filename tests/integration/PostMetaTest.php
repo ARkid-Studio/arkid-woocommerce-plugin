@@ -35,7 +35,7 @@ final class PostMetaTest extends TestCase {
 
 		$this->assertSame( '', PostMeta::embed_id( $product_id ) );
 		$this->assertSame( '', PostMeta::position( $product_id ) );
-		$this->assertSame( array(), get_post_meta( $product_id, PostMeta::KEY_POSITION ), 'The key is deleted, not stored empty.' );
+		$this->assert_meta_not_stored( $product_id, PostMeta::KEY_POSITION );
 	}
 
 	public function test_writing_a_link_stores_the_snapshot_and_the_position(): void {
@@ -53,7 +53,7 @@ final class PostMetaTest extends TestCase {
 
 		PostMeta::write_position( $product_id, 'sideways' );
 
-		$this->assertSame( array(), get_post_meta( $product_id, PostMeta::KEY_POSITION ) );
+		$this->assert_meta_not_stored( $product_id, PostMeta::KEY_POSITION );
 	}
 
 	public function test_marking_a_link_missing_drops_the_snapshot_but_keeps_the_choice(): void {
@@ -75,7 +75,7 @@ final class PostMetaTest extends TestCase {
 		PostMeta::write( $product_id, $this->embed(), '' );
 
 		$this->assertSame( '', PostMeta::status( $product_id ) );
-		$this->assertSame( array(), get_post_meta( $product_id, PostMeta::KEY_STATUS ) );
+		$this->assert_meta_not_stored( $product_id, PostMeta::KEY_STATUS );
 	}
 
 	public function test_unlinking_clears_the_missing_status(): void {
@@ -84,7 +84,7 @@ final class PostMetaTest extends TestCase {
 
 		PostMeta::write( $product_id, null, '' );
 
-		$this->assertSame( array(), get_post_meta( $product_id, PostMeta::KEY_STATUS ) );
+		$this->assert_meta_not_stored( $product_id, PostMeta::KEY_STATUS );
 	}
 
 	public function test_only_the_known_status_is_ever_stored_or_read(): void {
@@ -99,8 +99,6 @@ final class PostMetaTest extends TestCase {
 	}
 
 	public function test_the_status_key_is_registered_and_not_exposed_over_rest(): void {
-		// The test case unregisters every meta key after each test.
-		( new PostMeta() )->register_meta_keys();
 		$registered = get_registered_meta_keys( 'post', 'product' );
 
 		$this->assertArrayHasKey( PostMeta::KEY_STATUS, $registered );

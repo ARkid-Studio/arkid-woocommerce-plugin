@@ -158,7 +158,7 @@ final class RefreshEmbedsTest extends TestCase {
 		$this->job()->refresh_product( $product_id );
 
 		$this->assertSame( '', PostMeta::status( $product_id ) );
-		$this->assertSame( array(), get_post_meta( $product_id, PostMeta::KEY_STATUS ) );
+		$this->assert_meta_not_stored( $product_id, PostMeta::KEY_STATUS );
 		$this->assertSame( 'https://catalogue.arkid.app/e/back-777', PostMeta::embed_url( $product_id ) );
 		$this->assertSame( LinkState::Linked, LinkState::of_product( $product_id ) );
 	}

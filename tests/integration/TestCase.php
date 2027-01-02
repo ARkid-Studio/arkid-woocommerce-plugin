@@ -186,6 +186,20 @@ abstract class TestCase extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The key has no row: it was deleted, not stored empty.
+	 *
+	 * Not `array() === get_post_meta( $id, $key )`: the plugin registers its keys
+	 * with a default of '', which get_post_meta() returns for a key without a row,
+	 * so an absent key and an empty one read the same.
+	 */
+	protected function assert_meta_not_stored( int $product_id, string $key ): void {
+		$this->assertFalse(
+			metadata_exists( 'post', $product_id, $key ),
+			sprintf( '%s must be deleted, not stored empty.', $key )
+		);
+	}
+
+	/**
 	 * Capture output from the many render methods that echo rather than return.
 	 *
 	 * phpunit.xml sets beStrictAboutOutputDuringTests, so any test that calls one
